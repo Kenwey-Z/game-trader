@@ -7,4 +7,15 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <string name="precio">%.2f €</string>
+    <string name="estado_sin_abrir">Sin abrir</string>
+    <string name="estado_como_nuevo">Como nuevo</string>
+    <string name="estado_muy_bueno">Muy bueno</string>
+    <string name="estado_bueno">Bueno</string>
+    <string name="estado_aceptable">Aceptable</string>
+    <string name="estado_para_piezas">Para piezas</string>
+    <string name="caja_y_manual">Caja y manual</string>
+    <string name="solo_caja">Solo caja</string>
+    <string name="solo_manual">Solo manual</string>
+    <string name="sin_caja_ni_manual">Sin caja ni manual</string>
 </resources>

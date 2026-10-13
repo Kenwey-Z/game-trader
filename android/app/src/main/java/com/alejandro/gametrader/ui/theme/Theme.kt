@@ -6,33 +6,33 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
 private val EsquemaClaro = lightColorScheme(
-    primary = Burdeos,
-    onPrimary = Crema,
-    secondary = Dorado,
-    onSecondary = Tinta,
-    secondaryContainer = DoradoSuave,
-    onSecondaryContainer = Tinta,
-    background = Crema,
-    onBackground = Tinta,
-    surface = Crema,
-    onSurface = Tinta,
-    surfaceContainer = CremaOscuro,
-    onSurfaceVariant = Gris
+    primary = Negro,
+    onPrimary = Blanco,
+    secondary = GrisTextoClaro,
+    onSecondary = Blanco,
+    secondaryContainer = GrisSuaveClaro,
+    onSecondaryContainer = Negro,
+    background = Blanco,
+    onBackground = Negro,
+    surface = Blanco,
+    onSurface = Negro,
+    surfaceContainer = GrisFondoClaro,
+    onSurfaceVariant = GrisTextoClaro
 )
 
 private val EsquemaOscuro = darkColorScheme(
-    primary = Rosa,
-    onPrimary = Noche,
-    secondary = DoradoClaro,
-    onSecondary = Noche,
-    secondaryContainer = DoradoProfundo,
-    onSecondaryContainer = Papel,
-    background = Noche,
-    onBackground = Papel,
-    surface = Noche,
-    onSurface = Papel,
-    surfaceContainer = NocheSuperficie,
-    onSurfaceVariant = GrisClaro
+    primary = BlancoTexto,
+    onPrimary = NegroFondo,
+    secondary = GrisTextoOscuro,
+    onSecondary = NegroFondo,
+    secondaryContainer = GrisSuaveOscuro,
+    onSecondaryContainer = BlancoTexto,
+    background = NegroFondo,
+    onBackground = BlancoTexto,
+    surface = NegroFondo,
+    onSurface = BlancoTexto,
+    surfaceContainer = GrisFondoOscuro,
+    onSurfaceVariant = GrisTextoOscuro
 )
 
 @Composable

@@ -6,14 +6,18 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.LocalOffer
@@ -40,6 +44,8 @@ import com.alejandro.gametrader.ui.theme.GameTraderTheme
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Inbox
+import com.alejandro.gametrader.data.anunciosPrueba
+import com.alejandro.gametrader.ui.components.TarjetaAnuncio
 
 enum class Seccion(@StringRes val titulo: Int, val icono: ImageVector) {
     INICIO(R.string.nav_inicio, Icons.Filled.Home),
@@ -88,6 +94,7 @@ fun GameTraderApp(modoOscuro: Boolean, onCambiarModo: (Boolean) -> Unit) {
     ) { innerPadding ->
         Box(Modifier.padding(innerPadding).fillMaxSize()) {
             when (seccionActual) {
+                Seccion.INICIO -> PantallaInicio()
                 Seccion.PERFIL -> PantallaPerfil(modoOscuro, onCambiarModo)
                 else -> PantallaVacia(stringResource(seccionActual.titulo))
             }
@@ -109,6 +116,18 @@ fun PantallaVacia(titulo: String) {
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
+}
+
+@Composable
+fun PantallaInicio() {
+    LazyColumn(
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        items(anunciosPrueba) { anuncio ->
+            TarjetaAnuncio(anuncio)
+        }
     }
 }
 

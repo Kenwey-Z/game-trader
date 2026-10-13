@@ -3,19 +3,15 @@ package com.alejandro.gametrader.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // Modo claro
-val Burdeos = Color(0xFF7B2D3A)
-val Dorado = Color(0xFFA8854A)
-val DoradoSuave = Color(0xFFEFE2CC)
-val Crema = Color(0xFFF8F4EE)
-val CremaOscuro = Color(0xFFF0E9DF)
-val Tinta = Color(0xFF1E1B18)
-val Gris = Color(0xFF6B635A)
+val Blanco = Color(0xFFFAFAFA)
+val GrisFondoClaro = Color(0xFFF0F0F0)
+val GrisSuaveClaro = Color(0xFFE4E4E4)
+val Negro = Color(0xFF111111)
+val GrisTextoClaro = Color(0xFF6B6B6B)
 
 // Modo oscuro
-val Rosa = Color(0xFFE6A4AE)
-val DoradoClaro = Color(0xFFD9BC85)
-val DoradoProfundo = Color(0xFF4A3B25)
-val Noche = Color(0xFF15120F)
-val NocheSuperficie = Color(0xFF221E1A)
-val Papel = Color(0xFFFFFFFF)
-val GrisClaro = Color(0xFFB8AFA4)
+val NegroFondo = Color(0xFF0F0F0F)
+val GrisFondoOscuro = Color(0xFF1A1A1A)
+val GrisSuaveOscuro = Color(0xFF2A2A2A)
+val BlancoTexto = Color(0xFFFFFFFF)
+val GrisTextoOscuro = Color(0xFFA0A0A0)
