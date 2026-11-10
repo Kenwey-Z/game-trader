@@ -21,6 +21,7 @@ class UsuarioService(private val usuarioRepository: UsuarioRepository) {
         val usuario = buscar(usuarioId)
         usuario.nombre = peticion.nombre!!.trim()
         usuario.ciudad = peticion.ciudad?.trim()?.ifBlank { null }
+        peticion.aceptaOfertasBiblioteca?.let { usuario.aceptaOfertasBiblioteca = it }
         return usuario.toResponse()
     }
 

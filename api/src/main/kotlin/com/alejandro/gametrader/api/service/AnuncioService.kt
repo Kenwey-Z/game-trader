@@ -7,12 +7,9 @@ import com.alejandro.gametrader.api.exception.ApiException
 import com.alejandro.gametrader.api.model.Anuncio
 import com.alejandro.gametrader.api.model.EstadoAnuncio
 import com.alejandro.gametrader.api.model.EstadoConservacion
-import com.alejandro.gametrader.api.model.Producto
 import com.alejandro.gametrader.api.model.Rol
 import com.alejandro.gametrader.api.model.TipoProducto
 import com.alejandro.gametrader.api.repository.AnuncioRepository
-import com.alejandro.gametrader.api.repository.PlataformaRepository
-import com.alejandro.gametrader.api.repository.ProductoRepository
 import com.alejandro.gametrader.api.repository.UsuarioRepository
 import com.alejandro.gametrader.api.security.UsuarioAutenticado
 import org.springframework.stereotype.Service
@@ -24,16 +21,16 @@ import java.time.LocalDateTime
 @Service
 class AnuncioService(
     private val anuncioRepository: AnuncioRepository,
-    private val productoRepository: ProductoRepository,
-    private val plataformaRepository: PlataformaRepository,
+    private val catalogo: CatalogoService,
     private val usuarioRepository: UsuarioRepository,
-    private val fotoService: FotoService,
+    private val almacen: AlmacenFotos,
 ) {
 
     // El catálogo muestra lo disponible y lo reservado (lo reservado aún puede quedar libre)
     @Transactional(readOnly = true)
     fun buscar(
         plataformaId: Long?,
+        vendedorId: Long?,
         tipo: TipoProducto?,
         conservacion: EstadoConservacion?,
         precioMin: BigDecimal?,
@@ -42,6 +39,7 @@ class AnuncioService(
     ): List<AnuncioResponse> =
         anuncioRepository.buscar(
             estados = listOf(EstadoAnuncio.DISPONIBLE, EstadoAnuncio.RESERVADO),
+            vendedorId = vendedorId,
             plataformaId = plataformaId,
             tipo = tipo,
             conservacion = conservacion,
@@ -65,7 +63,7 @@ class AnuncioService(
         val anuncio = anuncioRepository.save(
             Anuncio(
                 vendedor = vendedor,
-                producto = obtenerOCrearProducto(peticion),
+                producto = catalogo.obtenerOCrearProducto(peticion.titulo!!, peticion.tipo!!, peticion.plataformaId!!),
                 descripcion = peticion.descripcion?.trim()?.ifBlank { null },
                 precio = peticion.precio!!,
                 conservacion = peticion.conservacion!!,
@@ -82,7 +80,7 @@ class AnuncioService(
         if (anuncio.estado == EstadoAnuncio.VENDIDO) {
             throw ApiException.conflicto("No se puede editar un anuncio vendido")
         }
-        anuncio.producto = obtenerOCrearProducto(peticion)
+        anuncio.producto = catalogo.obtenerOCrearProducto(peticion.titulo!!, peticion.tipo!!, peticion.plataformaId!!)
         anuncio.descripcion = peticion.descripcion?.trim()?.ifBlank { null }
         anuncio.precio = peticion.precio!!
         anuncio.conservacion = peticion.conservacion!!
@@ -109,7 +107,7 @@ class AnuncioService(
         }
         val archivos = anuncio.fotos.map { it.archivo }
         anuncioRepository.delete(anuncio)
-        fotoService.borrarArchivosAlConfirmar(archivos)
+        almacen.borrarAlConfirmar(archivos)
     }
 
     private fun buscarEntidad(id: Long): Anuncio =
@@ -121,15 +119,5 @@ class AnuncioService(
             throw ApiException.prohibido("Este anuncio no es tuyo")
         }
         return anuncio
-    }
-
-    // Si el producto ya existe en esa plataforma se reutiliza; si no, se crea
-    private fun obtenerOCrearProducto(peticion: AnuncioRequest): Producto {
-        val plataforma = plataformaRepository.findById(peticion.plataformaId!!)
-            .orElseThrow { ApiException.peticionIncorrecta("La plataforma no existe") }
-        val titulo = peticion.titulo!!.trim()
-
-        return productoRepository.findFirstByTituloIgnoreCaseAndPlataformaId(titulo, plataforma.id!!)
-            ?: productoRepository.save(Producto(titulo = titulo, tipo = peticion.tipo!!, plataforma = plataforma))
     }
 }

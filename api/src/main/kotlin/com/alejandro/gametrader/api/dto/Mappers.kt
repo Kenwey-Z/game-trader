@@ -1,6 +1,8 @@
 package com.alejandro.gametrader.api.dto
 
 import com.alejandro.gametrader.api.model.Anuncio
+import com.alejandro.gametrader.api.model.ElementoBiblioteca
+import com.alejandro.gametrader.api.model.ValoracionBiblioteca
 import com.alejandro.gametrader.api.model.EstadoOferta
 import com.alejandro.gametrader.api.model.Foto
 import com.alejandro.gametrader.api.model.Oferta
@@ -8,6 +10,8 @@ import com.alejandro.gametrader.api.model.OrigenOferta
 import com.alejandro.gametrader.api.model.Plataforma
 import com.alejandro.gametrader.api.model.Producto
 import com.alejandro.gametrader.api.model.Usuario
+import com.alejandro.gametrader.api.model.titulo
+import com.alejandro.gametrader.api.model.vendedor
 
 // Conversión de entidades a DTO. Se llaman siempre dentro de una transacción,
 // porque las relaciones se cargan bajo demanda (LAZY).
@@ -19,6 +23,7 @@ fun Usuario.toResponse() = UsuarioResponse(
     ciudad = ciudad,
     rol = rol,
     fechaRegistro = fechaRegistro,
+    aceptaOfertasBiblioteca = aceptaOfertasBiblioteca,
 )
 
 fun Plataforma.toResponse() = PlataformaResponse(
@@ -60,17 +65,18 @@ fun Anuncio.toResponse() = AnuncioResponse(
     fotos = fotos.sortedBy { it.posicion }.map { it.toResponse() },
 )
 
+// El email de comprador y vendedor solo se incluye si la oferta está aceptada
 fun Oferta.toResponse(): OfertaResponse {
     val aceptada = estado == EstadoOferta.ACEPTADA
-    val vendedor = anuncio.vendedor
+    val vendedor = this.vendedor
     return OfertaResponse(
         id = id!!,
-        origen = OrigenOferta.ANUNCIO,
-        anuncioId = anuncio.id!!,
-        elementoBibliotecaId = null,
-        titulo = anuncio.producto.titulo,
-        precioAnuncio = anuncio.precio,
-        estadoAnuncio = anuncio.estado,
+        origen = if (anuncio != null) OrigenOferta.ANUNCIO else OrigenOferta.BIBLIOTECA,
+        anuncioId = anuncio?.id,
+        elementoBibliotecaId = elementoBiblioteca?.id,
+        titulo = titulo,
+        precioAnuncio = anuncio?.precio,
+        estadoAnuncio = anuncio?.estado,
         importe = importe,
         estado = estado,
         fecha = fecha,
@@ -78,3 +84,28 @@ fun Oferta.toResponse(): OfertaResponse {
         vendedor = ContactoResponse(vendedor.id!!, vendedor.nombre, if (aceptada) vendedor.email else null),
     )
 }
+
+// La foto de un objeto de biblioteca se descarga por el id del objeto (cada objeto tiene como mucho una)
+fun ElementoBiblioteca.toResponse() = ElementoBibliotecaResponse(
+    id = id!!,
+    titulo = producto.titulo,
+    tipo = producto.tipo,
+    plataformaId = producto.plataforma.id!!,
+    plataforma = producto.plataforma.nombre,
+    conservacion = conservacion,
+    incluyeCaja = incluyeCaja,
+    incluyeManual = incluyeManual,
+    comentario = comentario,
+    fotoUrl = foto?.let { "/api/biblioteca/${id!!}/foto" },
+    fechaAlta = fechaAlta,
+    propietario = VendedorResponse(usuario.id!!, usuario.nombre, usuario.ciudad),
+    propietarioAceptaOfertas = usuario.aceptaOfertasBiblioteca,
+)
+
+fun ValoracionBiblioteca.toResponse() = ValoracionResponse(
+    id = id!!,
+    autor = VendedorResponse(autor.id!!, autor.nombre, autor.ciudad),
+    puntuacion = puntuacion,
+    comentario = comentario,
+    fecha = fecha,
+)

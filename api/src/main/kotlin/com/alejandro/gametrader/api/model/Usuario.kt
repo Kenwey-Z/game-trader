@@ -33,6 +33,10 @@ class Usuario(
     @Column(nullable = false)
     var bloqueado: Boolean = false,
 
+    // Si es false, nadie puede hacer ofertas nuevas sobre los objetos de su biblioteca
+    @Column(name = "acepta_ofertas_biblioteca", nullable = false)
+    var aceptaOfertasBiblioteca: Boolean = true,
+
     @Column(name = "fecha_registro", nullable = false, updatable = false)
     var fechaRegistro: LocalDateTime = LocalDateTime.now(),
 

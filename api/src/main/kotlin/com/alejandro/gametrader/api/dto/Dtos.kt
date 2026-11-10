@@ -9,6 +9,8 @@ import com.alejandro.gametrader.api.model.TipoProducto
 import jakarta.validation.constraints.DecimalMin
 import jakarta.validation.constraints.Digits
 import jakarta.validation.constraints.Email
+import jakarta.validation.constraints.Max
+import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
@@ -66,6 +68,9 @@ data class PerfilRequest(
 
     @field:Size(max = 100, message = "La ciudad no puede superar los 100 caracteres")
     val ciudad: String? = null,
+
+    // Interruptor de Ajustes: si es null, no se cambia
+    val aceptaOfertasBiblioteca: Boolean? = null,
 )
 
 data class UsuarioResponse(
@@ -75,6 +80,7 @@ data class UsuarioResponse(
     val ciudad: String?,
     val rol: Rol,
     val fechaRegistro: LocalDateTime,
+    val aceptaOfertasBiblioteca: Boolean,
 )
 
 data class AuthResponse(
@@ -194,4 +200,76 @@ data class OfertaResponse(
     val fecha: LocalDateTime,
     val comprador: ContactoResponse,
     val vendedor: ContactoResponse,
+)
+
+// ---------- Biblioteca personal ----------
+
+// Datos de un objeto al añadirlo a mi biblioteca o editarlo. Igual que en los anuncios, el producto
+// se reutiliza si ya existe con ese título en esa plataforma
+data class ElementoBibliotecaRequest(
+    @field:NotBlank(message = "El título es obligatorio")
+    @field:Size(max = 150, message = "El título no puede superar los 150 caracteres")
+    val titulo: String?,
+
+    @field:NotNull(message = "El tipo es obligatorio")
+    val tipo: TipoProducto?,
+
+    @field:NotNull(message = "La plataforma es obligatoria")
+    val plataformaId: Long?,
+
+    @field:NotNull(message = "El estado de conservación es obligatorio")
+    val conservacion: EstadoConservacion?,
+
+    val incluyeCaja: Boolean = false,
+    val incluyeManual: Boolean = false,
+
+    @field:Size(max = 500, message = "El comentario no puede superar los 500 caracteres")
+    val comentario: String? = null,
+)
+
+data class ElementoBibliotecaResponse(
+    val id: Long,
+    val titulo: String,
+    val tipo: TipoProducto,
+    val plataformaId: Long,
+    val plataforma: String,
+    val conservacion: EstadoConservacion,
+    val incluyeCaja: Boolean,
+    val incluyeManual: Boolean,
+    val comentario: String?,
+    // Relativa, como las fotos de los anuncios. Null si el objeto no tiene foto
+    val fotoUrl: String?,
+    val fechaAlta: LocalDateTime,
+    val propietario: VendedorResponse,
+    val propietarioAceptaOfertas: Boolean,
+)
+
+// Perfil público de un usuario. Se usa también en "Descubrir bibliotecas"
+data class PerfilPublicoResponse(
+    val id: Long,
+    val nombre: String,
+    val ciudad: String?,
+    val objetosBiblioteca: Long,
+    // Null si nadie ha valorado todavía la biblioteca
+    val valoracionMedia: Double?,
+    val numeroValoraciones: Long,
+    val aceptaOfertasBiblioteca: Boolean,
+)
+
+data class ValoracionRequest(
+    @field:NotNull(message = "La puntuación es obligatoria")
+    @field:Min(value = 1, message = "La puntuación tiene que estar entre 1 y 5")
+    @field:Max(value = 5, message = "La puntuación tiene que estar entre 1 y 5")
+    val puntuacion: Int?,
+
+    @field:Size(max = 500, message = "El comentario no puede superar los 500 caracteres")
+    val comentario: String? = null,
+)
+
+data class ValoracionResponse(
+    val id: Long,
+    val autor: VendedorResponse,
+    val puntuacion: Int,
+    val comentario: String?,
+    val fecha: LocalDateTime,
 )

@@ -35,7 +35,10 @@ class SecurityConfig(
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .authorizeHttpRequests {
                 it
-                    // Público: registro, login, catálogo, fotos y versión
+                    // Mis datos necesitan token. Va antes que las rutas públicas de usuarios, porque
+                    // "/api/usuarios/{id}" también encajaría con "/api/usuarios/me"
+                    .requestMatchers("/api/usuarios/me", "/api/usuarios/me/**").authenticated()
+                    // Público: registro, login, catálogo, fotos, versión, perfiles y bibliotecas
                     .requestMatchers(HttpMethod.POST, "/api/auth/registro", "/api/auth/login").permitAll()
                     .requestMatchers(
                         HttpMethod.GET,
@@ -45,6 +48,11 @@ class SecurityConfig(
                         "/api/productos",
                         "/api/fotos/{id}",
                         "/api/version",
+                        "/api/usuarios/{id}",
+                        "/api/usuarios/{id}/biblioteca",
+                        "/api/usuarios/{id}/valoraciones",
+                        "/api/bibliotecas",
+                        "/api/biblioteca/{id}/foto",
                     ).permitAll()
                     .requestMatchers("/error").permitAll()
                     // Todo lo demás necesita token
