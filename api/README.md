@@ -88,7 +88,7 @@ El JSON va en `camelCase` y las fechas en ISO 8601. Las rutas marcadas como púb
 | POST | `/api/auth/registro` | Pública | Crea una cuenta (`nombre`, `email`, `contrasena`, `ciudad`) y devuelve token y usuario |
 | POST | `/api/auth/login` | Pública | Inicia sesión (`email`, `contrasena`) y devuelve token y usuario |
 | GET | `/api/usuarios/me` | Token | Datos del usuario conectado |
-| PUT | `/api/usuarios/me` | Token | Edita nombre y ciudad |
+| PUT | `/api/usuarios/me` | Token | Edita nombre y ciudad, y `aceptaOfertasBiblioteca` (opcional): el interruptor para recibir o no ofertas sobre la biblioteca |
 | GET | `/api/usuarios/me/anuncios` | Token | Mis anuncios, en todos sus estados |
 
 ### Catálogo y anuncios
@@ -104,7 +104,7 @@ El JSON va en `camelCase` y las fechas en ISO 8601. Las rutas marcadas como púb
 | PATCH | `/api/anuncios/{id}/estado` | Vendedor | Cambia el estado: `DISPONIBLE`, `RESERVADO`, `VENDIDO` o `RETIRADO` |
 | DELETE | `/api/anuncios/{id}` | Vendedor o admin | Borra el anuncio con sus fotos y ofertas |
 
-Filtros opcionales de `GET /api/anuncios`: `plataformaId`, `tipo` (`CONSOLA`, `JUEGO`, `ACCESORIO`), `conservacion` (`SIN_ABRIR`, `COMO_NUEVO`, `MUY_BUENO`, `BUENO`, `ACEPTABLE`, `PARA_PIEZAS`), `precioMin`, `precioMax` y `texto`, que busca en el título.
+Filtros opcionales de `GET /api/anuncios`: `plataformaId`, `tipo` (`CONSOLA`, `JUEGO`, `ACCESORIO`), `conservacion` (`SIN_ABRIR`, `COMO_NUEVO`, `MUY_BUENO`, `BUENO`, `ACEPTABLE`, `PARA_PIEZAS`), `precioMin`, `precioMax`, `texto`, que busca en el título, y `vendedorId`, para ver los anuncios activos de un usuario en su perfil público.
 
 ### Fotos
 
@@ -126,12 +126,37 @@ Cada anuncio trae sus fotos en el campo `fotos`, ordenadas por `posicion` y con 
 | POST | `/api/ofertas/{id}/aceptar` | Vendedor | Acepta la oferta |
 | POST | `/api/ofertas/{id}/rechazar` | Vendedor | Rechaza la oferta |
 
+Cada oferta indica su `origen` (`ANUNCIO` o `BIBLIOTECA`), su `titulo` y el `anuncioId` o el `elementoBibliotecaId`, según corresponda. `precioAnuncio` y `estadoAnuncio` solo vienen en las ofertas de anuncio.
+
 **Reglas de las ofertas:**
 
 - No se puede ofertar en un anuncio propio ni en uno que no esté disponible.
 - Cada comprador puede tener una sola oferta pendiente por anuncio.
 - Al aceptar una oferta, el anuncio pasa a `RESERVADO` y el resto de ofertas pendientes de ese anuncio se rechazan.
 - Cuando una oferta está aceptada, la respuesta incluye el email del comprador y del vendedor para que puedan ponerse de acuerdo. Los pagos quedan fuera del proyecto.
+
+### Biblioteca personal
+
+Lo que cada usuario tiene en su colección, esté o no a la venta. Cualquiera puede ver la biblioteca de otro; solo el dueño la modifica.
+
+| Método | Ruta | Acceso | Descripción |
+| --- | --- | --- | --- |
+| GET | `/api/usuarios/{id}` | Pública | Perfil público: nombre, ciudad, número de objetos, valoración media, número de valoraciones y si acepta ofertas de biblioteca |
+| GET | `/api/usuarios/{id}/biblioteca` | Pública | Biblioteca de un usuario |
+| GET | `/api/usuarios/{id}/valoraciones` | Pública | Valoraciones de su biblioteca, de la más reciente a la más antigua |
+| PUT | `/api/usuarios/{id}/valoraciones` | Token | Crea o cambia mi valoración (`{"puntuacion": 4, "comentario": "..."}`). No se puede valorar la biblioteca propia |
+| GET | `/api/bibliotecas?texto=&plataformaId=` | Pública | Descubrir bibliotecas: usuarios con objetos que coinciden, de mejor a peor valorados |
+| GET / POST | `/api/usuarios/me/biblioteca` | Token | Ver mi biblioteca y añadir un objeto (`titulo`, `tipo`, `plataformaId`, `conservacion`, `incluyeCaja`, `incluyeManual`, `comentario`) |
+| PUT / DELETE | `/api/usuarios/me/biblioteca/{id}` | Dueño | Editar o quitar un objeto (con su foto y sus ofertas) |
+| POST | `/api/usuarios/me/biblioteca/{id}/foto` | Dueño | Subir o cambiar la foto del objeto (`multipart/form-data`, campo `archivo`) |
+| GET | `/api/biblioteca/{id}/foto` | Pública | Descargar la foto del objeto |
+| POST | `/api/biblioteca/{id}/ofertas` | Token | Hacer una oferta sobre un objeto (`{"importe": 40.00}`) |
+
+**Reglas de la biblioteca:**
+
+- Las ofertas sobre un objeto siguen las mismas reglas que las de anuncio, con dos diferencias. Si el dueño tiene desactivadas las ofertas de biblioteca, se rechazan con 409, el mensaje "Este usuario no acepta ofertas sobre su biblioteca" y `errores.biblioteca = "no_acepta_ofertas"`. Y aceptarla no cambia el estado de nada: solo se comparten los emails.
+- Desactivar las ofertas de biblioteca bloquea solo las nuevas. Las pendientes se pueden seguir aceptando o rechazando.
+- La valoración media se calcula con una consulta y no se guarda en ninguna columna.
 
 ## Errores
 

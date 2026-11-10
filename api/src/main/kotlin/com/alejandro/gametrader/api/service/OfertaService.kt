@@ -12,6 +12,7 @@ import com.alejandro.gametrader.api.repository.AnuncioRepository
 import com.alejandro.gametrader.api.repository.ElementoBibliotecaRepository
 import com.alejandro.gametrader.api.repository.OfertaRepository
 import com.alejandro.gametrader.api.repository.UsuarioRepository
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -53,7 +54,12 @@ class OfertaService(
             throw ApiException.conflicto("No puedes hacer una oferta a tu propia biblioteca")
         }
         if (!elemento.usuario.aceptaOfertasBiblioteca) {
-            throw ApiException.conflicto("Este usuario no acepta ofertas sobre su biblioteca")
+            // La app reconoce este caso por el campo "biblioteca", igual que la cuenta bloqueada por "cuenta"
+            throw ApiException(
+                HttpStatus.CONFLICT,
+                "Este usuario no acepta ofertas sobre su biblioteca",
+                mapOf("biblioteca" to "no_acepta_ofertas"),
+            )
         }
         if (ofertaRepository.existsByElementoBibliotecaIdAndCompradorIdAndEstado(elementoId, usuarioId, EstadoOferta.PENDIENTE)) {
             throw ApiException.conflicto("Ya tienes una oferta pendiente sobre este objeto")

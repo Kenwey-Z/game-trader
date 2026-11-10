@@ -6,8 +6,8 @@ Base de datos MySQL de Game Trader. La usan la API (`api/`) y la app de gestión
 
 | Archivo | Qué hace |
 | --- | --- |
-| `schema.sql` | Borra la base de datos `game_trader` si existe y la crea vacía con sus 6 tablas. Se puede ejecutar tantas veces como haga falta |
-| `datos_prueba.sql` | Rellena la base de datos con usuarios, plataformas, productos, anuncios y ofertas de prueba. Se ejecuta después de `schema.sql` |
+| `schema.sql` | Borra la base de datos `game_trader` si existe y la crea vacía con sus 8 tablas. Se puede ejecutar tantas veces como haga falta |
+| `datos_prueba.sql` | Rellena la base de datos con usuarios, plataformas, productos, anuncios, bibliotecas, valoraciones y ofertas de prueba. Se ejecuta después de `schema.sql` |
 
 ## Puesta en marcha
 
@@ -32,18 +32,20 @@ Todos tienen la contraseña `1234`.
 | `admin@gametrader.com` | Administrador | `ADMIN` |
 | `laura@test.com` | Laura Pérez | `USUARIO` |
 | `marcos@test.com` | Marcos Rey | `USUARIO` |
-| `sara@test.com` | Sara Gómez | `USUARIO` |
+| `sara@test.com` | Sara Gómez | `USUARIO` (no acepta ofertas sobre su biblioteca) |
 
 ## Tablas
 
 | Tabla | Qué guarda |
 | --- | --- |
-| `usuario` | Usuarios de la app y administradores. La contraseña se guarda solo como hash BCrypt en `contrasena_hash` |
+| `usuario` | Usuarios de la app y administradores. La contraseña se guarda solo como hash BCrypt en `contrasena_hash`. `acepta_ofertas_biblioteca` es el interruptor de las ofertas sobre su biblioteca |
 | `plataforma` | Consolas y sistemas (NES, Mega Drive, PlayStation...), con su fabricante y su `anio_lanzamiento` |
 | `producto` | Lo que se vende (juego, consola o accesorio) de una plataforma, independientemente de quién lo venda |
 | `anuncio` | Un usuario vende un producto concreto: precio, `conservacion`, si incluye caja y manual, y su `estado` de venta |
 | `foto` | Fotos de cada anuncio: el nombre del `archivo` guardado en el servidor y su `posicion`. Máximo 5 por anuncio |
-| `oferta` | Ofertas de compra de un usuario sobre un anuncio, con su importe y su estado |
+| `elemento_biblioteca` | Biblioteca personal: los objetos de la colección de cada usuario, estén o no a la venta, con una foto opcional |
+| `valoracion_biblioteca` | Valoraciones de las bibliotecas, de 1 a 5 estrellas. Una por usuario y biblioteca, y nunca la propia |
+| `oferta` | Ofertas de compra sobre un anuncio o sobre un objeto de biblioteca (exactamente uno de los dos, lo obliga un `CHECK`), con su importe y su estado |
 
 ## Convenciones
 
@@ -56,6 +58,6 @@ Todos tienen la contraseña `1234`.
 ## Reglas que se cumplen en la propia base de datos
 
 - El dinero se guarda en `DECIMAL(8,2)` con un `CHECK` que obliga a que sea mayor que 0.
-- Al borrar un anuncio, MySQL borra también sus fotos y sus ofertas (`ON DELETE CASCADE`).
+- Al borrar un anuncio, MySQL borra también sus fotos y sus ofertas (`ON DELETE CASCADE`). Lo mismo con las ofertas de un objeto de biblioteca.
 - Un usuario con anuncios no se puede borrar, porque las claves foráneas lo impiden: se bloquea con `bloqueado`.
 - Juego de caracteres `utf8mb4`, para que se guarden bien las tildes, la ñ y cualquier otro carácter.

@@ -19,7 +19,7 @@ class GlobalExceptionHandler {
 
     @ExceptionHandler(ApiException::class)
     fun manejarApi(e: ApiException): ResponseEntity<ErrorResponse> =
-        respuesta(e.estado, e.message ?: "Error")
+        ResponseEntity.status(e.estado).body(ErrorResponse(e.estado.value(), e.message ?: "Error", e.errores))
 
     @ExceptionHandler(MethodArgumentNotValidException::class)
     fun manejarValidacion(e: MethodArgumentNotValidException): ResponseEntity<ErrorResponse> {
