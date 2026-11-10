@@ -9,5 +9,5 @@ build/
 out/
 
 # Configuración local (contraseñas) e imágenes subidas
-config/
-uploads/
+/config/
+/uploads/
