@@ -1,10 +1,9 @@
 package com.alejandro.gametrader
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -35,7 +34,8 @@ fun App(contenedor: ContenedorApp) {
 
         AjustarBarrasSistema(modoOscuro)
         GameTraderTema(modoOscuro = modoOscuro) {
-            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            // Surface (y no un Box con fondo) para que todos los textos tomen el color que contrasta con el fondo
+            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                 when (val estado = sesion) {
                     // Mientras se leen las preferencias guardadas (un instante al arrancar) se ve solo el fondo
                     EstadoSesion.Cargando -> Unit
