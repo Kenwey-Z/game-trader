@@ -13,6 +13,8 @@ CREATE TABLE usuario (
     ciudad           VARCHAR(100),
     rol              ENUM('USUARIO', 'ADMIN') NOT NULL DEFAULT 'USUARIO',
     bloqueado        BOOLEAN NOT NULL DEFAULT FALSE,
+    -- Si el usuario acepta recibir ofertas sobre los objetos de su biblioteca
+    acepta_ofertas_biblioteca  BOOLEAN NOT NULL DEFAULT TRUE,
     fecha_registro   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -61,14 +63,50 @@ CREATE TABLE foto (
     FOREIGN KEY (anuncio_id) REFERENCES anuncio(id) ON DELETE CASCADE
 );
 
--- Ofertas de compra que un usuario hace sobre un anuncio
+-- Biblioteca personal: los objetos que un usuario tiene en su colección, estén o no a la venta.
+-- Reutiliza producto, igual que los anuncios. La foto (opcional, una por objeto) es un nombre de archivo
+CREATE TABLE elemento_biblioteca (
+    id              BIGINT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id      BIGINT NOT NULL,
+    producto_id     BIGINT NOT NULL,
+    conservacion    ENUM('SIN_ABRIR', 'COMO_NUEVO', 'MUY_BUENO', 'BUENO', 'ACEPTABLE', 'PARA_PIEZAS') NOT NULL,
+    incluye_caja    BOOLEAN NOT NULL DEFAULT FALSE,
+    incluye_manual  BOOLEAN NOT NULL DEFAULT FALSE,
+    comentario      VARCHAR(500),
+    foto            VARCHAR(255),
+    fecha_alta      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id),
+    FOREIGN KEY (producto_id) REFERENCES producto(id)
+);
+
+-- Valoraciones de las bibliotecas: de 1 a 5 estrellas, con un comentario opcional.
+-- Cada usuario valora una biblioteca una sola vez (y puede cambiar su valoración), y nunca la suya.
+-- La valoración media no se guarda: se calcula con una consulta
+CREATE TABLE valoracion_biblioteca (
+    id              BIGINT AUTO_INCREMENT PRIMARY KEY,
+    propietario_id  BIGINT NOT NULL,
+    autor_id        BIGINT NOT NULL,
+    puntuacion      TINYINT NOT NULL CHECK (puntuacion BETWEEN 1 AND 5),
+    comentario      VARCHAR(500),
+    fecha           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (propietario_id, autor_id),
+    CHECK (propietario_id <> autor_id),
+    FOREIGN KEY (propietario_id) REFERENCES usuario(id),
+    FOREIGN KEY (autor_id) REFERENCES usuario(id)
+);
+
+-- Ofertas de compra. Una oferta va o a un anuncio o a un objeto de una biblioteca:
+-- las dos columnas admiten nulos y el CHECK obliga a que haya exactamente una de las dos
 CREATE TABLE oferta (
-    id            BIGINT AUTO_INCREMENT PRIMARY KEY,
-    anuncio_id    BIGINT NOT NULL,
-    comprador_id  BIGINT NOT NULL,
-    importe       DECIMAL(8,2) NOT NULL CHECK (importe > 0),
-    estado        ENUM('PENDIENTE', 'ACEPTADA', 'RECHAZADA') NOT NULL DEFAULT 'PENDIENTE',
-    fecha         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id                      BIGINT AUTO_INCREMENT PRIMARY KEY,
+    anuncio_id              BIGINT,
+    elemento_biblioteca_id  BIGINT,
+    comprador_id            BIGINT NOT NULL,
+    importe                 DECIMAL(8,2) NOT NULL CHECK (importe > 0),
+    estado                  ENUM('PENDIENTE', 'ACEPTADA', 'RECHAZADA') NOT NULL DEFAULT 'PENDIENTE',
+    fecha                   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CHECK ((anuncio_id IS NULL) <> (elemento_biblioteca_id IS NULL)),
     FOREIGN KEY (anuncio_id) REFERENCES anuncio(id) ON DELETE CASCADE,
+    FOREIGN KEY (elemento_biblioteca_id) REFERENCES elemento_biblioteca(id) ON DELETE CASCADE,
     FOREIGN KEY (comprador_id) REFERENCES usuario(id)
 );

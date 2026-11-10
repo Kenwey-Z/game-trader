@@ -45,3 +45,36 @@ INSERT INTO oferta (anuncio_id, comprador_id, importe, estado, fecha) VALUES
 (4, 2, 32.00, 'ACEPTADA', '2026-11-06 10:45:00'),
 (7, 3, 100.00, 'PENDIENTE', '2026-11-07 19:20:00'),
 (8, 4, 15.00, 'ACEPTADA', '2026-11-02 18:00:00');
+
+-- Sara no acepta ofertas sobre su biblioteca (sirve para probar el interruptor)
+UPDATE usuario SET acepta_ofertas_biblioteca = FALSE WHERE id = 4;
+
+-- Productos que solo están en bibliotecas, sin anuncio
+INSERT INTO producto (id, titulo, tipo, plataforma_id) VALUES
+(10, 'Super Nintendo', 'CONSOLA', 2),
+(11, 'The Legend of Zelda: A Link to the Past', 'JUEGO', 2),
+(12, 'Mega Drive', 'CONSOLA', 5),
+(13, 'Metal Gear Solid', 'JUEGO', 6),
+(14, 'Pokémon Edición Roja', 'JUEGO', 4),
+(15, 'Game Boy Color', 'CONSOLA', 4);
+
+-- Objetos de las bibliotecas de los usuarios de prueba
+INSERT INTO elemento_biblioteca (id, usuario_id, producto_id, conservacion, incluye_caja, incluye_manual, comentario, foto, fecha_alta) VALUES
+(1, 2, 10, 'MUY_BUENO', TRUE, TRUE, 'La consola de mi infancia, con sus dos mandos.', NULL, '2026-09-01 10:00:00'),
+(2, 2, 11, 'BUENO', TRUE, FALSE, NULL, NULL, '2026-09-03 18:30:00'),
+(3, 2, 9, 'ACEPTABLE', FALSE, FALSE, 'Cartucho suelto, con la etiqueta algo gastada.', NULL, '2026-09-10 12:15:00'),
+(4, 3, 12, 'BUENO', FALSE, TRUE, NULL, NULL, '2026-08-20 09:00:00'),
+(5, 3, 13, 'COMO_NUEVO', TRUE, TRUE, 'Edición PAL con los dos discos.', NULL, '2026-08-25 21:40:00'),
+(6, 4, 14, 'MUY_BUENO', TRUE, TRUE, 'Guardo también la guía oficial.', NULL, '2026-07-15 17:00:00'),
+(7, 4, 15, 'BUENO', FALSE, FALSE, NULL, NULL, '2026-07-18 11:20:00');
+
+-- Valoraciones de las bibliotecas
+INSERT INTO valoracion_biblioteca (propietario_id, autor_id, puntuacion, comentario, fecha) VALUES
+(2, 3, 5, 'Una colección de Super Nintendo impecable.', '2026-10-01 20:00:00'),
+(2, 4, 4, NULL, '2026-10-03 12:30:00'),
+(3, 2, 4, 'Muy buen estado todo.', '2026-10-05 19:10:00'),
+(4, 2, 3, NULL, '2026-10-07 16:45:00');
+
+-- Una oferta sobre un objeto de biblioteca: Sara ofrece por la Super Nintendo de Laura
+INSERT INTO oferta (elemento_biblioteca_id, comprador_id, importe, estado, fecha) VALUES
+(1, 4, 90.00, 'PENDIENTE', '2026-11-08 18:00:00');
