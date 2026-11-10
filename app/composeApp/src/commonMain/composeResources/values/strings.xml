@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos de la app en castellano. Cada texto tiene su traducción en values-gl/strings.xml -->
+<resources>
+    <string name="app_name">Game Trader</string>
+
+    <!-- Menú inferior -->
+    <string name="nav_inicio">Inicio</string>
+    <string name="nav_favoritos">Favoritos</string>
+    <string name="nav_vender">Vender</string>
+    <string name="nav_buzon">Buzón</string>
+    <string name="nav_perfil">Perfil</string>
+
+    <string name="proximamente">Próximamente</string>
+
+    <!-- Anuncios -->
+    <string name="precio">%1$s €</string>
+    <string name="sin_foto">Anuncio sin fotos</string>
+
+    <!-- Estado de conservación -->
+    <string name="conservacion_sin_abrir">Sin abrir</string>
+    <string name="conservacion_como_nuevo">Como nuevo</string>
+    <string name="conservacion_muy_bueno">Muy bueno</string>
+    <string name="conservacion_bueno">Bueno</string>
+    <string name="conservacion_aceptable">Aceptable</string>
+    <string name="conservacion_para_piezas">Para piezas</string>
+
+    <!-- Caja y manual -->
+    <string name="caja_y_manual">Caja y manual</string>
+    <string name="solo_caja">Solo caja</string>
+    <string name="solo_manual">Solo manual</string>
+    <string name="sin_caja_ni_manual">Sin caja ni manual</string>
+</resources>

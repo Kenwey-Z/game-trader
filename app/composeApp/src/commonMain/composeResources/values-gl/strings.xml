@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos da app en galego -->
+<resources>
+    <string name="app_name">Game Trader</string>
+
+    <!-- Menú inferior -->
+    <string name="nav_inicio">Inicio</string>
+    <string name="nav_favoritos">Favoritos</string>
+    <string name="nav_vender">Vender</string>
+    <string name="nav_buzon">Buzón</string>
+    <string name="nav_perfil">Perfil</string>
+
+    <string name="proximamente">Proximamente</string>
+
+    <!-- Anuncios -->
+    <string name="precio">%1$s €</string>
+    <string name="sin_foto">Anuncio sen fotos</string>
+
+    <!-- Estado de conservación -->
+    <string name="conservacion_sin_abrir">Sen abrir</string>
+    <string name="conservacion_como_nuevo">Coma novo</string>
+    <string name="conservacion_muy_bueno">Moi bo</string>
+    <string name="conservacion_bueno">Bo</string>
+    <string name="conservacion_aceptable">Aceptable</string>
+    <string name="conservacion_para_piezas">Para pezas</string>
+
+    <!-- Caixa e manual -->
+    <string name="caja_y_manual">Caixa e manual</string>
+    <string name="solo_caja">Só caixa</string>
+    <string name="solo_manual">Só manual</string>
+    <string name="sin_caja_ni_manual">Sen caixa nin manual</string>
+</resources>

@@ -1,0 +1,25 @@
+# Gradle y compilaciones
+.gradle/
+.kotlin/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Android Studio e IntelliJ
+.idea/
+*.iml
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Firma de la versión release: el keystore y sus contraseñas nunca se suben
+keystore.properties
+*.jks
+*.keystore
+
+# Xcode
+iosApp/build/
+xcuserdata/
+*.xcuserstate
+DerivedData/
+.DS_Store
