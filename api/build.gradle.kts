@@ -60,6 +60,11 @@ allOpen {
     annotation("jakarta.persistence.Embeddable")
 }
 
+// Genera build-info.properties con la versión de este archivo, que la API devuelve en GET /api/version
+springBoot {
+    buildInfo()
+}
+
 tasks.withType<Test> {
     useJUnitPlatform()
 }

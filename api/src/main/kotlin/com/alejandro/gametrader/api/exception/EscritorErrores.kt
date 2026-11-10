@@ -12,10 +12,15 @@ import org.springframework.stereotype.Component
 @Component
 class EscritorErrores(private val objectMapper: ObjectMapper) {
 
-    fun escribir(respuesta: HttpServletResponse, estado: HttpStatus, mensaje: String) {
+    fun escribir(
+        respuesta: HttpServletResponse,
+        estado: HttpStatus,
+        mensaje: String,
+        errores: Map<String, String> = emptyMap(),
+    ) {
         respuesta.status = estado.value()
         respuesta.contentType = MediaType.APPLICATION_JSON_VALUE
         respuesta.characterEncoding = Charsets.UTF_8.name()
-        objectMapper.writeValue(respuesta.outputStream, ErrorResponse(estado.value(), mensaje))
+        objectMapper.writeValue(respuesta.outputStream, ErrorResponse(estado.value(), mensaje, errores))
     }
 }

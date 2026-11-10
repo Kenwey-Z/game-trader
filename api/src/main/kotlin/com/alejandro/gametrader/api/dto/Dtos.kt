@@ -25,6 +25,11 @@ data class ErrorResponse(
     val errores: Map<String, String> = emptyMap(),
 )
 
+data class VersionResponse(
+    val nombre: String,
+    val version: String,
+)
+
 // ---------- Autenticación y usuarios ----------
 
 data class RegistroRequest(

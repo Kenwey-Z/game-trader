@@ -41,6 +41,8 @@ class JwtAuthFilter(
                     response,
                     HttpStatus.FORBIDDEN,
                     "Tu cuenta está bloqueada. Contacta con el administrador",
+                    // La app reconoce este caso por el campo "cuenta" y cierra la sesión con un aviso
+                    mapOf("cuenta" to "bloqueada"),
                 )
                 return
             }

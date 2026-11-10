@@ -35,7 +35,7 @@ class SecurityConfig(
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .authorizeHttpRequests {
                 it
-                    // Público: registro, login, catálogo y fotos
+                    // Público: registro, login, catálogo, fotos y versión
                     .requestMatchers(HttpMethod.POST, "/api/auth/registro", "/api/auth/login").permitAll()
                     .requestMatchers(
                         HttpMethod.GET,
@@ -44,6 +44,7 @@ class SecurityConfig(
                         "/api/plataformas",
                         "/api/productos",
                         "/api/fotos/{id}",
+                        "/api/version",
                     ).permitAll()
                     .requestMatchers("/error").permitAll()
                     // Todo lo demás necesita token
