@@ -2,10 +2,15 @@ package com.alejandro.gametrader.api.service
 
 import com.alejandro.gametrader.api.dto.OfertaRequest
 import com.alejandro.gametrader.api.exception.ApiException
+import com.alejandro.gametrader.api.model.ElementoBiblioteca
 import com.alejandro.gametrader.api.model.EstadoAnuncio
+import com.alejandro.gametrader.api.model.EstadoConservacion
 import com.alejandro.gametrader.api.model.EstadoOferta
 import com.alejandro.gametrader.api.model.Oferta
+import com.alejandro.gametrader.api.model.OrigenOferta
+import com.alejandro.gametrader.api.model.Usuario
 import com.alejandro.gametrader.api.repository.AnuncioRepository
+import com.alejandro.gametrader.api.repository.ElementoBibliotecaRepository
 import com.alejandro.gametrader.api.repository.OfertaRepository
 import com.alejandro.gametrader.api.repository.UsuarioRepository
 import org.mockito.Mockito.mock
@@ -19,13 +24,14 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
-// Reglas de las ofertas sobre anuncios
+// Reglas de las ofertas sobre anuncios y sobre objetos de bibliotecas
 class OfertaServiceTest {
 
     private val ofertaRepository = mock(OfertaRepository::class.java)
     private val anuncioRepository = mock(AnuncioRepository::class.java)
+    private val elementoRepository = mock(ElementoBibliotecaRepository::class.java)
     private val usuarioRepository = mock(UsuarioRepository::class.java)
-    private val servicio = OfertaService(ofertaRepository, anuncioRepository, usuarioRepository)
+    private val servicio = OfertaService(ofertaRepository, anuncioRepository, elementoRepository, usuarioRepository)
 
     private val treinta = OfertaRequest(BigDecimal("30.00"))
 
@@ -102,5 +108,61 @@ class OfertaServiceTest {
         `when`(ofertaRepository.findById(1)).thenReturn(Optional.of(oferta))
 
         assertEquals(HttpStatus.CONFLICT, assertFailsWith<ApiException> { servicio.aceptar(LAURA.id!!, 1) }.estado)
+    }
+
+    // ---------- Ofertas sobre la biblioteca ----------
+
+    private fun objetoDe(dueno: com.alejandro.gametrader.api.model.Usuario) = ElementoBiblioteca(
+        usuario = dueno,
+        producto = anuncioDeLaura().producto,
+        conservacion = EstadoConservacion.BUENO,
+        id = 30,
+    ).also { `when`(elementoRepository.findById(30)).thenReturn(Optional.of(it)) }
+
+    @Test
+    fun `se puede ofertar sobre un objeto de la biblioteca de otro`() {
+        objetoDe(LAURA)
+        val respuesta = servicio.crearEnBiblioteca(MARCOS.id!!, 30, treinta)
+        assertEquals(OrigenOferta.BIBLIOTECA, respuesta.origen)
+        assertEquals(30L, respuesta.elementoBibliotecaId)
+        assertNull(respuesta.anuncioId)
+    }
+
+    @Test
+    fun `si el dueño ha desactivado las ofertas de biblioteca se rechaza con 409 y su mensaje`() {
+        val dueno = Usuario(nombre = "Sara", email = "sara@test.com", contrasenaHash = "x", aceptaOfertasBiblioteca = false, id = 4)
+        objetoDe(dueno)
+        val error = assertFailsWith<ApiException> { servicio.crearEnBiblioteca(MARCOS.id!!, 30, treinta) }
+        assertEquals(HttpStatus.CONFLICT, error.estado)
+        assertEquals("Este usuario no acepta ofertas sobre su biblioteca", error.message)
+    }
+
+    @Test
+    fun `no se puede ofertar sobre la biblioteca propia`() {
+        objetoDe(MARCOS)
+        assertEquals(HttpStatus.CONFLICT, assertFailsWith<ApiException> { servicio.crearEnBiblioteca(MARCOS.id!!, 30, treinta) }.estado)
+    }
+
+    @Test
+    fun `aceptar una oferta de biblioteca no cambia nada mas y comparte los emails`() {
+        val dueno = Usuario(nombre = "Laura", email = "laura@test.com", contrasenaHash = "x", id = 2)
+        val elemento = objetoDe(dueno)
+        val oferta = Oferta(elementoBiblioteca = elemento, comprador = MARCOS, importe = BigDecimal("30"), id = 5)
+        `when`(ofertaRepository.findById(5)).thenReturn(Optional.of(oferta))
+
+        val respuesta = servicio.aceptar(dueno.id!!, 5)
+
+        assertEquals(EstadoOferta.ACEPTADA, respuesta.estado)
+        assertEquals("marcos@test.com", respuesta.comprador.email)
+        org.mockito.Mockito.verify(ofertaRepository, org.mockito.Mockito.never()).findByAnuncioIdAndEstado(org.mockito.ArgumentMatchers.anyLong(), cualquiera())
+    }
+
+    @Test
+    fun `con las ofertas desactivadas, las pendientes se pueden seguir respondiendo`() {
+        val dueno = Usuario(nombre = "Sara", email = "sara@test.com", contrasenaHash = "x", aceptaOfertasBiblioteca = false, id = 4)
+        val oferta = Oferta(elementoBiblioteca = objetoDe(dueno), comprador = MARCOS, importe = BigDecimal("30"), id = 6)
+        `when`(ofertaRepository.findById(6)).thenReturn(Optional.of(oferta))
+
+        assertEquals(EstadoOferta.RECHAZADA, servicio.rechazar(dueno.id!!, 6).estado)
     }
 }

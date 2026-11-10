@@ -35,7 +35,7 @@ class FotoServiceTest {
 
     @BeforeTest
     fun preparar() {
-        servicio = FotoService(anuncioRepository, fotoRepository, carpeta.toString(), 5)
+        servicio = FotoService(anuncioRepository, fotoRepository, AlmacenFotos(carpeta.toString()), 5)
         `when`(fotoRepository.save(cualquiera<Foto>())).thenAnswer { invocacion ->
             (invocacion.arguments[0] as Foto).apply { id = 50 }
         }
