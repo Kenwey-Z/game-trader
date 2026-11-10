@@ -1,0 +1,33 @@
+# Configuración de la API de Game Trader.
+# Las contraseñas NO van aquí: créalas en api/config/application.yml (ignorado por Git).
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gametrader-api
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3307}/game_trader?allowPublicKeyRetrieval=true&useSSL=false
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    # El esquema lo crea database/schema.sql, así que Hibernate no toca las tablas
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        default_batch_fetch_size: 20
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+app:
+  jwt:
+    # Clave de desarrollo. En producción se cambia con la variable de entorno JWT_SECRET (mínimo 32 caracteres)
+    secret: ${JWT_SECRET:game-trader-clave-de-desarrollo-2026-cambiar-en-produccion}
+    expiracion-horas: 72
+  imagenes:
+    directorio: ${IMAGENES_DIR:./uploads}
+    maximo-por-anuncio: 5

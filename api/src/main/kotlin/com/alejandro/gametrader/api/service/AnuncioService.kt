@@ -1,0 +1,134 @@
+package com.alejandro.gametrader.api.service
+
+import com.alejandro.gametrader.api.dto.AnuncioRequest
+import com.alejandro.gametrader.api.dto.AnuncioResponse
+import com.alejandro.gametrader.api.dto.toResponse
+import com.alejandro.gametrader.api.exception.ApiException
+import com.alejandro.gametrader.api.model.Anuncio
+import com.alejandro.gametrader.api.model.EstadoAnuncio
+import com.alejandro.gametrader.api.model.EstadoConservacion
+import com.alejandro.gametrader.api.model.Producto
+import com.alejandro.gametrader.api.model.Rol
+import com.alejandro.gametrader.api.model.TipoProducto
+import com.alejandro.gametrader.api.repository.AnuncioRepository
+import com.alejandro.gametrader.api.repository.PlataformaRepository
+import com.alejandro.gametrader.api.repository.ProductoRepository
+import com.alejandro.gametrader.api.repository.UsuarioRepository
+import com.alejandro.gametrader.api.security.UsuarioAutenticado
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+import java.math.BigDecimal
+import java.time.LocalDateTime
+
+@Service
+class AnuncioService(
+    private val anuncioRepository: AnuncioRepository,
+    private val productoRepository: ProductoRepository,
+    private val plataformaRepository: PlataformaRepository,
+    private val usuarioRepository: UsuarioRepository,
+    private val imagenService: ImagenService,
+) {
+
+    // El catálogo muestra lo disponible y lo reservado (lo reservado aún puede quedar libre)
+    @Transactional(readOnly = true)
+    fun buscar(
+        plataformaId: Long?,
+        tipo: TipoProducto?,
+        estadoConservacion: EstadoConservacion?,
+        precioMin: BigDecimal?,
+        precioMax: BigDecimal?,
+        texto: String?,
+    ): List<AnuncioResponse> =
+        anuncioRepository.buscar(
+            estados = listOf(EstadoAnuncio.DISPONIBLE, EstadoAnuncio.RESERVADO),
+            plataformaId = plataformaId,
+            tipo = tipo,
+            estadoConservacion = estadoConservacion,
+            precioMin = precioMin,
+            precioMax = precioMax,
+            texto = texto.limpio(),
+        ).map { it.toResponse() }
+
+    @Transactional(readOnly = true)
+    fun obtener(id: Long): AnuncioResponse = buscarEntidad(id).toResponse()
+
+    @Transactional(readOnly = true)
+    fun delVendedor(usuarioId: Long): List<AnuncioResponse> =
+        anuncioRepository.findDelVendedor(usuarioId).map { it.toResponse() }
+
+    @Transactional
+    fun crear(usuarioId: Long, peticion: AnuncioRequest): AnuncioResponse {
+        val vendedor = usuarioRepository.findById(usuarioId)
+            .orElseThrow { ApiException.noEncontrado("El usuario no existe") }
+
+        val anuncio = anuncioRepository.save(
+            Anuncio(
+                vendedor = vendedor,
+                producto = obtenerOCrearProducto(peticion),
+                descripcion = peticion.descripcion?.trim()?.ifBlank { null },
+                precio = peticion.precio!!,
+                estadoConservacion = peticion.estadoConservacion!!,
+                incluyeCaja = peticion.incluyeCaja,
+                incluyeManual = peticion.incluyeManual,
+            )
+        )
+        return anuncio.toResponse()
+    }
+
+    @Transactional
+    fun actualizar(usuarioId: Long, id: Long, peticion: AnuncioRequest): AnuncioResponse {
+        val anuncio = anuncioPropio(usuarioId, id)
+        if (anuncio.estado == EstadoAnuncio.VENDIDO) {
+            throw ApiException.conflicto("No se puede editar un anuncio vendido")
+        }
+        anuncio.producto = obtenerOCrearProducto(peticion)
+        anuncio.descripcion = peticion.descripcion?.trim()?.ifBlank { null }
+        anuncio.precio = peticion.precio!!
+        anuncio.estadoConservacion = peticion.estadoConservacion!!
+        anuncio.incluyeCaja = peticion.incluyeCaja
+        anuncio.incluyeManual = peticion.incluyeManual
+        return anuncio.toResponse()
+    }
+
+    // El vendedor marca su anuncio como disponible, reservado, vendido o retirado
+    @Transactional
+    fun cambiarEstado(usuarioId: Long, id: Long, nuevoEstado: EstadoAnuncio): AnuncioResponse {
+        val anuncio = anuncioPropio(usuarioId, id)
+        anuncio.estado = nuevoEstado
+        anuncio.fechaVenta = if (nuevoEstado == EstadoAnuncio.VENDIDO) LocalDateTime.now() else null
+        return anuncio.toResponse()
+    }
+
+    // Lo puede borrar su vendedor o un administrador
+    @Transactional
+    fun borrar(usuario: UsuarioAutenticado, id: Long) {
+        val anuncio = buscarEntidad(id)
+        if (anuncio.vendedor.id != usuario.id && usuario.rol != Rol.ADMIN) {
+            throw ApiException.prohibido("Este anuncio no es tuyo")
+        }
+        val archivos = anuncio.imagenes.map { it.ruta }
+        anuncioRepository.delete(anuncio)
+        imagenService.borrarArchivosAlConfirmar(archivos)
+    }
+
+    private fun buscarEntidad(id: Long): Anuncio =
+        anuncioRepository.findById(id).orElseThrow { ApiException.noEncontrado("El anuncio no existe") }
+
+    private fun anuncioPropio(usuarioId: Long, id: Long): Anuncio {
+        val anuncio = buscarEntidad(id)
+        if (anuncio.vendedor.id != usuarioId) {
+            throw ApiException.prohibido("Este anuncio no es tuyo")
+        }
+        return anuncio
+    }
+
+    // Si el producto ya existe en esa plataforma se reutiliza; si no, se crea
+    private fun obtenerOCrearProducto(peticion: AnuncioRequest): Producto {
+        val plataforma = plataformaRepository.findById(peticion.plataformaId!!)
+            .orElseThrow { ApiException.peticionIncorrecta("La plataforma no existe") }
+        val titulo = peticion.titulo!!.trim()
+
+        return productoRepository.findFirstByTituloIgnoreCaseAndPlataformaId(titulo, plataforma.id!!)
+            ?: productoRepository.save(Producto(titulo = titulo, tipo = peticion.tipo!!, plataforma = plataforma))
+    }
+}

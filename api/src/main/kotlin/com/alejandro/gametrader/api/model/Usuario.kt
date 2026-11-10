@@ -1,0 +1,41 @@
+package com.alejandro.gametrader.api.model
+
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
+import java.time.LocalDateTime
+
+@Entity
+@Table(name = "usuario")
+class Usuario(
+    @Column(nullable = false, length = 100)
+    var nombre: String,
+
+    @Column(nullable = false, unique = true, length = 150)
+    var email: String,
+
+    @Column(name = "password_hash", nullable = false)
+    var passwordHash: String,
+
+    @Column(length = 100)
+    var ciudad: String? = null,
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    var rol: Rol = Rol.USUARIO,
+
+    @Column(nullable = false)
+    var bloqueado: Boolean = false,
+
+    @Column(name = "fecha_registro", nullable = false, updatable = false)
+    var fechaRegistro: LocalDateTime = LocalDateTime.now(),
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    var id: Long? = null,
+)
