@@ -15,6 +15,7 @@ kotlinxCorrutinas = "1.11.0"
 kotlinxFechas = "0.7.1"
 ktor = "3.6.1"
 room = "2.8.5"
+coil = "3.6.3"
 sqlite = "2.6.2"
 ksp = "2.3.13"
 android-compileSdk = "37"
@@ -48,6 +49,8 @@ ktor-motor-prueba = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" 
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-compilador = { module = "androidx.room:room-compiler", version.ref = "room" }
 sqlite-incluido = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
+coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
+coil-red-ktor = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 
 [plugins]

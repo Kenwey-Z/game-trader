@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alejandro.gametrader.datos.EstadoSesion
 import com.alejandro.gametrader.datos.Tema
+import com.alejandro.gametrader.ui.componentes.ConfigurarCargadorImagenes
 import com.alejandro.gametrader.ui.navegacion.NavegacionAcceso
 import com.alejandro.gametrader.ui.navegacion.NavegacionPrincipal
 import com.alejandro.gametrader.ui.tema.AjustarBarrasSistema
@@ -22,6 +23,7 @@ import com.alejandro.gametrader.ui.tema.GameTraderTema
 @Composable
 fun App(contenedor: ContenedorApp) {
     CompositionLocalProvider(LocalContenedor provides contenedor) {
+        ConfigurarCargadorImagenes(contenedor.api.cliente)
         val preferencias by contenedor.preferencias.preferencias.collectAsStateWithLifecycle()
         val sesion by contenedor.sesion.estado.collectAsStateWithLifecycle()
 

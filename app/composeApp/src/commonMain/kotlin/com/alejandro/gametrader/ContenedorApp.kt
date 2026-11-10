@@ -1,6 +1,8 @@
 package com.alejandro.gametrader
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.alejandro.gametrader.datos.AnuncioRepository
+import com.alejandro.gametrader.datos.FavoritoRepository
 import com.alejandro.gametrader.datos.PreferenciasRepository
 import com.alejandro.gametrader.datos.SesionRepository
 import com.alejandro.gametrader.datos.UsuarioRepository
@@ -36,6 +38,8 @@ class ContenedorApp(
 
     val sesion: SesionRepository = SesionRepository(api, preferencias, baseDatos.favoritoDao(), ambito)
     val usuarios: UsuarioRepository = UsuarioRepository(api, preferencias)
+    val anuncios: AnuncioRepository = AnuncioRepository(api)
+    val favoritos: FavoritoRepository = FavoritoRepository(baseDatos.favoritoDao(), anuncios)
 
     companion object {
         // Contenedor de la app real: base de datos SQLite incluida y el motor HTTP de cada plataforma

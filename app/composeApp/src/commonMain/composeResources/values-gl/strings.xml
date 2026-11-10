@@ -83,6 +83,53 @@
     <string name="conexion_correcta">Conexión correcta: %1$s %2$s</string>
     <string name="ajustes_guardados">Axustes gardados</string>
 
+    <!-- Catálogo e filtros -->
+    <string name="inicio_buscar">Buscar xogos, consolas…</string>
+    <string name="filtros">Filtros</string>
+    <string name="filtros_con_cantidad">Filtros (%1$d)</string>
+    <string name="filtro_plataforma">Plataforma</string>
+    <string name="filtro_tipo">Tipo</string>
+    <string name="filtro_conservacion">Conservación</string>
+    <string name="filtro_precio">Prezo</string>
+    <string name="filtro_todas">Todas</string>
+    <string name="filtro_todos">Todos</string>
+    <string name="precio_minimo">Mínimo</string>
+    <string name="precio_maximo">Máximo</string>
+    <string name="limpiar_filtros">Limpar filtros</string>
+    <string name="borrar_busqueda">Borrar busca</string>
+    <string name="aplicar_filtros">Ver resultados</string>
+    <string name="catalogo_vacio_titulo">Non hai anuncios</string>
+    <string name="catalogo_vacio_filtros">Ningún anuncio coincide coa túa busca. Proba con outros filtros.</string>
+    <string name="catalogo_vacio_sin_filtros">Aínda non hai anuncios publicados.</string>
+
+    <!-- Tipo de produto -->
+    <string name="tipo_consola">Consola</string>
+    <string name="tipo_juego">Xogo</string>
+    <string name="tipo_accesorio">Accesorio</string>
+
+    <!-- Estado do anuncio -->
+    <string name="estado_disponible">Dispoñible</string>
+    <string name="estado_reservado">Reservado</string>
+    <string name="estado_vendido">Vendido</string>
+    <string name="estado_retirado">Retirado</string>
+
+    <!-- Favoritos -->
+    <string name="favorito_anadir">Engadir a favoritos</string>
+    <string name="favorito_quitar">Quitar de favoritos</string>
+    <string name="favoritos_vacio_titulo">Sen favoritos</string>
+    <string name="favoritos_vacio_texto">Preme o corazón dun anuncio para gardalo aquí.</string>
+
+    <!-- Detalle -->
+    <string name="detalle_titulo">Anuncio</string>
+    <string name="detalle_vendedor">Vendedor</string>
+    <string name="detalle_descripcion">Descrición</string>
+    <string name="detalle_sin_descripcion">O vendedor non engadiu ningunha descrición.</string>
+    <string name="detalle_publicado">Publicado o %1$s</string>
+    <string name="detalle_reservado_aviso">Este anuncio está reservado e polo de agora non admite ofertas.</string>
+    <string name="detalle_no_disponible_aviso">Este anuncio xa non está á venda.</string>
+    <string name="detalle_foto">Foto %1$d de %2$d</string>
+    <string name="error_anuncio_no_existe">Este anuncio xa non existe.</string>
+
     <!-- Anuncios -->
     <string name="precio">%1$s €</string>
     <string name="sin_foto">Anuncio sen fotos</string>

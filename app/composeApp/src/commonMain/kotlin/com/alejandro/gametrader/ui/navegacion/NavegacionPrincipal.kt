@@ -28,12 +28,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.nav_buzon
-import com.alejandro.gametrader.recursos.nav_favoritos
 import com.alejandro.gametrader.recursos.nav_vender
 import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaAjustes
+import com.alejandro.gametrader.ui.pantallas.detalle.PantallaDetalle
+import com.alejandro.gametrader.ui.pantallas.favoritos.PantallaFavoritos
 import com.alejandro.gametrader.ui.pantallas.inicio.PantallaInicio
 import com.alejandro.gametrader.ui.pantallas.perfil.PantallaEditarPerfil
 import com.alejandro.gametrader.ui.pantallas.perfil.PantallaPerfil
@@ -76,8 +78,8 @@ fun NavegacionPrincipal() {
             // Toda la pantalla es la fuente del desenfoque que se ve a través del menú
             modifier = Modifier.fillMaxSize().hazeSource(estadoHaze),
         ) {
-            composable<RutaInicio> { PantallaInicio() }
-            composable<RutaFavoritos> { PantallaProximamente(Res.string.nav_favoritos) }
+            composable<RutaInicio> { PantallaInicio(alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) }) }
+            composable<RutaFavoritos> { PantallaFavoritos(alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) }) }
             composable<RutaVender> { PantallaProximamente(Res.string.nav_vender) }
             composable<RutaBuzon> { PantallaProximamente(Res.string.nav_buzon) }
             composable<RutaPerfil> {
@@ -88,6 +90,10 @@ fun NavegacionPrincipal() {
             }
             composable<RutaAjustes> { PantallaAjustes(alVolver = { navegador.popBackStack() }) }
             composable<RutaEditarPerfil> { PantallaEditarPerfil(alVolver = { navegador.popBackStack() }) }
+            composable<RutaDetalle> { entrada ->
+                val ruta = entrada.toRoute<RutaDetalle>()
+                PantallaDetalle(anuncioId = ruta.anuncioId, alVolver = { navegador.popBackStack() })
+            }
         }
 
         // Franja bajo la barra de estado: el contenido pasa por debajo sin mezclarse con la hora y los iconos

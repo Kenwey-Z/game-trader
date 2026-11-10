@@ -1,11 +1,17 @@
 package com.alejandro.gametrader.modelo
 
+import kotlinx.serialization.Serializable
+
 // Los valores son exactamente los mismos que en la base de datos y en la API
 
+@Serializable
 enum class EstadoConservacion { SIN_ABRIR, COMO_NUEVO, MUY_BUENO, BUENO, ACEPTABLE, PARA_PIEZAS }
 
+@Serializable
 enum class TipoProducto { CONSOLA, JUEGO, ACCESORIO }
 
+@Serializable
 enum class EstadoAnuncio { DISPONIBLE, RESERVADO, VENDIDO, RETIRADO }
 
+@Serializable
 enum class EstadoOferta { PENDIENTE, ACEPTADA, RECHAZADA }

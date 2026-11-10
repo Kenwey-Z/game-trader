@@ -56,6 +56,8 @@ kotlin {
             implementation(libs.ktor.json)
             implementation(libs.room.runtime)
             implementation(libs.sqlite.incluido)
+            implementation(libs.coil.compose)
+            implementation(libs.coil.red.ktor)
         }
         androidMain.dependencies {
             implementation(libs.ktor.motor.okhttp)

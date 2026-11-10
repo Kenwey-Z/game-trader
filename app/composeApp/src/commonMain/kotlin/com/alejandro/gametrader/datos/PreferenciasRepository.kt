@@ -2,6 +2,7 @@ package com.alejandro.gametrader.datos
 
 import com.alejandro.gametrader.datos.local.Preferencia
 import com.alejandro.gametrader.datos.local.PreferenciaDao
+import com.alejandro.gametrader.modelo.FiltrosCatalogo
 import com.alejandro.gametrader.modelo.Usuario
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,6 +24,7 @@ data class Preferencias(
     val idioma: Idioma = Idioma.SISTEMA,
     val token: String? = null,
     val usuario: Usuario? = null,
+    val filtros: FiltrosCatalogo = FiltrosCatalogo(),
 )
 
 // Lee y guarda las preferencias en la tabla preferencia de Room, como parejas clave-valor
@@ -54,6 +56,9 @@ class PreferenciasRepository(
 
     suspend fun guardarIdioma(idioma: Idioma) = guardar(CLAVE_IDIOMA, idioma.name)
 
+    // Los últimos filtros del catálogo se guardan para que la próxima vez se abra con ellos
+    suspend fun guardarFiltros(filtros: FiltrosCatalogo) = guardar(CLAVE_FILTROS, json.encodeToString(filtros))
+
     suspend fun guardarSesion(token: String, usuario: Usuario) {
         guardar(CLAVE_TOKEN, token)
         guardarUsuario(usuario)
@@ -79,6 +84,8 @@ class PreferenciasRepository(
                 ?: porDefecto.idioma,
             token = valores[CLAVE_TOKEN],
             usuario = valores[CLAVE_USUARIO]?.let { runCatching { json.decodeFromString<Usuario>(it) }.getOrNull() },
+            filtros = valores[CLAVE_FILTROS]?.let { runCatching { json.decodeFromString<FiltrosCatalogo>(it) }.getOrNull() }
+                ?: porDefecto.filtros,
         )
     }
 
@@ -90,5 +97,6 @@ class PreferenciasRepository(
         const val CLAVE_IDIOMA = "idioma"
         const val CLAVE_TOKEN = "token"
         const val CLAVE_USUARIO = "usuario"
+        const val CLAVE_FILTROS = "filtros_catalogo"
     }
 }

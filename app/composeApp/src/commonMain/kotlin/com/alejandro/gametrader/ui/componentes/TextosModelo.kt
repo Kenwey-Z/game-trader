@@ -1,6 +1,8 @@
 package com.alejandro.gametrader.ui.componentes
 
+import com.alejandro.gametrader.modelo.EstadoAnuncio
 import com.alejandro.gametrader.modelo.EstadoConservacion
+import com.alejandro.gametrader.modelo.TipoProducto
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.caja_y_manual
 import com.alejandro.gametrader.recursos.conservacion_aceptable
@@ -12,6 +14,14 @@ import com.alejandro.gametrader.recursos.conservacion_sin_abrir
 import com.alejandro.gametrader.recursos.sin_caja_ni_manual
 import com.alejandro.gametrader.recursos.solo_caja
 import com.alejandro.gametrader.recursos.solo_manual
+import com.alejandro.gametrader.recursos.estado_disponible
+import com.alejandro.gametrader.recursos.estado_reservado
+import com.alejandro.gametrader.recursos.estado_retirado
+import com.alejandro.gametrader.recursos.estado_vendido
+import com.alejandro.gametrader.recursos.tipo_accesorio
+import com.alejandro.gametrader.recursos.tipo_consola
+import com.alejandro.gametrader.recursos.tipo_juego
+import kotlinx.datetime.LocalDateTime
 import org.jetbrains.compose.resources.StringResource
 
 // Traducen los valores del modelo a sus textos en los recursos de idioma
@@ -31,4 +41,24 @@ fun textoCajaManual(incluyeCaja: Boolean, incluyeManual: Boolean): StringResourc
     incluyeCaja -> Res.string.solo_caja
     incluyeManual -> Res.string.solo_manual
     else -> Res.string.sin_caja_ni_manual
+}
+
+fun TipoProducto.texto(): StringResource = when (this) {
+    TipoProducto.CONSOLA -> Res.string.tipo_consola
+    TipoProducto.JUEGO -> Res.string.tipo_juego
+    TipoProducto.ACCESORIO -> Res.string.tipo_accesorio
+}
+
+fun EstadoAnuncio.texto(): StringResource = when (this) {
+    EstadoAnuncio.DISPONIBLE -> Res.string.estado_disponible
+    EstadoAnuncio.RESERVADO -> Res.string.estado_reservado
+    EstadoAnuncio.VENDIDO -> Res.string.estado_vendido
+    EstadoAnuncio.RETIRADO -> Res.string.estado_retirado
+}
+
+// Fecha en formato día/mes/año, como se escribe en España y en Galicia
+fun formatearFecha(fecha: LocalDateTime): String {
+    val dia = fecha.day.toString().padStart(2, '0')
+    val mes = fecha.month.ordinal.plus(1).toString().padStart(2, '0')
+    return "$dia/$mes/${fecha.year}"
 }
