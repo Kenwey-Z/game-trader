@@ -71,6 +71,10 @@ data class PerfilRequest(
 
     // Interruptor de Ajustes: si es null, no se cambia
     val aceptaOfertasBiblioteca: Boolean? = null,
+
+    // Si es null no se cambia; una cadena vacía la borra
+    @field:Size(max = 300, message = "La biografía no puede superar los 300 caracteres")
+    val biografia: String? = null,
 )
 
 data class UsuarioResponse(
@@ -81,6 +85,8 @@ data class UsuarioResponse(
     val rol: Rol,
     val fechaRegistro: LocalDateTime,
     val aceptaOfertasBiblioteca: Boolean,
+    val biografia: String?,
+    val fotoUrl: String?,
 )
 
 data class AuthResponse(
@@ -254,6 +260,8 @@ data class PerfilPublicoResponse(
     val valoracionMedia: Double?,
     val numeroValoraciones: Long,
     val aceptaOfertasBiblioteca: Boolean,
+    val biografia: String?,
+    val fotoUrl: String?,
 )
 
 data class ValoracionRequest(
@@ -272,4 +280,57 @@ data class ValoracionResponse(
     val puntuacion: Int,
     val comentario: String?,
     val fecha: LocalDateTime,
+)
+
+// ---------- Perfil: juegos favoritos y diario de reseñas ----------
+
+// Un juego identificado como en los anuncios: si ya existe ese título en esa plataforma se reutiliza
+data class JuegoRequest(
+    @field:NotBlank(message = "El título es obligatorio")
+    @field:Size(max = 150, message = "El título no puede superar los 150 caracteres")
+    val titulo: String?,
+
+    @field:NotNull(message = "El tipo es obligatorio")
+    val tipo: TipoProducto?,
+
+    @field:NotNull(message = "La plataforma es obligatoria")
+    val plataformaId: Long?,
+)
+
+data class JuegoResponse(
+    val productoId: Long,
+    val titulo: String,
+    val tipo: TipoProducto,
+    val plataformaId: Long,
+    val plataforma: String,
+)
+
+data class ResenaRequest(
+    @field:NotBlank(message = "El título es obligatorio")
+    @field:Size(max = 150, message = "El título no puede superar los 150 caracteres")
+    val titulo: String?,
+
+    @field:NotNull(message = "El tipo es obligatorio")
+    val tipo: TipoProducto?,
+
+    @field:NotNull(message = "La plataforma es obligatoria")
+    val plataformaId: Long?,
+
+    // En medias estrellas: 1 = media estrella, 10 = cinco estrellas
+    @field:NotNull(message = "La puntuación es obligatoria")
+    @field:Min(value = 1, message = "La puntuación tiene que estar entre media y cinco estrellas")
+    @field:Max(value = 10, message = "La puntuación tiene que estar entre media y cinco estrellas")
+    val puntuacion: Int?,
+
+    @field:Size(max = 2000, message = "La reseña no puede superar los 2000 caracteres")
+    val texto: String? = null,
+)
+
+data class ResenaResponse(
+    val id: Long,
+    val juego: JuegoResponse,
+    val puntuacion: Int,
+    val texto: String?,
+    val fecha: LocalDateTime,
+    val autor: VendedorResponse,
 )

@@ -37,6 +37,12 @@ class Usuario(
     @Column(name = "acepta_ofertas_biblioteca", nullable = false)
     var aceptaOfertasBiblioteca: Boolean = true,
 
+    // Personalización del perfil: nombre del archivo de la foto y biografía corta
+    var foto: String? = null,
+
+    @Column(length = 300)
+    var biografia: String? = null,
+
     @Column(name = "fecha_registro", nullable = false, updatable = false)
     var fechaRegistro: LocalDateTime = LocalDateTime.now(),
 

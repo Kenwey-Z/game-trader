@@ -78,3 +78,24 @@ INSERT INTO valoracion_biblioteca (propietario_id, autor_id, puntuacion, comenta
 -- Una oferta sobre un objeto de biblioteca: Sara ofrece por la Super Nintendo de Laura
 INSERT INTO oferta (elemento_biblioteca_id, comprador_id, importe, estado, fecha) VALUES
 (1, 4, 90.00, 'PENDIENTE', '2026-11-08 18:00:00');
+
+-- Perfiles personalizados
+UPDATE usuario SET biografia = 'Coleccionista de Nintendo desde los 90. Busco juegos completos con caja y manual.' WHERE id = 2;
+UPDATE usuario SET biografia = 'Fan de Sega y PlayStation. Siempre dispuesto a un buen intercambio.' WHERE id = 3;
+UPDATE usuario SET biografia = 'Portátiles y Pokémon. Si es de Game Boy, me interesa.' WHERE id = 4;
+
+-- Juegos favoritos (hasta 4 por usuario)
+INSERT INTO juego_favorito (usuario_id, producto_id, posicion) VALUES
+(2, 1, 1), (2, 11, 2), (2, 2, 3), (2, 9, 4),
+(3, 13, 1), (3, 4, 2), (3, 5, 3),
+(4, 7, 1), (4, 14, 2);
+
+-- Diario de juegos: reseñas con estrellas (puntuación en medias estrellas: 9 = 4,5 estrellas)
+INSERT INTO resena (usuario_id, producto_id, puntuacion, texto, fecha) VALUES
+(2, 1, 10, 'El mejor juego de la historia. La primera vez que entras en Hyrule no se olvida.', '2026-10-02 21:00:00'),
+(2, 11, 9, 'Imprescindible en Super Nintendo. La mazmorra del agua se hace larga.', '2026-10-10 19:30:00'),
+(2, 9, 8, NULL, '2026-10-15 18:00:00'),
+(3, 13, 10, 'Kojima en estado puro. La pelea con Psycho Mantis sigue sorprendiendo.', '2026-09-20 22:15:00'),
+(3, 4, 9, 'Una historia enorme. El sistema de materia engancha.', '2026-09-28 20:00:00'),
+(4, 7, 9, 'El mundo de Johto y luego Kanto otra vez. Una barbaridad de contenido.', '2026-10-12 17:40:00'),
+(4, 1, 7, 'Muy bueno, aunque me cuesta volver a sus controles.', '2026-10-20 16:00:00');

@@ -4,6 +4,7 @@ import com.alejandro.gametrader.api.dto.ElementoBibliotecaRequest
 import com.alejandro.gametrader.api.dto.ElementoBibliotecaResponse
 import com.alejandro.gametrader.api.dto.PerfilPublicoResponse
 import com.alejandro.gametrader.api.dto.toResponse
+import com.alejandro.gametrader.api.dto.urlFotoPerfil
 import com.alejandro.gametrader.api.exception.ApiException
 import com.alejandro.gametrader.api.model.ElementoBiblioteca
 import com.alejandro.gametrader.api.model.Usuario
@@ -103,6 +104,8 @@ class BibliotecaService(
         valoracionMedia = valoracionRepository.mediaDe(id!!),
         numeroValoraciones = valoracionRepository.countByPropietarioId(id!!),
         aceptaOfertasBiblioteca = aceptaOfertasBiblioteca,
+        biografia = biografia,
+        fotoUrl = urlFotoPerfil(),
     )
 
     private fun buscarUsuario(id: Long): Usuario =

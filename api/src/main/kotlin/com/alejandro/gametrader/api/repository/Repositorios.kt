@@ -6,7 +6,9 @@ import com.alejandro.gametrader.api.model.EstadoAnuncio
 import com.alejandro.gametrader.api.model.EstadoConservacion
 import com.alejandro.gametrader.api.model.EstadoOferta
 import com.alejandro.gametrader.api.model.Foto
+import com.alejandro.gametrader.api.model.JuegoFavorito
 import com.alejandro.gametrader.api.model.Oferta
+import com.alejandro.gametrader.api.model.Resena
 import com.alejandro.gametrader.api.model.Plataforma
 import com.alejandro.gametrader.api.model.Producto
 import com.alejandro.gametrader.api.model.TipoProducto
@@ -185,4 +187,37 @@ interface ValoracionBibliotecaRepository : JpaRepository<ValoracionBiblioteca, L
     fun mediaDe(@Param("propietarioId") propietarioId: Long): Double?
 
     fun countByPropietarioId(propietarioId: Long): Long
+}
+
+interface JuegoFavoritoRepository : JpaRepository<JuegoFavorito, Long> {
+
+    @Query(
+        """
+        SELECT f FROM JuegoFavorito f
+          JOIN FETCH f.producto p
+          JOIN FETCH p.plataforma
+        WHERE f.usuario.id = :usuarioId
+        ORDER BY f.posicion
+        """
+    )
+    fun findDelUsuario(@Param("usuarioId") usuarioId: Long): List<JuegoFavorito>
+
+    fun deleteByUsuarioId(usuarioId: Long)
+}
+
+interface ResenaRepository : JpaRepository<Resena, Long> {
+
+    @Query(
+        """
+        SELECT r FROM Resena r
+          JOIN FETCH r.producto p
+          JOIN FETCH p.plataforma
+          JOIN FETCH r.usuario
+        WHERE r.usuario.id = :usuarioId
+        ORDER BY r.fecha DESC
+        """
+    )
+    fun findDelUsuario(@Param("usuarioId") usuarioId: Long): List<Resena>
+
+    fun findByUsuarioIdAndProductoId(usuarioId: Long, productoId: Long): Resena?
 }

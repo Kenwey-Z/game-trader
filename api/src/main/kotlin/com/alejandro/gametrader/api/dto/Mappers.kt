@@ -6,6 +6,7 @@ import com.alejandro.gametrader.api.model.ValoracionBiblioteca
 import com.alejandro.gametrader.api.model.EstadoOferta
 import com.alejandro.gametrader.api.model.Foto
 import com.alejandro.gametrader.api.model.Oferta
+import com.alejandro.gametrader.api.model.Resena
 import com.alejandro.gametrader.api.model.OrigenOferta
 import com.alejandro.gametrader.api.model.Plataforma
 import com.alejandro.gametrader.api.model.Producto
@@ -24,7 +25,13 @@ fun Usuario.toResponse() = UsuarioResponse(
     rol = rol,
     fechaRegistro = fechaRegistro,
     aceptaOfertasBiblioteca = aceptaOfertasBiblioteca,
+    biografia = biografia,
+    fotoUrl = urlFotoPerfil(),
 )
+
+// La foto de perfil se descarga por el id del usuario. Lleva la versión del archivo para que la caché
+// de la app no siga enseñando la anterior cuando se cambia
+fun Usuario.urlFotoPerfil(): String? = foto?.let { "/api/usuarios/${id!!}/foto?v=${it.substringBefore('.').take(8)}" }
 
 fun Plataforma.toResponse() = PlataformaResponse(
     id = id!!,
@@ -108,4 +115,21 @@ fun ValoracionBiblioteca.toResponse() = ValoracionResponse(
     puntuacion = puntuacion,
     comentario = comentario,
     fecha = fecha,
+)
+
+fun Producto.aJuego() = JuegoResponse(
+    productoId = id!!,
+    titulo = titulo,
+    tipo = tipo,
+    plataformaId = plataforma.id!!,
+    plataforma = plataforma.nombre,
+)
+
+fun Resena.toResponse() = ResenaResponse(
+    id = id!!,
+    juego = producto.aJuego(),
+    puntuacion = puntuacion,
+    texto = texto,
+    fecha = fecha,
+    autor = VendedorResponse(usuario.id!!, usuario.nombre, usuario.ciudad),
 )

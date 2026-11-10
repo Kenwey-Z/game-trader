@@ -15,6 +15,9 @@ CREATE TABLE usuario (
     bloqueado        BOOLEAN NOT NULL DEFAULT FALSE,
     -- Si el usuario acepta recibir ofertas sobre los objetos de su biblioteca
     acepta_ofertas_biblioteca  BOOLEAN NOT NULL DEFAULT TRUE,
+    -- Personalización del perfil: foto (nombre de archivo) y una biografía corta
+    foto             VARCHAR(255),
+    biografia        VARCHAR(300),
     fecha_registro   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -109,4 +112,30 @@ CREATE TABLE oferta (
     FOREIGN KEY (anuncio_id) REFERENCES anuncio(id) ON DELETE CASCADE,
     FOREIGN KEY (elemento_biblioteca_id) REFERENCES elemento_biblioteca(id) ON DELETE CASCADE,
     FOREIGN KEY (comprador_id) REFERENCES usuario(id)
+);
+
+-- Juegos favoritos del perfil: hasta 4, en el orden en que el usuario quiere mostrarlos
+CREATE TABLE juego_favorito (
+    id           BIGINT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id   BIGINT NOT NULL,
+    producto_id  BIGINT NOT NULL,
+    posicion     TINYINT NOT NULL CHECK (posicion BETWEEN 1 AND 4),
+    UNIQUE (usuario_id, posicion),
+    UNIQUE (usuario_id, producto_id),
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id),
+    FOREIGN KEY (producto_id) REFERENCES producto(id)
+);
+
+-- Diario de juegos: reseñas con estrellas de 0,5 a 5 (se guardan en medias estrellas, de 1 a 10)
+-- y un texto opcional. Una por usuario y juego, que se puede cambiar
+CREATE TABLE resena (
+    id           BIGINT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id   BIGINT NOT NULL,
+    producto_id  BIGINT NOT NULL,
+    puntuacion   TINYINT NOT NULL CHECK (puntuacion BETWEEN 1 AND 10),
+    texto        VARCHAR(2000),
+    fecha        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (usuario_id, producto_id),
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id),
+    FOREIGN KEY (producto_id) REFERENCES producto(id)
 );
