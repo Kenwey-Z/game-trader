@@ -1,0 +1,81 @@
+package com.alejandro.gametrader.ui.pantallas.acceso
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.alejandro.gametrader.LocalContenedor
+import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.boton_registrarse
+import com.alejandro.gametrader.recursos.campo_ciudad
+import com.alejandro.gametrader.recursos.campo_contrasena
+import com.alejandro.gametrader.recursos.campo_email
+import com.alejandro.gametrader.recursos.campo_nombre
+import com.alejandro.gametrader.recursos.campo_opcional
+import com.alejandro.gametrader.recursos.campo_repetir_contrasena
+import com.alejandro.gametrader.recursos.registro_titulo
+import com.alejandro.gametrader.recursos.ya_tienes_cuenta
+import com.alejandro.gametrader.ui.componentes.Aviso
+import com.alejandro.gametrader.ui.componentes.BotonPrincipal
+import com.alejandro.gametrader.ui.componentes.CampoContrasena
+import com.alejandro.gametrader.ui.componentes.CampoTexto
+import com.alejandro.gametrader.ui.componentes.texto
+import org.jetbrains.compose.resources.stringResource
+
+// Pantalla de registro: nombre, email, contraseña (dos veces) y ciudad, que es opcional
+@Composable
+fun PantallaRegistro(alIrALogin: () -> Unit, alIrAAjustes: () -> Unit) {
+    val contenedor = LocalContenedor.current
+    val viewModel = viewModel { RegistroViewModel(contenedor.sesion) }
+    val estado by viewModel.estado.collectAsStateWithLifecycle()
+
+    MarcoAcceso(alIrAAjustes = alIrAAjustes) {
+        Text(stringResource(Res.string.registro_titulo), style = MaterialTheme.typography.headlineMedium)
+        CampoTexto(
+            valor = estado.nombre,
+            alCambiar = viewModel::cambiarNombre,
+            etiqueta = stringResource(Res.string.campo_nombre),
+            error = estado.errorNombre,
+        )
+        CampoTexto(
+            valor = estado.email,
+            alCambiar = viewModel::cambiarEmail,
+            etiqueta = stringResource(Res.string.campo_email),
+            error = estado.errorEmail,
+            tipoTeclado = KeyboardType.Email,
+        )
+        CampoContrasena(
+            valor = estado.contrasena,
+            alCambiar = viewModel::cambiarContrasena,
+            etiqueta = stringResource(Res.string.campo_contrasena),
+            error = estado.errorContrasena,
+            accionTeclado = ImeAction.Next,
+        )
+        CampoContrasena(
+            valor = estado.repetirContrasena,
+            alCambiar = viewModel::cambiarRepetirContrasena,
+            etiqueta = stringResource(Res.string.campo_repetir_contrasena),
+            error = estado.errorRepetir,
+            accionTeclado = ImeAction.Next,
+        )
+        CampoTexto(
+            valor = estado.ciudad,
+            alCambiar = viewModel::cambiarCiudad,
+            etiqueta = stringResource(Res.string.campo_opcional, stringResource(Res.string.campo_ciudad)),
+            error = estado.errorCiudad,
+            accionTeclado = ImeAction.Done,
+        )
+        estado.error?.let { Aviso(it.texto(), esError = true) }
+        BotonPrincipal(
+            texto = stringResource(Res.string.boton_registrarse),
+            alPulsar = viewModel::registrarse,
+            cargando = estado.enviando,
+        )
+        TextButton(onClick = alIrALogin) { Text(stringResource(Res.string.ya_tienes_cuenta)) }
+    }
+}

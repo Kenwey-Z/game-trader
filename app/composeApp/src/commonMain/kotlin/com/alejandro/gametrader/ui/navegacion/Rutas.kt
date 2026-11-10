@@ -29,6 +29,14 @@ import org.jetbrains.compose.resources.StringResource
 @Serializable object RutaBuzon
 @Serializable object RutaPerfil
 
+// Pantallas sin sesión
+@Serializable object RutaLogin
+@Serializable object RutaRegistro
+
+// Pantallas secundarias: ocupan toda la vista y no muestran el menú flotante
+@Serializable object RutaAjustes
+@Serializable object RutaEditarPerfil
+
 // Las 5 secciones del menú flotante. El icono relleno es el de la sección activa y el de contorno el resto
 enum class Seccion(
     val ruta: Any,

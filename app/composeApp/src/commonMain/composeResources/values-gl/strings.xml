@@ -12,6 +12,77 @@
 
     <string name="proximamente">Proximamente</string>
 
+    <!-- Comúns -->
+    <string name="volver">Volver</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="guardar">Gardar</string>
+    <string name="reintentar">Tentar de novo</string>
+    <string name="cargando">Cargando…</string>
+    <string name="mostrar_contrasena">Amosar contrasinal</string>
+    <string name="ocultar_contrasena">Agochar contrasinal</string>
+    <string name="campo_opcional">%1$s (opcional)</string>
+
+    <!-- Erros dos campos -->
+    <string name="error_obligatorio">Este campo é obrigatorio</string>
+    <string name="error_email_no_valido">O email non é válido</string>
+    <string name="error_contrasena_corta">O contrasinal debe ter polo menos 6 caracteres</string>
+    <string name="error_contrasenas_distintas">Os contrasinais non coinciden</string>
+    <string name="error_demasiado_largo">O texto é longo de máis</string>
+    <string name="error_url_no_valida">Escribe un enderezo que comece por http:// ou https://</string>
+    <string name="error_importe_no_valido">Escribe un importe válido, con dous decimais como moito</string>
+    <string name="error_importe_no_positivo">O importe debe ser maior ca 0</string>
+
+    <!-- Erros xerais -->
+    <string name="error_sin_conexion">Non se pode conectar co servidor. Comproba a túa conexión e o enderezo do servidor en Axustes.</string>
+    <string name="error_servidor">O servidor tivo un problema. Téntao de novo nun momento.</string>
+    <string name="error_inesperado">Produciuse un erro inesperado.</string>
+    <string name="error_credenciales">Email ou contrasinal incorrectos</string>
+    <string name="error_cuenta_bloqueada">A túa conta está bloqueada. Contacta co administrador.</string>
+    <string name="error_email_repetido">Xa existe unha conta con ese email</string>
+    <string name="aviso_sesion_caducada">A túa sesión caducou. Volve iniciar sesión.</string>
+
+    <!-- Inicio de sesión e rexistro -->
+    <string name="login_titulo">Inicia sesión</string>
+    <string name="login_subtitulo">Compra e vende consolas, xogos e accesorios retro</string>
+    <string name="campo_email">Email</string>
+    <string name="campo_contrasena">Contrasinal</string>
+    <string name="campo_repetir_contrasena">Repite o contrasinal</string>
+    <string name="campo_nombre">Nome</string>
+    <string name="campo_ciudad">Cidade</string>
+    <string name="boton_entrar">Entrar</string>
+    <string name="sin_cuenta">Non tes conta?</string>
+    <string name="boton_crear_cuenta">Crear conta</string>
+    <string name="registro_titulo">Crea a túa conta</string>
+    <string name="boton_registrarse">Rexistrarse</string>
+    <string name="ya_tienes_cuenta">Xa tes conta? Inicia sesión</string>
+
+    <!-- Perfil -->
+    <string name="perfil_editar">Editar perfil</string>
+    <string name="perfil_ajustes">Axustes</string>
+    <string name="perfil_cerrar_sesion">Pechar sesión</string>
+    <string name="perfil_sin_ciudad">Sen cidade</string>
+    <string name="perfil_cerrar_sesion_pregunta">Queres pechar a sesión?</string>
+    <string name="perfil_cerrar_sesion_explicacion">Borraranse deste móbil a túa sesión e os teus favoritos.</string>
+    <string name="perfil_guardado">Perfil gardado</string>
+
+    <!-- Axustes -->
+    <string name="ajustes_titulo">Axustes</string>
+    <string name="ajustes_apariencia">Aparencia</string>
+    <string name="ajustes_tema">Tema</string>
+    <string name="tema_sistema">O do sistema</string>
+    <string name="tema_claro">Claro</string>
+    <string name="tema_oscuro">Escuro</string>
+    <string name="ajustes_conexion">Conexión co servidor</string>
+    <string name="ajustes_conexion_explicacion">Enderezo da API de Game Trader. O usuario e o contrasinal úsanse para encher o inicio de sesión.</string>
+    <string name="campo_url_servidor">URL do servidor</string>
+    <string name="campo_usuario_conexion">Usuario (email)</string>
+    <string name="campo_contrasena_conexion">Contrasinal</string>
+    <string name="boton_probar_conexion">Probar conexión</string>
+    <string name="boton_restablecer">Valores por defecto</string>
+    <string name="conexion_probando">Probando a conexión…</string>
+    <string name="conexion_correcta">Conexión correcta: %1$s %2$s</string>
+    <string name="ajustes_guardados">Axustes gardados</string>
+
     <!-- Anuncios -->
     <string name="precio">%1$s €</string>
     <string name="sin_foto">Anuncio sen fotos</string>

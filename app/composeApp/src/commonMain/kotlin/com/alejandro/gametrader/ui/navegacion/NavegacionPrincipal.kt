@@ -1,0 +1,124 @@
+package com.alejandro.gametrader.ui.navegacion
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.alejandro.gametrader.LocalContenedor
+import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.nav_buzon
+import com.alejandro.gametrader.recursos.nav_favoritos
+import com.alejandro.gametrader.recursos.nav_vender
+import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaAjustes
+import com.alejandro.gametrader.ui.pantallas.inicio.PantallaInicio
+import com.alejandro.gametrader.ui.pantallas.perfil.PantallaEditarPerfil
+import com.alejandro.gametrader.ui.pantallas.perfil.PantallaPerfil
+import com.alejandro.gametrader.ui.pantallas.proximamente.PantallaProximamente
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
+
+private const val OPACIDAD_FRANJA_ESTADO = 0.92f
+
+// Navegación con la sesión iniciada: las 5 secciones del menú flotante y las pantallas secundarias
+@Composable
+fun NavegacionPrincipal() {
+    val navegador = rememberNavController()
+    val estadoHaze = rememberHazeState()
+    val encogimiento = remember { EncogimientoMenu() }
+    val entradaActual by navegador.currentBackStackEntryAsState()
+    val destino = entradaActual?.destination
+
+    // La sección activa es la del menú cuya ruta coincide con la pantalla actual. En las pantallas
+    // secundarias (detalle, formularios, ajustes) no hay ninguna, y el menú se oculta
+    val seccionActual = Seccion.entries.firstOrNull { seccion ->
+        destino?.hierarchy?.any { it.hasRoute(seccion.ruta::class) } == true
+    }
+    LaunchedEffect(destino) { encogimiento.restablecer() }
+
+    // Al abrir la app con una sesión guardada, se comprueba con la API que sigue valiendo. Si el token
+    // ha caducado o la cuenta está bloqueada, el cliente de la API cierra la sesión y se vuelve al login
+    val contenedor = LocalContenedor.current
+    LaunchedEffect(Unit) { runCatching { contenedor.usuarios.miPerfil() } }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .nestedScroll(encogimiento),
+    ) {
+        NavHost(
+            navController = navegador,
+            startDestination = RutaInicio,
+            // Toda la pantalla es la fuente del desenfoque que se ve a través del menú
+            modifier = Modifier.fillMaxSize().hazeSource(estadoHaze),
+        ) {
+            composable<RutaInicio> { PantallaInicio() }
+            composable<RutaFavoritos> { PantallaProximamente(Res.string.nav_favoritos) }
+            composable<RutaVender> { PantallaProximamente(Res.string.nav_vender) }
+            composable<RutaBuzon> { PantallaProximamente(Res.string.nav_buzon) }
+            composable<RutaPerfil> {
+                PantallaPerfil(
+                    alEditarPerfil = { navegador.navigate(RutaEditarPerfil) },
+                    alAbrirAjustes = { navegador.navigate(RutaAjustes) },
+                )
+            }
+            composable<RutaAjustes> { PantallaAjustes(alVolver = { navegador.popBackStack() }) }
+            composable<RutaEditarPerfil> { PantallaEditarPerfil(alVolver = { navegador.popBackStack() }) }
+        }
+
+        // Franja bajo la barra de estado: el contenido pasa por debajo sin mezclarse con la hora y los iconos
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .windowInsetsTopHeight(WindowInsets.statusBars)
+                .background(MaterialTheme.colorScheme.background.copy(alpha = OPACIDAD_FRANJA_ESTADO)),
+        )
+
+        AnimatedVisibility(
+            visible = seccionActual != null,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            enter = slideInVertically { it } + fadeIn(),
+            exit = slideOutVertically { it } + fadeOut(),
+        ) {
+            MenuFlotante(
+                seccionActual = seccionActual,
+                estadoHaze = estadoHaze,
+                encogido = encogimiento.encogido,
+                alPulsar = { seccion -> navegador.irASeccion(seccion) },
+            )
+        }
+    }
+}
+
+// Cambia de sección conservando el estado de cada una (scroll, filtros...) y sin apilar pantallas repetidas
+private fun NavHostController.irASeccion(seccion: Seccion) {
+    navigate(seccion.ruta) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}

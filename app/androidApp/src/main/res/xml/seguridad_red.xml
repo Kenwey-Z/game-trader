@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La API se sirve por HTTP en la red local (el portátil que hace de servidor), sin HTTPS.
+     Android bloquea el tráfico sin cifrar por defecto, así que se permite de forma explícita -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
