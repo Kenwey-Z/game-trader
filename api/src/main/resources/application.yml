@@ -30,5 +30,5 @@ app:
     secret: ${JWT_SECRET}
     expiracion-horas: 72
   fotos:
-    directorio: ${IMAGENES_DIR:./uploads}
+    directorio: ${FOTOS_DIR:./uploads}
     maximo-por-anuncio: 5
