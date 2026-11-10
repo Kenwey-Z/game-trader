@@ -154,3 +154,48 @@ Una entrada por fase: qué se hizo, qué se decidió (y qué alternativa se desc
 - **El botón ✕ del buscador tenía la misma descripción que "Limpiar filtros".** Un lector de pantalla no los distinguía. Ahora es "Borrar búsqueda".
 - **El texto de ayuda del buscador ocupaba dos líneas.** Ahora se corta con puntos suspensivos.
 - **En horizontal, las tarjetas eran enormes.** El ancho mínimo de tarjeta bajó a 280 dp, así que caben tres columnas.
+
+---
+
+## Fase 5 · Publicar, editar y borrar anuncios con fotos. Mis anuncios
+
+**Rama:** `feature/fase-5-publicar` · **Fecha:** 10/11/2026
+
+### Qué se hizo
+
+- **API:** pruebas de permisos y reglas con Mockito, sin base de datos (8 de anuncios y 6 de fotos):
+  - solo el vendedor edita o cambia el estado;
+  - borrar lo pueden hacer el vendedor o un administrador;
+  - un anuncio vendido no se edita;
+  - los productos existentes se reutilizan;
+  - las fotos tienen un máximo de 5, tienen que ser imágenes y se guardan con un nombre aleatorio.
+- **Vender:**
+  - formulario con título (que sugiere productos ya existentes), tipo, plataforma, precio, conservación, caja, manual y descripción;
+  - todo se valida antes de enviar;
+  - hasta 5 fotos de la galería o la cámara (FileKit), que se comprimen a JPEG de 1600 px antes de subirlas;
+  - al publicar se abre el detalle del anuncio nuevo.
+- **Editar:** el mismo formulario, que carga el anuncio y permite añadir y quitar fotos. Un anuncio vendido no se puede editar.
+- **Mis anuncios** en el perfil, con su estado y un menú para editar, cambiar el estado y borrar con confirmación. El mismo menú aparece en el detalle de un anuncio propio.
+- **Pruebas de la app:** 6 del ViewModel de publicar y editar. En total, 27 en la app y 18 en la API.
+- **Probado en el emulador:**
+  - prueba 5 del guion: anuncio publicado con 3 fotos de la galería, comprobadas en la API;
+  - prueba 6: precio 0 con error en el campo y sin enviar nada;
+  - prueba 14: girar con el formulario a medias;
+  - sugerencias de producto;
+  - reservar, editar (quitar una foto y cambiar el precio), marcar como vendido (desaparece "Editar") y borrar con confirmación;
+  - comprobación de que el servidor borra los archivos de las fotos.
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| FileKit para la galería y la cámara | `expect`/`actual` propio en Android e iOS | Es multiplataforma, usa el selector de fotos del sistema (no pide permisos de galería en Android) y se queda en `commonMain` |
+| Las fotos se comprimen a JPEG (1600 px, calidad 85) en el móvil antes de subirlas | Subir el original | Una foto de cámara puede pasar de los 5 MB que admite la API. Así se sube antes y nunca da error 413 |
+| El ViewModel recibe los bytes de la foto, y la pantalla es la que lee y comprime el archivo | Que el ViewModel reciba el archivo de FileKit | El ViewModel no depende de FileKit y se puede probar con bytes cualquiera |
+| Si falla una foto después de crear el anuncio, el reintento edita ese anuncio | Borrar el anuncio creado, o dejar que se cree otro | Nunca quedan anuncios repetidos, y las fotos que ya se subieron no se suben otra vez |
+| El detalle se recarga cada vez que se muestra | Recargarlo solo al crearse | Al volver de editar, se ven los cambios. Mientras llegan, se siguen viendo los datos anteriores |
+
+### Problemas y cómo se resolvieron
+
+- **Textos invisibles en modo oscuro** (el nombre del perfil, los títulos de Mis anuncios...). La raíz de la app era un `Box` con fondo, que no fija el color del texto por defecto, así que los textos sin color salían negros. Ahora es un `Surface`, que da a todos los textos el color que contrasta con el fondo.
+- **Una prueba fallaba por algo que la app hace bien.** Al escribir el título se buscan sugerencias. La prueba ahora solo mira las peticiones que envían datos.
