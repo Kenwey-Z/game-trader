@@ -2,6 +2,7 @@ package com.alejandro.gametrader.ui.pantallas.vender
 
 import com.alejandro.gametrader.EntornoPrueba
 import com.alejandro.gametrader.datos.AnuncioRepository
+import com.alejandro.gametrader.datos.BibliotecaRepository
 import com.alejandro.gametrader.esperarA
 import com.alejandro.gametrader.json
 import com.alejandro.gametrader.modelo.ErrorCampo
@@ -65,7 +66,7 @@ class VenderViewModelTest {
                 else -> json(anuncioJson(fotos))
             }
         }
-        return entorno to VenderViewModel(anuncioId, AnuncioRepository(entorno.api))
+        return entorno to VenderViewModel(anuncioId, AnuncioRepository(entorno.api), BibliotecaRepository(entorno.api))
     }
 
     private fun VenderViewModel.rellenar(precio: String = "40") {
