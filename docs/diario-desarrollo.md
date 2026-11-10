@@ -66,3 +66,50 @@ Una entrada por fase: qué se hizo, qué se decidió (y qué alternativa se desc
 - **"requires compileSdk 37".** Las librerías actuales piden la API 37 y en el SDK solo estaba la 36. AGP descargó la plataforma 37 solo, porque las licencias ya estaban aceptadas.
 - **La API de Haze cambió en la versión 2.** El desenfoque pasó al módulo `haze-blur`, con `hazeBlur` y `HazeBlurStyle`. Se consultó el código fuente de la versión exacta en vez de suponer la API antigua.
 - **Pendiente de comprobar:** el aspecto del menú en Android 7 a 11, sin desenfoque. El SDK solo tiene imágenes del emulador de Android 16. Haze aplica allí el tinte opaco (`OPACIDAD_TINTE_SIN_DESENFOQUE`) por sí solo.
+
+---
+
+## Fase 3 · Login, registro, sesión y ajustes de conexión
+
+**Rama:** `feature/fase-3-login` · **Fecha:** 10/11/2026
+
+### Qué se hizo
+
+- **API:** `GET /api/version` (público), que devuelve el nombre y la versión de `build.gradle.kts`. El 403 de usuario bloqueado lleva ahora `errores.cuenta = "bloqueada"`.
+- **Capa de datos de la app:**
+  - `ClienteApi` (Ktor) pone la URL del servidor de Ajustes y el token en cada petición, y convierte las respuestas de error en `ErrorApi` y la falta de red en `ErrorSinConexion`.
+  - Room guarda las preferencias (tabla `preferencia`, clave-valor) y los favoritos.
+  - Los repositorios (`PreferenciasRepository`, `SesionRepository` y `UsuarioRepository`) los crea a mano `ContenedorApp`.
+- **Pantallas:** login, registro, perfil (con cierre de sesión confirmado), editar perfil y ajustes (tema, y URL, usuario y contraseña del servidor, con "Probar conexión" y "Valores por defecto"). Desde el login se llega a Ajustes, para poder cambiar el servidor antes de entrar.
+- **Sesión:**
+  - El token se guarda en Room y la sesión se mantiene al reabrir la app.
+  - Al abrir la app se comprueba con la API que sigue valiendo.
+  - Si el token caduca (401) o la cuenta se bloquea (403 con `cuenta: bloqueada`), se vuelve al login con un aviso.
+- **Pruebas:** 7 de validaciones y 6 de los ViewModels de login y registro, contra una API falsa (`MockEngine`).
+- **Probado en el emulador contra la API real:**
+  - login correcto, incorrecto y con campos vacíos;
+  - registro, también con email repetido;
+  - sesión que se mantiene al reabrir;
+  - edición del perfil (comprobada en MySQL);
+  - prueba de conexión correcta, con servidor apagado y con una URL mal escrita;
+  - tema oscuro;
+  - usuario bloqueado desde MySQL con la sesión abierta;
+  - cierre de sesión.
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Preferencias como parejas clave-valor en una tabla Room | Una tabla con una columna por preferencia | Añadir una preferencia nueva no cambia el esquema ni obliga a migrar la base de datos |
+| La tabla `favorito` se crea ya en esta fase | Crearla en la fase 4 | Así la base de datos local nace con su versión 1 definitiva y no hace falta una migración |
+| "Usuario y contraseña" de la conexión sirven para rellenar el login | Autenticación HTTP básica contra el servidor | La plantilla del centro pide esos campos, pero la API usa JWT. Es la interpretación más útil y no añade seguridad falsa |
+| Los mensajes de error que la app conoce salen de sus recursos (traducidos), y solo si no conoce el caso enseña el texto de la API | Enseñar siempre el mensaje de la API | La API solo habla castellano. Con gallego elegido, los casos habituales salen traducidos |
+| `ContenedorApp` creado en una clase `Application` (Android) y en un `lazy` (iOS) | Crearlo en la `Activity` | La `Activity` se recrea al rotar o al cambiar el idioma. Así hay una sola base de datos y un solo cliente HTTP |
+| Las pruebas usan los repositorios reales con una API falsa (`MockEngine`) y un DAO en memoria | Interfaces para cada repositorio y versiones falsas | Se prueba el código real sin añadir interfaces que solo existirían para las pruebas |
+
+### Problemas y cómo se resolvieron
+
+- **La comprobación de "usuario bloqueado" no funcionaba en el emulador.** La API en marcha era la de antes del cambio: se había recompilado pero no reiniciado. Se confirmó con `curl` y se reinició.
+- **Un usuario bloqueado seguía dentro hasta hacer algo.** Ahora la app consulta `/api/usuarios/me` al abrirse con una sesión guardada.
+- **Iconos de la barra de estado invisibles en modo oscuro** cuando el tema de la app no es el del sistema. Se añadió `AjustarBarrasSistema` (`expect`/`actual`), que en Android ajusta el color de los iconos.
+- **Pruebas que fallaban a veces.** El motor falso de Ktor responde en sus propios hilos, así que las pruebas esperan al resultado con `esperarA { ... }` en vez de suponer cuándo llega.
