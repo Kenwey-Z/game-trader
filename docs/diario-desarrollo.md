@@ -113,3 +113,44 @@ Una entrada por fase: qué se hizo, qué se decidió (y qué alternativa se desc
 - **Un usuario bloqueado seguía dentro hasta hacer algo.** Ahora la app consulta `/api/usuarios/me` al abrirse con una sesión guardada.
 - **Iconos de la barra de estado invisibles en modo oscuro** cuando el tema de la app no es el del sistema. Se añadió `AjustarBarrasSistema` (`expect`/`actual`), que en Android ajusta el color de los iconos.
 - **Pruebas que fallaban a veces.** El motor falso de Ktor responde en sus propios hilos, así que las pruebas esperan al resultado con `esperarA { ... }` en vez de suponer cuándo llega.
+
+---
+
+## Fase 4 · Catálogo real, filtros, detalle y favoritos
+
+**Rama:** `feature/fase-4-catalogo` · **Fecha:** 10/11/2026
+
+### Qué se hizo
+
+- **Catálogo** con los anuncios de la API, de más reciente a más antiguo y con su foto principal:
+  - búsqueda por texto, que espera 400 ms mientras se escribe para no hacer una petición por letra;
+  - hoja de filtros (plataforma, tipo, conservación y rango de precio), combinables y con "Limpiar filtros";
+  - pull-to-refresh y estados de carga (tarjetas que laten), vacío (con un botón para limpiar filtros) y error (con "Reintentar").
+- **Cuadrícula adaptable** (`GridCells.Adaptive`): una columna en un móvil en vertical, y varias en horizontal o en tablet.
+- **Detalle:** fotos deslizables con indicador, todos los datos, el vendedor y un aviso si el anuncio está reservado o ya no está a la venta. En pantallas anchas se ve en dos columnas.
+- **Favoritos** guardados con Room, que se marcan desde la tarjeta y desde el detalle. Al abrir la sección se comprueban con la API: los que ya no existen desaparecen sin mostrar ningún error.
+- **Fotos con Coil 3**, usando el mismo cliente Ktor que la API, con caché en memoria y en disco.
+- **Pruebas:** 8 del ViewModel del catálogo.
+- **Probado en el emulador:**
+  - prueba 3 del guion (buscar "Mario" y filtrar por Super Nintendo);
+  - prueba 4 (favorito que se mantiene tras reiniciar);
+  - un favorito cuyo anuncio se borra en la API;
+  - el estado vacío;
+  - el detalle con dos fotos;
+  - el catálogo en horizontal.
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Las clases del modelo (`Anuncio`, `Plataforma`...) son `@Serializable` y se usan como DTO | Un DTO por clase y una función para convertirlo | El JSON de la API coincide campo a campo con el modelo, así que copiar los datos de una clase a otra no aportaría nada |
+| Los últimos filtros del catálogo se guardan en Room | No guardar filtros | La plantilla pide "filtros por defecto" en SQLite. Así el catálogo se abre como se dejó |
+| Un genérico `EstadoCarga<T>` (cargando, contenido, error) para todas las pantallas | Un `sealed` distinto en cada pantalla | Es el mismo patrón en todas las pantallas. El vacío es un contenido con una lista vacía |
+| Al aplicar filtros con el precio mínimo mayor que el máximo, se intercambian | Mostrar un error | Es lo que el usuario quería decir, y no hace falta un texto de error más |
+| Coil comparte el cliente HTTP de la API | Un cliente HTTP aparte para las fotos | Una sola configuración de red, y los tiempos de espera son los mismos |
+
+### Problemas y cómo se resolvieron
+
+- **El botón ✕ del buscador tenía la misma descripción que "Limpiar filtros".** Un lector de pantalla no los distinguía. Ahora es "Borrar búsqueda".
+- **El texto de ayuda del buscador ocupaba dos líneas.** Ahora se corta con puntos suspensivos.
+- **En horizontal, las tarjetas eran enormes.** El ancho mínimo de tarjeta bajó a 280 dp, así que caben tres columnas.
