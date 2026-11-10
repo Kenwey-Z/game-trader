@@ -71,6 +71,10 @@
     <string name="tema_sistema">El del sistema</string>
     <string name="tema_claro">Claro</string>
     <string name="tema_oscuro">Oscuro</string>
+    <string name="ajustes_idioma">Idioma</string>
+    <string name="idioma_sistema">El del sistema</string>
+    <string name="idioma_castellano">Castellano</string>
+    <string name="idioma_gallego">Galego</string>
     <string name="ajustes_conexion">Conexión con el servidor</string>
     <string name="ajustes_conexion_explicacion">Dirección de la API de Game Trader. El usuario y la contraseña se usan para rellenar el inicio de sesión.</string>
     <string name="campo_url_servidor">URL del servidor</string>

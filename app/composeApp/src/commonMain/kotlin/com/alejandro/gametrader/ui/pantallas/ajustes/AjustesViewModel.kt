@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.alejandro.gametrader.datos.Preferencias
 import com.alejandro.gametrader.datos.PreferenciasRepository
 import com.alejandro.gametrader.datos.EstadoSesion
+import com.alejandro.gametrader.datos.Idioma
 import com.alejandro.gametrader.datos.SesionRepository
 import com.alejandro.gametrader.datos.UsuarioRepository
 import com.alejandro.gametrader.datos.Tema
@@ -34,6 +35,7 @@ data class AjustesUiState(
     val prueba: PruebaConexion? = null,
     val guardado: Boolean = false,
     val tema: Tema = Tema.SISTEMA,
+    val idioma: Idioma = Idioma.SISTEMA,
     // Interruptor de la biblioteca: solo existe con la sesión iniciada
     val aceptaOfertasBiblioteca: Boolean? = null,
     val errorBiblioteca: Mensaje? = null,
@@ -104,6 +106,12 @@ class AjustesViewModel(
         }
     }
 
+    // El idioma se aplica al momento: la app se vuelve a dibujar con los textos nuevos
+    fun cambiarIdioma(idioma: Idioma) {
+        _estado.update { it.copy(idioma = idioma) }
+        viewModelScope.launch { preferencias.guardarIdioma(idioma) }
+    }
+
     fun cambiarTema(tema: Tema) {
         _estado.update { it.copy(tema = tema) }
         viewModelScope.launch { preferencias.guardarTema(tema) }
@@ -129,6 +137,7 @@ class AjustesViewModel(
         usuario = datos.usuarioConexion,
         contrasena = datos.contrasenaConexion,
         tema = datos.tema,
+        idioma = datos.idioma,
         aceptaOfertasBiblioteca = (sesion.estado.value as? EstadoSesion.Iniciada)?.usuario?.aceptaOfertasBiblioteca,
     )
 }

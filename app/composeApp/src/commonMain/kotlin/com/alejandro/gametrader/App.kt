@@ -10,7 +10,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alejandro.gametrader.datos.EstadoSesion
+import com.alejandro.gametrader.datos.Idioma
 import com.alejandro.gametrader.datos.Tema
+import com.alejandro.gametrader.ui.plataforma.ConIdioma
 import com.alejandro.gametrader.ui.componentes.ConfigurarCargadorImagenes
 import com.alejandro.gametrader.ui.navegacion.NavegacionAcceso
 import com.alejandro.gametrader.ui.navegacion.NavegacionPrincipal
@@ -32,15 +34,24 @@ fun App(contenedor: ContenedorApp) {
             else -> isSystemInDarkTheme()
         }
 
+        // Idioma elegido en Ajustes; null es el del sistema
+        val idioma = when (preferencias?.idioma) {
+            Idioma.CASTELLANO -> "es"
+            Idioma.GALLEGO -> "gl"
+            else -> null
+        }
+
         AjustarBarrasSistema(modoOscuro)
-        GameTraderTema(modoOscuro = modoOscuro) {
-            // Surface (y no un Box con fondo) para que todos los textos tomen el color que contrasta con el fondo
-            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                when (val estado = sesion) {
-                    // Mientras se leen las preferencias guardadas (un instante al arrancar) se ve solo el fondo
-                    EstadoSesion.Cargando -> Unit
-                    is EstadoSesion.SinSesion -> NavegacionAcceso(estado.motivo)
-                    is EstadoSesion.Iniciada -> NavegacionPrincipal()
+        ConIdioma(idioma) {
+            GameTraderTema(modoOscuro = modoOscuro) {
+                // Surface (y no un Box con fondo) para que todos los textos tomen el color que contrasta con el fondo
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    when (val estado = sesion) {
+                        // Mientras se leen las preferencias guardadas (un instante al arrancar) se ve solo el fondo
+                        EstadoSesion.Cargando -> Unit
+                        is EstadoSesion.SinSesion -> NavegacionAcceso(estado.motivo)
+                        is EstadoSesion.Iniciada -> NavegacionPrincipal()
+                    }
                 }
             }
         }

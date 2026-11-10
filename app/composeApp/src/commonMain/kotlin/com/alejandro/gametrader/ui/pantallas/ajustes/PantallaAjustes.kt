@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
+import com.alejandro.gametrader.datos.Idioma
 import com.alejandro.gametrader.datos.Tema
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.ajustes_aceptar_ofertas
@@ -46,6 +47,7 @@ import com.alejandro.gametrader.recursos.ajustes_biblioteca
 import com.alejandro.gametrader.recursos.ajustes_conexion
 import com.alejandro.gametrader.recursos.ajustes_conexion_explicacion
 import com.alejandro.gametrader.recursos.ajustes_guardados
+import com.alejandro.gametrader.recursos.ajustes_idioma
 import com.alejandro.gametrader.recursos.ajustes_tema
 import com.alejandro.gametrader.recursos.ajustes_titulo
 import com.alejandro.gametrader.recursos.boton_probar_conexion
@@ -56,6 +58,9 @@ import com.alejandro.gametrader.recursos.campo_usuario_conexion
 import com.alejandro.gametrader.recursos.conexion_correcta
 import com.alejandro.gametrader.recursos.conexion_probando
 import com.alejandro.gametrader.recursos.guardar
+import com.alejandro.gametrader.recursos.idioma_castellano
+import com.alejandro.gametrader.recursos.idioma_gallego
+import com.alejandro.gametrader.recursos.idioma_sistema
 import com.alejandro.gametrader.recursos.tema_claro
 import com.alejandro.gametrader.recursos.tema_oscuro
 import com.alejandro.gametrader.recursos.tema_sistema
@@ -95,6 +100,12 @@ fun PantallaAjustes(alVolver: () -> Unit) {
                 OpcionRadio(Res.string.tema_sistema, estado.tema == Tema.SISTEMA) { viewModel.cambiarTema(Tema.SISTEMA) }
                 OpcionRadio(Res.string.tema_claro, estado.tema == Tema.CLARO) { viewModel.cambiarTema(Tema.CLARO) }
                 OpcionRadio(Res.string.tema_oscuro, estado.tema == Tema.OSCURO) { viewModel.cambiarTema(Tema.OSCURO) }
+            }
+            Text(stringResource(Res.string.ajustes_idioma), style = MaterialTheme.typography.titleSmall)
+            Column(Modifier.selectableGroup()) {
+                OpcionRadio(Res.string.idioma_sistema, estado.idioma == Idioma.SISTEMA) { viewModel.cambiarIdioma(Idioma.SISTEMA) }
+                OpcionRadio(Res.string.idioma_castellano, estado.idioma == Idioma.CASTELLANO) { viewModel.cambiarIdioma(Idioma.CASTELLANO) }
+                OpcionRadio(Res.string.idioma_gallego, estado.idioma == Idioma.GALLEGO) { viewModel.cambiarIdioma(Idioma.GALLEGO) }
             }
 
             // El interruptor de la biblioteca solo se ve con la sesión iniciada
