@@ -34,3 +34,35 @@ Una entrada por fase: qué se hizo, qué se decidió (y qué alternativa se desc
 - **La compilación fallaba con el mensaje "25".** Era Gradle 8.14, que no reconoce Java 25. Se resolvió con Gradle 9.1.0.
 - **Errores en inglés y sin cuerpo.** Las pruebas con `curl` mostraron 401 vacíos y mensajes de Spring como "No static resource". Se tradujeron a mensajes en español con el formato común.
 - **Archivos de otra herramienta.** Un programa externo ("Craft Anything") creó en la raíz `craft.json`, `feed.json`, `usage.json`, `build-activity.log` e `investigation.cany`, y los volvió a crear una vez después de borrarlos. Se borraron. No eran de la app y nunca llegaron a Git.
+
+---
+
+## Fase 2 · App Kotlin Multiplatform y menú flotante de cristal
+
+**Rama:** `feature/fase-2-app-multiplatform` · **Fecha:** 10/11/2026
+
+### Qué se hizo
+
+- **Proyecto nuevo en `app/`** con Kotlin Multiplatform y Compose Multiplatform: `composeApp` (código compartido, con `commonMain`, `androidMain` e `iosMain`), `androidApp` (arranque en Android) e `iosApp` (proyecto de Xcode).
+- **Migración desde `android/`:** tema claro y oscuro (`Color`, `Tema`, `Tipografia`), modelo y enums, `TarjetaAnuncio` (ahora con la foto arriba y un marcador neutro si no hay foto), las 5 secciones y los textos, en castellano y gallego en `composeResources`. Después se borró `android/`.
+- **Navegación** con Navigation Compose multiplataforma y rutas tipadas (`@Serializable`). Cada sección conserva su estado al cambiar de una a otra.
+- **Menú flotante "liquid glass"** (`ui/navegacion/MenuFlotante.kt`): cápsula con desenfoque Haze, tinte translúcido, borde de luz y sombra suave. Una píldora se desliza con un muelle hasta la sección activa, los botones encogen un poco al pulsarlos, la etiqueta solo se ve en la sección activa, el menú se encoge al bajar en las listas y se oculta en las pantallas secundarias. Los parámetros del efecto son constantes con nombre al principio del archivo.
+- **Probado en el emulador** (Android 16): tema claro y oscuro, cambio de sección y desenfoque del contenido que pasa por detrás.
+- **iOS preparado:** `iosApp` con `Info.plist` (red local, permisos de fotos y cámara, castellano y gallego, versión 1.0.0) y los pasos para compilar en el Mac en `app/README.md`.
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Módulo `androidApp` aparte, además de `composeApp` | Un solo módulo `composeApp` que sea también la app Android | Desde AGP 9 un módulo Multiplatform no puede ser la aplicación Android. Es la estructura que genera hoy el asistente de JetBrains |
+| AGP 9.2.1 y Gradle 9.4.1 | Las últimas (9.5) | Son las que ya usaba el proyecto `android/`, así que Android Studio las soporta seguro |
+| `compileSdk 37` con `targetSdk 36` | Bajar todas las librerías a versiones antiguas | Las versiones estables actuales de Compose, Navigation, Lifecycle y Haze exigen compilar con la API 37. `compileSdk` solo cambia qué funciones ve el compilador. El comportamiento de la app lo marca `targetSdk` |
+| iOS solo para Apple Silicon (`iosArm64` e `iosSimulatorArm64`) | Añadir también `iosX64` (Mac con Intel) | La librería del desenfoque (Haze) no se publica para Mac con Intel |
+| Franja translúcida bajo la barra de estado | Dejar que el contenido pase sin más | En el emulador, al hacer scroll, el título se montaba sobre la hora y los iconos |
+| Rojo apagado solo para los errores | Ningún color fuera de la escala de grises | Un mensaje de error tiene que distinguirse a simple vista |
+
+### Problemas y cómo se resolvieron
+
+- **"requires compileSdk 37".** Las librerías actuales piden la API 37 y en el SDK solo estaba la 36. AGP descargó la plataforma 37 solo, porque las licencias ya estaban aceptadas.
+- **La API de Haze cambió en la versión 2.** El desenfoque pasó al módulo `haze-blur`, con `hazeBlur` y `HazeBlurStyle`. Se consultó el código fuente de la versión exacta en vez de suponer la API antigua.
+- **Pendiente de comprobar:** el aspecto del menú en Android 7 a 11, sin desenfoque. El SDK solo tiene imágenes del emulador de Android 16. Haze aplica allí el tinte opaco (`OPACIDAD_TINTE_SIN_DESENFOQUE`) por sí solo.
