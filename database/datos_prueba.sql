@@ -3,13 +3,13 @@
 -- Todos los usuarios tienen la contraseña: 1234
 USE game_trader;
 
-INSERT INTO usuario (id, nombre, email, password_hash, ciudad, rol) VALUES
+INSERT INTO usuario (id, nombre, email, contrasena_hash, ciudad, rol) VALUES
 (1, 'Administrador', 'admin@gametrader.com', '$2a$10$ZBCM9ZOk7WDznkaFnCGnPuJDd9yZZ0uH2uP21HWl4ea4FIKBhbhRa', 'A Coruña', 'ADMIN'),
 (2, 'Laura Pérez', 'laura@test.com', '$2a$10$ZBCM9ZOk7WDznkaFnCGnPuJDd9yZZ0uH2uP21HWl4ea4FIKBhbhRa', 'A Coruña', 'USUARIO'),
 (3, 'Marcos Rey', 'marcos@test.com', '$2a$10$ZBCM9ZOk7WDznkaFnCGnPuJDd9yZZ0uH2uP21HWl4ea4FIKBhbhRa', 'Santiago de Compostela', 'USUARIO'),
 (4, 'Sara Gómez', 'sara@test.com', '$2a$10$ZBCM9ZOk7WDznkaFnCGnPuJDd9yZZ0uH2uP21HWl4ea4FIKBhbhRa', 'Vigo', 'USUARIO');
 
-INSERT INTO plataforma (id, nombre, fabricante, anio) VALUES
+INSERT INTO plataforma (id, nombre, fabricante, anio_lanzamiento) VALUES
 (1, 'NES', 'Nintendo', 1983),
 (2, 'Super Nintendo', 'Nintendo', 1990),
 (3, 'Nintendo 64', 'Nintendo', 1996),
@@ -28,7 +28,7 @@ INSERT INTO producto (id, titulo, tipo, plataforma_id) VALUES
 (8, 'Mando DualShock', 'ACCESORIO', 6),
 (9, 'Super Mario Bros. 3', 'JUEGO', 1);
 
-INSERT INTO anuncio (id, vendedor_id, producto_id, descripcion, precio, estado_conservacion,
+INSERT INTO anuncio (id, vendedor_id, producto_id, descripcion, precio, conservacion,
                      incluye_caja, incluye_manual, estado, fecha_publicacion, fecha_venta) VALUES
 (1, 2, 1, 'Cartucho original, funciona perfectamente. Manual en buen estado.', 45.00, 'MUY_BUENO', FALSE, TRUE, 'DISPONIBLE', '2026-10-20 10:15:00', NULL),
 (2, 3, 2, 'Completo con caja y manual, casi sin uso.', 60.00, 'COMO_NUEVO', TRUE, TRUE, 'DISPONIBLE', '2026-10-22 18:40:00', NULL),
