@@ -3,6 +3,7 @@ package com.alejandro.gametrader.api.dto
 import com.alejandro.gametrader.api.model.EstadoAnuncio
 import com.alejandro.gametrader.api.model.EstadoConservacion
 import com.alejandro.gametrader.api.model.EstadoOferta
+import com.alejandro.gametrader.api.model.OrigenOferta
 import com.alejandro.gametrader.api.model.Rol
 import com.alejandro.gametrader.api.model.TipoProducto
 import jakarta.validation.constraints.DecimalMin
@@ -178,12 +179,16 @@ data class ContactoResponse(
     val email: String?,
 )
 
+// Oferta del Buzón. Según su origen, lleva el id del anuncio o el del objeto de la biblioteca;
+// el precio y el estado solo existen si es sobre un anuncio
 data class OfertaResponse(
     val id: Long,
-    val anuncioId: Long,
-    val tituloAnuncio: String,
-    val precioAnuncio: BigDecimal,
-    val estadoAnuncio: EstadoAnuncio,
+    val origen: OrigenOferta,
+    val anuncioId: Long?,
+    val elementoBibliotecaId: Long?,
+    val titulo: String,
+    val precioAnuncio: BigDecimal?,
+    val estadoAnuncio: EstadoAnuncio?,
     val importe: BigDecimal,
     val estado: EstadoOferta,
     val fecha: LocalDateTime,

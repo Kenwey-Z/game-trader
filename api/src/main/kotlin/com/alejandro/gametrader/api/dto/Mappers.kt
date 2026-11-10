@@ -4,6 +4,7 @@ import com.alejandro.gametrader.api.model.Anuncio
 import com.alejandro.gametrader.api.model.EstadoOferta
 import com.alejandro.gametrader.api.model.Foto
 import com.alejandro.gametrader.api.model.Oferta
+import com.alejandro.gametrader.api.model.OrigenOferta
 import com.alejandro.gametrader.api.model.Plataforma
 import com.alejandro.gametrader.api.model.Producto
 import com.alejandro.gametrader.api.model.Usuario
@@ -64,8 +65,10 @@ fun Oferta.toResponse(): OfertaResponse {
     val vendedor = anuncio.vendedor
     return OfertaResponse(
         id = id!!,
+        origen = OrigenOferta.ANUNCIO,
         anuncioId = anuncio.id!!,
-        tituloAnuncio = anuncio.producto.titulo,
+        elementoBibliotecaId = null,
+        titulo = anuncio.producto.titulo,
         precioAnuncio = anuncio.precio,
         estadoAnuncio = anuncio.estado,
         importe = importe,
