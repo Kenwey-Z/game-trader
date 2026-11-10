@@ -36,7 +36,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,8 +45,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -85,25 +82,18 @@ import com.alejandro.gametrader.ui.componentes.Chip
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
+import com.alejandro.gametrader.ui.componentes.FilaInterruptor
+import com.alejandro.gametrader.ui.componentes.prepararFoto
 import com.alejandro.gametrader.ui.componentes.GrupoChips
 import com.alejandro.gametrader.ui.componentes.texto
 import com.alejandro.gametrader.ui.navegacion.espacioInferiorMenu
-import io.github.vinceglb.filekit.FileKit
-import io.github.vinceglb.filekit.ImageFormat
 import io.github.vinceglb.filekit.PlatformFile
-import io.github.vinceglb.filekit.compressImage
 import io.github.vinceglb.filekit.dialogs.FileKitMode
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberCameraPickerLauncher
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
-import io.github.vinceglb.filekit.readBytes
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-
-// Lado mayor de las fotos al subirlas: suficiente para verlas bien y muy por debajo del límite de 5 MB
-private const val LADO_MAXIMO_FOTO = 1600
-private const val CALIDAD_JPEG = 85
 
 // Formulario para publicar un anuncio (sección Vender) o editar uno mío (pantalla secundaria).
 // Al guardar, avisa con el id del anuncio para abrir su detalle
@@ -112,9 +102,12 @@ fun PantallaVender(
     anuncioId: Long?,
     alGuardar: (Long) -> Unit,
     alVolver: (() -> Unit)? = null,
+    elementoBibliotecaId: Long? = null,
 ) {
     val contenedor = LocalContenedor.current
-    val viewModel = viewModel(key = "vender-$anuncioId") { VenderViewModel(anuncioId, contenedor.anuncios) }
+    val viewModel = viewModel(key = "vender-$anuncioId-$elementoBibliotecaId") {
+        VenderViewModel(anuncioId, contenedor.anuncios, contenedor.bibliotecas, elementoBibliotecaId)
+    }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val ambito = rememberCoroutineScope()
 
@@ -137,7 +130,9 @@ fun PantallaVender(
 
     Scaffold(
         topBar = {
-            if (alVolver != null) BarraSecundaria(stringResource(Res.string.editar_anuncio), alVolver)
+            if (alVolver != null) {
+                BarraSecundaria(stringResource(if (anuncioId != null) Res.string.editar_anuncio else Res.string.nav_vender), alVolver)
+            }
         },
     ) { margenes ->
         when (val carga = estado.carga) {
@@ -312,37 +307,7 @@ private fun SeccionFotos(
     }
 }
 
-// Fila con un texto y un interruptor; se puede pulsar en toda la fila, no solo en el interruptor
-@Composable
-private fun FilaInterruptor(texto: String, valor: Boolean, alCambiar: (Boolean) -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .toggleable(value = valor, role = Role.Switch, onValueChange = alCambiar)
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(texto, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Switch(checked = valor, onCheckedChange = null)
-    }
-}
-
 private fun FotoFormulario.claveLista(): String = when (this) {
     is FotoFormulario.Existente -> "e$id"
     is FotoFormulario.Nueva -> "n$clave"
-}
-
-// Lee una foto elegida y la convierte en un JPEG más pequeño. Si no se puede leer, devuelve null
-private suspend fun prepararFoto(archivo: PlatformFile): ByteArray? = try {
-    FileKit.compressImage(
-        bytes = archivo.readBytes(),
-        imageFormat = ImageFormat.JPEG,
-        quality = CALIDAD_JPEG,
-        maxWidth = LADO_MAXIMO_FOTO,
-        maxHeight = LADO_MAXIMO_FOTO,
-    )
-} catch (e: CancellationException) {
-    throw e
-} catch (e: Exception) {
-    null
 }

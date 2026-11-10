@@ -4,12 +4,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alejandro.gametrader.datos.Preferencias
 import com.alejandro.gametrader.datos.PreferenciasRepository
+import com.alejandro.gametrader.datos.EstadoSesion
 import com.alejandro.gametrader.datos.SesionRepository
+import com.alejandro.gametrader.datos.UsuarioRepository
 import com.alejandro.gametrader.datos.Tema
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.modelo.Validacion
 import com.alejandro.gametrader.ui.componentes.Mensaje
 import com.alejandro.gametrader.ui.componentes.aMensaje
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,12 +34,16 @@ data class AjustesUiState(
     val prueba: PruebaConexion? = null,
     val guardado: Boolean = false,
     val tema: Tema = Tema.SISTEMA,
+    // Interruptor de la biblioteca: solo existe con la sesión iniciada
+    val aceptaOfertasBiblioteca: Boolean? = null,
+    val errorBiblioteca: Mensaje? = null,
 )
 
 // Ajustes de la app. La conexión se guarda al pulsar "Guardar"; el tema se aplica nada más elegirlo
 class AjustesViewModel(
     private val preferencias: PreferenciasRepository,
     private val sesion: SesionRepository,
+    private val usuarios: UsuarioRepository,
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(desde(preferencias.actuales))
@@ -102,10 +109,26 @@ class AjustesViewModel(
         viewModelScope.launch { preferencias.guardarTema(tema) }
     }
 
+    // Se guarda en la API. Si falla, el interruptor vuelve a como estaba y se avisa
+    fun cambiarAceptaOfertas(acepta: Boolean) {
+        val anterior = _estado.value.aceptaOfertasBiblioteca
+        _estado.update { it.copy(aceptaOfertasBiblioteca = acepta, errorBiblioteca = null) }
+        viewModelScope.launch {
+            try {
+                usuarios.cambiarAceptaOfertas(acepta)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _estado.update { it.copy(aceptaOfertasBiblioteca = anterior, errorBiblioteca = e.aMensaje()) }
+            }
+        }
+    }
+
     private fun desde(datos: Preferencias) = AjustesUiState(
         urlServidor = datos.urlServidor,
         usuario = datos.usuarioConexion,
         contrasena = datos.contrasenaConexion,
         tema = datos.tema,
+        aceptaOfertasBiblioteca = (sesion.estado.value as? EstadoSesion.Iniciada)?.usuario?.aceptaOfertasBiblioteca,
     )
 }

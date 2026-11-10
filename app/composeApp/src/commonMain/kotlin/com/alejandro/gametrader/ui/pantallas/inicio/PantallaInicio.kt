@@ -66,10 +66,11 @@ import org.jetbrains.compose.resources.stringResource
 // Ancho mínimo de cada tarjeta: en un móvil en vertical cabe una columna; en horizontal o en tablet, varias
 val ANCHO_MINIMO_TARJETA = 280.dp
 
-// Sección Inicio: el catálogo con su buscador, sus filtros y pull-to-refresh
+// Pestaña "Anuncios" de Inicio: el catálogo con su buscador, sus filtros y pull-to-refresh.
+// Las pestañas de Inicio van en la cabecera, para que se desplacen con la lista
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PantallaInicio(alAbrirAnuncio: (Long) -> Unit) {
+fun CatalogoAnuncios(alAbrirAnuncio: (Long) -> Unit, pestanas: @Composable () -> Unit) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel { CatalogoViewModel(contenedor.anuncios, contenedor.favoritos, contenedor.preferencias) }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
@@ -99,6 +100,7 @@ fun PantallaInicio(alAbrirAnuncio: (Long) -> Unit) {
         ) {
             filaCompleta {
                 Cabecera(
+                    pestanas = pestanas,
                     texto = estado.filtros.texto,
                     cantidadFiltros = estado.filtros.cantidad,
                     alCambiarTexto = viewModel::cambiarTexto,
@@ -171,9 +173,10 @@ fun LazyGridScope.filaCompleta(contenido: @Composable () -> Unit) {
     item(span = { GridItemSpan(maxLineSpan) }) { contenido() }
 }
 
-// Título de la app, buscador y botón de filtros (con el número de filtros aplicados)
+// Título de la app, pestañas, buscador y botón de filtros (con el número de filtros aplicados)
 @Composable
 private fun Cabecera(
+    pestanas: @Composable () -> Unit,
     texto: String,
     cantidadFiltros: Int,
     alCambiarTexto: (String) -> Unit,
@@ -186,6 +189,7 @@ private fun Cabecera(
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.primary,
         )
+        pestanas()
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = texto,

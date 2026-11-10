@@ -10,6 +10,9 @@ class OfertaRepository(private val api: ClienteApi) {
     suspend fun ofertarEnAnuncio(anuncioId: Long, importe: Double): Oferta =
         api.post("/api/anuncios/$anuncioId/ofertas", OfertaPeticion(importe))
 
+    suspend fun ofertarEnBiblioteca(elementoId: Long, importe: Double): Oferta =
+        api.post("/api/biblioteca/$elementoId/ofertas", OfertaPeticion(importe))
+
     suspend fun enviadas(): List<Oferta> = api.get("/api/ofertas/enviadas")
 
     suspend fun recibidas(): List<Oferta> = api.get("/api/ofertas/recibidas")

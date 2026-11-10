@@ -3,6 +3,7 @@ package com.alejandro.gametrader.ui.pantallas.vender
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alejandro.gametrader.datos.AnuncioRepository
+import com.alejandro.gametrader.datos.BibliotecaRepository
 import com.alejandro.gametrader.datos.remoto.AnuncioPeticion
 import com.alejandro.gametrader.modelo.Anuncio
 import com.alejandro.gametrader.modelo.ErrorCampo
@@ -69,10 +70,13 @@ data class VenderUiState(
 
 private const val ESPERA_SUGERENCIAS_MS = 300L
 
-// Formulario para publicar un anuncio nuevo (anuncioId = null) o editar uno existente
+// Formulario para publicar un anuncio nuevo (anuncioId = null) o editar uno existente. Si se abre desde
+// "Poner a la venta" en mi biblioteca, empieza rellenado con los datos de ese objeto
 class VenderViewModel(
     private val anuncioId: Long?,
     private val anuncios: AnuncioRepository,
+    private val bibliotecas: BibliotecaRepository,
+    private val elementoBibliotecaId: Long? = null,
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(VenderUiState())
@@ -90,6 +94,7 @@ class VenderViewModel(
     init {
         cargarPlataformas()
         if (anuncioId != null) cargarAnuncio(anuncioId)
+        if (elementoBibliotecaId != null) rellenarDesdeBiblioteca(elementoBibliotecaId)
     }
 
     fun cambiarTitulo(texto: String) {
@@ -251,6 +256,22 @@ class VenderViewModel(
         viewModelScope.launch {
             val resultado = cargarEstado { anuncios.plataformas() }
             if (resultado is EstadoCarga.Contenido) _estado.update { it.copy(plataformas = resultado.datos) }
+        }
+    }
+
+    private fun rellenarDesdeBiblioteca(id: Long) {
+        viewModelScope.launch {
+            val elemento = runCatching { bibliotecas.miBiblioteca().first { it.id == id } }.getOrNull() ?: return@launch
+            _estado.update {
+                it.copy(
+                    titulo = elemento.titulo,
+                    tipo = elemento.tipo,
+                    plataformaId = elemento.plataformaId,
+                    conservacion = elemento.conservacion,
+                    incluyeCaja = elemento.incluyeCaja,
+                    incluyeManual = elemento.incluyeManual,
+                )
+            }
         }
     }
 

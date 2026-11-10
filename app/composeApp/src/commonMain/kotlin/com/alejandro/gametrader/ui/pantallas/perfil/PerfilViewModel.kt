@@ -3,11 +3,13 @@ package com.alejandro.gametrader.ui.pantallas.perfil
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alejandro.gametrader.datos.AnuncioRepository
+import com.alejandro.gametrader.datos.BibliotecaRepository
 import com.alejandro.gametrader.datos.EstadoSesion
 import com.alejandro.gametrader.datos.SesionRepository
 import com.alejandro.gametrader.datos.UsuarioRepository
 import com.alejandro.gametrader.modelo.Anuncio
 import com.alejandro.gametrader.modelo.EstadoAnuncio
+import com.alejandro.gametrader.modelo.PerfilPublico
 import com.alejandro.gametrader.modelo.Usuario
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.Mensaje
@@ -28,11 +30,16 @@ class PerfilViewModel(
     private val sesion: SesionRepository,
     private val usuarios: UsuarioRepository,
     private val anuncios: AnuncioRepository,
+    private val bibliotecas: BibliotecaRepository,
 ) : ViewModel() {
 
     val usuario: StateFlow<Usuario?> = sesion.estado
         .map { (it as? EstadoSesion.Iniciada)?.usuario }
         .stateIn(viewModelScope, SharingStarted.Eagerly, (sesion.estado.value as? EstadoSesion.Iniciada)?.usuario)
+
+    // Mi perfil público, para enseñar la valoración media de mi biblioteca
+    private val _miPerfilPublico = MutableStateFlow<PerfilPublico?>(null)
+    val miPerfilPublico: StateFlow<PerfilPublico?> = _miPerfilPublico.asStateFlow()
 
     private val _misAnuncios = MutableStateFlow<EstadoCarga<List<Anuncio>>>(EstadoCarga.Cargando)
     val misAnuncios: StateFlow<EstadoCarga<List<Anuncio>>> = _misAnuncios.asStateFlow()
@@ -50,11 +57,12 @@ class PerfilViewModel(
         viewModelScope.launch { runCatching { usuarios.miPerfil() } }
     }
 
-    // Se llama cada vez que se vuelve al perfil, por si se ha publicado o editado un anuncio
+    // Se llama cada vez que se vuelve al perfil, por si se ha publicado o editado un anuncio o se ha valorado mi biblioteca
     fun cargarAnuncios() {
         viewModelScope.launch {
             if (_misAnuncios.value !is EstadoCarga.Contenido) _misAnuncios.value = EstadoCarga.Cargando
             _misAnuncios.value = cargarEstado { anuncios.misAnuncios() }
+            usuario.value?.let { yo -> runCatching { bibliotecas.perfil(yo.id) }.onSuccess { _miPerfilPublico.value = it } }
         }
     }
 

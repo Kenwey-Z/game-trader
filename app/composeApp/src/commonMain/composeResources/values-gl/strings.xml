@@ -192,6 +192,46 @@
     <string name="escribir_email">Escribir</string>
     <string name="email_copiado">Email copiado</string>
 
+    <!-- Biblioteca persoal -->
+    <string name="mi_biblioteca">A miña biblioteca</string>
+    <string name="mi_biblioteca_explicacion">O que tes na túa colección, estea ou non á venda.</string>
+    <string name="mi_biblioteca_vacia">A túa biblioteca está baleira. Engade o que teñas na túa colección.</string>
+    <string name="biblioteca_vacia">Esta biblioteca aínda está baleira.</string>
+    <string name="boton_anadir_objeto">Engadir obxecto</string>
+    <string name="anadir_objeto">Engadir á miña biblioteca</string>
+    <string name="editar_objeto">Editar obxecto</string>
+    <string name="campo_comentario">Nota persoal</string>
+    <string name="foto_objeto">Foto</string>
+    <string name="accion_quitar">Quitar</string>
+    <string name="accion_poner_venta">Poñer á venda</string>
+    <string name="quitar_objeto_pregunta">Quitar este obxecto da túa biblioteca?</string>
+    <string name="quitar_objeto_explicacion">Tamén se borrarán a súa foto e as ofertas que recibise.</string>
+    <string name="perfil_publico">Perfil</string>
+    <string name="biblioteca_de">Biblioteca</string>
+    <string name="anuncios_activos">Anuncios activos</string>
+    <string name="sin_anuncios_activos">Agora mesmo non ten anuncios á venda.</string>
+    <string name="valoraciones">Valoracións</string>
+    <string name="sin_valoraciones">Aínda ninguén valorou esta biblioteca.</string>
+    <string name="valoracion_media">%1$s de 5 · %2$d valoracións</string>
+    <string name="sin_valoracion_media">Sen valoracións</string>
+    <string name="objetos_biblioteca">%1$d obxectos</string>
+    <string name="boton_valorar">Valorar biblioteca</string>
+    <string name="valorar_titulo">Valorar a biblioteca</string>
+    <string name="valorar_explicacion">Podes cambiar a túa valoración cando queiras.</string>
+    <string name="estrellas">%1$d de 5 estrelas</string>
+    <string name="elegir_estrellas">Escolle de 1 a 5 estrelas</string>
+    <string name="boton_enviar">Enviar</string>
+    <string name="no_acepta_ofertas">Non acepta ofertas sobre a súa biblioteca.</string>
+    <string name="error_no_acepta_ofertas">Este usuario non acepta ofertas sobre a súa biblioteca.</string>
+    <string name="oferta_biblioteca_explicacion">Este obxecto non está á venda, pero podes ofrecerlle un prezo ao seu dono. Se acepta, os dous veredes o email do outro.</string>
+    <string name="pestana_anuncios">Anuncios</string>
+    <string name="pestana_bibliotecas">Bibliotecas</string>
+    <string name="buscar_bibliotecas">Buscar por xogo ou consola…</string>
+    <string name="bibliotecas_vacio">Non hai bibliotecas con ese xogo ou esa plataforma.</string>
+    <string name="ajustes_biblioteca">Biblioteca</string>
+    <string name="ajustes_aceptar_ofertas">Aceptar ofertas sobre a miña biblioteca</string>
+    <string name="ajustes_aceptar_ofertas_explicacion">Se o desactivas, ninguén poderá facerche ofertas novas sobre a túa biblioteca. As pendentes podes seguir respondéndoas.</string>
+
     <!-- Anuncios -->
     <string name="precio">%1$s €</string>
     <string name="sin_foto">Anuncio sen fotos</string>

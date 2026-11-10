@@ -39,7 +39,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.datos.Tema
 import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.ajustes_aceptar_ofertas
+import com.alejandro.gametrader.recursos.ajustes_aceptar_ofertas_explicacion
 import com.alejandro.gametrader.recursos.ajustes_apariencia
+import com.alejandro.gametrader.recursos.ajustes_biblioteca
 import com.alejandro.gametrader.recursos.ajustes_conexion
 import com.alejandro.gametrader.recursos.ajustes_conexion_explicacion
 import com.alejandro.gametrader.recursos.ajustes_guardados
@@ -61,6 +64,7 @@ import com.alejandro.gametrader.ui.componentes.BarraSecundaria
 import com.alejandro.gametrader.ui.componentes.BotonPrincipal
 import com.alejandro.gametrader.ui.componentes.CampoContrasena
 import com.alejandro.gametrader.ui.componentes.CampoTexto
+import com.alejandro.gametrader.ui.componentes.FilaInterruptor
 import com.alejandro.gametrader.ui.componentes.texto
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -70,7 +74,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun PantallaAjustes(alVolver: () -> Unit) {
     val contenedor = LocalContenedor.current
-    val viewModel = viewModel { AjustesViewModel(contenedor.preferencias, contenedor.sesion) }
+    val viewModel = viewModel { AjustesViewModel(contenedor.preferencias, contenedor.sesion, contenedor.usuarios) }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
 
     Scaffold(topBar = { BarraSecundaria(stringResource(Res.string.ajustes_titulo), alVolver) }) { margenes ->
@@ -91,6 +95,19 @@ fun PantallaAjustes(alVolver: () -> Unit) {
                 OpcionRadio(Res.string.tema_sistema, estado.tema == Tema.SISTEMA) { viewModel.cambiarTema(Tema.SISTEMA) }
                 OpcionRadio(Res.string.tema_claro, estado.tema == Tema.CLARO) { viewModel.cambiarTema(Tema.CLARO) }
                 OpcionRadio(Res.string.tema_oscuro, estado.tema == Tema.OSCURO) { viewModel.cambiarTema(Tema.OSCURO) }
+            }
+
+            // El interruptor de la biblioteca solo se ve con la sesión iniciada
+            estado.aceptaOfertasBiblioteca?.let { acepta ->
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                TituloSeccion(Res.string.ajustes_biblioteca)
+                FilaInterruptor(stringResource(Res.string.ajustes_aceptar_ofertas), acepta, viewModel::cambiarAceptaOfertas)
+                Text(
+                    stringResource(Res.string.ajustes_aceptar_ofertas_explicacion),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                estado.errorBiblioteca?.let { Aviso(it.texto(), esError = true) }
             }
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))

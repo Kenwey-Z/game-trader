@@ -30,7 +30,12 @@ data class RegistroPeticion(
 )
 
 @Serializable
-data class PerfilPeticion(val nombre: String, val ciudad: String?)
+data class PerfilPeticion(
+    val nombre: String,
+    val ciudad: String?,
+    // Interruptor de Ajustes; si es null, la API no lo cambia
+    val aceptaOfertasBiblioteca: Boolean? = null,
+)
 
 @Serializable
 data class AuthDto(val token: String, val usuario: Usuario)
@@ -53,3 +58,18 @@ data class CambioEstadoPeticion(val estado: EstadoAnuncio)
 
 @Serializable
 data class OfertaPeticion(val importe: Double)
+
+// Datos de un objeto al añadirlo a mi biblioteca o editarlo
+@Serializable
+data class ElementoBibliotecaPeticion(
+    val titulo: String,
+    val tipo: TipoProducto,
+    val plataformaId: Long,
+    val conservacion: EstadoConservacion,
+    val incluyeCaja: Boolean,
+    val incluyeManual: Boolean,
+    val comentario: String?,
+)
+
+@Serializable
+data class ValoracionPeticion(val puntuacion: Int, val comentario: String?)

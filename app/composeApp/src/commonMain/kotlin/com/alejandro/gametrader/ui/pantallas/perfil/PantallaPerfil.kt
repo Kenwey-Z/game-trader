@@ -23,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.text.style.TextOverflow
 import com.alejandro.gametrader.modelo.Anuncio
 import com.alejandro.gametrader.modelo.EstadoAnuncio
+import com.alejandro.gametrader.recursos.mi_biblioteca
 import com.alejandro.gametrader.recursos.mis_anuncios
 import com.alejandro.gametrader.recursos.mis_anuncios_vacio
 import com.alejandro.gametrader.recursos.precio
@@ -32,12 +33,14 @@ import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoError
 import com.alejandro.gametrader.ui.componentes.FotoRemota
 import com.alejandro.gametrader.ui.componentes.MenuAccionesAnuncio
+import com.alejandro.gametrader.ui.componentes.ResumenValoracion
 import com.alejandro.gametrader.ui.componentes.formatearImporte
 import com.alejandro.gametrader.ui.componentes.texto
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.HorizontalDivider
@@ -77,12 +80,14 @@ fun PantallaPerfil(
     alAbrirAjustes: () -> Unit,
     alAbrirAnuncio: (Long) -> Unit,
     alEditarAnuncio: (Long) -> Unit,
+    alAbrirMiBiblioteca: () -> Unit,
 ) {
     val contenedor = LocalContenedor.current
-    val viewModel = viewModel { PerfilViewModel(contenedor.sesion, contenedor.usuarios, contenedor.anuncios) }
+    val viewModel = viewModel { PerfilViewModel(contenedor.sesion, contenedor.usuarios, contenedor.anuncios, contenedor.bibliotecas) }
     val usuario by viewModel.usuario.collectAsStateWithLifecycle()
     val misAnuncios by viewModel.misAnuncios.collectAsStateWithLifecycle()
     val errorAccion by viewModel.errorAccion.collectAsStateWithLifecycle()
+    val miPerfilPublico by viewModel.miPerfilPublico.collectAsStateWithLifecycle()
 
     // Cada vez que se vuelve al perfil se recargan mis anuncios, por si se ha publicado o editado alguno
     LaunchedEffect(Unit) { viewModel.cargarAnuncios() }
@@ -113,12 +118,14 @@ fun PantallaPerfil(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        miPerfilPublico?.let { ResumenValoracion(it.valoracionMedia, it.numeroValoraciones) }
                     }
                 }
             }
             Spacer(Modifier.padding(12.dp))
             HorizontalDivider()
         }
+        item { OpcionPerfil(Icons.Outlined.CollectionsBookmark, stringResource(Res.string.mi_biblioteca), alAbrirMiBiblioteca) }
         item { OpcionPerfil(Icons.Outlined.Edit, stringResource(Res.string.perfil_editar), alEditarPerfil) }
         item { OpcionPerfil(Icons.Outlined.Settings, stringResource(Res.string.perfil_ajustes), alAbrirAjustes) }
         item {

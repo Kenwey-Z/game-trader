@@ -31,6 +31,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaAjustes
+import com.alejandro.gametrader.ui.pantallas.biblioteca.PantallaElemento
+import com.alejandro.gametrader.ui.pantallas.biblioteca.PantallaMiBiblioteca
+import com.alejandro.gametrader.ui.pantallas.biblioteca.PantallaPerfilPublico
 import com.alejandro.gametrader.ui.pantallas.buzon.PantallaBuzon
 import com.alejandro.gametrader.ui.pantallas.detalle.PantallaDetalle
 import com.alejandro.gametrader.ui.pantallas.favoritos.PantallaFavoritos
@@ -76,7 +79,12 @@ fun NavegacionPrincipal() {
             // Toda la pantalla es la fuente del desenfoque que se ve a través del menú
             modifier = Modifier.fillMaxSize().hazeSource(estadoHaze),
         ) {
-            composable<RutaInicio> { PantallaInicio(alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) }) }
+            composable<RutaInicio> {
+                PantallaInicio(
+                    alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
+                    alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
+                )
+            }
             composable<RutaFavoritos> { PantallaFavoritos(alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) }) }
             composable<RutaVender> {
                 PantallaVender(anuncioId = null, alGuardar = { id -> navegador.navigate(RutaDetalle(id)) })
@@ -88,6 +96,7 @@ fun NavegacionPrincipal() {
                     alAbrirAjustes = { navegador.navigate(RutaAjustes) },
                     alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
                     alEditarAnuncio = { navegador.navigate(RutaEditarAnuncio(it)) },
+                    alAbrirMiBiblioteca = { navegador.navigate(RutaMiBiblioteca) },
                 )
             }
             composable<RutaAjustes> { PantallaAjustes(alVolver = { navegador.popBackStack() }) }
@@ -98,6 +107,38 @@ fun NavegacionPrincipal() {
                     anuncioId = ruta.anuncioId,
                     alVolver = { navegador.popBackStack() },
                     alEditar = { navegador.navigate(RutaEditarAnuncio(it)) },
+                    alAbrirVendedor = { navegador.navigate(RutaPerfilPublico(it)) },
+                )
+            }
+            composable<RutaMiBiblioteca> {
+                PantallaMiBiblioteca(
+                    alVolver = { navegador.popBackStack() },
+                    alAnadir = { navegador.navigate(RutaNuevoElemento) },
+                    alEditar = { navegador.navigate(RutaEditarElemento(it)) },
+                    alPonerALaVenta = { navegador.navigate(RutaVenderDesdeBiblioteca(it)) },
+                )
+            }
+            composable<RutaNuevoElemento> { PantallaElemento(elementoId = null, alVolver = { navegador.popBackStack() }) }
+            composable<RutaEditarElemento> { entrada ->
+                PantallaElemento(elementoId = entrada.toRoute<RutaEditarElemento>().elementoId, alVolver = { navegador.popBackStack() })
+            }
+            // Al publicar desde la biblioteca se abre el detalle del anuncio nuevo en lugar del formulario
+            composable<RutaVenderDesdeBiblioteca> { entrada ->
+                PantallaVender(
+                    anuncioId = null,
+                    elementoBibliotecaId = entrada.toRoute<RutaVenderDesdeBiblioteca>().elementoId,
+                    alGuardar = { id ->
+                        navegador.popBackStack()
+                        navegador.navigate(RutaDetalle(id))
+                    },
+                    alVolver = { navegador.popBackStack() },
+                )
+            }
+            composable<RutaPerfilPublico> { entrada ->
+                PantallaPerfilPublico(
+                    usuarioId = entrada.toRoute<RutaPerfilPublico>().usuarioId,
+                    alVolver = { navegador.popBackStack() },
+                    alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
                 )
             }
             composable<RutaEditarAnuncio> { entrada ->
