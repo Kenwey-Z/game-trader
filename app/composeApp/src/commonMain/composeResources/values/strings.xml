@@ -10,7 +10,6 @@
     <string name="nav_buzon">Buzón</string>
     <string name="nav_perfil">Perfil</string>
 
-    <string name="proximamente">Próximamente</string>
 
     <!-- Comunes -->
     <string name="volver">Volver</string>
@@ -160,6 +159,38 @@
     <string name="marcar_como">Marcar como %1$s</string>
     <string name="borrar_anuncio_pregunta">¿Borrar este anuncio?</string>
     <string name="borrar_anuncio_explicacion">Se borrarán también sus fotos y las ofertas que haya recibido. No se puede deshacer.</string>
+
+    <!-- Ofertas -->
+    <string name="boton_hacer_oferta">Hacer oferta</string>
+    <string name="oferta_titulo">Hacer una oferta</string>
+    <string name="oferta_explicacion">El vendedor pide %1$s €. Si acepta tu oferta, los dos veréis el email del otro para poneros de acuerdo.</string>
+    <string name="campo_importe">Importe</string>
+    <string name="boton_enviar_oferta">Enviar oferta</string>
+    <string name="oferta_enviada">Oferta enviada. La verás en el Buzón.</string>
+    <string name="oferta_pendiente_aviso">Ya tienes una oferta pendiente en este anuncio.</string>
+    <string name="error_oferta_propia">No puedes hacer una oferta a tu propio anuncio.</string>
+    <string name="error_oferta_no_disponible">Este anuncio ya no admite ofertas.</string>
+    <string name="buzon_recibidas">Recibidas</string>
+    <string name="buzon_enviadas">Enviadas</string>
+    <string name="buzon_vacio_recibidas">Todavía no has recibido ninguna oferta.</string>
+    <string name="buzon_vacio_enviadas">Todavía no has hecho ninguna oferta.</string>
+    <string name="buzon_vacio_titulo">No hay ofertas</string>
+    <string name="origen_anuncio">Anuncio</string>
+    <string name="origen_biblioteca">Biblioteca</string>
+    <string name="oferta_de">De %1$s</string>
+    <string name="oferta_para">Para %1$s</string>
+    <string name="oferta_pendiente">Pendiente</string>
+    <string name="oferta_aceptada">Aceptada</string>
+    <string name="oferta_rechazada">Rechazada</string>
+    <string name="boton_aceptar">Aceptar</string>
+    <string name="boton_rechazar">Rechazar</string>
+    <string name="aceptar_oferta_pregunta">¿Aceptar esta oferta?</string>
+    <string name="aceptar_oferta_explicacion">El anuncio quedará reservado y se rechazarán las demás ofertas pendientes.</string>
+    <string name="rechazar_oferta_pregunta">¿Rechazar esta oferta?</string>
+    <string name="contacto_titulo">Contacto de %1$s</string>
+    <string name="copiar_email">Copiar email</string>
+    <string name="escribir_email">Escribir</string>
+    <string name="email_copiado">Email copiado</string>
 
     <!-- Anuncios -->
     <string name="precio">%1$s €</string>

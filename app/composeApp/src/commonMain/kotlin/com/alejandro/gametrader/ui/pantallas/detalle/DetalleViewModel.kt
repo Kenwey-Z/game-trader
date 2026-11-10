@@ -5,9 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.alejandro.gametrader.datos.AnuncioRepository
 import com.alejandro.gametrader.datos.EstadoSesion
 import com.alejandro.gametrader.datos.FavoritoRepository
+import com.alejandro.gametrader.datos.OfertaRepository
 import com.alejandro.gametrader.datos.SesionRepository
 import com.alejandro.gametrader.modelo.Anuncio
 import com.alejandro.gametrader.modelo.EstadoAnuncio
+import com.alejandro.gametrader.modelo.EstadoOferta
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.error_anuncio_no_existe
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
@@ -21,7 +23,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+data class OfertaDetalleUiState(
+    val tengoPendiente: Boolean = false,
+    val dialogoAbierto: Boolean = false,
+    val enviando: Boolean = false,
+    val error: Mensaje? = null,
+    val enviada: Boolean = false,
+)
 
 // Detalle de un anuncio: sus datos, sus fotos y si está en favoritos
 class DetalleViewModel(
@@ -29,6 +40,7 @@ class DetalleViewModel(
     private val anuncios: AnuncioRepository,
     private val favoritos: FavoritoRepository,
     private val sesion: SesionRepository,
+    private val ofertas: OfertaRepository,
 ) : ViewModel() {
 
     private val _anuncio = MutableStateFlow<EstadoCarga<Anuncio>>(EstadoCarga.Cargando)
@@ -44,6 +56,7 @@ class DetalleViewModel(
         viewModelScope.launch {
             if (_anuncio.value !is EstadoCarga.Contenido) _anuncio.value = EstadoCarga.Cargando
             _anuncio.value = cargarEstado(mapOf(404 to Res.string.error_anuncio_no_existe)) { anuncios.detalle(anuncioId) }
+            comprobarOfertaPendiente()
         }
     }
 
@@ -84,6 +97,40 @@ class DetalleViewModel(
                 _errorAccion.value = e.aMensaje()
             }
         }
+    }
+
+    // Estado de mi oferta sobre este anuncio (cuando no es mío)
+    private val _oferta = MutableStateFlow(OfertaDetalleUiState())
+    val oferta: StateFlow<OfertaDetalleUiState> = _oferta.asStateFlow()
+
+    fun abrirDialogoOferta() = _oferta.update { it.copy(dialogoAbierto = true, error = null) }
+
+    fun cerrarDialogoOferta() = _oferta.update { it.copy(dialogoAbierto = false, error = null) }
+
+    fun hacerOferta(importe: Double) {
+        viewModelScope.launch {
+            _oferta.update { it.copy(enviando = true, error = null) }
+            try {
+                ofertas.ofertarEnAnuncio(anuncioId, importe)
+                _oferta.update { it.copy(dialogoAbierto = false, enviada = true, tengoPendiente = true) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _oferta.update { it.copy(error = e.aMensaje()) }
+            } finally {
+                _oferta.update { it.copy(enviando = false) }
+            }
+        }
+    }
+
+    // Cada comprador solo puede tener una oferta pendiente por anuncio: se comprueba con mis ofertas enviadas
+    private suspend fun comprobarOfertaPendiente() {
+        val anuncio = (_anuncio.value as? EstadoCarga.Contenido)?.datos ?: return
+        if (esMio(anuncio)) return
+        val pendiente = runCatching {
+            ofertas.enviadas().any { it.anuncioId == anuncioId && it.estado == EstadoOferta.PENDIENTE }
+        }.getOrDefault(false)
+        _oferta.update { it.copy(tengoPendiente = pendiente) }
     }
 
     fun urlsFotos(anuncio: Anuncio): List<String> = anuncio.fotos.sortedBy { it.posicion }.map { anuncios.urlFoto(it.url) }

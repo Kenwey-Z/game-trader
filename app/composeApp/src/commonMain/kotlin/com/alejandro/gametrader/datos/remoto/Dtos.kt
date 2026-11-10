@@ -50,3 +50,6 @@ data class AnuncioPeticion(
 
 @Serializable
 data class CambioEstadoPeticion(val estado: EstadoAnuncio)
+
+@Serializable
+data class OfertaPeticion(val importe: Double)

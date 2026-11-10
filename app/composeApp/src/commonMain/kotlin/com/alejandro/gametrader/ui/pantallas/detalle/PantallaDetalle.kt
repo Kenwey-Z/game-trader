@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -47,7 +46,11 @@ import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.modelo.Anuncio
 import com.alejandro.gametrader.modelo.EstadoAnuncio
 import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.boton_hacer_oferta
 import com.alejandro.gametrader.recursos.detalle_descripcion
+import com.alejandro.gametrader.recursos.oferta_enviada
+import com.alejandro.gametrader.recursos.oferta_explicacion
+import com.alejandro.gametrader.recursos.oferta_pendiente_aviso
 import com.alejandro.gametrader.recursos.detalle_foto
 import com.alejandro.gametrader.recursos.detalle_no_disponible_aviso
 import com.alejandro.gametrader.recursos.detalle_publicado
@@ -63,6 +66,8 @@ import com.alejandro.gametrader.recursos.filtro_tipo
 import com.alejandro.gametrader.recursos.precio
 import com.alejandro.gametrader.ui.componentes.Aviso
 import com.alejandro.gametrader.ui.componentes.BarraSecundaria
+import com.alejandro.gametrader.ui.componentes.BotonPrincipal
+import com.alejandro.gametrader.ui.componentes.DialogoOferta
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
@@ -80,26 +85,37 @@ import org.jetbrains.compose.resources.stringResource
 // A partir de este ancho, el detalle se muestra en dos columnas: fotos a la izquierda y datos a la derecha
 private val ANCHO_DOS_COLUMNAS = 600.dp
 
-// Detalle de un anuncio. Las acciones del dueño (editar, cambiar estado, borrar) y la de hacer
-// una oferta las añade quien la usa, porque dependen de quién mira el anuncio
+// Detalle de un anuncio. Si es mío, el menú de la barra permite editarlo, cambiar su estado o borrarlo;
+// si no, se puede hacer una oferta
 @Composable
 fun PantallaDetalle(
     anuncioId: Long,
     alVolver: () -> Unit,
     alEditar: (Long) -> Unit,
     alAbrirVendedor: ((Long) -> Unit)? = null,
-    acciones: @Composable ColumnScope.(anuncio: Anuncio, esMio: Boolean) -> Unit = { _, _ -> },
 ) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel(key = "detalle-$anuncioId") {
-        DetalleViewModel(anuncioId, contenedor.anuncios, contenedor.favoritos, contenedor.sesion)
+        DetalleViewModel(anuncioId, contenedor.anuncios, contenedor.favoritos, contenedor.sesion, contenedor.ofertas)
     }
     val estado by viewModel.anuncio.collectAsStateWithLifecycle()
     val esFavorito by viewModel.esFavorito.collectAsStateWithLifecycle()
     val errorAccion by viewModel.errorAccion.collectAsStateWithLifecycle()
     val borrado by viewModel.borrado.collectAsStateWithLifecycle()
+    val oferta by viewModel.oferta.collectAsStateWithLifecycle()
     LaunchedEffect(borrado) { if (borrado) alVolver() }
     LaunchedEffect(Unit) { viewModel.cargar() }
+
+    val anuncioCargado = (estado as? EstadoCarga.Contenido)?.datos
+    if (oferta.dialogoAbierto && anuncioCargado != null) {
+        DialogoOferta(
+            explicacion = stringResource(Res.string.oferta_explicacion, formatearImporte(anuncioCargado.precio)),
+            enviando = oferta.enviando,
+            error = oferta.error,
+            alEnviar = viewModel::hacerOferta,
+            alCancelar = viewModel::cerrarDialogoOferta,
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -142,7 +158,7 @@ fun PantallaDetalle(
                                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding()) {
                                     errorAccion?.let { Aviso(it.texto(), esError = true) }
                                     DatosAnuncio(anuncio, alAbrirVendedor)
-                                    acciones(anuncio, esMio)
+                                    if (!esMio) SeccionOferta(anuncio, oferta, viewModel::abrirDialogoOferta)
                                 }
                             }
                         } else {
@@ -151,7 +167,7 @@ fun PantallaDetalle(
                                 Column(Modifier.padding(horizontal = 20.dp)) {
                                     errorAccion?.let { Aviso(it.texto(), esError = true) }
                                     DatosAnuncio(anuncio, alAbrirVendedor)
-                                    acciones(anuncio, esMio)
+                                    if (!esMio) SeccionOferta(anuncio, oferta, viewModel::abrirDialogoOferta)
                                 }
                             }
                         }
@@ -283,5 +299,19 @@ private fun DatoFila(etiqueta: String, valor: String) {
             modifier = Modifier.weight(0.4f),
         )
         Text(valor, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(0.6f))
+    }
+}
+
+// Botón "Hacer oferta" para un anuncio disponible que no es mío. Si ya tengo una oferta pendiente,
+// en su lugar se explica por qué no puedo hacer otra
+@Composable
+private fun SeccionOferta(anuncio: Anuncio, oferta: OfertaDetalleUiState, alAbrirDialogo: () -> Unit) {
+    if (anuncio.estado != EstadoAnuncio.DISPONIBLE) return
+    Column(Modifier.padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        when {
+            oferta.enviada -> Aviso(stringResource(Res.string.oferta_enviada))
+            oferta.tengoPendiente -> Aviso(stringResource(Res.string.oferta_pendiente_aviso))
+            else -> BotonPrincipal(stringResource(Res.string.boton_hacer_oferta), alAbrirDialogo)
+        }
     }
 }
