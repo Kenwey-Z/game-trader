@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.api.config
 
+import com.alejandro.gametrader.api.exception.EscritorErrores
 import com.alejandro.gametrader.api.security.JwtAuthFilter
 import org.springframework.boot.web.servlet.FilterRegistrationBean
 import org.springframework.context.annotation.Bean
@@ -12,13 +13,16 @@ import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.web.SecurityFilterChain
-import org.springframework.security.web.authentication.HttpStatusEntryPoint
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
+import org.springframework.security.web.firewall.RequestRejectedHandler
 
 // Reglas de acceso: qué rutas son públicas, cuáles necesitan token, y dónde entra el filtro JWT
 @Configuration
 @EnableWebSecurity
-class SecurityConfig(private val jwtAuthFilter: JwtAuthFilter) {
+class SecurityConfig(
+    private val jwtAuthFilter: JwtAuthFilter,
+    private val escritorErrores: EscritorErrores,
+) {
 
     @Bean
     fun passwordEncoder(): PasswordEncoder = BCryptPasswordEncoder()
@@ -45,10 +49,24 @@ class SecurityConfig(private val jwtAuthFilter: JwtAuthFilter) {
                     // Todo lo demás necesita token
                     .anyRequest().authenticated()
             }
-            .exceptionHandling { it.authenticationEntryPoint(HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)) }
+            // Los errores de seguridad también salen con el formato JSON común, para que la app los muestre
+            .exceptionHandling {
+                it.authenticationEntryPoint { _, respuesta, _ ->
+                    escritorErrores.escribir(respuesta, HttpStatus.UNAUTHORIZED, "Tienes que iniciar sesión")
+                }
+                it.accessDeniedHandler { _, respuesta, _ ->
+                    escritorErrores.escribir(respuesta, HttpStatus.FORBIDDEN, "No tienes permiso para hacer esto")
+                }
+            }
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter::class.java)
 
         return http.build()
+    }
+
+    // Peticiones con URL mal formada (por ejemplo, con "//"): Spring Security las rechaza antes de todo lo demás
+    @Bean
+    fun manejarPeticionRechazada(): RequestRejectedHandler = RequestRejectedHandler { _, respuesta, _ ->
+        escritorErrores.escribir(respuesta, HttpStatus.BAD_REQUEST, "La dirección de la petición no es válida")
     }
 
     // Evita que Spring Boot registre el filtro JWT una segunda vez fuera de Spring Security
