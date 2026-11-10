@@ -38,7 +38,7 @@ class GlobalExceptionHandler {
 
     @ExceptionHandler(MaxUploadSizeExceededException::class)
     fun manejarArchivoGrande(e: MaxUploadSizeExceededException): ResponseEntity<ErrorResponse> =
-        respuesta(HttpStatus.PAYLOAD_TOO_LARGE, "La imagen supera el tamaño máximo de 5 MB")
+        respuesta(HttpStatus.PAYLOAD_TOO_LARGE, "La foto supera el tamaño máximo de 5 MB")
 
     @ExceptionHandler(Exception::class)
     fun manejarInesperado(e: Exception): ResponseEntity<ErrorResponse> {

@@ -15,6 +15,7 @@ import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.HttpStatusEntryPoint
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
 
+// Reglas de acceso: qué rutas son públicas, cuáles necesitan token, y dónde entra el filtro JWT
 @Configuration
 @EnableWebSecurity
 class SecurityConfig(private val jwtAuthFilter: JwtAuthFilter) {
@@ -30,7 +31,7 @@ class SecurityConfig(private val jwtAuthFilter: JwtAuthFilter) {
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .authorizeHttpRequests {
                 it
-                    // Público: registro, login, catálogo e imágenes
+                    // Público: registro, login, catálogo y fotos
                     .requestMatchers(HttpMethod.POST, "/api/auth/registro", "/api/auth/login").permitAll()
                     .requestMatchers(
                         HttpMethod.GET,
@@ -38,7 +39,7 @@ class SecurityConfig(private val jwtAuthFilter: JwtAuthFilter) {
                         "/api/anuncios/{id}",
                         "/api/plataformas",
                         "/api/productos",
-                        "/api/imagenes/{id}",
+                        "/api/fotos/{id}",
                     ).permitAll()
                     .requestMatchers("/error").permitAll()
                     // Todo lo demás necesita token

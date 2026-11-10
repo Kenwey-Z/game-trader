@@ -20,13 +20,14 @@ import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
 import java.time.LocalDateTime
 
+// Lógica de los anuncios: permisos del vendedor, reglas de edición y reutilización de productos
 @Service
 class AnuncioService(
     private val anuncioRepository: AnuncioRepository,
     private val productoRepository: ProductoRepository,
     private val plataformaRepository: PlataformaRepository,
     private val usuarioRepository: UsuarioRepository,
-    private val imagenService: ImagenService,
+    private val fotoService: FotoService,
 ) {
 
     // El catálogo muestra lo disponible y lo reservado (lo reservado aún puede quedar libre)
@@ -34,7 +35,7 @@ class AnuncioService(
     fun buscar(
         plataformaId: Long?,
         tipo: TipoProducto?,
-        estadoConservacion: EstadoConservacion?,
+        conservacion: EstadoConservacion?,
         precioMin: BigDecimal?,
         precioMax: BigDecimal?,
         texto: String?,
@@ -43,7 +44,7 @@ class AnuncioService(
             estados = listOf(EstadoAnuncio.DISPONIBLE, EstadoAnuncio.RESERVADO),
             plataformaId = plataformaId,
             tipo = tipo,
-            estadoConservacion = estadoConservacion,
+            conservacion = conservacion,
             precioMin = precioMin,
             precioMax = precioMax,
             texto = texto.limpio(),
@@ -67,7 +68,7 @@ class AnuncioService(
                 producto = obtenerOCrearProducto(peticion),
                 descripcion = peticion.descripcion?.trim()?.ifBlank { null },
                 precio = peticion.precio!!,
-                estadoConservacion = peticion.estadoConservacion!!,
+                conservacion = peticion.conservacion!!,
                 incluyeCaja = peticion.incluyeCaja,
                 incluyeManual = peticion.incluyeManual,
             )
@@ -84,7 +85,7 @@ class AnuncioService(
         anuncio.producto = obtenerOCrearProducto(peticion)
         anuncio.descripcion = peticion.descripcion?.trim()?.ifBlank { null }
         anuncio.precio = peticion.precio!!
-        anuncio.estadoConservacion = peticion.estadoConservacion!!
+        anuncio.conservacion = peticion.conservacion!!
         anuncio.incluyeCaja = peticion.incluyeCaja
         anuncio.incluyeManual = peticion.incluyeManual
         return anuncio.toResponse()
@@ -106,9 +107,9 @@ class AnuncioService(
         if (anuncio.vendedor.id != usuario.id && usuario.rol != Rol.ADMIN) {
             throw ApiException.prohibido("Este anuncio no es tuyo")
         }
-        val archivos = anuncio.imagenes.map { it.ruta }
+        val archivos = anuncio.fotos.map { it.archivo }
         anuncioRepository.delete(anuncio)
-        imagenService.borrarArchivosAlConfirmar(archivos)
+        fotoService.borrarArchivosAlConfirmar(archivos)
     }
 
     private fun buscarEntidad(id: Long): Anuncio =

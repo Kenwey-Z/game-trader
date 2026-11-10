@@ -14,6 +14,7 @@ import jakarta.persistence.Table
 import java.math.BigDecimal
 import java.time.LocalDateTime
 
+// Oferta de compra de un usuario sobre un anuncio. El vendedor la acepta o la rechaza
 @Entity
 @Table(name = "oferta")
 class Oferta(

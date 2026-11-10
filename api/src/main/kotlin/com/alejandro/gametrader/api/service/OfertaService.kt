@@ -13,6 +13,7 @@ import com.alejandro.gametrader.api.repository.UsuarioRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
+// Reglas de las ofertas: quién puede ofertar, una pendiente por comprador, y qué pasa al aceptar
 @Service
 class OfertaService(
     private val ofertaRepository: OfertaRepository,

@@ -39,7 +39,7 @@ data class RegistroRequest(
 
     @field:NotBlank(message = "La contraseña es obligatoria")
     @field:Size(min = 6, max = 72, message = "La contraseña debe tener entre 6 y 72 caracteres")
-    val password: String?,
+    val contrasena: String?,
 
     @field:Size(max = 100, message = "La ciudad no puede superar los 100 caracteres")
     val ciudad: String? = null,
@@ -50,7 +50,7 @@ data class LoginRequest(
     val email: String?,
 
     @field:NotBlank(message = "La contraseña es obligatoria")
-    val password: String?,
+    val contrasena: String?,
 )
 
 data class PerfilRequest(
@@ -82,7 +82,7 @@ data class PlataformaResponse(
     val id: Long,
     val nombre: String,
     val fabricante: String,
-    val anio: Int?,
+    val anioLanzamiento: Int?,
 )
 
 data class ProductoResponse(
@@ -115,7 +115,7 @@ data class AnuncioRequest(
     val precio: BigDecimal?,
 
     @field:NotNull(message = "El estado de conservación es obligatorio")
-    val estadoConservacion: EstadoConservacion?,
+    val conservacion: EstadoConservacion?,
 
     val incluyeCaja: Boolean = false,
     val incluyeManual: Boolean = false,
@@ -132,10 +132,11 @@ data class VendedorResponse(
     val ciudad: String?,
 )
 
-data class ImagenResponse(
+// La URL es relativa (/api/fotos/3): la app le pone delante la dirección del servidor
+data class FotoResponse(
     val id: Long,
     val url: String,
-    val orden: Int,
+    val posicion: Int,
 )
 
 data class AnuncioResponse(
@@ -146,14 +147,14 @@ data class AnuncioResponse(
     val plataforma: String,
     val descripcion: String?,
     val precio: BigDecimal,
-    val estadoConservacion: EstadoConservacion,
+    val conservacion: EstadoConservacion,
     val incluyeCaja: Boolean,
     val incluyeManual: Boolean,
     val estado: EstadoAnuncio,
     val fechaPublicacion: LocalDateTime,
     val fechaVenta: LocalDateTime?,
     val vendedor: VendedorResponse,
-    val imagenes: List<ImagenResponse>,
+    val fotos: List<FotoResponse>,
 )
 
 // ---------- Ofertas ----------

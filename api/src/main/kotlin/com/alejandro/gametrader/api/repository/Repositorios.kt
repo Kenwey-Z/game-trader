@@ -4,7 +4,7 @@ import com.alejandro.gametrader.api.model.Anuncio
 import com.alejandro.gametrader.api.model.EstadoAnuncio
 import com.alejandro.gametrader.api.model.EstadoConservacion
 import com.alejandro.gametrader.api.model.EstadoOferta
-import com.alejandro.gametrader.api.model.ImagenAnuncio
+import com.alejandro.gametrader.api.model.Foto
 import com.alejandro.gametrader.api.model.Oferta
 import com.alejandro.gametrader.api.model.Plataforma
 import com.alejandro.gametrader.api.model.Producto
@@ -15,6 +15,7 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
 import java.math.BigDecimal
 
+// Acceso a datos con Spring Data JPA: un repositorio por entidad, con las consultas que necesitan los servicios
 interface UsuarioRepository : JpaRepository<Usuario, Long> {
     fun findByEmailIgnoreCase(email: String): Usuario?
     fun existsByEmailIgnoreCase(email: String): Boolean
@@ -53,7 +54,7 @@ interface AnuncioRepository : JpaRepository<Anuncio, Long> {
         WHERE a.estado IN :estados
           AND (:plataformaId IS NULL OR pl.id = :plataformaId)
           AND (:tipo IS NULL OR p.tipo = :tipo)
-          AND (:estadoConservacion IS NULL OR a.estadoConservacion = :estadoConservacion)
+          AND (:conservacion IS NULL OR a.conservacion = :conservacion)
           AND (:precioMin IS NULL OR a.precio >= :precioMin)
           AND (:precioMax IS NULL OR a.precio <= :precioMax)
           AND (:texto IS NULL OR LOWER(p.titulo) LIKE LOWER(CONCAT('%', :texto, '%')))
@@ -64,7 +65,7 @@ interface AnuncioRepository : JpaRepository<Anuncio, Long> {
         @Param("estados") estados: Collection<EstadoAnuncio>,
         @Param("plataformaId") plataformaId: Long?,
         @Param("tipo") tipo: TipoProducto?,
-        @Param("estadoConservacion") estadoConservacion: EstadoConservacion?,
+        @Param("conservacion") conservacion: EstadoConservacion?,
         @Param("precioMin") precioMin: BigDecimal?,
         @Param("precioMax") precioMax: BigDecimal?,
         @Param("texto") texto: String?,
@@ -83,7 +84,7 @@ interface AnuncioRepository : JpaRepository<Anuncio, Long> {
     fun findDelVendedor(@Param("vendedorId") vendedorId: Long): List<Anuncio>
 }
 
-interface ImagenAnuncioRepository : JpaRepository<ImagenAnuncio, Long>
+interface FotoRepository : JpaRepository<Foto, Long>
 
 interface OfertaRepository : JpaRepository<Oferta, Long> {
 

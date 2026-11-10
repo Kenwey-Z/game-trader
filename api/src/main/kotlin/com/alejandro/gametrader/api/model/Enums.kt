@@ -1,6 +1,6 @@
 package com.alejandro.gametrader.api.model
 
-// Los valores coinciden exactamente con los ENUM de database/schema.sql y con los de la app Android
+// Los valores coinciden exactamente con los ENUM de database/schema.sql y con los de la app
 
 enum class Rol { USUARIO, ADMIN }
 

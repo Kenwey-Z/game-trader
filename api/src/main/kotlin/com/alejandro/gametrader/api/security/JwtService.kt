@@ -14,7 +14,7 @@ import javax.crypto.SecretKey
 @Service
 class JwtService(
     @Value("\${app.jwt.secret}") secreto: String,
-    @Value("\${app.jwt.expiracion-horas}") private val expiracionHoras: Long,
+    @param:Value("\${app.jwt.expiracion-horas}") private val expiracionHoras: Long,
 ) {
     private val clave: SecretKey = Keys.hmacShaKeyFor(secreto.toByteArray(StandardCharsets.UTF_8))
 
