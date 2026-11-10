@@ -199,3 +199,43 @@ Una entrada por fase: qué se hizo, qué se decidió (y qué alternativa se desc
 
 - **Textos invisibles en modo oscuro** (el nombre del perfil, los títulos de Mis anuncios...). La raíz de la app era un `Box` con fondo, que no fija el color del texto por defecto, así que los textos sin color salían negros. Ahora es un `Surface`, que da a todos los textos el color que contrasta con el fondo.
 - **Una prueba fallaba por algo que la app hace bien.** Al escribir el título se buscan sugerencias. La prueba ahora solo mira las peticiones que envían datos.
+
+---
+
+## Fase 6 · Ofertas: hacer, aceptar, rechazar y Buzón
+
+**Rama:** `feature/fase-6-ofertas` · **Fecha:** 10/11/2026
+
+### Qué se hizo
+
+- **API:**
+  - 7 pruebas de las reglas de las ofertas: no se oferta en un anuncio propio ni en uno no disponible; una sola pendiente por comprador; al aceptar, el anuncio se reserva y las demás se rechazan; los emails solo se ven si está aceptada; solo responde el vendedor, y una sola vez.
+  - La respuesta de una oferta lleva ahora `origen` (`ANUNCIO` o `BIBLIOTECA`), `titulo` y el id del anuncio o del objeto de biblioteca, como pide el encargo para la fase 7.
+- **Hacer oferta:** botón en el detalle de los anuncios disponibles que no son míos, con un diálogo modal que valida el importe. Si ya tengo una oferta pendiente en ese anuncio, en lugar del botón sale un aviso.
+- **Buzón:**
+  - pestañas Recibidas y Enviadas, con el origen, el estado, la otra persona y la fecha;
+  - aceptar y rechazar, con confirmación;
+  - al aceptar suena un sonido y se recargan las recibidas, porque las demás pasan a rechazadas;
+  - en una oferta aceptada se ve el email del otro, con "Copiar email" y "Escribir" (abre la app de correo).
+- **Sonido propio** (`files/oferta_aceptada.wav`): dos notas generadas con un script, sin derechos de autor de terceros. Se reproduce con `MediaPlayer` en Android y `AVAudioPlayer` en iOS (`expect`/`actual`).
+- **El código de iOS ya se compila en Windows** (`kotlin.native.enableKlibsCrossCompilation`): `./gradlew build` detecta errores en `iosMain` sin esperar al Mac. Solo el enlazado final y Xcode siguen necesitando macOS.
+- **Pruebas:** 4 del ViewModel del Buzón. En total, 31 en la app y 25 en la API.
+- **Probado en el emulador:**
+  - prueba 7 del guion: Marcos oferta 22 € por el Sonic de Laura, con validación de importe vacío y 0;
+  - prueba 8: Laura la acepta, el anuncio pasa a reservado en la API, se ve el email de Marcos y el registro del sistema muestra que el sonido se reproduce entero;
+  - el aviso de oferta pendiente en un anuncio ya ofertado;
+  - copiar el email.
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Formato de la oferta con `origen` desde ya | Cambiarlo en la fase 7 | La app se escribe una sola vez con el formato final del encargo |
+| La app comprueba antes de enseñar el botón (anuncio propio, no disponible, oferta pendiente) | Dejar que la API devuelva el 409 | El usuario ve por qué no puede ofertar sin intentarlo. La API lo sigue comprobando igualmente |
+| El aviso de "oferta aceptada" sale del ViewModel por un `Channel` | Un `Boolean` en el estado | Un `Channel` es un evento de una sola vez: el sonido no se repite al girar la pantalla o volver al Buzón |
+| Sonido propio generado con un script | Un sonido del sistema | Suena igual en Android y en iOS, y no tiene derechos de terceros |
+
+### Problemas y cómo se resolvieron
+
+- **El primer intento de la prueba 7 no mostraba "Hacer oferta"** en el Zelda. Era correcto: los datos de prueba ya tienen una oferta pendiente de Marcos en ese anuncio. Se repitió la prueba con el Sonic.
+- **Una prueba esperaba al sonido con `withTimeout`,** que en las pruebas mide tiempo virtual. Ahora recoge el evento en segundo plano y espera con `esperarA`.
