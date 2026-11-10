@@ -239,3 +239,53 @@ Una entrada por fase: qué se hizo, qué se decidió (y qué alternativa se desc
 
 - **El primer intento de la prueba 7 no mostraba "Hacer oferta"** en el Zelda. Era correcto: los datos de prueba ya tienen una oferta pendiente de Marcos en ese anuncio. Se repitió la prueba con el Sonic.
 - **Una prueba esperaba al sonido con `withTimeout`,** que en las pruebas mide tiempo virtual. Ahora recoge el evento en segundo plano y espera con `esperarA`.
+
+---
+
+## Fase 7 · Biblioteca personal
+
+**Rama:** `feature/fase-7-biblioteca` · **Fecha:** 10/11/2026
+
+### Qué se hizo
+
+- **Base de datos:**
+  - tablas `elemento_biblioteca` y `valoracion_biblioteca`;
+  - columna `acepta_ofertas_biblioteca` en `usuario`;
+  - `oferta` admite anuncio u objeto de biblioteca, con un `CHECK` que obliga a exactamente uno, y la valoración tiene otro `CHECK` que impide valorar la biblioteca propia;
+  - datos de prueba: 7 objetos, 4 valoraciones, una oferta sobre un objeto y Sara con las ofertas desactivadas.
+- **API:**
+  - mi biblioteca (añadir, editar, quitar y una foto por objeto);
+  - perfil público, biblioteca y valoraciones de cualquier usuario;
+  - "Descubrir bibliotecas", ordenado por valoración media;
+  - ofertas sobre objetos y el interruptor en `PUT /api/usuarios/me`;
+  - filtro `vendedorId` en el catálogo para "anuncios activos";
+  - 12 pruebas nuevas (37 en total) y 36 comprobaciones con `curl`, todas correctas.
+- **App:**
+  - "Mi biblioteca" (cuadrícula con editar, quitar y "Poner a la venta", que abre Vender ya rellenado) y el formulario de objeto con foto;
+  - perfil público (estrellas, biblioteca con "Hacer oferta", anuncios activos, valoraciones y "Valorar biblioteca");
+  - pestaña "Bibliotecas" en Inicio;
+  - interruptor en Ajustes y mi valoración media en el Perfil;
+  - 5 pruebas nuevas, 36 en total.
+- **Probado en el emulador:**
+  - prueba 9 del guion: Laura añade *Donkey Kong Country* y Marcos lo ve en su perfil público;
+  - prueba 10: Marcos cambia su valoración a 4 estrellas y la media pasa de 4,5 a 4,0;
+  - prueba 11: Laura desactiva las ofertas; Marcos ve el aviso sin el botón, y la API rechaza la oferta con 409;
+  - la oferta pendiente se puede seguir aceptando, y aceptarla no cambia nada más;
+  - "Poner a la venta" rellena Vender.
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| `CHECK` de "exactamente una" junto con `ON DELETE CASCADE`, como pide el encargo | Sustituir el `CHECK` por un trigger | Se probó en MySQL 8.0.24: la restricción de MySQL solo afecta a acciones que modifican la columna (`SET NULL`), no a `CASCADE`, que borra la fila |
+| `AlmacenFotos`: un solo componente guarda y borra las fotos de anuncios y bibliotecas | Copiar la lógica de `FotoService` en la biblioteca | No se repite código, y las dos fotos siguen las mismas reglas (tipos, nombre aleatorio, borrado al confirmar la transacción) |
+| "Reutilizar o crear el producto" pasa a `CatalogoService` | Tenerlo dentro de `AnuncioService` | Lo usan los anuncios y los objetos de biblioteca |
+| La media se calcula con `AVG` en una consulta y "Descubrir" ordena en Kotlin | Guardarla en una columna, u ordenar con una consulta compleja | Lo pide el encargo, y con pocos usuarios ordenar en memoria es claro y rápido |
+| El 409 de "no acepta ofertas" lleva `errores.biblioteca = no_acepta_ofertas` | Que la app compare el texto del mensaje | Si el mensaje cambia de redacción no se rompe nada, y la app lo muestra traducido al gallego |
+| Al aceptar una oferta de biblioteca no se rechazan las demás | Hacer lo mismo que con un anuncio | El objeto no está a la venta y el dueño puede hablar con varios. El encargo dice que no cambia el estado de nada |
+
+### Problemas y cómo se resolvieron
+
+- **El botón flotante "Añadir objeto" no aparecía en el árbol de accesibilidad.** Las pruebas automáticas no lo encontraban. Ahora lleva una descripción explícita.
+- **La compilación para iOS falló por una coma en el nombre de una prueba.** Kotlin/Native no la admite y la JVM sí. Se detectó en Windows gracias a la compilación cruzada de la fase 6.
+- **Prueba accidental.** Al no encontrar el botón, el guion pulsó un objeto y lo editó sin querer, lo que comprobó de paso que editar un objeto funciona. Los datos de prueba se restauran con `schema.sql` y `datos_prueba.sql`.
