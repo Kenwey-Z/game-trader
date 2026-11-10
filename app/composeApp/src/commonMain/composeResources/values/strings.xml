@@ -130,6 +130,37 @@
     <string name="detalle_foto">Foto %1$d de %2$d</string>
     <string name="error_anuncio_no_existe">Este anuncio ya no existe.</string>
 
+    <!-- Vender y editar -->
+    <string name="editar_anuncio">Editar anuncio</string>
+    <string name="campo_titulo">Título</string>
+    <string name="campo_precio">Precio</string>
+    <string name="campo_descripcion">Descripción</string>
+    <string name="campo_incluye_caja">Incluye la caja original</string>
+    <string name="campo_incluye_manual">Incluye el manual</string>
+    <string name="sugerencias_productos">Productos que ya existen</string>
+    <string name="fotos_titulo">Fotos (%1$d de %2$d)</string>
+    <string name="fotos_explicacion">La primera foto es la portada del anuncio.</string>
+    <string name="boton_galeria">Galería</string>
+    <string name="boton_camara">Cámara</string>
+    <string name="quitar_foto">Quitar foto</string>
+    <string name="error_maximo_fotos">Un anuncio puede tener como máximo 5 fotos</string>
+    <string name="error_foto_no_valida">No se ha podido leer la foto. Prueba con otra.</string>
+    <string name="error_subir_fotos">El anuncio se ha guardado, pero no se han podido subir todas las fotos. Pulsa de nuevo para reintentarlo.</string>
+    <string name="error_vendido_no_editable">Un anuncio vendido no se puede editar.</string>
+    <string name="boton_publicar">Publicar anuncio</string>
+    <string name="boton_guardar_cambios">Guardar cambios</string>
+
+    <!-- Mis anuncios -->
+    <string name="mis_anuncios">Mis anuncios</string>
+    <string name="mis_anuncios_vacio">Todavía no has publicado ningún anuncio.</string>
+    <string name="mas_opciones">Más opciones</string>
+    <string name="accion_editar">Editar</string>
+    <string name="accion_cambiar_estado">Cambiar estado</string>
+    <string name="accion_borrar">Borrar</string>
+    <string name="marcar_como">Marcar como %1$s</string>
+    <string name="borrar_anuncio_pregunta">¿Borrar este anuncio?</string>
+    <string name="borrar_anuncio_explicacion">Se borrarán también sus fotos y las ofertas que haya recibido. No se puede deshacer.</string>
+
     <!-- Anuncios -->
     <string name="precio">%1$s €</string>
     <string name="sin_foto">Anuncio sin fotos</string>

@@ -32,7 +32,6 @@ import androidx.navigation.toRoute
 import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.nav_buzon
-import com.alejandro.gametrader.recursos.nav_vender
 import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaAjustes
 import com.alejandro.gametrader.ui.pantallas.detalle.PantallaDetalle
 import com.alejandro.gametrader.ui.pantallas.favoritos.PantallaFavoritos
@@ -40,6 +39,7 @@ import com.alejandro.gametrader.ui.pantallas.inicio.PantallaInicio
 import com.alejandro.gametrader.ui.pantallas.perfil.PantallaEditarPerfil
 import com.alejandro.gametrader.ui.pantallas.perfil.PantallaPerfil
 import com.alejandro.gametrader.ui.pantallas.proximamente.PantallaProximamente
+import com.alejandro.gametrader.ui.pantallas.vender.PantallaVender
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 
@@ -80,19 +80,35 @@ fun NavegacionPrincipal() {
         ) {
             composable<RutaInicio> { PantallaInicio(alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) }) }
             composable<RutaFavoritos> { PantallaFavoritos(alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) }) }
-            composable<RutaVender> { PantallaProximamente(Res.string.nav_vender) }
+            composable<RutaVender> {
+                PantallaVender(anuncioId = null, alGuardar = { id -> navegador.navigate(RutaDetalle(id)) })
+            }
             composable<RutaBuzon> { PantallaProximamente(Res.string.nav_buzon) }
             composable<RutaPerfil> {
                 PantallaPerfil(
                     alEditarPerfil = { navegador.navigate(RutaEditarPerfil) },
                     alAbrirAjustes = { navegador.navigate(RutaAjustes) },
+                    alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
+                    alEditarAnuncio = { navegador.navigate(RutaEditarAnuncio(it)) },
                 )
             }
             composable<RutaAjustes> { PantallaAjustes(alVolver = { navegador.popBackStack() }) }
             composable<RutaEditarPerfil> { PantallaEditarPerfil(alVolver = { navegador.popBackStack() }) }
             composable<RutaDetalle> { entrada ->
                 val ruta = entrada.toRoute<RutaDetalle>()
-                PantallaDetalle(anuncioId = ruta.anuncioId, alVolver = { navegador.popBackStack() })
+                PantallaDetalle(
+                    anuncioId = ruta.anuncioId,
+                    alVolver = { navegador.popBackStack() },
+                    alEditar = { navegador.navigate(RutaEditarAnuncio(it)) },
+                )
+            }
+            composable<RutaEditarAnuncio> { entrada ->
+                val ruta = entrada.toRoute<RutaEditarAnuncio>()
+                PantallaVender(
+                    anuncioId = ruta.anuncioId,
+                    alGuardar = { navegador.popBackStack() },
+                    alVolver = { navegador.popBackStack() },
+                )
             }
         }
 

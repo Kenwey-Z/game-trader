@@ -58,6 +58,8 @@ kotlin {
             implementation(libs.sqlite.incluido)
             implementation(libs.coil.compose)
             implementation(libs.coil.red.ktor)
+            implementation(libs.filekit.nucleo)
+            implementation(libs.filekit.dialogos)
         }
         androidMain.dependencies {
             implementation(libs.ktor.motor.okhttp)

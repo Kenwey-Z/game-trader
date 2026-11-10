@@ -1,0 +1,295 @@
+package com.alejandro.gametrader.ui.pantallas.vender
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.alejandro.gametrader.datos.AnuncioRepository
+import com.alejandro.gametrader.datos.remoto.AnuncioPeticion
+import com.alejandro.gametrader.modelo.Anuncio
+import com.alejandro.gametrader.modelo.ErrorCampo
+import com.alejandro.gametrader.modelo.EstadoAnuncio
+import com.alejandro.gametrader.modelo.EstadoConservacion
+import com.alejandro.gametrader.modelo.Plataforma
+import com.alejandro.gametrader.modelo.Producto
+import com.alejandro.gametrader.modelo.TipoProducto
+import com.alejandro.gametrader.modelo.Validacion
+import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.error_anuncio_no_existe
+import com.alejandro.gametrader.recursos.error_foto_no_valida
+import com.alejandro.gametrader.recursos.error_maximo_fotos
+import com.alejandro.gametrader.recursos.error_subir_fotos
+import com.alejandro.gametrader.recursos.error_vendido_no_editable
+import com.alejandro.gametrader.ui.componentes.EstadoCarga
+import com.alejandro.gametrader.ui.componentes.Mensaje
+import com.alejandro.gametrader.ui.componentes.aMensaje
+import com.alejandro.gametrader.ui.componentes.cargarEstado
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+const val MAXIMO_FOTOS = 5
+
+// Una foto del formulario: o ya está subida a la API (al editar) o es nueva y está preparada para subirse
+sealed interface FotoFormulario {
+    data class Existente(val id: Long, val url: String) : FotoFormulario
+
+    // La clave distingue dos fotos nuevas aunque tengan los mismos bytes
+    class Nueva(val clave: Long, val bytes: ByteArray) : FotoFormulario
+}
+
+data class VenderUiState(
+    val titulo: String = "",
+    val tipo: TipoProducto? = null,
+    val plataformaId: Long? = null,
+    val precio: String = "",
+    val conservacion: EstadoConservacion? = null,
+    val incluyeCaja: Boolean = false,
+    val incluyeManual: Boolean = false,
+    val descripcion: String = "",
+    val fotos: List<FotoFormulario> = emptyList(),
+    val plataformas: List<Plataforma> = emptyList(),
+    val sugerencias: List<Producto> = emptyList(),
+    val errorTitulo: ErrorCampo? = null,
+    val errorTipo: ErrorCampo? = null,
+    val errorPlataforma: ErrorCampo? = null,
+    val errorPrecio: ErrorCampo? = null,
+    val errorConservacion: ErrorCampo? = null,
+    val errorDescripcion: ErrorCampo? = null,
+    // Al editar, primero se carga el anuncio; al publicar uno nuevo no hay nada que cargar
+    val carga: EstadoCarga<Unit> = EstadoCarga.Contenido(Unit),
+    val enviando: Boolean = false,
+    val error: Mensaje? = null,
+    // Id del anuncio guardado: la pantalla lo usa para abrir su detalle
+    val guardadoId: Long? = null,
+)
+
+private const val ESPERA_SUGERENCIAS_MS = 300L
+
+// Formulario para publicar un anuncio nuevo (anuncioId = null) o editar uno existente
+class VenderViewModel(
+    private val anuncioId: Long?,
+    private val anuncios: AnuncioRepository,
+) : ViewModel() {
+
+    private val _estado = MutableStateFlow(VenderUiState())
+    val estado: StateFlow<VenderUiState> = _estado.asStateFlow()
+
+    // Id del anuncio que se está editando. Si al publicar se crea el anuncio pero falla alguna foto,
+    // pasa a valer el del anuncio creado, y el siguiente intento ya edita en vez de crear otro
+    private var idEnEdicion: Long? = anuncioId
+    private val fotosBorradas = mutableListOf<Long>()
+    private var busquedaSugerencias: Job? = null
+    private var siguienteClave = 0L
+
+    val editando: Boolean get() = anuncioId != null
+
+    init {
+        cargarPlataformas()
+        if (anuncioId != null) cargarAnuncio(anuncioId)
+    }
+
+    fun cambiarTitulo(texto: String) {
+        _estado.update { it.copy(titulo = texto, errorTitulo = null, error = null) }
+        buscarSugerencias()
+    }
+
+    // Al elegir una sugerencia, se rellenan el título, el tipo y la plataforma del producto existente
+    fun elegirSugerencia(producto: Producto) {
+        busquedaSugerencias?.cancel()
+        _estado.update {
+            it.copy(
+                titulo = producto.titulo,
+                tipo = producto.tipo,
+                plataformaId = producto.plataformaId,
+                sugerencias = emptyList(),
+                errorTitulo = null,
+                errorTipo = null,
+                errorPlataforma = null,
+            )
+        }
+    }
+
+    fun cambiarTipo(tipo: TipoProducto) = _estado.update { it.copy(tipo = tipo, errorTipo = null) }
+
+    fun cambiarPlataforma(id: Long) {
+        _estado.update { it.copy(plataformaId = id, errorPlataforma = null) }
+        buscarSugerencias()
+    }
+
+    fun cambiarPrecio(texto: String) = _estado.update { it.copy(precio = texto, errorPrecio = null, error = null) }
+    fun cambiarConservacion(valor: EstadoConservacion) = _estado.update { it.copy(conservacion = valor, errorConservacion = null) }
+    fun cambiarCaja(valor: Boolean) = _estado.update { it.copy(incluyeCaja = valor) }
+    fun cambiarManual(valor: Boolean) = _estado.update { it.copy(incluyeManual = valor) }
+    fun cambiarDescripcion(texto: String) = _estado.update { it.copy(descripcion = texto, errorDescripcion = null) }
+
+    // Añade las fotos elegidas hasta llegar a 5. Si se eligen más, se avisa y se ignoran las que sobran
+    fun anadirFotos(fotos: List<ByteArray?>) {
+        val validas = fotos.filterNotNull()
+        val huecos = MAXIMO_FOTOS - _estado.value.fotos.size
+        val nuevas = validas.take(huecos.coerceAtLeast(0)).map { FotoFormulario.Nueva(siguienteClave++, it) }
+        val error = when {
+            validas.size > huecos -> Mensaje.DeRecursos(Res.string.error_maximo_fotos)
+            validas.size < fotos.size -> Mensaje.DeRecursos(Res.string.error_foto_no_valida)
+            else -> null
+        }
+        _estado.update { it.copy(fotos = it.fotos + nuevas, error = error) }
+    }
+
+    fun quitarFoto(foto: FotoFormulario) {
+        if (foto is FotoFormulario.Existente) fotosBorradas += foto.id
+        _estado.update { it.copy(fotos = it.fotos - foto, error = null) }
+    }
+
+    fun guardar() {
+        val actual = _estado.value
+        if (actual.enviando) return
+        val validado = actual.copy(
+            errorTitulo = Validacion.titulo(actual.titulo),
+            errorTipo = if (actual.tipo == null) ErrorCampo.OBLIGATORIO else null,
+            errorPlataforma = if (actual.plataformaId == null) ErrorCampo.OBLIGATORIO else null,
+            errorPrecio = Validacion.importe(actual.precio),
+            errorConservacion = if (actual.conservacion == null) ErrorCampo.OBLIGATORIO else null,
+            errorDescripcion = Validacion.opcional(actual.descripcion, 2000),
+        )
+        val hayErrores = listOf(
+            validado.errorTitulo, validado.errorTipo, validado.errorPlataforma,
+            validado.errorPrecio, validado.errorConservacion, validado.errorDescripcion,
+        ).any { it != null }
+        if (hayErrores) {
+            _estado.value = validado
+            return
+        }
+        val peticion = AnuncioPeticion(
+            titulo = actual.titulo.trim(),
+            tipo = actual.tipo!!,
+            plataformaId = actual.plataformaId!!,
+            descripcion = actual.descripcion.trim().ifBlank { null },
+            precio = Validacion.leerImporte(actual.precio)!!,
+            conservacion = actual.conservacion!!,
+            incluyeCaja = actual.incluyeCaja,
+            incluyeManual = actual.incluyeManual,
+        )
+        viewModelScope.launch {
+            _estado.update { it.copy(enviando = true, error = null) }
+            try {
+                val id = guardarAnuncio(peticion)
+                _estado.update { it.copy(guardadoId = id) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _estado.update { it.copy(error = e.aMensajeGuardado()) }
+            } finally {
+                _estado.update { it.copy(enviando = false) }
+            }
+        }
+    }
+
+    // Guarda los datos, borra las fotos quitadas y sube las nuevas, una a una y en orden
+    private suspend fun guardarAnuncio(peticion: AnuncioPeticion): Long {
+        val id = idEnEdicion?.let { anuncios.actualizar(it, peticion).id } ?: anuncios.publicar(peticion).id
+        idEnEdicion = id
+
+        while (fotosBorradas.isNotEmpty()) {
+            anuncios.borrarFoto(fotosBorradas.first())
+            fotosBorradas.removeAt(0)
+        }
+        try {
+            _estado.value.fotos.filterIsInstance<FotoFormulario.Nueva>().forEach { nueva ->
+                val subida = anuncios.subirFoto(id, nueva.bytes)
+                // La foto ya subida pasa a ser "existente", para no subirla otra vez si se reintenta
+                _estado.update { estado ->
+                    estado.copy(fotos = estado.fotos.map { if (it === nueva) FotoFormulario.Existente(subida.id, subida.url) else it })
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw ErrorFotos(e)
+        }
+        return id
+    }
+
+    // Avisa a la pantalla de que el anuncio ya se ha guardado pero alguna foto no se ha subido
+    private class ErrorFotos(causa: Exception) : Exception(causa)
+
+    // Si falla una foto, el anuncio ya está guardado: se explica así para que el usuario reintente
+    private fun Exception.aMensajeGuardado(): Mensaje =
+        if (this is ErrorFotos) Mensaje.DeRecursos(Res.string.error_subir_fotos)
+        else aMensaje(mapOf(409 to Res.string.error_vendido_no_editable))
+
+    // Formulario listo para publicar otro anuncio, después de haber publicado uno
+    fun reiniciar() {
+        idEnEdicion = null
+        fotosBorradas.clear()
+        _estado.value = VenderUiState(plataformas = _estado.value.plataformas)
+    }
+
+    fun urlFoto(rutaRelativa: String): String = anuncios.urlFoto(rutaRelativa)
+
+    private fun buscarSugerencias() {
+        busquedaSugerencias?.cancel()
+        val texto = _estado.value.titulo.trim()
+        if (texto.length < 2) {
+            _estado.update { it.copy(sugerencias = emptyList()) }
+            return
+        }
+        busquedaSugerencias = viewModelScope.launch {
+            delay(ESPERA_SUGERENCIAS_MS)
+            val resultado = cargarEstado { anuncios.productos(_estado.value.plataformaId, texto) }
+            val sugerencias = (resultado as? EstadoCarga.Contenido)?.datos.orEmpty()
+                .filterNot { it.titulo.equals(texto, ignoreCase = true) }
+                .take(5)
+            _estado.update { it.copy(sugerencias = sugerencias) }
+        }
+    }
+
+    private fun cargarPlataformas() {
+        viewModelScope.launch {
+            val resultado = cargarEstado { anuncios.plataformas() }
+            if (resultado is EstadoCarga.Contenido) _estado.update { it.copy(plataformas = resultado.datos) }
+        }
+    }
+
+    fun reintentarCarga() {
+        if (anuncioId != null) cargarAnuncio(anuncioId)
+    }
+
+    private fun cargarAnuncio(id: Long) {
+        viewModelScope.launch {
+            _estado.update { it.copy(carga = EstadoCarga.Cargando) }
+            when (val resultado = cargarEstado(mapOf(404 to Res.string.error_anuncio_no_existe)) { anuncios.detalle(id) }) {
+                is EstadoCarga.Contenido -> rellenar(resultado.datos)
+                is EstadoCarga.Error -> _estado.update { it.copy(carga = resultado) }
+                EstadoCarga.Cargando -> Unit
+            }
+        }
+    }
+
+    private fun rellenar(anuncio: Anuncio) {
+        _estado.update {
+            it.copy(
+                titulo = anuncio.titulo,
+                tipo = anuncio.tipo,
+                plataformaId = anuncio.plataformaId,
+                precio = formatearPrecioEditable(anuncio.precio),
+                conservacion = anuncio.conservacion,
+                incluyeCaja = anuncio.incluyeCaja,
+                incluyeManual = anuncio.incluyeManual,
+                descripcion = anuncio.descripcion.orEmpty(),
+                fotos = anuncio.fotos.sortedBy { foto -> foto.posicion }.map { foto -> FotoFormulario.Existente(foto.id, foto.url) },
+                carga = EstadoCarga.Contenido(Unit),
+                error = if (anuncio.estado == EstadoAnuncio.VENDIDO) Mensaje.DeRecursos(Res.string.error_vendido_no_editable) else null,
+            )
+        }
+    }
+}
+
+// 45.5 se edita como "45,50", con coma decimal
+fun formatearPrecioEditable(precio: Double): String {
+    val centimos = kotlin.math.round(precio * 100).toLong()
+    return "${centimos / 100},${(centimos % 100).toString().padStart(2, '0')}"
+}

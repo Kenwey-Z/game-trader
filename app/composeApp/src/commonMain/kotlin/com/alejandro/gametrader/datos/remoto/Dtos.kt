@@ -1,5 +1,8 @@
 package com.alejandro.gametrader.datos.remoto
 
+import com.alejandro.gametrader.modelo.EstadoAnuncio
+import com.alejandro.gametrader.modelo.EstadoConservacion
+import com.alejandro.gametrader.modelo.TipoProducto
 import com.alejandro.gametrader.modelo.Usuario
 import kotlinx.serialization.Serializable
 
@@ -31,3 +34,19 @@ data class PerfilPeticion(val nombre: String, val ciudad: String?)
 
 @Serializable
 data class AuthDto(val token: String, val usuario: Usuario)
+
+// Datos de un anuncio al publicarlo o editarlo
+@Serializable
+data class AnuncioPeticion(
+    val titulo: String,
+    val tipo: TipoProducto,
+    val plataformaId: Long,
+    val descripcion: String?,
+    val precio: Double,
+    val conservacion: EstadoConservacion,
+    val incluyeCaja: Boolean,
+    val incluyeManual: Boolean,
+)
+
+@Serializable
+data class CambioEstadoPeticion(val estado: EstadoAnuncio)

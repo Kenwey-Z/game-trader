@@ -2,8 +2,6 @@ package com.alejandro.gametrader.ui.pantallas.inicio
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -11,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -45,6 +42,8 @@ import com.alejandro.gametrader.recursos.precio_maximo
 import com.alejandro.gametrader.recursos.precio_minimo
 import com.alejandro.gametrader.ui.componentes.BotonPrincipal
 import com.alejandro.gametrader.ui.componentes.CampoTexto
+import com.alejandro.gametrader.ui.componentes.Chip
+import com.alejandro.gametrader.ui.componentes.GrupoChips
 import com.alejandro.gametrader.ui.componentes.texto
 import org.jetbrains.compose.resources.stringResource
 
@@ -142,20 +141,6 @@ fun HojaFiltros(
             }
         }
     }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun GrupoChips(titulo: String, chips: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(titulo, style = MaterialTheme.typography.titleSmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { chips() }
-    }
-}
-
-@Composable
-private fun Chip(texto: String, seleccionado: Boolean, alPulsar: () -> Unit) {
-    FilterChip(selected = seleccionado, onClick = alPulsar, label = { Text(texto) })
 }
 
 // Un importe guardado (45.5) tal y como se edita en el campo (45,5)

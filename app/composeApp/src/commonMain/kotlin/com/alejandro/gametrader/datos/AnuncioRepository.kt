@@ -1,7 +1,11 @@
 package com.alejandro.gametrader.datos
 
+import com.alejandro.gametrader.datos.remoto.AnuncioPeticion
+import com.alejandro.gametrader.datos.remoto.CambioEstadoPeticion
 import com.alejandro.gametrader.datos.remoto.ClienteApi
 import com.alejandro.gametrader.modelo.Anuncio
+import com.alejandro.gametrader.modelo.EstadoAnuncio
+import com.alejandro.gametrader.modelo.FotoAnuncio
 import com.alejandro.gametrader.modelo.FiltrosCatalogo
 import com.alejandro.gametrader.modelo.Plataforma
 import com.alejandro.gametrader.modelo.Producto
@@ -31,6 +35,24 @@ class AnuncioRepository(private val api: ClienteApi) {
 
     suspend fun productos(plataformaId: Long?, texto: String): List<Producto> =
         api.get("/api/productos", mapOf("plataformaId" to plataformaId, "texto" to texto.trim().ifBlank { null }))
+
+    // Mis anuncios, en todos sus estados (también vendidos y retirados)
+    suspend fun misAnuncios(): List<Anuncio> = api.get("/api/usuarios/me/anuncios")
+
+    suspend fun publicar(peticion: AnuncioPeticion): Anuncio = api.post("/api/anuncios", peticion)
+
+    suspend fun actualizar(id: Long, peticion: AnuncioPeticion): Anuncio = api.put("/api/anuncios/$id", peticion)
+
+    suspend fun cambiarEstado(id: Long, estado: EstadoAnuncio): Anuncio =
+        api.patch("/api/anuncios/$id/estado", CambioEstadoPeticion(estado))
+
+    suspend fun borrar(id: Long) = api.delete("/api/anuncios/$id")
+
+    // Las fotos se preparan antes en JPEG, así que siempre se suben con ese tipo
+    suspend fun subirFoto(anuncioId: Long, bytes: ByteArray): FotoAnuncio =
+        api.subirArchivo("/api/anuncios/$anuncioId/fotos", bytes, "foto.jpg", "image/jpeg")
+
+    suspend fun borrarFoto(fotoId: Long) = api.delete("/api/fotos/$fotoId")
 
     // Dirección completa de una foto, a partir de la ruta relativa que manda la API
     fun urlFoto(rutaRelativa: String): String = api.urlCompleta(rutaRelativa)

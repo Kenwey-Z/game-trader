@@ -2,25 +2,44 @@ package com.alejandro.gametrader.ui.pantallas.perfil
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.alejandro.gametrader.datos.AnuncioRepository
 import com.alejandro.gametrader.datos.EstadoSesion
 import com.alejandro.gametrader.datos.SesionRepository
 import com.alejandro.gametrader.datos.UsuarioRepository
+import com.alejandro.gametrader.modelo.Anuncio
+import com.alejandro.gametrader.modelo.EstadoAnuncio
 import com.alejandro.gametrader.modelo.Usuario
+import com.alejandro.gametrader.ui.componentes.EstadoCarga
+import com.alejandro.gametrader.ui.componentes.Mensaje
+import com.alejandro.gametrader.ui.componentes.aMensaje
+import com.alejandro.gametrader.ui.componentes.cargarEstado
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-// Perfil del usuario conectado. Muestra la copia guardada en local al momento y la actualiza con la API
+// Perfil del usuario conectado y sus anuncios. Los datos del usuario se ven al momento (copia local)
+// y se actualizan con la API
 class PerfilViewModel(
     private val sesion: SesionRepository,
     private val usuarios: UsuarioRepository,
+    private val anuncios: AnuncioRepository,
 ) : ViewModel() {
 
     val usuario: StateFlow<Usuario?> = sesion.estado
         .map { (it as? EstadoSesion.Iniciada)?.usuario }
         .stateIn(viewModelScope, SharingStarted.Eagerly, (sesion.estado.value as? EstadoSesion.Iniciada)?.usuario)
+
+    private val _misAnuncios = MutableStateFlow<EstadoCarga<List<Anuncio>>>(EstadoCarga.Cargando)
+    val misAnuncios: StateFlow<EstadoCarga<List<Anuncio>>> = _misAnuncios.asStateFlow()
+
+    // Error de la última acción sobre un anuncio (cambiar estado o borrar)
+    private val _errorAccion = MutableStateFlow<Mensaje?>(null)
+    val errorAccion: StateFlow<Mensaje?> = _errorAccion.asStateFlow()
 
     init {
         actualizar()
@@ -31,7 +50,45 @@ class PerfilViewModel(
         viewModelScope.launch { runCatching { usuarios.miPerfil() } }
     }
 
+    // Se llama cada vez que se vuelve al perfil, por si se ha publicado o editado un anuncio
+    fun cargarAnuncios() {
+        viewModelScope.launch {
+            if (_misAnuncios.value !is EstadoCarga.Contenido) _misAnuncios.value = EstadoCarga.Cargando
+            _misAnuncios.value = cargarEstado { anuncios.misAnuncios() }
+        }
+    }
+
+    fun cambiarEstado(anuncio: Anuncio, estado: EstadoAnuncio) = accion {
+        val actualizado = anuncios.cambiarEstado(anuncio.id, estado)
+        reemplazar { lista -> lista.map { if (it.id == actualizado.id) actualizado else it } }
+    }
+
+    fun borrar(anuncio: Anuncio) = accion {
+        anuncios.borrar(anuncio.id)
+        reemplazar { lista -> lista.filterNot { it.id == anuncio.id } }
+    }
+
+    fun urlFoto(anuncio: Anuncio): String? = anuncio.fotoPrincipal?.let { anuncios.urlFoto(it.url) }
+
     fun cerrarSesion() {
         viewModelScope.launch { sesion.cerrarSesion() }
+    }
+
+    private fun accion(bloque: suspend () -> Unit) {
+        viewModelScope.launch {
+            _errorAccion.value = null
+            try {
+                bloque()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _errorAccion.value = e.aMensaje()
+            }
+        }
+    }
+
+    private fun reemplazar(cambio: (List<Anuncio>) -> List<Anuncio>) {
+        val actual = _misAnuncios.value as? EstadoCarga.Contenido ?: return
+        _misAnuncios.value = EstadoCarga.Contenido(cambio(actual.datos))
     }
 }

@@ -37,6 +37,7 @@ import org.jetbrains.compose.resources.StringResource
 @Serializable object RutaAjustes
 @Serializable object RutaEditarPerfil
 @Serializable data class RutaDetalle(val anuncioId: Long)
+@Serializable data class RutaEditarAnuncio(val anuncioId: Long)
 
 // Las 5 secciones del menú flotante. El icono relleno es el de la sección activa y el de contorno el resto
 enum class Seccion(

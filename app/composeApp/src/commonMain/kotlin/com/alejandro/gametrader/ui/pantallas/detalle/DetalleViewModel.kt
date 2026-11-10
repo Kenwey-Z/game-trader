@@ -7,10 +7,14 @@ import com.alejandro.gametrader.datos.EstadoSesion
 import com.alejandro.gametrader.datos.FavoritoRepository
 import com.alejandro.gametrader.datos.SesionRepository
 import com.alejandro.gametrader.modelo.Anuncio
+import com.alejandro.gametrader.modelo.EstadoAnuncio
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.error_anuncio_no_existe
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
+import com.alejandro.gametrader.ui.componentes.Mensaje
+import com.alejandro.gametrader.ui.componentes.aMensaje
 import com.alejandro.gametrader.ui.componentes.cargarEstado
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -34,13 +38,11 @@ class DetalleViewModel(
         .map { anuncioId in it }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    init {
-        cargar()
-    }
-
+    // La pantalla lo llama cada vez que se muestra, también al volver de editar el anuncio.
+    // Si ya hay datos, se siguen viendo mientras llegan los nuevos
     fun cargar() {
         viewModelScope.launch {
-            _anuncio.value = EstadoCarga.Cargando
+            if (_anuncio.value !is EstadoCarga.Contenido) _anuncio.value = EstadoCarga.Cargando
             _anuncio.value = cargarEstado(mapOf(404 to Res.string.error_anuncio_no_existe)) { anuncios.detalle(anuncioId) }
         }
     }
@@ -52,6 +54,36 @@ class DetalleViewModel(
     fun alternarFavorito() {
         val actual = (_anuncio.value as? EstadoCarga.Contenido)?.datos ?: return
         viewModelScope.launch { favoritos.alternar(actual, esFavorito.value) }
+    }
+
+    // Error de la última acción del dueño (cambiar estado o borrar)
+    private val _errorAccion = MutableStateFlow<Mensaje?>(null)
+    val errorAccion: StateFlow<Mensaje?> = _errorAccion.asStateFlow()
+
+    // Pasa a true cuando el dueño borra el anuncio, para que la pantalla se cierre
+    private val _borrado = MutableStateFlow(false)
+    val borrado: StateFlow<Boolean> = _borrado.asStateFlow()
+
+    fun cambiarEstado(estado: EstadoAnuncio) = accion {
+        _anuncio.value = EstadoCarga.Contenido(anuncios.cambiarEstado(anuncioId, estado))
+    }
+
+    fun borrar() = accion {
+        anuncios.borrar(anuncioId)
+        _borrado.value = true
+    }
+
+    private fun accion(bloque: suspend () -> Unit) {
+        viewModelScope.launch {
+            _errorAccion.value = null
+            try {
+                bloque()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _errorAccion.value = e.aMensaje()
+            }
+        }
     }
 
     fun urlsFotos(anuncio: Anuncio): List<String> = anuncio.fotos.sortedBy { it.posicion }.map { anuncios.urlFoto(it.url) }

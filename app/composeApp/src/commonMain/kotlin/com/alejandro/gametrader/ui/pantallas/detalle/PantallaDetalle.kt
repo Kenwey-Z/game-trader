@@ -33,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,6 +69,7 @@ import com.alejandro.gametrader.ui.componentes.EstadoError
 import com.alejandro.gametrader.ui.componentes.EtiquetaEstado
 import com.alejandro.gametrader.ui.componentes.FotoRemota
 import com.alejandro.gametrader.ui.componentes.FotoSinImagen
+import com.alejandro.gametrader.ui.componentes.MenuAccionesAnuncio
 import com.alejandro.gametrader.ui.componentes.formatearFecha
 import com.alejandro.gametrader.ui.componentes.formatearImporte
 import com.alejandro.gametrader.ui.componentes.texto
@@ -84,6 +86,7 @@ private val ANCHO_DOS_COLUMNAS = 600.dp
 fun PantallaDetalle(
     anuncioId: Long,
     alVolver: () -> Unit,
+    alEditar: (Long) -> Unit,
     alAbrirVendedor: ((Long) -> Unit)? = null,
     acciones: @Composable ColumnScope.(anuncio: Anuncio, esMio: Boolean) -> Unit = { _, _ -> },
 ) {
@@ -93,10 +96,23 @@ fun PantallaDetalle(
     }
     val estado by viewModel.anuncio.collectAsStateWithLifecycle()
     val esFavorito by viewModel.esFavorito.collectAsStateWithLifecycle()
+    val errorAccion by viewModel.errorAccion.collectAsStateWithLifecycle()
+    val borrado by viewModel.borrado.collectAsStateWithLifecycle()
+    LaunchedEffect(borrado) { if (borrado) alVolver() }
+    LaunchedEffect(Unit) { viewModel.cargar() }
 
     Scaffold(
         topBar = {
             BarraSecundaria(stringResource(Res.string.detalle_titulo), alVolver) {
+                val cargado = (estado as? EstadoCarga.Contenido)?.datos
+                if (cargado != null && viewModel.esMio(cargado)) {
+                    MenuAccionesAnuncio(
+                        anuncio = cargado,
+                        alEditar = { alEditar(cargado.id) },
+                        alCambiarEstado = viewModel::cambiarEstado,
+                        alBorrar = viewModel::borrar,
+                    )
+                }
                 if (estado is EstadoCarga.Contenido) {
                     IconButton(onClick = viewModel::alternarFavorito) {
                         Icon(
@@ -124,6 +140,7 @@ fun PantallaDetalle(
                                     CarruselFotos(viewModel.urlsFotos(anuncio), anuncio.titulo)
                                 }
                                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding()) {
+                                    errorAccion?.let { Aviso(it.texto(), esError = true) }
                                     DatosAnuncio(anuncio, alAbrirVendedor)
                                     acciones(anuncio, esMio)
                                 }
@@ -132,6 +149,7 @@ fun PantallaDetalle(
                             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
                                 CarruselFotos(viewModel.urlsFotos(anuncio), anuncio.titulo)
                                 Column(Modifier.padding(horizontal = 20.dp)) {
+                                    errorAccion?.let { Aviso(it.texto(), esError = true) }
                                     DatosAnuncio(anuncio, alAbrirVendedor)
                                     acciones(anuncio, esMio)
                                 }
