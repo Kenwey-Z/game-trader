@@ -8,6 +8,8 @@ Base de datos MySQL de Game Trader. La usan la API (`api/`) y la app de gestión
 | --- | --- |
 | `schema.sql` | Borra la base de datos `game_trader` si existe y la crea vacía con sus 8 tablas. Se puede ejecutar tantas veces como haga falta |
 | `datos_prueba.sql` | Rellena la base de datos con usuarios, plataformas, productos, anuncios, bibliotecas, valoraciones y ofertas de prueba. Se ejecuta después de `schema.sql` |
+| `restaurar-demo.ps1` | Deja la base de datos **y las fotos** en el estado inicial de la demo, en un solo paso |
+| `fotos-demo/` | Fotos de la demo, con un nombre que dice a qué anuncio u objeto pertenecen (ver su `README.md`) |
 
 ## Puesta en marcha
 
@@ -16,8 +18,26 @@ Base de datos MySQL de Game Trader. La usan la API (`api/`) y la app de gestión
 Desde la carpeta `database`, en PowerShell:
 
 ```powershell
-& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p -P 3307 --default-character-set=utf8mb4 -e "source schema.sql; source datos_prueba.sql"
+powershell -ExecutionPolicy Bypass -File restaurar-demo.ps1
 ```
+
+El script pide la contraseña de MySQL (o la toma de la variable `DB_PASSWORD`) y hace tres cosas:
+
+1. Crea la base de datos de cero con `schema.sql` y `datos_prueba.sql`, en `utf8mb4`.
+2. Vacía la carpeta de fotos de la API (`api/uploads`) y copia en ella las de `fotos-demo/`.
+3. Enlaza cada foto con su anuncio u objeto de biblioteca según el nombre del archivo.
+
+Sirve también para **volver a dejar la demo como al principio** después de probar la app. Si MySQL no está en la ruta, el puerto o con el usuario por defecto, o la API guarda las fotos en otra carpeta, se indica así: `-Mysql "ruta\mysql.exe" -Puerto 3306 -Usuario root -FotosDir "C:\gametrader\fotos"`.
+
+Si solo quieres la base de datos, sin fotos, ejecuta los dos archivos por separado (`mysql` no admite dos `source` en el mismo `-e`):
+
+```powershell
+$mysql = "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe"
+& $mysql -u root -p -P 3307 --default-character-set=utf8mb4 -e "source schema.sql"
+& $mysql -u root -p -P 3307 --default-character-set=utf8mb4 -e "source datos_prueba.sql"
+```
+
+⚠️ Sin `--default-character-set=utf8mb4`, el cliente de MySQL de Windows lee los archivos con otra codificación y las tildes se guardan mal ("Laura P├®rez").
 
 También se pueden abrir los dos archivos en MySQL Workbench y ejecutarlos en ese orden.
 
