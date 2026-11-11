@@ -7,6 +7,7 @@ Base de datos MySQL de Game Trader. La usan la API (`api/`) y la app de gestión
 | Archivo | Qué hace |
 | --- | --- |
 | `schema.sql` | Borra la base de datos `game_trader` si existe y la crea vacía con sus 8 tablas. Se puede ejecutar tantas veces como haga falta |
+| `plataformas.sql` | Catálogo de plataformas (unas 50 consolas y ordenadores, más "Otra") y de sus modelos (Fat, Slim, Lite...). Se ejecuta después de `schema.sql` |
 | `datos_prueba.sql` | Rellena la base de datos con usuarios, plataformas, productos, anuncios, bibliotecas, valoraciones y ofertas de prueba. Se ejecuta después de `schema.sql` |
 | `restaurar-demo.ps1` | Deja la base de datos **y las fotos** en el estado inicial de la demo, en un solo paso |
 | `fotos-demo/` | Fotos de la demo, con un nombre que dice a qué anuncio u objeto pertenecen (ver su `README.md`) |
@@ -23,17 +24,18 @@ powershell -ExecutionPolicy Bypass -File restaurar-demo.ps1
 
 El script pide la contraseña de MySQL (o la toma de la variable `DB_PASSWORD`) y hace tres cosas:
 
-1. Crea la base de datos de cero con `schema.sql` y `datos_prueba.sql`, en `utf8mb4`.
+1. Crea la base de datos de cero con `schema.sql`, `plataformas.sql` y `datos_prueba.sql`, en `utf8mb4`.
 2. Vacía la carpeta de fotos de la API (`api/uploads`) y copia en ella las de `fotos-demo/`.
 3. Enlaza cada foto con su anuncio u objeto de biblioteca según el nombre del archivo.
 
 Sirve también para **volver a dejar la demo como al principio** después de probar la app. Si MySQL no está en la ruta, el puerto o con el usuario por defecto, o la API guarda las fotos en otra carpeta, se indica así: `-Mysql "ruta\mysql.exe" -Puerto 3306 -Usuario root -FotosDir "C:\gametrader\fotos"`.
 
-Si solo quieres la base de datos, sin fotos, ejecuta los dos archivos por separado (`mysql` no admite dos `source` en el mismo `-e`):
+Si solo quieres la base de datos, sin fotos, ejecuta los tres archivos por separado (`mysql` no admite dos `source` en el mismo `-e`):
 
 ```powershell
 $mysql = "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe"
 & $mysql -u root -p -P 3307 --default-character-set=utf8mb4 -e "source schema.sql"
+& $mysql -u root -p -P 3307 --default-character-set=utf8mb4 -e "source plataformas.sql"
 & $mysql -u root -p -P 3307 --default-character-set=utf8mb4 -e "source datos_prueba.sql"
 ```
 
@@ -60,6 +62,7 @@ Todos tienen la contraseña `1234`.
 | --- | --- |
 | `usuario` | Usuarios de la app y administradores. La contraseña se guarda solo como hash BCrypt en `contrasena_hash`. `acepta_ofertas_biblioteca` es el interruptor de las ofertas sobre su biblioteca |
 | `plataforma` | Consolas y sistemas (NES, Mega Drive, PlayStation...), con su fabricante y su `anio_lanzamiento` |
+| `modelo` | Modelos o versiones de cada plataforma (Fat, Slim, Lite...). Un anuncio de consola puede indicar el suyo en `modelo_id` |
 | `producto` | Lo que se vende (juego, consola o accesorio) de una plataforma, independientemente de quién lo venda |
 | `anuncio` | Un usuario vende un producto concreto: precio, `conservacion`, si incluye caja y manual, y su `estado` de venta |
 | `foto` | Fotos de cada anuncio: el nombre del `archivo` guardado en el servidor y su `posicion`. Máximo 5 por anuncio |

@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items as itemsFila
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.Search
@@ -47,7 +45,11 @@ import com.alejandro.gametrader.recursos.objetos_biblioteca
 import org.jetbrains.compose.resources.pluralStringResource
 import com.alejandro.gametrader.recursos.pestana_anuncios
 import com.alejandro.gametrader.recursos.pestana_bibliotecas
-import com.alejandro.gametrader.ui.componentes.Chip
+import com.alejandro.gametrader.ui.componentes.Desplegable
+import com.alejandro.gametrader.ui.componentes.OpcionDesplegable
+import com.alejandro.gametrader.ui.componentes.opcionesPlataformas
+import com.alejandro.gametrader.recursos.filtro_plataforma
+import com.alejandro.gametrader.recursos.filtro_todas
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
@@ -114,11 +116,12 @@ private fun DescubrirBibliotecas(alAbrirPerfil: (Long) -> Unit, pestanas: @Compo
                     shape = MaterialTheme.shapes.extraLarge,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    itemsFila(estado.plataformas, key = { it.id }) { plataforma ->
-                        Chip(plataforma.nombre, estado.plataformaId == plataforma.id) { viewModel.elegirPlataforma(plataforma.id) }
-                    }
-                }
+                Desplegable(
+                    etiqueta = stringResource(Res.string.filtro_plataforma),
+                    opciones = listOf(OpcionDesplegable<Long?>(null, stringResource(Res.string.filtro_todas))) + opcionesPlataformas(estado.plataformas),
+                    seleccionado = estado.plataformaId,
+                    alElegir = viewModel::elegirPlataforma,
+                )
             }
         }
         when (val resultados = estado.resultados) {

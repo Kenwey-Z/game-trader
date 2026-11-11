@@ -12,6 +12,14 @@ data class Plataforma(
     val nombre: String,
     val fabricante: String,
     val anioLanzamiento: Int? = null,
+    val modelos: List<Modelo> = emptyList(),
+)
+
+// Modelo o versión de una consola: Fat, Slim, Lite...
+@Serializable
+data class Modelo(
+    val id: Long,
+    val nombre: String,
 )
 
 // Producto ya existente, para sugerir títulos al publicar
@@ -46,6 +54,8 @@ data class Anuncio(
     val tipo: TipoProducto,
     val plataformaId: Long,
     val plataforma: String,
+    val modeloId: Long? = null,
+    val modelo: String? = null,
     val descripcion: String? = null,
     val precio: Double,
     val conservacion: EstadoConservacion,
@@ -66,13 +76,14 @@ data class Anuncio(
 data class FiltrosCatalogo(
     val texto: String = "",
     val plataformaId: Long? = null,
+    val modeloId: Long? = null,
     val tipo: TipoProducto? = null,
     val conservacion: EstadoConservacion? = null,
     val precioMin: Double? = null,
     val precioMax: Double? = null,
 ) {
     // Número de filtros aplicados, sin contar el texto, para mostrarlo junto al botón de filtros
-    val cantidad: Int get() = listOfNotNull(plataformaId, tipo, conservacion, precioMin, precioMax).size
+    val cantidad: Int get() = listOfNotNull(plataformaId, modeloId, tipo, conservacion, precioMin, precioMax).size
 
     val vacios: Boolean get() = cantidad == 0 && texto.isBlank()
 }

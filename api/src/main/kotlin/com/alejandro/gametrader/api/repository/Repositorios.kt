@@ -6,6 +6,7 @@ import com.alejandro.gametrader.api.model.EstadoAnuncio
 import com.alejandro.gametrader.api.model.EstadoConservacion
 import com.alejandro.gametrader.api.model.EstadoOferta
 import com.alejandro.gametrader.api.model.Foto
+import com.alejandro.gametrader.api.model.Modelo
 import com.alejandro.gametrader.api.model.Oferta
 import com.alejandro.gametrader.api.model.Plataforma
 import com.alejandro.gametrader.api.model.Producto
@@ -26,6 +27,8 @@ interface UsuarioRepository : JpaRepository<Usuario, Long> {
 interface PlataformaRepository : JpaRepository<Plataforma, Long> {
     fun findAllByOrderByNombreAsc(): List<Plataforma>
 }
+
+interface ModeloRepository : JpaRepository<Modelo, Long>
 
 interface ProductoRepository : JpaRepository<Producto, Long> {
     fun findFirstByTituloIgnoreCaseAndPlataformaId(titulo: String, plataformaId: Long): Producto?
@@ -53,8 +56,10 @@ interface AnuncioRepository : JpaRepository<Anuncio, Long> {
           JOIN FETCH a.producto p
           JOIN FETCH p.plataforma pl
           JOIN FETCH a.vendedor v
+          LEFT JOIN FETCH a.modelo m
         WHERE a.estado IN :estados
           AND (:plataformaId IS NULL OR pl.id = :plataformaId)
+          AND (:modeloId IS NULL OR m.id = :modeloId)
           AND (:tipo IS NULL OR p.tipo = :tipo)
           AND (:conservacion IS NULL OR a.conservacion = :conservacion)
           AND (:precioMin IS NULL OR a.precio >= :precioMin)
@@ -68,6 +73,7 @@ interface AnuncioRepository : JpaRepository<Anuncio, Long> {
         @Param("estados") estados: Collection<EstadoAnuncio>,
         @Param("vendedorId") vendedorId: Long?,
         @Param("plataformaId") plataformaId: Long?,
+        @Param("modeloId") modeloId: Long?,
         @Param("tipo") tipo: TipoProducto?,
         @Param("conservacion") conservacion: EstadoConservacion?,
         @Param("precioMin") precioMin: BigDecimal?,

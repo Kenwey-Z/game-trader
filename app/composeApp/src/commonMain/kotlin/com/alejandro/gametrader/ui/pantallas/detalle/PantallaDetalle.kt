@@ -62,6 +62,8 @@ import com.alejandro.gametrader.recursos.favorito_anadir
 import com.alejandro.gametrader.recursos.favorito_quitar
 import com.alejandro.gametrader.recursos.filtro_conservacion
 import com.alejandro.gametrader.recursos.filtro_plataforma
+import com.alejandro.gametrader.recursos.filtro_modelo
+import com.alejandro.gametrader.ui.componentes.nombrePlataforma
 import com.alejandro.gametrader.recursos.filtro_tipo
 import com.alejandro.gametrader.recursos.precio
 import com.alejandro.gametrader.ui.componentes.Aviso
@@ -236,7 +238,8 @@ private fun DatosAnuncio(anuncio: Anuncio, alAbrirVendedor: ((Long) -> Unit)?) {
             else -> Aviso(stringResource(Res.string.detalle_no_disponible_aviso))
         }
 
-        DatoFila(stringResource(Res.string.filtro_plataforma), anuncio.plataforma)
+        DatoFila(stringResource(Res.string.filtro_plataforma), nombrePlataforma(anuncio.plataforma))
+        anuncio.modelo?.let { DatoFila(stringResource(Res.string.filtro_modelo), it) }
         DatoFila(stringResource(Res.string.filtro_tipo), stringResource(anuncio.tipo.texto()))
         DatoFila(
             stringResource(Res.string.filtro_conservacion),

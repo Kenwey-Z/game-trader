@@ -95,6 +95,12 @@ data class PlataformaResponse(
     val nombre: String,
     val fabricante: String,
     val anioLanzamiento: Int?,
+    val modelos: List<ModeloResponse>,
+)
+
+data class ModeloResponse(
+    val id: Long,
+    val nombre: String,
 )
 
 data class ProductoResponse(
@@ -117,6 +123,9 @@ data class AnuncioRequest(
 
     @field:NotNull(message = "La plataforma es obligatoria")
     val plataformaId: Long?,
+
+    // Modelo de la consola (Fat, Slim...). Opcional, y solo para consolas
+    val modeloId: Long? = null,
 
     @field:Size(max = 2000, message = "La descripción no puede superar los 2000 caracteres")
     val descripcion: String? = null,
@@ -157,6 +166,8 @@ data class AnuncioResponse(
     val tipo: TipoProducto,
     val plataformaId: Long,
     val plataforma: String,
+    val modeloId: Long?,
+    val modelo: String?,
     val descripcion: String?,
     val precio: BigDecimal,
     val conservacion: EstadoConservacion,

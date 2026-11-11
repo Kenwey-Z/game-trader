@@ -16,6 +16,7 @@ import com.alejandro.gametrader.ui.componentes.Mensaje
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.TextContent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -28,6 +29,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 // Pruebas del formulario de publicar y editar: validación, subida de fotos y edición
@@ -161,5 +163,35 @@ class VenderViewModelTest {
 
         assertTrue(entorno.peticiones.any { it.method == HttpMethod.Put && it.url.encodedPath == "/api/anuncios/20" })
         assertTrue(entorno.peticiones.any { it.method == HttpMethod.Delete && it.url.encodedPath == "/api/fotos/7" })
+    }
+
+    @Test
+    fun `al cambiar a juego o de plataforma se borra el modelo`() = runTest(UnconfinedTestDispatcher()) {
+        val (_, viewModel) = crear()
+        viewModel.cambiarTipo(TipoProducto.CONSOLA)
+        viewModel.cambiarPlataforma(1)
+        viewModel.cambiarModelo(2)
+
+        viewModel.cambiarTipo(TipoProducto.JUEGO)
+        assertNull(viewModel.estado.value.modeloId)
+
+        viewModel.cambiarTipo(TipoProducto.CONSOLA)
+        viewModel.cambiarModelo(2)
+        viewModel.cambiarPlataforma(1)
+        assertNull(viewModel.estado.value.modeloId)
+    }
+
+    @Test
+    fun `el modelo de una consola se envia a la API`() = runTest(UnconfinedTestDispatcher()) {
+        val (entorno, viewModel) = crear()
+        viewModel.rellenar()
+        viewModel.cambiarTipo(TipoProducto.CONSOLA)
+        viewModel.cambiarModelo(2)
+
+        viewModel.guardar()
+        esperarA { viewModel.estado.value.guardadoId != null }
+
+        val publicacion = entorno.peticiones.first { it.method == HttpMethod.Post && it.url.encodedPath == "/api/anuncios" }
+        assertTrue((publicacion.body as TextContent).text.contains("\"modeloId\":2"))
     }
 }

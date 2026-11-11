@@ -8,6 +8,7 @@ import com.alejandro.gametrader.api.model.EstadoConservacion
 import com.alejandro.gametrader.api.model.TipoProducto
 import com.alejandro.gametrader.api.model.ValoracionBiblioteca
 import com.alejandro.gametrader.api.repository.ElementoBibliotecaRepository
+import com.alejandro.gametrader.api.repository.ModeloRepository
 import com.alejandro.gametrader.api.repository.PlataformaRepository
 import com.alejandro.gametrader.api.repository.ProductoRepository
 import com.alejandro.gametrader.api.repository.UsuarioRepository
@@ -46,7 +47,7 @@ class BibliotecaServiceTest {
 
     @BeforeTest
     fun preparar() {
-        val catalogo = CatalogoService(mock(PlataformaRepository::class.java), mock(ProductoRepository::class.java))
+        val catalogo = CatalogoService(mock(PlataformaRepository::class.java), mock(ProductoRepository::class.java), mock(ModeloRepository::class.java))
         biblioteca = BibliotecaService(elementoRepository, usuarioRepository, valoracionRepository, catalogo, AlmacenFotos(carpeta.toString()))
         `when`(usuarioRepository.findById(LAURA.id!!)).thenReturn(Optional.of(LAURA))
         `when`(usuarioRepository.findById(MARCOS.id!!)).thenReturn(Optional.of(MARCOS))

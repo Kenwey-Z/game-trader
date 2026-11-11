@@ -26,6 +26,15 @@ CREATE TABLE plataforma (
     anio_lanzamiento  SMALLINT
 );
 
+-- Modelos o versiones de una consola (Fat, Slim, Lite...). Un anuncio de consola puede indicar el suyo
+CREATE TABLE modelo (
+    id             BIGINT AUTO_INCREMENT PRIMARY KEY,
+    plataforma_id  BIGINT NOT NULL,
+    nombre         VARCHAR(80) NOT NULL,
+    UNIQUE (plataforma_id, nombre),
+    FOREIGN KEY (plataforma_id) REFERENCES plataforma(id)
+);
+
 -- Lo que se vende (un juego, una consola o un accesorio), independientemente de quién lo venda
 CREATE TABLE producto (
     id             BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -40,6 +49,7 @@ CREATE TABLE anuncio (
     id                 BIGINT AUTO_INCREMENT PRIMARY KEY,
     vendedor_id        BIGINT NOT NULL,
     producto_id        BIGINT NOT NULL,
+    modelo_id          BIGINT,
     descripcion        TEXT,
     precio             DECIMAL(8,2) NOT NULL CHECK (precio > 0),
     conservacion       ENUM('SIN_ABRIR', 'COMO_NUEVO', 'MUY_BUENO', 'BUENO', 'ACEPTABLE', 'PARA_PIEZAS') NOT NULL,
@@ -49,7 +59,8 @@ CREATE TABLE anuncio (
     fecha_publicacion  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     fecha_venta        DATETIME,
     FOREIGN KEY (vendedor_id) REFERENCES usuario(id),
-    FOREIGN KEY (producto_id) REFERENCES producto(id)
+    FOREIGN KEY (producto_id) REFERENCES producto(id),
+    FOREIGN KEY (modelo_id) REFERENCES modelo(id)
 );
 
 -- Fotos de cada anuncio. El archivo está en el disco del servidor; aquí solo va su nombre.

@@ -30,6 +30,7 @@ class AnuncioService(
     @Transactional(readOnly = true)
     fun buscar(
         plataformaId: Long?,
+        modeloId: Long?,
         vendedorId: Long?,
         tipo: TipoProducto?,
         conservacion: EstadoConservacion?,
@@ -41,6 +42,7 @@ class AnuncioService(
             estados = listOf(EstadoAnuncio.DISPONIBLE, EstadoAnuncio.RESERVADO),
             vendedorId = vendedorId,
             plataformaId = plataformaId,
+            modeloId = modeloId,
             tipo = tipo,
             conservacion = conservacion,
             precioMin = precioMin,
@@ -64,6 +66,7 @@ class AnuncioService(
             Anuncio(
                 vendedor = vendedor,
                 producto = catalogo.obtenerOCrearProducto(peticion.titulo!!, peticion.tipo!!, peticion.plataformaId!!),
+                modelo = catalogo.modeloDe(peticion.modeloId, peticion.tipo!!, peticion.plataformaId!!),
                 descripcion = peticion.descripcion?.trim()?.ifBlank { null },
                 precio = peticion.precio!!,
                 conservacion = peticion.conservacion!!,
@@ -81,6 +84,7 @@ class AnuncioService(
             throw ApiException.conflicto("No se puede editar un anuncio vendido")
         }
         anuncio.producto = catalogo.obtenerOCrearProducto(peticion.titulo!!, peticion.tipo!!, peticion.plataformaId!!)
+        anuncio.modelo = catalogo.modeloDe(peticion.modeloId, peticion.tipo!!, peticion.plataformaId!!)
         anuncio.descripcion = peticion.descripcion?.trim()?.ifBlank { null }
         anuncio.precio = peticion.precio!!
         anuncio.conservacion = peticion.conservacion!!

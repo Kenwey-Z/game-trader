@@ -21,6 +21,7 @@ class AnuncioRepository(private val api: ClienteApi) {
         mapOf(
             "texto" to filtros.texto.trim().ifBlank { null },
             "plataformaId" to filtros.plataformaId,
+            "modeloId" to filtros.modeloId,
             "tipo" to filtros.tipo?.name,
             "conservacion" to filtros.conservacion?.name,
             "precioMin" to filtros.precioMin,

@@ -44,6 +44,7 @@ class AnuncioController(
     @GetMapping
     fun buscar(
         @RequestParam(required = false) plataformaId: Long?,
+        @RequestParam(required = false) modeloId: Long?,
         @RequestParam(required = false) tipo: TipoProducto?,
         @RequestParam(required = false) conservacion: EstadoConservacion?,
         @RequestParam(required = false) precioMin: BigDecimal?,
@@ -51,7 +52,7 @@ class AnuncioController(
         @RequestParam(required = false) vendedorId: Long?,
         @RequestParam(required = false) texto: String?,
     ): List<AnuncioResponse> =
-        anuncioService.buscar(plataformaId, vendedorId, tipo, conservacion, precioMin, precioMax, texto)
+        anuncioService.buscar(plataformaId, modeloId, vendedorId, tipo, conservacion, precioMin, precioMax, texto)
 
     @GetMapping("/{id}")
     fun obtener(@PathVariable id: Long): AnuncioResponse = anuncioService.obtener(id)

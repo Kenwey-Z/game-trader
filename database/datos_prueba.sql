@@ -1,5 +1,5 @@
 -- Game Trader · Datos de prueba
--- Ejecutar DESPUÉS de schema.sql
+-- Ejecutar DESPUÉS de schema.sql y de plataformas.sql
 -- Todos los usuarios tienen la contraseña: 1234
 -- Las fotos no están aquí: las añade restaurar-demo.ps1 a partir de los archivos de fotos-demo/
 USE game_trader;
@@ -9,14 +9,6 @@ INSERT INTO usuario (id, nombre, email, contrasena_hash, ciudad, rol) VALUES
 (2, 'Laura Pérez', 'laura@test.com', '$2a$10$ZBCM9ZOk7WDznkaFnCGnPuJDd9yZZ0uH2uP21HWl4ea4FIKBhbhRa', 'A Coruña', 'USUARIO'),
 (3, 'Marcos Rey', 'marcos@test.com', '$2a$10$ZBCM9ZOk7WDznkaFnCGnPuJDd9yZZ0uH2uP21HWl4ea4FIKBhbhRa', 'Santiago de Compostela', 'USUARIO'),
 (4, 'Sara Gómez', 'sara@test.com', '$2a$10$ZBCM9ZOk7WDznkaFnCGnPuJDd9yZZ0uH2uP21HWl4ea4FIKBhbhRa', 'Vigo', 'USUARIO');
-
-INSERT INTO plataforma (id, nombre, fabricante, anio_lanzamiento) VALUES
-(1, 'NES', 'Nintendo', 1983),
-(2, 'Super Nintendo', 'Nintendo', 1990),
-(3, 'Nintendo 64', 'Nintendo', 1996),
-(4, 'Game Boy Color', 'Nintendo', 1998),
-(5, 'Mega Drive', 'Sega', 1988),
-(6, 'PlayStation', 'Sony', 1994);
 
 INSERT INTO producto (id, titulo, tipo, plataforma_id) VALUES
 (1, 'The Legend of Zelda: Ocarina of Time', 'JUEGO', 3),
@@ -39,7 +31,9 @@ INSERT INTO producto (id, titulo, tipo, plataforma_id) VALUES
 (18, 'Crash Bandicoot', 'JUEGO', 6),
 (19, 'Zapper', 'ACCESORIO', 1),
 (20, 'Donkey Kong Country', 'JUEGO', 2),
-(21, 'Mando de Nintendo 64', 'ACCESORIO', 3);
+(21, 'Mando de Nintendo 64', 'ACCESORIO', 3),
+(22, 'PlayStation 2', 'CONSOLA', 24),
+(23, 'Nintendo DS', 'CONSOLA', 11);
 
 INSERT INTO anuncio (id, vendedor_id, producto_id, descripcion, precio, conservacion,
                      incluye_caja, incluye_manual, estado, fecha_publicacion, fecha_venta) VALUES
@@ -59,7 +53,15 @@ INSERT INTO anuncio (id, vendedor_id, producto_id, descripcion, precio, conserva
 (14, 4, 19, 'Pistola original para jugar a Duck Hunt.', 15.00, 'MUY_BUENO', FALSE, FALSE, 'DISPONIBLE', '2026-11-09 16:40:00', NULL),
 (15, 3, 12, 'Con caja y dos mandos. Ya no la vendo.', 65.00, 'MUY_BUENO', TRUE, TRUE, 'RETIRADO', '2026-10-15 10:00:00', NULL),
 (16, 4, 20, 'Como nuevo, de una colección.', 30.00, 'COMO_NUEVO', TRUE, TRUE, 'VENDIDO', '2026-10-10 12:00:00', '2026-10-30 17:15:00'),
-(17, 2, 21, 'Mando gris original. El joystick va suave.', 12.00, 'BUENO', FALSE, FALSE, 'DISPONIBLE', '2026-11-10 19:45:00', NULL);
+(17, 2, 21, 'Mando gris original. El joystick va suave.', 12.00, 'BUENO', FALSE, FALSE, 'DISPONIBLE', '2026-11-10 19:45:00', NULL),
+(18, 3, 22, 'Modelo Slim negro con un mando y la tarjeta de memoria.', 60.00, 'MUY_BUENO', FALSE, FALSE, 'DISPONIBLE', '2026-11-10 21:00:00', NULL),
+(19, 4, 23, 'DS Lite blanca, la pantalla de abajo sin rayas. Con cargador.', 45.00, 'BUENO', TRUE, FALSE, 'DISPONIBLE', '2026-11-11 09:15:00', NULL);
+
+-- Modelo de las consolas a la venta (Fat, Slim, Lite...)
+UPDATE anuncio a JOIN producto p ON p.id = a.producto_id
+  JOIN modelo m ON m.plataforma_id = p.plataforma_id
+  SET a.modelo_id = m.id
+  WHERE (a.id, m.nombre) IN ((3, 'Original'), (6, 'Original'), (12, 'Original (Fat)'), (15, 'Model 1'), (18, 'Slim'), (19, 'Lite'));
 
 INSERT INTO oferta (anuncio_id, comprador_id, importe, estado, fecha) VALUES
 (1, 3, 40.00, 'PENDIENTE', '2026-11-05 13:10:00'),

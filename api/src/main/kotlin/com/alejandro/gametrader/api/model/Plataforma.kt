@@ -5,6 +5,8 @@ import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
+import jakarta.persistence.OneToMany
+import jakarta.persistence.OrderBy
 import jakarta.persistence.Table
 
 // Consola o sistema al que pertenece un producto: NES, Mega Drive, PlayStation...
@@ -19,6 +21,10 @@ class Plataforma(
 
     @Column(name = "anio_lanzamiento")
     var anioLanzamiento: Int? = null,
+
+    @OneToMany(mappedBy = "plataforma")
+    @OrderBy("id")
+    var modelos: MutableList<Modelo> = mutableListOf(),
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
