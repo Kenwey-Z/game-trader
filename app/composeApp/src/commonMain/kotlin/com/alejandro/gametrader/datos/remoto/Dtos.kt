@@ -35,6 +35,8 @@ data class PerfilPeticion(
     val ciudad: String?,
     // Interruptor de Ajustes; si es null, la API no lo cambia
     val aceptaOfertasBiblioteca: Boolean? = null,
+    // Si es null no se cambia; vacía la borra
+    val biografia: String? = null,
 )
 
 @Serializable
@@ -73,3 +75,16 @@ data class ElementoBibliotecaPeticion(
 
 @Serializable
 data class ValoracionPeticion(val puntuacion: Int, val comentario: String?)
+
+// Un juego identificado por su título, tipo y plataforma (si no existe en el catálogo, la API lo crea)
+@Serializable
+data class JuegoPeticion(val titulo: String, val tipo: TipoProducto, val plataformaId: Long)
+
+@Serializable
+data class ResenaPeticion(
+    val titulo: String,
+    val tipo: TipoProducto,
+    val plataformaId: Long,
+    val puntuacion: Int,
+    val texto: String?,
+)

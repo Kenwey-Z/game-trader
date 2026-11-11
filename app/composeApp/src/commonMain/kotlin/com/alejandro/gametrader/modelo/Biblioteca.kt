@@ -33,6 +33,8 @@ data class PerfilPublico(
     val valoracionMedia: Double? = null,
     val numeroValoraciones: Long,
     val aceptaOfertasBiblioteca: Boolean,
+    val biografia: String? = null,
+    val fotoUrl: String? = null,
 )
 
 @Serializable

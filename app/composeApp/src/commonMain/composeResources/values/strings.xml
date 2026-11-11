@@ -236,6 +236,46 @@
     <string name="ajustes_aceptar_ofertas">Aceptar ofertas sobre mi biblioteca</string>
     <string name="ajustes_aceptar_ofertas_explicacion">Si lo desactivas, nadie podrá hacerte ofertas nuevas sobre tu biblioteca. Las pendientes las puedes seguir respondiendo.</string>
 
+    <!-- Rediseño: categorías de Inicio -->
+    <string name="categoria_todo">Todo</string>
+    <string name="categoria_consolas">Consolas</string>
+    <string name="categoria_juegos">Juegos</string>
+    <string name="categoria_accesorios">Accesorios</string>
+    <string name="categoria_bibliotecas">Bibliotecas</string>
+
+    <!-- Perfil personalizado -->
+    <string name="campo_biografia">Biografía</string>
+    <string name="cambiar_foto">Cambiar foto</string>
+    <string name="foto_perfil">Foto de perfil de %1$s</string>
+    <string name="juegos_favoritos">Juegos favoritos</string>
+    <string name="editar_favoritos">Editar favoritos</string>
+    <string name="sin_favoritos">Todavía no ha elegido sus juegos favoritos.</string>
+    <string name="mis_favoritos_explicacion">Elige hasta 4 juegos para destacarlos en tu perfil, en el orden que quieras.</string>
+    <string name="anadir_juego">Añadir juego</string>
+    <string name="quitar_juego">Quitar juego</string>
+    <string name="error_maximo_favoritos">Puedes elegir como mucho 4 juegos favoritos</string>
+    <string name="error_favorito_repetido">Ese juego ya está en tus favoritos</string>
+
+    <!-- Diario de juegos -->
+    <string name="diario">Diario de juegos</string>
+    <string name="diario_vacio">Todavía no ha reseñado ningún juego.</string>
+    <string name="mi_diario_vacio">Puntúa los juegos a los que has jugado y cuenta qué te parecieron.</string>
+    <string name="anadir_resena">Reseñar un juego</string>
+    <string name="nueva_resena">Nueva reseña</string>
+    <string name="editar_resena">Editar reseña</string>
+    <string name="campo_resena">Tu reseña</string>
+    <string name="puntuacion">Puntuación</string>
+    <string name="elegir_puntuacion">Elige una puntuación tocando las estrellas</string>
+    <string name="estrellas_media">%1$s de 5 estrellas</string>
+    <string name="borrar_resena_pregunta">¿Borrar esta reseña?</string>
+    <string name="resenas_contador">%1$d reseñas</string>
+
+    <!-- Ficha de un objeto de biblioteca -->
+    <string name="ficha_objeto">Ficha</string>
+    <string name="ficha_nota">Nota del dueño</string>
+    <string name="ficha_de">De %1$s</string>
+    <string name="ficha_alta">En la colección desde el %1$s</string>
+
     <!-- Anuncios -->
     <string name="precio">%1$s €</string>
     <string name="sin_foto">Anuncio sin fotos</string>

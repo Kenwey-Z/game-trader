@@ -8,6 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import com.alejandro.gametrader.ui.tema.FondoCristal
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alejandro.gametrader.datos.EstadoSesion
 import com.alejandro.gametrader.datos.Idioma
@@ -44,13 +46,16 @@ fun App(contenedor: ContenedorApp) {
         AjustarBarrasSistema(modoOscuro)
         ConIdioma(idioma) {
             GameTraderTema(modoOscuro = modoOscuro) {
-                // Surface (y no un Box con fondo) para que todos los textos tomen el color que contrasta con el fondo
-                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    when (val estado = sesion) {
-                        // Mientras se leen las preferencias guardadas (un instante al arrancar) se ve solo el fondo
-                        EstadoSesion.Cargando -> Unit
-                        is EstadoSesion.SinSesion -> NavegacionAcceso(estado.motivo)
-                        is EstadoSesion.Iniciada -> NavegacionPrincipal()
+                // Surface (y no un Box con fondo) para que todos los textos tomen el color que contrasta con el fondo.
+                // Es transparente: el fondo es el degradado del estilo cristal
+                FondoCristal {
+                    Surface(Modifier.fillMaxSize(), color = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground) {
+                        when (val estado = sesion) {
+                            // Mientras se leen las preferencias guardadas (un instante al arrancar) se ve solo el fondo
+                            EstadoSesion.Cargando -> Unit
+                            is EstadoSesion.SinSesion -> NavegacionAcceso(estado.motivo)
+                            is EstadoSesion.Iniciada -> NavegacionPrincipal()
+                        }
                     }
                 }
             }

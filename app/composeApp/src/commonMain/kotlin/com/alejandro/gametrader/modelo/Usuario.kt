@@ -13,4 +13,7 @@ data class Usuario(
     val ciudad: String? = null,
     val rol: Rol = Rol.USUARIO,
     val aceptaOfertasBiblioteca: Boolean = true,
+    val biografia: String? = null,
+    // Relativa, como las fotos de los anuncios. Null si no tiene foto de perfil
+    val fotoUrl: String? = null,
 )

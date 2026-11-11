@@ -8,6 +8,7 @@ import com.alejandro.gametrader.datos.PreferenciasRepository
 import com.alejandro.gametrader.modelo.Anuncio
 import com.alejandro.gametrader.modelo.FiltrosCatalogo
 import com.alejandro.gametrader.modelo.Plataforma
+import com.alejandro.gametrader.modelo.TipoProducto
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.cargarEstado
 import kotlinx.coroutines.Job
@@ -70,6 +71,13 @@ class CatalogoViewModel(
             filtros
         }
         _estado.update { it.copy(filtros = corregidos.copy(texto = it.filtros.texto)) }
+        filtrosCambiados()
+    }
+
+    // Categorías de la fila de Inicio: filtran por tipo de producto (null es "Todo")
+    fun elegirTipo(tipo: TipoProducto?) {
+        if (_estado.value.filtros.tipo == tipo) return
+        _estado.update { it.copy(filtros = it.filtros.copy(tipo = tipo)) }
         filtrosCambiados()
     }
 

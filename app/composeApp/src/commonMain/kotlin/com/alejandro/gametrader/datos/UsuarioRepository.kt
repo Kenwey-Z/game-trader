@@ -23,8 +23,8 @@ class UsuarioRepository(
         return usuario
     }
 
-    suspend fun actualizarPerfil(nombre: String, ciudad: String?): Usuario {
-        val usuario: Usuario = api.put("/api/usuarios/me", PerfilPeticion(nombre.trim(), ciudad?.trim()?.ifBlank { null }))
+    suspend fun actualizarPerfil(nombre: String, ciudad: String?, biografia: String? = null): Usuario {
+        val usuario: Usuario = api.put("/api/usuarios/me", PerfilPeticion(nombre.trim(), ciudad?.trim()?.ifBlank { null }, biografia = biografia?.trim()))
         preferencias.guardarUsuario(usuario)
         return usuario
     }

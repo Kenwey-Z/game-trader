@@ -41,6 +41,7 @@ import com.alejandro.gametrader.ui.pantallas.inicio.PantallaInicio
 import com.alejandro.gametrader.ui.pantallas.perfil.PantallaEditarPerfil
 import com.alejandro.gametrader.ui.pantallas.perfil.PantallaPerfil
 import com.alejandro.gametrader.ui.pantallas.vender.PantallaVender
+import com.alejandro.gametrader.ui.tema.FondoCristal
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 
@@ -67,12 +68,8 @@ fun NavegacionPrincipal() {
     val contenedor = LocalContenedor.current
     LaunchedEffect(Unit) { runCatching { contenedor.usuarios.miPerfil() } }
 
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .nestedScroll(encogimiento),
-    ) {
+    // Fondo con el degradado del estilo cristal; el scroll de las listas encoge el menú flotante
+    FondoCristal(Modifier.nestedScroll(encogimiento)) {
         NavHost(
             navController = navegador,
             startDestination = RutaInicio,

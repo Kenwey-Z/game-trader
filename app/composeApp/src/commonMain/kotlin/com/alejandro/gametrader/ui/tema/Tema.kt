@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 
 private val EsquemaClaro = lightColorScheme(
     primary = Negro,
@@ -19,8 +20,9 @@ private val EsquemaClaro = lightColorScheme(
     surface = Blanco,
     onSurface = Negro,
     surfaceVariant = GrisFondoClaro,
-    surfaceContainer = GrisFondoClaro,
-    surfaceContainerHigh = GrisSuaveClaro,
+    // Superficies de cristal: translúcidas, para que se vea el degradado del fondo detrás
+    surfaceContainer = Color.White.copy(alpha = 0.62f),
+    surfaceContainerHigh = Color.Black.copy(alpha = 0.06f),
     onSurfaceVariant = GrisTextoClaro,
     outline = GrisTextoClaro,
     outlineVariant = GrisSuaveClaro,
@@ -41,8 +43,8 @@ private val EsquemaOscuro = darkColorScheme(
     surface = NegroFondo,
     onSurface = BlancoTexto,
     surfaceVariant = GrisFondoOscuro,
-    surfaceContainer = GrisFondoOscuro,
-    surfaceContainerHigh = GrisSuaveOscuro,
+    surfaceContainer = Color.White.copy(alpha = 0.07f),
+    surfaceContainerHigh = Color.White.copy(alpha = 0.10f),
     onSurfaceVariant = GrisTextoOscuro,
     outline = GrisTextoOscuro,
     outlineVariant = GrisSuaveOscuro,

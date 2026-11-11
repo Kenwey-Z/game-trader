@@ -5,6 +5,7 @@ import com.alejandro.gametrader.datos.AnuncioRepository
 import com.alejandro.gametrader.datos.BibliotecaRepository
 import com.alejandro.gametrader.datos.FavoritoRepository
 import com.alejandro.gametrader.datos.OfertaRepository
+import com.alejandro.gametrader.datos.PerfilRepository
 import com.alejandro.gametrader.datos.PreferenciasRepository
 import com.alejandro.gametrader.datos.SesionRepository
 import com.alejandro.gametrader.datos.UsuarioRepository
@@ -44,6 +45,7 @@ class ContenedorApp(
     val favoritos: FavoritoRepository = FavoritoRepository(baseDatos.favoritoDao(), anuncios)
     val ofertas: OfertaRepository = OfertaRepository(api)
     val bibliotecas: BibliotecaRepository = BibliotecaRepository(api)
+    val perfiles: PerfilRepository = PerfilRepository(api, preferencias)
 
     companion object {
         // Contenedor de la app real: base de datos SQLite incluida y el motor HTTP de cada plataforma
