@@ -31,6 +31,7 @@ fun Plataforma.toResponse() = PlataformaResponse(
     nombre = nombre,
     fabricante = fabricante,
     anioLanzamiento = anioLanzamiento,
+    modelos = modelos.map { ModeloResponse(it.id!!, it.nombre) },
 )
 
 fun Producto.toResponse() = ProductoResponse(
@@ -53,6 +54,8 @@ fun Anuncio.toResponse() = AnuncioResponse(
     tipo = producto.tipo,
     plataformaId = producto.plataforma.id!!,
     plataforma = producto.plataforma.nombre,
+    modeloId = modelo?.id,
+    modelo = modelo?.nombre,
     descripcion = descripcion,
     precio = precio,
     conservacion = conservacion,

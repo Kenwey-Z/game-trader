@@ -131,7 +131,7 @@ El JSON va en `camelCase` y las fechas en ISO 8601. Las rutas marcadas como púb
 
 | Método | Ruta | Acceso | Descripción |
 | --- | --- | --- | --- |
-| GET | `/api/plataformas` | Pública | Lista de plataformas |
+| GET | `/api/plataformas` | Pública | Lista de plataformas por orden alfabético, con "Otra" la última. Cada una trae sus `modelos` (Fat, Slim...) |
 | GET | `/api/productos?plataformaId=&texto=` | Pública | Productos existentes, para sugerir títulos |
 | GET | `/api/anuncios` | Pública | Catálogo: anuncios disponibles y reservados |
 | GET | `/api/anuncios/{id}` | Pública | Detalle de un anuncio |
@@ -140,7 +140,9 @@ El JSON va en `camelCase` y las fechas en ISO 8601. Las rutas marcadas como púb
 | PATCH | `/api/anuncios/{id}/estado` | Vendedor | Cambia el estado: `DISPONIBLE`, `RESERVADO`, `VENDIDO` o `RETIRADO` |
 | DELETE | `/api/anuncios/{id}` | Vendedor o admin | Borra el anuncio con sus fotos y ofertas |
 
-Filtros opcionales de `GET /api/anuncios`: `plataformaId`, `tipo` (`CONSOLA`, `JUEGO`, `ACCESORIO`), `conservacion` (`SIN_ABRIR`, `COMO_NUEVO`, `MUY_BUENO`, `BUENO`, `ACEPTABLE`, `PARA_PIEZAS`), `precioMin`, `precioMax`, `texto`, que busca en el título, y `vendedorId`, para ver los anuncios activos de un usuario en su perfil público.
+Filtros opcionales de `GET /api/anuncios`: `plataformaId`, `modeloId`, `tipo` (`CONSOLA`, `JUEGO`, `ACCESORIO`), `conservacion` (`SIN_ABRIR`, `COMO_NUEVO`, `MUY_BUENO`, `BUENO`, `ACEPTABLE`, `PARA_PIEZAS`), `precioMin`, `precioMax`, `texto`, que busca en el título, y `vendedorId`, para ver los anuncios activos de un usuario en su perfil público.
+
+Al publicar o editar una consola se puede indicar su `modeloId`, que tiene que ser de la misma plataforma. En un juego o un accesorio la API lo rechaza con un 400.
 
 ### Fotos
 

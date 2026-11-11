@@ -1,6 +1,6 @@
 ﻿# Game Trader · Deja la base de datos y las fotos en el estado inicial de la demo, en un solo paso.
 #
-# 1. Crea la base de datos de cero con schema.sql y datos_prueba.sql.
+# 1. Crea la base de datos de cero con schema.sql, plataformas.sql y datos_prueba.sql.
 # 2. Vacía la carpeta de fotos de la API y copia en ella las fotos de fotos-demo/.
 # 3. Enlaza cada foto con su anuncio u objeto de biblioteca según el nombre del archivo:
 #      anuncio-<id>-<posición>.jpg   -> foto número <posición> (1 a 5) del anuncio <id>
@@ -44,6 +44,7 @@ try {
     # Una llamada por archivo: mysql no admite dos "source" seguidos en el mismo -e
     try {
         Invoke-Sql "source schema.sql"
+        Invoke-Sql "source plataformas.sql"
         Invoke-Sql "source datos_prueba.sql"
     } finally {
         Pop-Location

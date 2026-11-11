@@ -29,6 +29,11 @@ class Anuncio(
     @JoinColumn(name = "producto_id", nullable = false)
     var producto: Producto,
 
+    // Solo en las consolas, y es opcional
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "modelo_id")
+    var modelo: Modelo? = null,
+
     @Column(columnDefinition = "TEXT")
     var descripcion: String? = null,
 
