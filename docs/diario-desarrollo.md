@@ -292,16 +292,27 @@ Una entrada por fase: qué se hizo, qué se decidió (y qué alternativa se desc
 
 ---
 
-## Fase 8 · Gallego, diseño adaptable, sonido y pulido (en curso)
+## Fase 8 · Gallego, diseño adaptable, sonido y pulido
 
 **Rama:** `feature/fase-8-pulido`.
 
 ### Qué se hizo
 
 - **Cambio de idioma en Ajustes:** castellano, gallego o el del sistema. Se guarda en Room y se aplica al momento, sin reiniciar la app.
-- Todos los textos de la app están en los dos idiomas, con los mismos nombres de recurso.
-- `.gitignore` en la raíz, para que no se suban los archivos del IDE (`.idea/`).
+- **Textos:** todos están en los dos idiomas, con los mismos nombres de recurso. Se corrigieron los plurales ("1 valoración", "1 objeto") con `plurals`, y el campo del comentario al valorar tiene su propio texto.
+- **Letra grande:** con la letra del sistema al 200 %, la etiqueta del menú flotante crece como mucho 1,3 veces y los botones de contacto del Buzón bajan de línea si no caben.
+- **API lista para el servidor:**
+  - al arrancar escribe en el log la versión, el puerto, la carpeta de fotos y la base de datos (sin contraseña);
+  - `bootJar` genera un único `gametrader-api-1.0.0.jar`;
+  - escucha en todas las interfaces de red, con el puerto configurable (`PUERTO`);
+  - nueva sección "Ejecutar en el servidor" en `api/README.md`.
+- **APK firmado:** keystore fuera del repositorio y firma leída de `app/keystore.properties`, que Git ignora. Los pasos están en `app/README.md`.
+- **Datos de demostración:**
+  - 17 anuncios en los cuatro estados, con juegos de Mario en tres plataformas para la prueba de búsqueda, y ofertas en los tres estados;
+  - `database/restaurar-demo.ps1` deja la base de datos y las fotos como al principio en un paso, y las fotos de `database/fotos-demo/` se enlazan por su nombre (`anuncio-1-1.jpg`, `biblioteca-3.jpg`).
+- **Documentación:** `README.md` de la raíz reescrito, `CHANGELOG.md`, 33 capturas en `docs/capturas/` (castellano en claro y gallego en oscuro en el móvil, y castellano en claro en la tablet) y `.gitignore` en la raíz.
 - Se ordenó el trabajo que se hizo fuera de la 1.0 (ver la entrada siguiente), y el perfil de coleccionista pasa a la versión 1.4 en `docs/directrices-diseno-y-evolucion.md`.
+- **Pruebas manuales:** las 15 del guion pasan en el emulador. También se comprobó el resto de pantallas sin conexión, la tablet (simulada a 800 dp), la letra al 200 %, las zonas táctiles de 48 dp y que la API responde en 0,02 s con 67 anuncios.
 
 ### Decisiones
 
@@ -310,14 +321,24 @@ Una entrada por fase: qué se hizo, qué se decidió (y qué alternativa se desc
 | El idioma se fuerza con `expect`/`actual`: cada plataforma dice cómo buscar los textos en otro idioma | Cambiar el idioma del sistema | La app no puede ni debe tocar el idioma del móvil |
 | En Android se da la nueva configuración y los textos cambian solos; en iOS se vuelve a dibujar la app con `key()` | Redibujar con `key()` en las dos | En Android, `key()` reiniciaba la navegación y se perdía la pantalla abierta. En iOS es la única forma de que cambien los recursos |
 | El efecto cristal solo en el menú flotante y el buscador | Cristal en toda la app (fondo en degradado y bordes de luz) | Las directrices de diseño piden una app sobria con superficies planas, y así la foto sigue siendo lo que manda |
+| La cuadrícula del catálogo usa `GridCells.Adaptive` (tarjetas de 280 dp como mínimo) | Calcular la clase de tamaño de ventana (`WindowSizeClass`) y fijar las columnas | Hace lo mismo con una línea: una columna en el móvil, tres en horizontal y dos en la tablet. El detalle pasa a dos columnas a partir de 600 dp, el mismo corte que usa `WindowSizeClass` |
+| Las fotos de la demo se enlazan por el nombre del archivo | Escribir las filas de `foto` en `datos_prueba.sql` | Si falta una foto, no queda una foto rota: el anuncio se ve con el marcador. Basta con dejar los archivos en la carpeta |
+| La etiqueta del menú flotante crece como mucho 1,3 veces | Dejar que crezca sin límite, o hacer el menú más alto | La cápsula tiene una altura fija. El icono no cambia y el lector de pantalla sigue leyendo el nombre de la sección |
+| Sin ofuscación (R8) en la release | Activarla | El encargo pide activarla solo si la release se ha probado entera con ella |
 
 ### Problemas y cómo se resolvieron
 
 - **Al cambiar de idioma se volvía a la pantalla de inicio.** Era por redibujar la app entera con `key()`. En Android se quitó (ver Decisiones).
+- **Las tildes salían mal** ("Laura P├®rez"). Al recrear la base de datos se cargaron los SQL sin `--default-character-set=utf8mb4`, y el cliente de MySQL de Windows los leyó con otra codificación. El script de restauración siempre pasa esa opción.
+- **El comando de carga del README de `database/` no funcionaba:** `mysql` no admite dos `source` en el mismo `-e`. Ahora va cada archivo en su propia llamada.
+- **Un producto estaba repetido** en los datos de prueba (la Game Boy Color, como 3 y como 15). Se quitó, y todos los productos están en un solo bloque.
+- **La lista va a tirones en el emulador**, también con la release firmada (mediana de 42 ms por fotograma). La app de Ajustes del propio Android da casi lo mismo en ese emulador (38 ms), así que el límite es el emulador de este PC. Queda por comprobar en un móvil real.
+- **El guion automático leía pantallas viejas:** cuando `uiautomator dump` fallaba, se leía el volcado anterior. Ahora se borra antes de cada volcado.
 
-### Pendiente para cerrar la fase
+### Pendiente fuera de esta fase
 
-Logs al arrancar y `.jar` de la API con variables de entorno, diseño adaptable y accesibilidad comprobados, pruebas 13 a 15, APK firmado, datos de demostración con fotos y su script de restauración, README de la raíz, `CHANGELOG.md` y capturas.
+- Hacer las fotos propias de `database/fotos-demo/`, restaurar la demo y repetir las capturas.
+- Probar la release en un móvil Android real, y compilar y arrancar en iOS en el Mac.
 
 ---
 
