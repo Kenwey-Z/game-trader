@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -257,7 +259,9 @@ private fun TarjetaOferta(
     }
 }
 
-// Email del otro usuario en una oferta aceptada, con botones para copiarlo o escribirle
+// Email del otro usuario en una oferta aceptada, con botones para copiarlo o escribirle. Los botones
+// bajan de línea si no caben, por ejemplo con la letra del sistema muy grande
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Contacto(nombre: String, email: String, avisos: SnackbarHostState) {
     val portapapeles = LocalClipboard.current
@@ -265,7 +269,7 @@ private fun Contacto(nombre: String, email: String, avisos: SnackbarHostState) {
     val ambito = rememberCoroutineScope()
     Text(stringResource(Res.string.contacto_titulo, nombre), style = MaterialTheme.typography.titleSmall)
     Text(email, style = MaterialTheme.typography.bodyLarge)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         TextButton(onClick = {
             ambito.launch {
                 portapapeles.setClipEntry(textoParaPortapapeles(email))
