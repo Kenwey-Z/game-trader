@@ -44,6 +44,7 @@ import com.alejandro.gametrader.recursos.app_name
 import com.alejandro.gametrader.recursos.bibliotecas_vacio
 import com.alejandro.gametrader.recursos.buscar_bibliotecas
 import com.alejandro.gametrader.recursos.objetos_biblioteca
+import org.jetbrains.compose.resources.pluralStringResource
 import com.alejandro.gametrader.recursos.pestana_anuncios
 import com.alejandro.gametrader.recursos.pestana_bibliotecas
 import com.alejandro.gametrader.ui.componentes.Chip
@@ -156,7 +157,7 @@ private fun TarjetaBiblioteca(perfil: PerfilPublico, alPulsar: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(perfil.nombre, style = MaterialTheme.typography.titleLarge)
                 Text(
-                    listOfNotNull(perfil.ciudad, stringResource(Res.string.objetos_biblioteca, perfil.objetosBiblioteca.toInt())).joinToString(" · "),
+                    listOfNotNull(perfil.ciudad, pluralStringResource(Res.plurals.objetos_biblioteca, perfil.objetosBiblioteca.toInt(), perfil.objetosBiblioteca.toInt())).joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -41,13 +41,14 @@ import androidx.compose.ui.unit.dp
 import com.alejandro.gametrader.modelo.ElementoBiblioteca
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.boton_enviar
-import com.alejandro.gametrader.recursos.campo_comentario
+import com.alejandro.gametrader.recursos.campo_comentario_valoracion
 import com.alejandro.gametrader.recursos.campo_opcional
 import com.alejandro.gametrader.recursos.cancelar
 import com.alejandro.gametrader.recursos.elegir_estrellas
 import com.alejandro.gametrader.recursos.estrellas
 import com.alejandro.gametrader.recursos.sin_valoracion_media
 import com.alejandro.gametrader.recursos.valoracion_media
+import org.jetbrains.compose.resources.pluralStringResource
 import com.alejandro.gametrader.recursos.valorar_explicacion
 import com.alejandro.gametrader.recursos.valorar_titulo
 import org.jetbrains.compose.resources.stringResource
@@ -77,7 +78,7 @@ fun ResumenValoracion(media: Double?, cantidad: Long, modifier: Modifier = Modif
         Estrellas(media ?: 0.0)
         Text(
             if (media == null) stringResource(Res.string.sin_valoracion_media)
-            else stringResource(Res.string.valoracion_media, formatearMedia(media), cantidad.toInt()),
+            else pluralStringResource(Res.plurals.valoracion_media, cantidad.toInt(), formatearMedia(media), cantidad.toInt()),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -174,7 +175,7 @@ fun DialogoValoracion(
                 CampoTexto(
                     valor = comentario,
                     alCambiar = { comentario = it },
-                    etiqueta = stringResource(Res.string.campo_opcional, stringResource(Res.string.campo_comentario)),
+                    etiqueta = stringResource(Res.string.campo_opcional, stringResource(Res.string.campo_comentario_valoracion)),
                     error = com.alejandro.gametrader.modelo.Validacion.opcional(comentario, 500),
                     unaLinea = false,
                     lineasMinimas = 2,

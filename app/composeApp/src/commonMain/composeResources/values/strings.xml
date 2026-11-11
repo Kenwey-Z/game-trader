@@ -205,6 +205,7 @@
     <string name="anadir_objeto">Añadir a mi biblioteca</string>
     <string name="editar_objeto">Editar objeto</string>
     <string name="campo_comentario">Nota personal</string>
+    <string name="campo_comentario_valoracion">Comentario</string>
     <string name="foto_objeto">Foto</string>
     <string name="accion_quitar">Quitar</string>
     <string name="accion_poner_venta">Poner a la venta</string>
@@ -216,9 +217,15 @@
     <string name="sin_anuncios_activos">No tiene anuncios a la venta ahora mismo.</string>
     <string name="valoraciones">Valoraciones</string>
     <string name="sin_valoraciones">Todavía nadie ha valorado esta biblioteca.</string>
-    <string name="valoracion_media">%1$s de 5 · %2$d valoraciones</string>
+    <plurals name="valoracion_media">
+        <item quantity="one">%1$s de 5 · %2$d valoración</item>
+        <item quantity="other">%1$s de 5 · %2$d valoraciones</item>
+    </plurals>
     <string name="sin_valoracion_media">Sin valoraciones</string>
-    <string name="objetos_biblioteca">%1$d objetos</string>
+    <plurals name="objetos_biblioteca">
+        <item quantity="one">%1$d objeto</item>
+        <item quantity="other">%1$d objetos</item>
+    </plurals>
     <string name="boton_valorar">Valorar biblioteca</string>
     <string name="valorar_titulo">Valorar la biblioteca</string>
     <string name="valorar_explicacion">Puedes cambiar tu valoración cuando quieras.</string>

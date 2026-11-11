@@ -37,6 +37,7 @@ import com.alejandro.gametrader.recursos.boton_hacer_oferta
 import com.alejandro.gametrader.recursos.boton_valorar
 import com.alejandro.gametrader.recursos.no_acepta_ofertas
 import com.alejandro.gametrader.recursos.objetos_biblioteca
+import org.jetbrains.compose.resources.pluralStringResource
 import com.alejandro.gametrader.recursos.oferta_biblioteca_explicacion
 import com.alejandro.gametrader.recursos.oferta_enviada
 import com.alejandro.gametrader.recursos.perfil_publico
@@ -109,7 +110,7 @@ fun PantallaPerfilPublico(
                             }
                         }
 
-                        item { TituloSeccion(stringResource(Res.string.biblioteca_de) + " · " + stringResource(Res.string.objetos_biblioteca, perfil.objetosBiblioteca.toInt())) }
+                        item { TituloSeccion(stringResource(Res.string.biblioteca_de) + " · " + pluralStringResource(Res.plurals.objetos_biblioteca, perfil.objetosBiblioteca.toInt(), perfil.objetosBiblioteca.toInt())) }
                         item {
                             if (datos.biblioteca.isEmpty()) {
                                 TextoVacio(stringResource(Res.string.biblioteca_vacia))
