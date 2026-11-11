@@ -2,7 +2,7 @@
 
 Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Git.
 
-## [1.0.0] · Sin publicar
+## [1.0.0] · 2026-11-11
 
 Primera versión completa: app para Android (y preparada para iOS), API REST y base de datos.
 
