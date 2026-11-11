@@ -45,6 +45,39 @@ Desde la terminal, en la carpeta `app`:
 
 La app necesita la API en marcha (ver [`api/README.md`](../api/README.md)). Desde el emulador, el ordenador es `http://10.0.2.2:8080`.
 
+### APK firmado (versión release)
+
+La versión que se instala en un móvil real es un **APK firmado** con un keystore propio. **El keystore y sus contraseñas nunca van al repositorio:** la firma se lee de `app/keystore.properties`, que Git ignora.
+
+1. **Crear el keystore**, una sola vez y fuera del repositorio (con el `keytool` del JDK de Android Studio):
+
+   ```powershell
+   & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -v -keystore "$HOME\.gametrader-firma\gametrader.jks" -alias gametrader -keyalg RSA -keysize 2048 -validity 10000
+   ```
+
+   Pide una contraseña: guárdala bien. Sin el keystore y su contraseña no se pueden publicar actualizaciones de la app.
+
+2. **Crear `app/keystore.properties`:**
+
+   ```properties
+   storeFile=C:/Users/tu-usuario/.gametrader-firma/gametrader.jks
+   storePassword=la-contraseña
+   keyAlias=gametrader
+   keyPassword=la-contraseña
+   ```
+
+3. **Compilar**, en la carpeta `app`:
+
+   ```bash
+   ./gradlew :androidApp:assembleRelease
+   ```
+
+   El APK sale en `androidApp/build/outputs/apk/release/androidApp-release.apk`. Si no existe `keystore.properties`, la release se genera sin firmar.
+
+4. **Instalarlo** en el móvil: pásale el archivo y ábrelo (Android pide permiso para instalar apps de origen desconocido), o con el móvil conectado por USB: `adb install androidApp-release.apk`. Si antes había una versión *debug* instalada, hay que desinstalarla primero, porque está firmada con otra clave.
+
+La ofuscación (R8) está desactivada: la 1.0 no se ha probado entera con ella.
+
 ## Compilar y ejecutar en iOS (en un Mac)
 
 iOS solo se puede compilar en macOS. En Windows, Gradle se salta los destinos de iOS sin dar error.
