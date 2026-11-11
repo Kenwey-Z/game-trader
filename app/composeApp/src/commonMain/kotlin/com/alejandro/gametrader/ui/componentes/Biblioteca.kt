@@ -129,8 +129,8 @@ fun TarjetaElemento(
         }
     }
     val colores = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-    if (alPulsar != null) Card(onClick = alPulsar, modifier = modifier, colors = colores, content = contenido)
-    else Card(modifier = modifier, colors = colores, content = contenido)
+    if (alPulsar != null) Card(onClick = alPulsar, modifier = modifier, colors = colores, shape = MaterialTheme.shapes.large, elevation = CardDefaults.cardElevation(ELEVACION_TARJETA), content = contenido)
+    else Card(modifier = modifier, colors = colores, shape = MaterialTheme.shapes.large, elevation = CardDefaults.cardElevation(ELEVACION_TARJETA), content = contenido)
 }
 
 // Diálogo para valorar una biblioteca: de 1 a 5 estrellas y un comentario opcional

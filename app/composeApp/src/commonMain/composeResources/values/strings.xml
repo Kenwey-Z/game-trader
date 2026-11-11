@@ -76,14 +76,12 @@
     <string name="idioma_castellano">Castellano</string>
     <string name="idioma_gallego">Galego</string>
     <string name="ajustes_conexion">Conexión con el servidor</string>
+    <string name="ajustes_avanzado">Avanzado</string>
     <string name="ajustes_conexion_explicacion">Dirección de la API de Game Trader. El usuario y la contraseña se usan para rellenar el inicio de sesión.</string>
     <string name="campo_url_servidor">URL del servidor</string>
     <string name="campo_usuario_conexion">Usuario (email)</string>
     <string name="campo_contrasena_conexion">Contraseña</string>
-    <string name="boton_probar_conexion">Probar conexión</string>
     <string name="boton_restablecer">Valores por defecto</string>
-    <string name="conexion_probando">Probando la conexión…</string>
-    <string name="conexion_correcta">Conexión correcta: %1$s %2$s</string>
     <string name="ajustes_guardados">Ajustes guardados</string>
 
     <!-- Catálogo y filtros -->

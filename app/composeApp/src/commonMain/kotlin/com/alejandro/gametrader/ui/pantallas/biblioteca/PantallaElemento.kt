@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -101,8 +100,7 @@ fun PantallaElemento(elementoId: Long?, alVolver: () -> Unit) {
                     .padding(margenes)
                     .imePadding()
                     .verticalScroll(rememberScrollState())
-                    .padding(20.dp)
-                    .widthIn(max = 720.dp),
+                    .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Text(stringResource(Res.string.foto_objeto), style = MaterialTheme.typography.titleSmall)

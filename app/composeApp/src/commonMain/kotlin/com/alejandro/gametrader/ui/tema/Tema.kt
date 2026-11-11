@@ -1,52 +1,74 @@
 package com.alejandro.gametrader.ui.tema
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
+// surfaceTint transparente: Material tiñe de color las superficies elevadas, y la app no tiene color de acento
 private val EsquemaClaro = lightColorScheme(
     primary = Negro,
-    onPrimary = Blanco,
+    onPrimary = TarjetaClara,
     primaryContainer = GrisSuaveClaro,
     onPrimaryContainer = Negro,
     secondary = GrisTextoClaro,
-    onSecondary = Blanco,
+    onSecondary = TarjetaClara,
     secondaryContainer = GrisSuaveClaro,
     onSecondaryContainer = Negro,
-    background = Blanco,
+    background = FondoClaro,
     onBackground = Negro,
-    surface = Blanco,
+    surface = FondoClaro,
     onSurface = Negro,
-    surfaceVariant = GrisFondoClaro,
-    surfaceContainer = GrisFondoClaro,
+    surfaceVariant = GrisSuaveClaro,
+    surfaceTint = Color.Transparent,
+    surfaceContainerLowest = TarjetaClara,
+    surfaceContainerLow = TarjetaClara,
+    surfaceContainer = TarjetaClara,
     surfaceContainerHigh = GrisSuaveClaro,
+    surfaceContainerHighest = GrisMarcadoClaro,
     onSurfaceVariant = GrisTextoClaro,
     outline = GrisTextoClaro,
-    outlineVariant = GrisSuaveClaro,
+    outlineVariant = GrisMarcadoClaro,
     error = RojoErrorClaro,
 )
 
 private val EsquemaOscuro = darkColorScheme(
     primary = BlancoTexto,
-    onPrimary = NegroFondo,
+    onPrimary = FondoOscuro,
     primaryContainer = GrisSuaveOscuro,
     onPrimaryContainer = BlancoTexto,
     secondary = GrisTextoOscuro,
-    onSecondary = NegroFondo,
+    onSecondary = FondoOscuro,
     secondaryContainer = GrisSuaveOscuro,
     onSecondaryContainer = BlancoTexto,
-    background = NegroFondo,
+    background = FondoOscuro,
     onBackground = BlancoTexto,
-    surface = NegroFondo,
+    surface = FondoOscuro,
     onSurface = BlancoTexto,
-    surfaceVariant = GrisFondoOscuro,
-    surfaceContainer = GrisFondoOscuro,
+    surfaceVariant = GrisSuaveOscuro,
+    surfaceTint = Color.Transparent,
+    surfaceContainerLowest = TarjetaOscura,
+    surfaceContainerLow = TarjetaOscura,
+    surfaceContainer = TarjetaOscura,
     surfaceContainerHigh = GrisSuaveOscuro,
+    surfaceContainerHighest = GrisMarcadoOscuro,
     onSurfaceVariant = GrisTextoOscuro,
     outline = GrisTextoOscuro,
-    outlineVariant = GrisSuaveOscuro,
+    outlineVariant = GrisMarcadoOscuro,
     error = RojoErrorOscuro,
+)
+
+// Esquinas muy redondeadas en toda la app, para un aspecto amable
+val FormasApp = Shapes(
+    extraSmall = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(22.dp),
+    extraLarge = RoundedCornerShape(28.dp),
 )
 
 // Tema propio de la app, en claro u oscuro
@@ -57,7 +79,8 @@ fun GameTraderTema(
 ) {
     MaterialTheme(
         colorScheme = if (modoOscuro) EsquemaOscuro else EsquemaClaro,
-        typography = Tipografia,
+        typography = tipografiaApp(),
+        shapes = FormasApp,
         content = contenido,
     )
 }

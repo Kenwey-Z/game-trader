@@ -16,9 +16,6 @@ data class ErrorDto(
 )
 
 @Serializable
-data class VersionDto(val nombre: String, val version: String)
-
-@Serializable
 data class LoginPeticion(val email: String, val contrasena: String)
 
 @Serializable

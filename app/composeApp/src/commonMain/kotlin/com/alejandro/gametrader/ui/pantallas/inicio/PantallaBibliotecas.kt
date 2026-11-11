@@ -45,6 +45,9 @@ import com.alejandro.gametrader.recursos.objetos_biblioteca
 import org.jetbrains.compose.resources.pluralStringResource
 import com.alejandro.gametrader.recursos.pestana_anuncios
 import com.alejandro.gametrader.recursos.pestana_bibliotecas
+import com.alejandro.gametrader.ui.componentes.ELEVACION_TARJETA
+import com.alejandro.gametrader.ui.componentes.coloresBuscador
+import com.alejandro.gametrader.ui.componentes.sombraBuscador
 import com.alejandro.gametrader.ui.componentes.Desplegable
 import com.alejandro.gametrader.ui.componentes.OpcionDesplegable
 import com.alejandro.gametrader.ui.componentes.opcionesPlataformas
@@ -97,7 +100,7 @@ private fun DescubrirBibliotecas(alAbrirPerfil: (Long) -> Unit, pestanas: @Compo
     val margenSuperior = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(ANCHO_MINIMO_TARJETA),
+        columns = GridCells.Adaptive(ANCHO_MINIMO_TARJETA_BIBLIOTECA),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = margenSuperior + 16.dp, bottom = espacioInferiorMenu()),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -114,7 +117,8 @@ private fun DescubrirBibliotecas(alAbrirPerfil: (Long) -> Unit, pestanas: @Compo
                     leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                     singleLine = true,
                     shape = MaterialTheme.shapes.extraLarge,
-                    modifier = Modifier.fillMaxWidth(),
+                    colors = coloresBuscador(),
+                    modifier = Modifier.fillMaxWidth().sombraBuscador(),
                 )
                 Desplegable(
                     etiqueta = stringResource(Res.string.filtro_plataforma),
@@ -149,6 +153,8 @@ private fun TarjetaBiblioteca(perfil: PerfilPublico, alPulsar: () -> Unit) {
     Card(
         onClick = alPulsar,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        shape = MaterialTheme.shapes.large,
+        elevation = CardDefaults.cardElevation(ELEVACION_TARJETA),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(

@@ -6,7 +6,6 @@ import com.alejandro.gametrader.datos.remoto.ClienteApi
 import com.alejandro.gametrader.datos.remoto.LoginPeticion
 import com.alejandro.gametrader.datos.remoto.MotivoCierreSesion
 import com.alejandro.gametrader.datos.remoto.RegistroPeticion
-import com.alejandro.gametrader.datos.remoto.VersionDto
 import com.alejandro.gametrader.modelo.Usuario
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,9 +61,6 @@ class SesionRepository(
         preferencias.borrarSesion()
         favoritoDao.borrarTodos()
     }
-
-    // Pregunta su versión a la API en la dirección indicada, para el botón "Probar conexión"
-    suspend fun probarConexion(urlServidor: String): VersionDto = api.versionEn(urlServidor)
 
     private suspend fun guardar(respuesta: AuthDto) {
         motivoUltimoCierre.value = null

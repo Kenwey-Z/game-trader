@@ -50,7 +50,7 @@ Los valores concretos (colores, tipografía, espaciado) **se definen una sola ve
 
 ### 2.2 Tipografía
 
-- La fuente del sistema, con la escala de Material 3. Dos pesos: normal y seminegrita.
+- **Nunito**, una letra redondeada y cercana con licencia libre (SIL OFL), incluida en la app en cinco pesos, con la escala de Material 3. Titulares en negrita o extranegrita, y textos en normal.
 - **Precio**: el texto más destacado de la tarjeta (seminegrita, `titleMedium` o mayor).
 - **Título del anuncio**: `bodyMedium` o `bodyLarge`, máximo 2 líneas con puntos suspensivos.
 - **Datos secundarios** (plataforma, distancia, fecha): `bodySmall` o `labelMedium`, en texto secundario.
@@ -60,9 +60,9 @@ Los valores concretos (colores, tipografía, espaciado) **se definen una sola ve
 ### 2.3 Espaciado, formas y elevación
 
 - Espaciado en múltiplos de **4 dp**. Margen lateral de las pantallas: **16 dp**. Separación entre tarjetas: **8 a 12 dp**.
-- Esquinas: tarjetas e imágenes **12 dp**; botones **12 dp**; chips, buscador y menú flotante en **cápsula** (redondeo completo).
+- Esquinas **muy redondeadas**, para un aspecto amable: tarjetas **22 dp**, fotos dentro de la tarjeta **18 dp**, campos y menús **22 dp**; botones, chips, buscador y menú flotante en **cápsula** (redondeo completo).
 - **El efecto cristal** (translucidez con desenfoque) **solo en el menú flotante y en el buscador.** El resto de superficies son planas: sin fondos en degradado ni bordes de luz.
-- **Sin sombras** en tarjetas y elementos planos. Solo llevan sombra suave los elementos que flotan: menú, buscador fijo, botón flotante y diálogos.
+- **Sombra suave (3 dp)** en todas las tarjetas y en el buscador, que son blancas (gris oscuro en modo oscuro) sobre un fondo algo más gris. Así se separan del fondo sin bordes. Los elementos que flotan (menú, botón flotante y diálogos) llevan una sombra algo mayor.
 
 ### 2.4 Iconos e imágenes
 
