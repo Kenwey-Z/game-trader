@@ -121,3 +121,42 @@ CREATE TABLE oferta (
     FOREIGN KEY (elemento_biblioteca_id) REFERENCES elemento_biblioteca(id) ON DELETE CASCADE,
     FOREIGN KEY (comprador_id) REFERENCES usuario(id)
 );
+
+-- Amistades entre usuarios. Una fila es una solicitud que uno envía a otro: mientras está PENDIENTE solo
+-- la ve quien la recibe, y al aceptarla pasan a ser amigos los dos. Rechazar o dejar de ser amigos borra la fila
+CREATE TABLE amistad (
+    id               BIGINT AUTO_INCREMENT PRIMARY KEY,
+    solicitante_id   BIGINT NOT NULL,
+    destinatario_id  BIGINT NOT NULL,
+    estado           ENUM('PENDIENTE', 'ACEPTADA') NOT NULL DEFAULT 'PENDIENTE',
+    fecha            DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (solicitante_id, destinatario_id),
+    CHECK (solicitante_id <> destinatario_id),
+    FOREIGN KEY (solicitante_id) REFERENCES usuario(id),
+    FOREIGN KEY (destinatario_id) REFERENCES usuario(id)
+);
+
+-- Conversaciones del chat: una por cada pareja de usuarios. usuario1_id es siempre el id menor, así la
+-- misma pareja no puede tener dos conversaciones (lo garantiza el UNIQUE)
+CREATE TABLE conversacion (
+    id                     BIGINT AUTO_INCREMENT PRIMARY KEY,
+    usuario1_id            BIGINT NOT NULL,
+    usuario2_id            BIGINT NOT NULL,
+    fecha_ultimo_mensaje   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (usuario1_id, usuario2_id),
+    CHECK (usuario1_id < usuario2_id),
+    FOREIGN KEY (usuario1_id) REFERENCES usuario(id),
+    FOREIGN KEY (usuario2_id) REFERENCES usuario(id)
+);
+
+-- Mensajes de cada conversación. leido indica si el destinatario ya lo ha visto
+CREATE TABLE mensaje (
+    id               BIGINT AUTO_INCREMENT PRIMARY KEY,
+    conversacion_id  BIGINT NOT NULL,
+    autor_id         BIGINT NOT NULL,
+    texto            VARCHAR(1000) NOT NULL,
+    fecha            DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    leido            BOOLEAN NOT NULL DEFAULT FALSE,
+    FOREIGN KEY (conversacion_id) REFERENCES conversacion(id) ON DELETE CASCADE,
+    FOREIGN KEY (autor_id) REFERENCES usuario(id)
+);

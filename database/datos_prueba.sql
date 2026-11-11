@@ -98,3 +98,17 @@ INSERT INTO valoracion_biblioteca (propietario_id, autor_id, puntuacion, comenta
 -- Una oferta sobre un objeto de biblioteca: Sara ofrece por la Super Nintendo de Laura
 INSERT INTO oferta (elemento_biblioteca_id, comprador_id, importe, estado, fecha) VALUES
 (1, 4, 90.00, 'PENDIENTE', '2026-11-08 18:00:00');
+
+-- Amistades: Laura y Marcos son amigos, y Sara le ha enviado una solicitud a Laura
+INSERT INTO amistad (solicitante_id, destinatario_id, estado, fecha) VALUES
+(2, 3, 'ACEPTADA', '2026-10-02 18:00:00'),
+(4, 2, 'PENDIENTE', '2026-11-09 20:15:00');
+
+-- Una conversación entre Marcos y Laura sobre el Zelda, con el último mensaje sin leer por Laura
+INSERT INTO conversacion (id, usuario1_id, usuario2_id, fecha_ultimo_mensaje) VALUES
+(1, 2, 3, '2026-11-05 13:25:00');
+
+INSERT INTO mensaje (conversacion_id, autor_id, texto, fecha, leido) VALUES
+(1, 3, 'Hola, Laura. ¿El Ocarina of Time funciona bien? ¿Guarda las partidas?', '2026-11-05 13:05:00', TRUE),
+(1, 2, '¡Hola! Sí, lo probé la semana pasada y guarda sin problema.', '2026-11-05 13:12:00', TRUE),
+(1, 3, 'Genial. Te acabo de hacer una oferta de 40 €.', '2026-11-05 13:25:00', FALSE);
