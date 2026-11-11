@@ -2,7 +2,9 @@
 # Aquí no hay contraseñas ni claves: van en api/config/application.yml (ignorado por Git)
 # o en variables de entorno. Así la misma API sirve en el PC de desarrollo y en el portátil servidor.
 server:
-  port: 8080
+  port: ${PUERTO:8080}
+  # Todas las interfaces de red, no solo localhost, para que el móvil encuentre la API en la red local
+  address: 0.0.0.0
 
 spring:
   application:

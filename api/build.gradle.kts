@@ -65,6 +65,16 @@ springBoot {
     buildInfo()
 }
 
+// Un solo .jar ejecutable con nombre fijo (gametrader-api-1.0.0.jar). El .jar "plain", sin dependencias,
+// no sirve para arrancar la API y solo confundiría
+tasks.named<org.springframework.boot.gradle.tasks.bundling.BootJar>("bootJar") {
+    archiveFileName.set("gametrader-api-${project.version}.jar")
+}
+
+tasks.named<Jar>("jar") {
+    enabled = false
+}
+
 tasks.withType<Test> {
     useJUnitPlatform()
 }
