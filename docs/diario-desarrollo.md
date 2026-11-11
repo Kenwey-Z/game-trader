@@ -289,3 +289,58 @@ Una entrada por fase: qué se hizo, qué se decidió (y qué alternativa se desc
 - **El botón flotante "Añadir objeto" no aparecía en el árbol de accesibilidad.** Las pruebas automáticas no lo encontraban. Ahora lleva una descripción explícita.
 - **La compilación para iOS falló por una coma en el nombre de una prueba.** Kotlin/Native no la admite y la JVM sí. Se detectó en Windows gracias a la compilación cruzada de la fase 6.
 - **Prueba accidental.** Al no encontrar el botón, el guion pulsó un objeto y lo editó sin querer, lo que comprobó de paso que editar un objeto funciona. Los datos de prueba se restauran con `schema.sql` y `datos_prueba.sql`.
+
+---
+
+## Fase 8 · Gallego, diseño adaptable, sonido y pulido (en curso)
+
+**Rama:** `feature/fase-8-pulido`.
+
+### Qué se hizo
+
+- **Cambio de idioma en Ajustes:** castellano, gallego o el del sistema. Se guarda en Room y se aplica al momento, sin reiniciar la app.
+- Todos los textos de la app están en los dos idiomas, con los mismos nombres de recurso.
+- `.gitignore` en la raíz, para que no se suban los archivos del IDE (`.idea/`).
+- Se ordenó el trabajo que se hizo fuera de la 1.0 (ver la entrada siguiente), y el perfil de coleccionista pasa a la versión 1.4 en `docs/directrices-diseno-y-evolucion.md`.
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| El idioma se fuerza con `expect`/`actual`: cada plataforma dice cómo buscar los textos en otro idioma | Cambiar el idioma del sistema | La app no puede ni debe tocar el idioma del móvil |
+| En Android se da la nueva configuración y los textos cambian solos; en iOS se vuelve a dibujar la app con `key()` | Redibujar con `key()` en las dos | En Android, `key()` reiniciaba la navegación y se perdía la pantalla abierta. En iOS es la única forma de que cambien los recursos |
+| El efecto cristal solo en el menú flotante y el buscador | Cristal en toda la app (fondo en degradado y bordes de luz) | Las directrices de diseño piden una app sobria con superficies planas, y así la foto sigue siendo lo que manda |
+
+### Problemas y cómo se resolvieron
+
+- **Al cambiar de idioma se volvía a la pantalla de inicio.** Era por redibujar la app entera con `key()`. En Android se quitó (ver Decisiones).
+
+### Pendiente para cerrar la fase
+
+Logs al arrancar y `.jar` de la API con variables de entorno, diseño adaptable y accesibilidad comprobados, pruebas 13 a 15, APK firmado, datos de demostración con fotos y su script de restauración, README de la raíz, `CHANGELOG.md` y capturas.
+
+---
+
+## Fuera de fase · Perfil de coleccionista (en pausa, versión 1.4)
+
+**Rama:** `feature/perfil-coleccionista`, que sale de la fase 8. No se fusiona hasta que la 1.0 esté cerrada.
+
+### Qué se hizo
+
+- Se pidió un rediseño: un Inicio parecido a las apps de segunda mano, cristal en toda la app, una biblioteca en portadas como las de las tiendas de juegos de PC y un perfil más personal (foto, biografía, juegos favoritos y reseñas con estrellas).
+- **Base de datos:** foto y biografía en `usuario`, y las tablas `juego_favorito` (hasta 4) y `resena` (una por usuario y juego), con datos de prueba.
+- **API:** endpoints de foto de perfil, favoritos y reseñas, con 4 pruebas. Las 41 pruebas de la API pasan.
+- **App:** modelos, `PerfilRepository`, tarjetas compacta y de portada, el selector de medias estrellas y un Inicio con categorías. Compila, pero aún no tiene las pantallas del perfil.
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Aparcarlo y pasarlo a la versión 1.4 | Meterlo en la 1.0 | Según el alcance, solo se añade algo nuevo cuando lo obligatorio está terminado, y la 1.0 aún no lo estaba |
+| La puntuación se guarda de 1 a 10 (medias estrellas) | Un `DECIMAL` de 0,5 a 5 | Con un entero no hay problemas de redondeo y se valida con un `CHECK` sencillo |
+| Guardar los favoritos sustituye la lista entera | Añadir, quitar y reordenar uno a uno | Son como mucho 4: una sola petición es más sencilla y no deja huecos en las posiciones |
+| Una reseña por usuario y juego; si ya existe, se cambia | Permitir varias del mismo juego | Es lo que espera el usuario, y lo garantiza una restricción `UNIQUE` |
+
+### Problemas y cómo se resolvieron
+
+- **Se empezó antes de cerrar la 1.0**, en contra del orden de las directrices. Se guardó en su propia rama sin mezclarlo con la fase 8, y se anotó en las directrices qué falta y qué choca con el sistema de diseño (el fondo en degradado y el Inicio, que es de la fase 10).
