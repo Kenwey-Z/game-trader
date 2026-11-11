@@ -46,6 +46,7 @@ data class AnuncioPeticion(
     val titulo: String,
     val tipo: TipoProducto,
     val plataformaId: Long,
+    val modeloId: Long?,
     val descripcion: String?,
     val precio: Double,
     val conservacion: EstadoConservacion,

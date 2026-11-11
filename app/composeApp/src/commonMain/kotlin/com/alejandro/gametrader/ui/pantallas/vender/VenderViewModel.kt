@@ -46,6 +46,8 @@ data class VenderUiState(
     val titulo: String = "",
     val tipo: TipoProducto? = null,
     val plataformaId: Long? = null,
+    // Solo en las consolas: Fat, Slim... Es opcional
+    val modeloId: Long? = null,
     val precio: String = "",
     val conservacion: EstadoConservacion? = null,
     val incluyeCaja: Boolean = false,
@@ -110,6 +112,7 @@ class VenderViewModel(
                 titulo = producto.titulo,
                 tipo = producto.tipo,
                 plataformaId = producto.plataformaId,
+                modeloId = null,
                 sugerencias = emptyList(),
                 errorTitulo = null,
                 errorTipo = null,
@@ -118,12 +121,17 @@ class VenderViewModel(
         }
     }
 
-    fun cambiarTipo(tipo: TipoProducto) = _estado.update { it.copy(tipo = tipo, errorTipo = null) }
+    // El modelo solo tiene sentido en una consola: al cambiar a juego o accesorio se borra
+    fun cambiarTipo(tipo: TipoProducto) = _estado.update {
+        it.copy(tipo = tipo, errorTipo = null, modeloId = if (tipo == TipoProducto.CONSOLA) it.modeloId else null)
+    }
 
     fun cambiarPlataforma(id: Long) {
-        _estado.update { it.copy(plataformaId = id, errorPlataforma = null) }
+        _estado.update { it.copy(plataformaId = id, modeloId = null, errorPlataforma = null) }
         buscarSugerencias()
     }
+
+    fun cambiarModelo(id: Long?) = _estado.update { it.copy(modeloId = id) }
 
     fun cambiarPrecio(texto: String) = _estado.update { it.copy(precio = texto, errorPrecio = null, error = null) }
     fun cambiarConservacion(valor: EstadoConservacion) = _estado.update { it.copy(conservacion = valor, errorConservacion = null) }
@@ -172,6 +180,7 @@ class VenderViewModel(
             titulo = actual.titulo.trim(),
             tipo = actual.tipo!!,
             plataformaId = actual.plataformaId!!,
+            modeloId = actual.modeloId.takeIf { actual.tipo == TipoProducto.CONSOLA },
             descripcion = actual.descripcion.trim().ifBlank { null },
             precio = Validacion.leerImporte(actual.precio)!!,
             conservacion = actual.conservacion!!,
@@ -296,6 +305,7 @@ class VenderViewModel(
                 titulo = anuncio.titulo,
                 tipo = anuncio.tipo,
                 plataformaId = anuncio.plataformaId,
+                modeloId = anuncio.modeloId,
                 precio = formatearPrecioEditable(anuncio.precio),
                 conservacion = anuncio.conservacion,
                 incluyeCaja = anuncio.incluyeCaja,

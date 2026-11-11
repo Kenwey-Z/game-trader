@@ -84,7 +84,7 @@ fun TarjetaAnuncio(
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = plataforma,
+                text = nombrePlataforma(plataforma),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -96,6 +96,10 @@
     <string name="filtro_precio">Prezo</string>
     <string name="filtro_todas">Todas</string>
     <string name="filtro_todos">Todos</string>
+    <string name="filtro_modelo">Modelo</string>
+    <string name="plataforma_otra">Outra</string>
+    <string name="modelo_sin_indicar">Sen indicar</string>
+    <string name="elegir_opcion">Escolle unha opción</string>
     <string name="precio_minimo">Mínimo</string>
     <string name="precio_maximo">Máximo</string>
     <string name="limpiar_filtros">Limpar filtros</string>

@@ -31,6 +31,7 @@ import com.alejandro.gametrader.modelo.Validacion
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.aplicar_filtros
 import com.alejandro.gametrader.recursos.filtro_conservacion
+import com.alejandro.gametrader.recursos.filtro_modelo
 import com.alejandro.gametrader.recursos.filtro_plataforma
 import com.alejandro.gametrader.recursos.filtro_precio
 import com.alejandro.gametrader.recursos.filtro_tipo
@@ -42,8 +43,9 @@ import com.alejandro.gametrader.recursos.precio_maximo
 import com.alejandro.gametrader.recursos.precio_minimo
 import com.alejandro.gametrader.ui.componentes.BotonPrincipal
 import com.alejandro.gametrader.ui.componentes.CampoTexto
-import com.alejandro.gametrader.ui.componentes.Chip
-import com.alejandro.gametrader.ui.componentes.GrupoChips
+import com.alejandro.gametrader.ui.componentes.Desplegable
+import com.alejandro.gametrader.ui.componentes.OpcionDesplegable
+import com.alejandro.gametrader.ui.componentes.opcionesPlataformas
 import com.alejandro.gametrader.ui.componentes.texto
 import org.jetbrains.compose.resources.stringResource
 
@@ -74,32 +76,38 @@ fun HojaFiltros(
         ) {
             Text(stringResource(Res.string.filtros), style = MaterialTheme.typography.headlineMedium)
 
-            GrupoChips(stringResource(Res.string.filtro_plataforma)) {
-                Chip(stringResource(Res.string.filtro_todas), borrador.plataformaId == null) {
-                    borrador = borrador.copy(plataformaId = null)
-                }
-                plataformas.forEach { plataforma ->
-                    Chip(plataforma.nombre, borrador.plataformaId == plataforma.id) {
-                        borrador = borrador.copy(plataformaId = plataforma.id)
-                    }
-                }
+            val todas = stringResource(Res.string.filtro_todas)
+            val todos = stringResource(Res.string.filtro_todos)
+            Desplegable(
+                etiqueta = stringResource(Res.string.filtro_plataforma),
+                opciones = listOf(OpcionDesplegable<Long?>(null, todas)) + opcionesPlataformas(plataformas),
+                seleccionado = borrador.plataformaId,
+                alElegir = { borrador = borrador.copy(plataformaId = it, modeloId = null) },
+            )
+            // El modelo (Fat, Slim...) solo se ofrece si la plataforma elegida tiene modelos
+            val modelos = plataformas.firstOrNull { it.id == borrador.plataformaId }?.modelos.orEmpty()
+            if (modelos.isNotEmpty()) {
+                Desplegable(
+                    etiqueta = stringResource(Res.string.filtro_modelo),
+                    opciones = listOf(OpcionDesplegable<Long?>(null, todos)) + modelos.map { OpcionDesplegable<Long?>(it.id, it.nombre) },
+                    seleccionado = borrador.modeloId,
+                    alElegir = { borrador = borrador.copy(modeloId = it) },
+                )
             }
-            GrupoChips(stringResource(Res.string.filtro_tipo)) {
-                Chip(stringResource(Res.string.filtro_todos), borrador.tipo == null) { borrador = borrador.copy(tipo = null) }
-                TipoProducto.entries.forEach { tipo ->
-                    Chip(stringResource(tipo.texto()), borrador.tipo == tipo) { borrador = borrador.copy(tipo = tipo) }
-                }
-            }
-            GrupoChips(stringResource(Res.string.filtro_conservacion)) {
-                Chip(stringResource(Res.string.filtro_todas), borrador.conservacion == null) {
-                    borrador = borrador.copy(conservacion = null)
-                }
-                EstadoConservacion.entries.forEach { conservacion ->
-                    Chip(stringResource(conservacion.texto()), borrador.conservacion == conservacion) {
-                        borrador = borrador.copy(conservacion = conservacion)
-                    }
-                }
-            }
+            Desplegable(
+                etiqueta = stringResource(Res.string.filtro_tipo),
+                opciones = listOf(OpcionDesplegable<TipoProducto?>(null, todos)) +
+                    TipoProducto.entries.map { OpcionDesplegable<TipoProducto?>(it, stringResource(it.texto())) },
+                seleccionado = borrador.tipo,
+                alElegir = { borrador = borrador.copy(tipo = it) },
+            )
+            Desplegable(
+                etiqueta = stringResource(Res.string.filtro_conservacion),
+                opciones = listOf(OpcionDesplegable<EstadoConservacion?>(null, todas)) +
+                    EstadoConservacion.entries.map { OpcionDesplegable<EstadoConservacion?>(it, stringResource(it.texto())) },
+                seleccionado = borrador.conservacion,
+                alElegir = { borrador = borrador.copy(conservacion = it) },
+            )
 
             Text(stringResource(Res.string.filtro_precio), style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

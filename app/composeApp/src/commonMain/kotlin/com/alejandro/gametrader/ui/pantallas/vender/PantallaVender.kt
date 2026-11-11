@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -68,6 +67,9 @@ import com.alejandro.gametrader.recursos.campo_titulo
 import com.alejandro.gametrader.recursos.editar_anuncio
 import com.alejandro.gametrader.recursos.filtro_conservacion
 import com.alejandro.gametrader.recursos.filtro_plataforma
+import com.alejandro.gametrader.recursos.filtro_modelo
+import com.alejandro.gametrader.recursos.modelo_sin_indicar
+import com.alejandro.gametrader.recursos.elegir_opcion
 import com.alejandro.gametrader.recursos.filtro_tipo
 import com.alejandro.gametrader.recursos.fotos_explicacion
 import com.alejandro.gametrader.recursos.fotos_titulo
@@ -84,7 +86,10 @@ import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
 import com.alejandro.gametrader.ui.componentes.FilaInterruptor
 import com.alejandro.gametrader.ui.componentes.prepararFoto
+import com.alejandro.gametrader.ui.componentes.Desplegable
 import com.alejandro.gametrader.ui.componentes.GrupoChips
+import com.alejandro.gametrader.ui.componentes.OpcionDesplegable
+import com.alejandro.gametrader.ui.componentes.opcionesPlataformas
 import com.alejandro.gametrader.ui.componentes.texto
 import com.alejandro.gametrader.ui.navegacion.espacioInferiorMenu
 import io.github.vinceglb.filekit.PlatformFile
@@ -210,10 +215,24 @@ private fun Formulario(
                 Chip(stringResource(tipo.texto()), estado.tipo == tipo) { viewModel.cambiarTipo(tipo) }
             }
         }
-        GrupoChips(stringResource(Res.string.filtro_plataforma), estado.errorPlataforma) {
-            estado.plataformas.forEach { plataforma ->
-                Chip(plataforma.nombre, estado.plataformaId == plataforma.id) { viewModel.cambiarPlataforma(plataforma.id) }
-            }
+        Desplegable(
+            etiqueta = stringResource(Res.string.filtro_plataforma),
+            opciones = opcionesPlataformas(estado.plataformas),
+            seleccionado = estado.plataformaId,
+            alElegir = { id -> id?.let(viewModel::cambiarPlataforma) },
+            error = estado.errorPlataforma,
+            textoSinElegir = stringResource(Res.string.elegir_opcion),
+        )
+        // El modelo (Fat, Slim...) solo se pide en las consolas cuya plataforma tiene modelos, y es opcional
+        val modelos = estado.plataformas.firstOrNull { it.id == estado.plataformaId }?.modelos.orEmpty()
+        if (estado.tipo == TipoProducto.CONSOLA && modelos.isNotEmpty()) {
+            Desplegable(
+                etiqueta = stringResource(Res.string.campo_opcional, stringResource(Res.string.filtro_modelo)),
+                opciones = listOf(OpcionDesplegable<Long?>(null, stringResource(Res.string.modelo_sin_indicar))) +
+                    modelos.map { OpcionDesplegable<Long?>(it.id, it.nombre) },
+                seleccionado = estado.modeloId,
+                alElegir = viewModel::cambiarModelo,
+            )
         }
         CampoTexto(
             valor = estado.precio,

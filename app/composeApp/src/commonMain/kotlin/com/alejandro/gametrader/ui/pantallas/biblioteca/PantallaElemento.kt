@@ -58,7 +58,10 @@ import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
 import com.alejandro.gametrader.ui.componentes.FilaInterruptor
+import com.alejandro.gametrader.ui.componentes.Desplegable
 import com.alejandro.gametrader.ui.componentes.GrupoChips
+import com.alejandro.gametrader.ui.componentes.opcionesPlataformas
+import com.alejandro.gametrader.recursos.elegir_opcion
 import com.alejandro.gametrader.ui.componentes.prepararFoto
 import com.alejandro.gametrader.ui.componentes.texto
 import io.github.vinceglb.filekit.dialogs.FileKitType
@@ -129,11 +132,14 @@ fun PantallaElemento(elementoId: Long?, alVolver: () -> Unit) {
                         Chip(stringResource(tipo.texto()), estado.tipo == tipo) { viewModel.cambiarTipo(tipo) }
                     }
                 }
-                GrupoChips(stringResource(Res.string.filtro_plataforma), estado.errorPlataforma) {
-                    estado.plataformas.forEach { plataforma ->
-                        Chip(plataforma.nombre, estado.plataformaId == plataforma.id) { viewModel.cambiarPlataforma(plataforma.id) }
-                    }
-                }
+                Desplegable(
+                    etiqueta = stringResource(Res.string.filtro_plataforma),
+                    opciones = opcionesPlataformas(estado.plataformas),
+                    seleccionado = estado.plataformaId,
+                    alElegir = { id -> id?.let(viewModel::cambiarPlataforma) },
+                    error = estado.errorPlataforma,
+                    textoSinElegir = stringResource(Res.string.elegir_opcion),
+                )
                 GrupoChips(stringResource(Res.string.filtro_conservacion), estado.errorConservacion) {
                     EstadoConservacion.entries.forEach { valor ->
                         Chip(stringResource(valor.texto()), estado.conservacion == valor) { viewModel.cambiarConservacion(valor) }
