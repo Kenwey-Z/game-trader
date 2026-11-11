@@ -43,7 +43,7 @@ Las pruebas se lanzan con `./gradlew test`, y `./gradlew build` compila y pasa l
 
 ### Configuración con variables de entorno
 
-En el portátil que hará de servidor se puede configurar todo sin tocar archivos. Las variables de entorno tienen prioridad sobre `application.yml`:
+En el portátil que hará de servidor se puede configurar todo sin tocar archivos. Ojo: si existe `config/application.yml`, lo que ponga ese archivo manda sobre estas variables, así que en el servidor se usa una cosa o la otra, no las dos.
 
 | Variable | Para qué | Por defecto |
 | --- | --- | --- |
@@ -53,6 +53,42 @@ En el portátil que hará de servidor se puede configurar todo sin tocar archivo
 | `DB_PASSWORD` | Contraseña de MySQL | vacía |
 | `JWT_SECRET` | Clave con la que se firman los tokens (mínimo 32 caracteres) | ninguna: es obligatoria |
 | `FOTOS_DIR` | Carpeta donde se guardan las fotos subidas | `./uploads` |
+| `PUERTO` | Puerto en el que escucha la API | `8080` |
+
+## Ejecutar en el servidor
+
+En el ordenador que hace de servidor no hace falta Gradle ni el código: basta con Java 17 o superior, MySQL con la base de datos creada y el `.jar`.
+
+1. **Generar el `.jar`** en el PC de desarrollo, desde la carpeta `api`:
+
+   ```bash
+   ./gradlew bootJar
+   ```
+
+   Sale en `api/build/libs/gametrader-api-1.0.0.jar`. Es el único `.jar` que se genera y ya lleva dentro todas las dependencias.
+
+2. **Copiarlo al servidor**, a una carpeta cualquiera (por ejemplo `C:\gametrader`).
+
+3. **Arrancarlo con las variables de entorno.** En PowerShell, desde esa carpeta:
+
+   ```powershell
+   $env:DB_PASSWORD = "contraseña-de-mysql"
+   $env:JWT_SECRET  = "clave-aleatoria-de-al-menos-32-caracteres"
+   $env:FOTOS_DIR   = "C:\gametrader\fotos"
+   java -jar gametrader-api-1.0.0.jar
+   ```
+
+   Si prefieres un archivo, crea `config\application.yml` al lado del `.jar`, igual que en el paso 2 de la puesta en marcha: Spring lo lee solo.
+
+4. **Comprobar el log.** Al terminar de arrancar, la API escribe su versión, el puerto, la carpeta de fotos y la base de datos a la que se ha conectado (sin la contraseña):
+
+   ```text
+   Game Trader API 1.0.0 escuchando en el puerto 8080
+   Carpeta de fotos: C:\gametrader\fotos
+   Base de datos: jdbc:mysql://localhost:3307/game_trader (usuario root)
+   ```
+
+5. **Conectar el móvil.** La API escucha en todas las interfaces de red, no solo en `localhost`. Busca la IP del servidor con `ipconfig` ("Dirección IPv4", por ejemplo `192.168.1.34`) y pon `http://192.168.1.34:8080` en los Ajustes de la app. Desde el navegador del móvil, `http://192.168.1.34:8080/api/version` tiene que devolver la versión. Si no responde, abre el puerto 8080 en el Firewall de Windows para las redes privadas.
 
 ## Arquitectura
 
