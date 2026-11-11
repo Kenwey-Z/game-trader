@@ -1,7 +1,10 @@
 # Configuración de la API de Game Trader.
-# Las contraseñas NO van aquí: créalas en api/config/application.yml (ignorado por Git).
+# Aquí no hay contraseñas ni claves: van en api/config/application.yml (ignorado por Git)
+# o en variables de entorno. Así la misma API sirve en el PC de desarrollo y en el portátil servidor.
 server:
-  port: 8080
+  port: ${PUERTO:8080}
+  # Todas las interfaces de red, no solo localhost, para que el móvil encuentre la API en la red local
+  address: 0.0.0.0
 
 spring:
   application:
@@ -25,9 +28,9 @@ spring:
 
 app:
   jwt:
-    # Clave de desarrollo. En producción se cambia con la variable de entorno JWT_SECRET (mínimo 32 caracteres)
-    secret: ${JWT_SECRET:game-trader-clave-de-desarrollo-2026-cambiar-en-produccion}
+    # Sin valor por defecto: si no se configura, la API no arranca. Mínimo 32 caracteres
+    secret: ${JWT_SECRET}
     expiracion-horas: 72
-  imagenes:
-    directorio: ${IMAGENES_DIR:./uploads}
+  fotos:
+    directorio: ${FOTOS_DIR:./uploads}
     maximo-por-anuncio: 5

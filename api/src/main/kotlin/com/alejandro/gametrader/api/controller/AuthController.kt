@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
+// Registro e inicio de sesión: las dos únicas rutas que devuelven un token
 @RestController
 @RequestMapping("/api/auth")
 class AuthController(private val authService: AuthService) {

@@ -36,8 +36,8 @@ class Anuncio(
     var precio: BigDecimal,
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "estado_conservacion", nullable = false)
-    var estadoConservacion: EstadoConservacion,
+    @Column(nullable = false)
+    var conservacion: EstadoConservacion,
 
     @Column(name = "incluye_caja", nullable = false)
     var incluyeCaja: Boolean = false,
@@ -55,10 +55,10 @@ class Anuncio(
     @Column(name = "fecha_venta")
     var fechaVenta: LocalDateTime? = null,
 
-    // Si se borra el anuncio, se borran sus imágenes. Las ofertas las borra MySQL (ON DELETE CASCADE)
+    // Si se borra el anuncio, se borran sus fotos. Las ofertas las borra MySQL (ON DELETE CASCADE)
     @OneToMany(mappedBy = "anuncio", cascade = [CascadeType.ALL], orphanRemoval = true)
-    @OrderBy("orden ASC")
-    var imagenes: MutableList<ImagenAnuncio> = mutableListOf(),
+    @OrderBy("posicion ASC")
+    var fotos: MutableList<Foto> = mutableListOf(),
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

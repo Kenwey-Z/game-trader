@@ -1,0 +1,367 @@
+# Diario de desarrollo · Game Trader
+
+Una entrada por fase: qué se hizo, qué se decidió (y qué alternativa se descartó) y qué problemas salieron. Sirve de base para la memoria y para preparar la defensa.
+
+---
+
+## Fase 1 · Base de datos renombrada y API compilando
+
+**Rama:** `feature/fase-1-base-datos` · **Fecha:** 10/11/2026
+
+### Qué se hizo
+
+- **Base de datos.** Renombrados según el apartado 5.2 del encargo: `password_hash` → `contrasena_hash`, `anio` → `anio_lanzamiento`, `estado_conservacion` → `conservacion` y la tabla `imagen_anuncio` → `foto` (con `ruta` → `archivo` y `orden` → `posicion`). Comentario encima de cada tabla. `schema.sql` y `datos_prueba.sql` se ejecutan sin errores y se pueden repetir.
+- **API adaptada.** Entidades, DTO, repositorios, servicios y rutas con los nombres nuevos: `/api/imagenes` → `/api/fotos`, `estadoConservacion` → `conservacion` y, en el JSON de login y registro, `password` → `contrasena`.
+- **Primera compilación de la API.** Compila sin avisos y pasan las 4 pruebas de JWT.
+- **Probada contra MySQL** con un guion de 60 comprobaciones con `curl`: catálogo y filtros, login y registro, permisos de anuncios y fotos, subida y descarga de fotos, reglas de las ofertas, cambio de estado, borrado y usuario bloqueado. Todas correctas.
+- **Documentación:** `database/README.md` nuevo y `api/README.md` actualizado.
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| La clave JWT sale de `application.yml` y va en `api/config/application.yml` o en `JWT_SECRET`, sin valor por defecto | Dejar una clave "de desarrollo" en el repositorio | Con una clave pública, cualquiera podría fabricar tokens válidos. Sin valor por defecto, si falta la clave la API no arranca y lo dice |
+| `password` pasa a `contrasena` en el JSON | Mantener `password` | Todo el proyecto va en español. La app aún no usaba la API, así que no rompía nada |
+| La variable de entorno `IMAGENES_DIR` pasa a `FOTOS_DIR` | Mantener `IMAGENES_DIR`, como decía el encargo | Decisión de Alejandro: que coincida con `app.fotos.directorio` y con la tabla `foto` |
+| Gradle 9.1.0 en el wrapper | Instalar un JDK 17 o 21 aparte | El JDK instalado y el de Android Studio son Java 25, y Gradle 8.14 no funciona con él. Subir el wrapper es cambiar una línea |
+| La biblioteca (tablas nuevas) se deja para la fase 7 | Crear ya todas las tablas | Así lo ordena el encargo: primero lo obligatorio de la plantilla |
+| Errores de seguridad (401, 403 y URL mal formada) con el mismo JSON que el resto, escritos por `EscritorErrores` | La respuesta vacía de Spring Security | La app tiene que poder mostrar siempre un mensaje claro |
+| Usuario bloqueado con token válido → **403** "Tu cuenta está bloqueada" | 401, como antes | Con 401 la app no puede distinguir "estás bloqueado" de "tu sesión ha caducado" |
+
+### Problemas y cómo se resolvieron
+
+- **`SecurityConfig.kt` no estaba en GitHub.** La regla `config/` de `api/.gitignore`, pensada para la carpeta de la contraseña, también ignoraba el paquete `config` del código. Quien clonara el repositorio no tenía la configuración de seguridad. Se cambió por `/config/`, que solo afecta a `api/config/`.
+- **La compilación fallaba con el mensaje "25".** Era Gradle 8.14, que no reconoce Java 25. Se resolvió con Gradle 9.1.0.
+- **Errores en inglés y sin cuerpo.** Las pruebas con `curl` mostraron 401 vacíos y mensajes de Spring como "No static resource". Se tradujeron a mensajes en español con el formato común.
+- **Archivos de otra herramienta.** Un programa externo ("Craft Anything") creó en la raíz `craft.json`, `feed.json`, `usage.json`, `build-activity.log` e `investigation.cany`, y los volvió a crear una vez después de borrarlos. Se borraron. No eran de la app y nunca llegaron a Git.
+
+---
+
+## Fase 2 · App Kotlin Multiplatform y menú flotante de cristal
+
+**Rama:** `feature/fase-2-app-multiplatform` · **Fecha:** 10/11/2026
+
+### Qué se hizo
+
+- **Proyecto nuevo en `app/`** con Kotlin Multiplatform y Compose Multiplatform: `composeApp` (código compartido, con `commonMain`, `androidMain` e `iosMain`), `androidApp` (arranque en Android) e `iosApp` (proyecto de Xcode).
+- **Migración desde `android/`:** tema claro y oscuro (`Color`, `Tema`, `Tipografia`), modelo y enums, `TarjetaAnuncio` (ahora con la foto arriba y un marcador neutro si no hay foto), las 5 secciones y los textos, en castellano y gallego en `composeResources`. Después se borró `android/`.
+- **Navegación** con Navigation Compose multiplataforma y rutas tipadas (`@Serializable`). Cada sección conserva su estado al cambiar de una a otra.
+- **Menú flotante "liquid glass"** (`ui/navegacion/MenuFlotante.kt`): cápsula con desenfoque Haze, tinte translúcido, borde de luz y sombra suave. Una píldora se desliza con un muelle hasta la sección activa, los botones encogen un poco al pulsarlos, la etiqueta solo se ve en la sección activa, el menú se encoge al bajar en las listas y se oculta en las pantallas secundarias. Los parámetros del efecto son constantes con nombre al principio del archivo.
+- **Probado en el emulador** (Android 16): tema claro y oscuro, cambio de sección y desenfoque del contenido que pasa por detrás.
+- **iOS preparado:** `iosApp` con `Info.plist` (red local, permisos de fotos y cámara, castellano y gallego, versión 1.0.0) y los pasos para compilar en el Mac en `app/README.md`.
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Módulo `androidApp` aparte, además de `composeApp` | Un solo módulo `composeApp` que sea también la app Android | Desde AGP 9 un módulo Multiplatform no puede ser la aplicación Android. Es la estructura que genera hoy el asistente de JetBrains |
+| AGP 9.2.1 y Gradle 9.4.1 | Las últimas (9.5) | Son las que ya usaba el proyecto `android/`, así que Android Studio las soporta seguro |
+| `compileSdk 37` con `targetSdk 36` | Bajar todas las librerías a versiones antiguas | Las versiones estables actuales de Compose, Navigation, Lifecycle y Haze exigen compilar con la API 37. `compileSdk` solo cambia qué funciones ve el compilador. El comportamiento de la app lo marca `targetSdk` |
+| iOS solo para Apple Silicon (`iosArm64` e `iosSimulatorArm64`) | Añadir también `iosX64` (Mac con Intel) | La librería del desenfoque (Haze) no se publica para Mac con Intel |
+| Franja translúcida bajo la barra de estado | Dejar que el contenido pase sin más | En el emulador, al hacer scroll, el título se montaba sobre la hora y los iconos |
+| Rojo apagado solo para los errores | Ningún color fuera de la escala de grises | Un mensaje de error tiene que distinguirse a simple vista |
+
+### Problemas y cómo se resolvieron
+
+- **"requires compileSdk 37".** Las librerías actuales piden la API 37 y en el SDK solo estaba la 36. AGP descargó la plataforma 37 solo, porque las licencias ya estaban aceptadas.
+- **La API de Haze cambió en la versión 2.** El desenfoque pasó al módulo `haze-blur`, con `hazeBlur` y `HazeBlurStyle`. Se consultó el código fuente de la versión exacta en vez de suponer la API antigua.
+- **Pendiente de comprobar:** el aspecto del menú en Android 7 a 11, sin desenfoque. El SDK solo tiene imágenes del emulador de Android 16. Haze aplica allí el tinte opaco (`OPACIDAD_TINTE_SIN_DESENFOQUE`) por sí solo.
+
+---
+
+## Fase 3 · Login, registro, sesión y ajustes de conexión
+
+**Rama:** `feature/fase-3-login` · **Fecha:** 10/11/2026
+
+### Qué se hizo
+
+- **API:** `GET /api/version` (público), que devuelve el nombre y la versión de `build.gradle.kts`. El 403 de usuario bloqueado lleva ahora `errores.cuenta = "bloqueada"`.
+- **Capa de datos de la app:**
+  - `ClienteApi` (Ktor) pone la URL del servidor de Ajustes y el token en cada petición, y convierte las respuestas de error en `ErrorApi` y la falta de red en `ErrorSinConexion`.
+  - Room guarda las preferencias (tabla `preferencia`, clave-valor) y los favoritos.
+  - Los repositorios (`PreferenciasRepository`, `SesionRepository` y `UsuarioRepository`) los crea a mano `ContenedorApp`.
+- **Pantallas:** login, registro, perfil (con cierre de sesión confirmado), editar perfil y ajustes (tema, y URL, usuario y contraseña del servidor, con "Probar conexión" y "Valores por defecto"). Desde el login se llega a Ajustes, para poder cambiar el servidor antes de entrar.
+- **Sesión:**
+  - El token se guarda en Room y la sesión se mantiene al reabrir la app.
+  - Al abrir la app se comprueba con la API que sigue valiendo.
+  - Si el token caduca (401) o la cuenta se bloquea (403 con `cuenta: bloqueada`), se vuelve al login con un aviso.
+- **Pruebas:** 7 de validaciones y 6 de los ViewModels de login y registro, contra una API falsa (`MockEngine`).
+- **Probado en el emulador contra la API real:**
+  - login correcto, incorrecto y con campos vacíos;
+  - registro, también con email repetido;
+  - sesión que se mantiene al reabrir;
+  - edición del perfil (comprobada en MySQL);
+  - prueba de conexión correcta, con servidor apagado y con una URL mal escrita;
+  - tema oscuro;
+  - usuario bloqueado desde MySQL con la sesión abierta;
+  - cierre de sesión.
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Preferencias como parejas clave-valor en una tabla Room | Una tabla con una columna por preferencia | Añadir una preferencia nueva no cambia el esquema ni obliga a migrar la base de datos |
+| La tabla `favorito` se crea ya en esta fase | Crearla en la fase 4 | Así la base de datos local nace con su versión 1 definitiva y no hace falta una migración |
+| "Usuario y contraseña" de la conexión sirven para rellenar el login | Autenticación HTTP básica contra el servidor | La plantilla del centro pide esos campos, pero la API usa JWT. Es la interpretación más útil y no añade seguridad falsa |
+| Los mensajes de error que la app conoce salen de sus recursos (traducidos), y solo si no conoce el caso enseña el texto de la API | Enseñar siempre el mensaje de la API | La API solo habla castellano. Con gallego elegido, los casos habituales salen traducidos |
+| `ContenedorApp` creado en una clase `Application` (Android) y en un `lazy` (iOS) | Crearlo en la `Activity` | La `Activity` se recrea al rotar o al cambiar el idioma. Así hay una sola base de datos y un solo cliente HTTP |
+| Las pruebas usan los repositorios reales con una API falsa (`MockEngine`) y un DAO en memoria | Interfaces para cada repositorio y versiones falsas | Se prueba el código real sin añadir interfaces que solo existirían para las pruebas |
+
+### Problemas y cómo se resolvieron
+
+- **La comprobación de "usuario bloqueado" no funcionaba en el emulador.** La API en marcha era la de antes del cambio: se había recompilado pero no reiniciado. Se confirmó con `curl` y se reinició.
+- **Un usuario bloqueado seguía dentro hasta hacer algo.** Ahora la app consulta `/api/usuarios/me` al abrirse con una sesión guardada.
+- **Iconos de la barra de estado invisibles en modo oscuro** cuando el tema de la app no es el del sistema. Se añadió `AjustarBarrasSistema` (`expect`/`actual`), que en Android ajusta el color de los iconos.
+- **Pruebas que fallaban a veces.** El motor falso de Ktor responde en sus propios hilos, así que las pruebas esperan al resultado con `esperarA { ... }` en vez de suponer cuándo llega.
+
+---
+
+## Fase 4 · Catálogo real, filtros, detalle y favoritos
+
+**Rama:** `feature/fase-4-catalogo` · **Fecha:** 10/11/2026
+
+### Qué se hizo
+
+- **Catálogo** con los anuncios de la API, de más reciente a más antiguo y con su foto principal:
+  - búsqueda por texto, que espera 400 ms mientras se escribe para no hacer una petición por letra;
+  - hoja de filtros (plataforma, tipo, conservación y rango de precio), combinables y con "Limpiar filtros";
+  - pull-to-refresh y estados de carga (tarjetas que laten), vacío (con un botón para limpiar filtros) y error (con "Reintentar").
+- **Cuadrícula adaptable** (`GridCells.Adaptive`): una columna en un móvil en vertical, y varias en horizontal o en tablet.
+- **Detalle:** fotos deslizables con indicador, todos los datos, el vendedor y un aviso si el anuncio está reservado o ya no está a la venta. En pantallas anchas se ve en dos columnas.
+- **Favoritos** guardados con Room, que se marcan desde la tarjeta y desde el detalle. Al abrir la sección se comprueban con la API: los que ya no existen desaparecen sin mostrar ningún error.
+- **Fotos con Coil 3**, usando el mismo cliente Ktor que la API, con caché en memoria y en disco.
+- **Pruebas:** 8 del ViewModel del catálogo.
+- **Probado en el emulador:**
+  - prueba 3 del guion (buscar "Mario" y filtrar por Super Nintendo);
+  - prueba 4 (favorito que se mantiene tras reiniciar);
+  - un favorito cuyo anuncio se borra en la API;
+  - el estado vacío;
+  - el detalle con dos fotos;
+  - el catálogo en horizontal.
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Las clases del modelo (`Anuncio`, `Plataforma`...) son `@Serializable` y se usan como DTO | Un DTO por clase y una función para convertirlo | El JSON de la API coincide campo a campo con el modelo, así que copiar los datos de una clase a otra no aportaría nada |
+| Los últimos filtros del catálogo se guardan en Room | No guardar filtros | La plantilla pide "filtros por defecto" en SQLite. Así el catálogo se abre como se dejó |
+| Un genérico `EstadoCarga<T>` (cargando, contenido, error) para todas las pantallas | Un `sealed` distinto en cada pantalla | Es el mismo patrón en todas las pantallas. El vacío es un contenido con una lista vacía |
+| Al aplicar filtros con el precio mínimo mayor que el máximo, se intercambian | Mostrar un error | Es lo que el usuario quería decir, y no hace falta un texto de error más |
+| Coil comparte el cliente HTTP de la API | Un cliente HTTP aparte para las fotos | Una sola configuración de red, y los tiempos de espera son los mismos |
+
+### Problemas y cómo se resolvieron
+
+- **El botón ✕ del buscador tenía la misma descripción que "Limpiar filtros".** Un lector de pantalla no los distinguía. Ahora es "Borrar búsqueda".
+- **El texto de ayuda del buscador ocupaba dos líneas.** Ahora se corta con puntos suspensivos.
+- **En horizontal, las tarjetas eran enormes.** El ancho mínimo de tarjeta bajó a 280 dp, así que caben tres columnas.
+
+---
+
+## Fase 5 · Publicar, editar y borrar anuncios con fotos. Mis anuncios
+
+**Rama:** `feature/fase-5-publicar` · **Fecha:** 10/11/2026
+
+### Qué se hizo
+
+- **API:** pruebas de permisos y reglas con Mockito, sin base de datos (8 de anuncios y 6 de fotos):
+  - solo el vendedor edita o cambia el estado;
+  - borrar lo pueden hacer el vendedor o un administrador;
+  - un anuncio vendido no se edita;
+  - los productos existentes se reutilizan;
+  - las fotos tienen un máximo de 5, tienen que ser imágenes y se guardan con un nombre aleatorio.
+- **Vender:**
+  - formulario con título (que sugiere productos ya existentes), tipo, plataforma, precio, conservación, caja, manual y descripción;
+  - todo se valida antes de enviar;
+  - hasta 5 fotos de la galería o la cámara (FileKit), que se comprimen a JPEG de 1600 px antes de subirlas;
+  - al publicar se abre el detalle del anuncio nuevo.
+- **Editar:** el mismo formulario, que carga el anuncio y permite añadir y quitar fotos. Un anuncio vendido no se puede editar.
+- **Mis anuncios** en el perfil, con su estado y un menú para editar, cambiar el estado y borrar con confirmación. El mismo menú aparece en el detalle de un anuncio propio.
+- **Pruebas de la app:** 6 del ViewModel de publicar y editar. En total, 27 en la app y 18 en la API.
+- **Probado en el emulador:**
+  - prueba 5 del guion: anuncio publicado con 3 fotos de la galería, comprobadas en la API;
+  - prueba 6: precio 0 con error en el campo y sin enviar nada;
+  - prueba 14: girar con el formulario a medias;
+  - sugerencias de producto;
+  - reservar, editar (quitar una foto y cambiar el precio), marcar como vendido (desaparece "Editar") y borrar con confirmación;
+  - comprobación de que el servidor borra los archivos de las fotos.
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| FileKit para la galería y la cámara | `expect`/`actual` propio en Android e iOS | Es multiplataforma, usa el selector de fotos del sistema (no pide permisos de galería en Android) y se queda en `commonMain` |
+| Las fotos se comprimen a JPEG (1600 px, calidad 85) en el móvil antes de subirlas | Subir el original | Una foto de cámara puede pasar de los 5 MB que admite la API. Así se sube antes y nunca da error 413 |
+| El ViewModel recibe los bytes de la foto, y la pantalla es la que lee y comprime el archivo | Que el ViewModel reciba el archivo de FileKit | El ViewModel no depende de FileKit y se puede probar con bytes cualquiera |
+| Si falla una foto después de crear el anuncio, el reintento edita ese anuncio | Borrar el anuncio creado, o dejar que se cree otro | Nunca quedan anuncios repetidos, y las fotos que ya se subieron no se suben otra vez |
+| El detalle se recarga cada vez que se muestra | Recargarlo solo al crearse | Al volver de editar, se ven los cambios. Mientras llegan, se siguen viendo los datos anteriores |
+
+### Problemas y cómo se resolvieron
+
+- **Textos invisibles en modo oscuro** (el nombre del perfil, los títulos de Mis anuncios...). La raíz de la app era un `Box` con fondo, que no fija el color del texto por defecto, así que los textos sin color salían negros. Ahora es un `Surface`, que da a todos los textos el color que contrasta con el fondo.
+- **Una prueba fallaba por algo que la app hace bien.** Al escribir el título se buscan sugerencias. La prueba ahora solo mira las peticiones que envían datos.
+
+---
+
+## Fase 6 · Ofertas: hacer, aceptar, rechazar y Buzón
+
+**Rama:** `feature/fase-6-ofertas` · **Fecha:** 10/11/2026
+
+### Qué se hizo
+
+- **API:**
+  - 7 pruebas de las reglas de las ofertas: no se oferta en un anuncio propio ni en uno no disponible; una sola pendiente por comprador; al aceptar, el anuncio se reserva y las demás se rechazan; los emails solo se ven si está aceptada; solo responde el vendedor, y una sola vez.
+  - La respuesta de una oferta lleva ahora `origen` (`ANUNCIO` o `BIBLIOTECA`), `titulo` y el id del anuncio o del objeto de biblioteca, como pide el encargo para la fase 7.
+- **Hacer oferta:** botón en el detalle de los anuncios disponibles que no son míos, con un diálogo modal que valida el importe. Si ya tengo una oferta pendiente en ese anuncio, en lugar del botón sale un aviso.
+- **Buzón:**
+  - pestañas Recibidas y Enviadas, con el origen, el estado, la otra persona y la fecha;
+  - aceptar y rechazar, con confirmación;
+  - al aceptar suena un sonido y se recargan las recibidas, porque las demás pasan a rechazadas;
+  - en una oferta aceptada se ve el email del otro, con "Copiar email" y "Escribir" (abre la app de correo).
+- **Sonido propio** (`files/oferta_aceptada.wav`): dos notas generadas con un script, sin derechos de autor de terceros. Se reproduce con `MediaPlayer` en Android y `AVAudioPlayer` en iOS (`expect`/`actual`).
+- **El código de iOS ya se compila en Windows** (`kotlin.native.enableKlibsCrossCompilation`): `./gradlew build` detecta errores en `iosMain` sin esperar al Mac. Solo el enlazado final y Xcode siguen necesitando macOS.
+- **Pruebas:** 4 del ViewModel del Buzón. En total, 31 en la app y 25 en la API.
+- **Probado en el emulador:**
+  - prueba 7 del guion: Marcos oferta 22 € por el Sonic de Laura, con validación de importe vacío y 0;
+  - prueba 8: Laura la acepta, el anuncio pasa a reservado en la API, se ve el email de Marcos y el registro del sistema muestra que el sonido se reproduce entero;
+  - el aviso de oferta pendiente en un anuncio ya ofertado;
+  - copiar el email.
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Formato de la oferta con `origen` desde ya | Cambiarlo en la fase 7 | La app se escribe una sola vez con el formato final del encargo |
+| La app comprueba antes de enseñar el botón (anuncio propio, no disponible, oferta pendiente) | Dejar que la API devuelva el 409 | El usuario ve por qué no puede ofertar sin intentarlo. La API lo sigue comprobando igualmente |
+| El aviso de "oferta aceptada" sale del ViewModel por un `Channel` | Un `Boolean` en el estado | Un `Channel` es un evento de una sola vez: el sonido no se repite al girar la pantalla o volver al Buzón |
+| Sonido propio generado con un script | Un sonido del sistema | Suena igual en Android y en iOS, y no tiene derechos de terceros |
+
+### Problemas y cómo se resolvieron
+
+- **El primer intento de la prueba 7 no mostraba "Hacer oferta"** en el Zelda. Era correcto: los datos de prueba ya tienen una oferta pendiente de Marcos en ese anuncio. Se repitió la prueba con el Sonic.
+- **Una prueba esperaba al sonido con `withTimeout`,** que en las pruebas mide tiempo virtual. Ahora recoge el evento en segundo plano y espera con `esperarA`.
+
+---
+
+## Fase 7 · Biblioteca personal
+
+**Rama:** `feature/fase-7-biblioteca` · **Fecha:** 10/11/2026
+
+### Qué se hizo
+
+- **Base de datos:**
+  - tablas `elemento_biblioteca` y `valoracion_biblioteca`;
+  - columna `acepta_ofertas_biblioteca` en `usuario`;
+  - `oferta` admite anuncio u objeto de biblioteca, con un `CHECK` que obliga a exactamente uno, y la valoración tiene otro `CHECK` que impide valorar la biblioteca propia;
+  - datos de prueba: 7 objetos, 4 valoraciones, una oferta sobre un objeto y Sara con las ofertas desactivadas.
+- **API:**
+  - mi biblioteca (añadir, editar, quitar y una foto por objeto);
+  - perfil público, biblioteca y valoraciones de cualquier usuario;
+  - "Descubrir bibliotecas", ordenado por valoración media;
+  - ofertas sobre objetos y el interruptor en `PUT /api/usuarios/me`;
+  - filtro `vendedorId` en el catálogo para "anuncios activos";
+  - 12 pruebas nuevas (37 en total) y 36 comprobaciones con `curl`, todas correctas.
+- **App:**
+  - "Mi biblioteca" (cuadrícula con editar, quitar y "Poner a la venta", que abre Vender ya rellenado) y el formulario de objeto con foto;
+  - perfil público (estrellas, biblioteca con "Hacer oferta", anuncios activos, valoraciones y "Valorar biblioteca");
+  - pestaña "Bibliotecas" en Inicio;
+  - interruptor en Ajustes y mi valoración media en el Perfil;
+  - 5 pruebas nuevas, 36 en total.
+- **Probado en el emulador:**
+  - prueba 9 del guion: Laura añade *Donkey Kong Country* y Marcos lo ve en su perfil público;
+  - prueba 10: Marcos cambia su valoración a 4 estrellas y la media pasa de 4,5 a 4,0;
+  - prueba 11: Laura desactiva las ofertas; Marcos ve el aviso sin el botón, y la API rechaza la oferta con 409;
+  - la oferta pendiente se puede seguir aceptando, y aceptarla no cambia nada más;
+  - "Poner a la venta" rellena Vender.
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| `CHECK` de "exactamente una" junto con `ON DELETE CASCADE`, como pide el encargo | Sustituir el `CHECK` por un trigger | Se probó en MySQL 8.0.24: la restricción de MySQL solo afecta a acciones que modifican la columna (`SET NULL`), no a `CASCADE`, que borra la fila |
+| `AlmacenFotos`: un solo componente guarda y borra las fotos de anuncios y bibliotecas | Copiar la lógica de `FotoService` en la biblioteca | No se repite código, y las dos fotos siguen las mismas reglas (tipos, nombre aleatorio, borrado al confirmar la transacción) |
+| "Reutilizar o crear el producto" pasa a `CatalogoService` | Tenerlo dentro de `AnuncioService` | Lo usan los anuncios y los objetos de biblioteca |
+| La media se calcula con `AVG` en una consulta y "Descubrir" ordena en Kotlin | Guardarla en una columna, u ordenar con una consulta compleja | Lo pide el encargo, y con pocos usuarios ordenar en memoria es claro y rápido |
+| El 409 de "no acepta ofertas" lleva `errores.biblioteca = no_acepta_ofertas` | Que la app compare el texto del mensaje | Si el mensaje cambia de redacción no se rompe nada, y la app lo muestra traducido al gallego |
+| Al aceptar una oferta de biblioteca no se rechazan las demás | Hacer lo mismo que con un anuncio | El objeto no está a la venta y el dueño puede hablar con varios. El encargo dice que no cambia el estado de nada |
+
+### Problemas y cómo se resolvieron
+
+- **El botón flotante "Añadir objeto" no aparecía en el árbol de accesibilidad.** Las pruebas automáticas no lo encontraban. Ahora lleva una descripción explícita.
+- **La compilación para iOS falló por una coma en el nombre de una prueba.** Kotlin/Native no la admite y la JVM sí. Se detectó en Windows gracias a la compilación cruzada de la fase 6.
+- **Prueba accidental.** Al no encontrar el botón, el guion pulsó un objeto y lo editó sin querer, lo que comprobó de paso que editar un objeto funciona. Los datos de prueba se restauran con `schema.sql` y `datos_prueba.sql`.
+
+---
+
+## Fase 8 · Gallego, diseño adaptable, sonido y pulido
+
+**Rama:** `feature/fase-8-pulido`.
+
+### Qué se hizo
+
+- **Cambio de idioma en Ajustes:** castellano, gallego o el del sistema. Se guarda en Room y se aplica al momento, sin reiniciar la app.
+- **Textos:** todos están en los dos idiomas, con los mismos nombres de recurso. Se corrigieron los plurales ("1 valoración", "1 objeto") con `plurals`, y el campo del comentario al valorar tiene su propio texto.
+- **Letra grande:** con la letra del sistema al 200 %, la etiqueta del menú flotante crece como mucho 1,3 veces y los botones de contacto del Buzón bajan de línea si no caben.
+- **API lista para el servidor:**
+  - al arrancar escribe en el log la versión, el puerto, la carpeta de fotos y la base de datos (sin contraseña);
+  - `bootJar` genera un único `gametrader-api-1.0.0.jar`;
+  - escucha en todas las interfaces de red, con el puerto configurable (`PUERTO`);
+  - nueva sección "Ejecutar en el servidor" en `api/README.md`.
+- **APK firmado:** keystore fuera del repositorio y firma leída de `app/keystore.properties`, que Git ignora. Los pasos están en `app/README.md`.
+- **Datos de demostración:**
+  - 17 anuncios en los cuatro estados, con juegos de Mario en tres plataformas para la prueba de búsqueda, y ofertas en los tres estados;
+  - `database/restaurar-demo.ps1` deja la base de datos y las fotos como al principio en un paso, y las fotos de `database/fotos-demo/` se enlazan por su nombre (`anuncio-1-1.jpg`, `biblioteca-3.jpg`).
+- **Documentación:** `README.md` de la raíz reescrito, `CHANGELOG.md`, 33 capturas en `docs/capturas/` (castellano en claro y gallego en oscuro en el móvil, y castellano en claro en la tablet) y `.gitignore` en la raíz.
+- Se ordenó el trabajo que se hizo fuera de la 1.0 (ver la entrada siguiente), y el perfil de coleccionista pasa a la versión 1.4 en `docs/directrices-diseno-y-evolucion.md`.
+- **Pruebas manuales:** las 15 del guion pasan en el emulador. También se comprobó el resto de pantallas sin conexión, la tablet (simulada a 800 dp), la letra al 200 %, las zonas táctiles de 48 dp y que la API responde en 0,02 s con 67 anuncios.
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| El idioma se fuerza con `expect`/`actual`: cada plataforma dice cómo buscar los textos en otro idioma | Cambiar el idioma del sistema | La app no puede ni debe tocar el idioma del móvil |
+| En Android se da la nueva configuración y los textos cambian solos; en iOS se vuelve a dibujar la app con `key()` | Redibujar con `key()` en las dos | En Android, `key()` reiniciaba la navegación y se perdía la pantalla abierta. En iOS es la única forma de que cambien los recursos |
+| El efecto cristal solo en el menú flotante y el buscador | Cristal en toda la app (fondo en degradado y bordes de luz) | Las directrices de diseño piden una app sobria con superficies planas, y así la foto sigue siendo lo que manda |
+| La cuadrícula del catálogo usa `GridCells.Adaptive` (tarjetas de 280 dp como mínimo) | Calcular la clase de tamaño de ventana (`WindowSizeClass`) y fijar las columnas | Hace lo mismo con una línea: una columna en el móvil, tres en horizontal y dos en la tablet. El detalle pasa a dos columnas a partir de 600 dp, el mismo corte que usa `WindowSizeClass` |
+| Las fotos de la demo se enlazan por el nombre del archivo | Escribir las filas de `foto` en `datos_prueba.sql` | Si falta una foto, no queda una foto rota: el anuncio se ve con el marcador. Basta con dejar los archivos en la carpeta |
+| La etiqueta del menú flotante crece como mucho 1,3 veces | Dejar que crezca sin límite, o hacer el menú más alto | La cápsula tiene una altura fija. El icono no cambia y el lector de pantalla sigue leyendo el nombre de la sección |
+| Sin ofuscación (R8) en la release | Activarla | El encargo pide activarla solo si la release se ha probado entera con ella |
+
+### Problemas y cómo se resolvieron
+
+- **Al cambiar de idioma se volvía a la pantalla de inicio.** Era por redibujar la app entera con `key()`. En Android se quitó (ver Decisiones).
+- **Las tildes salían mal** ("Laura P├®rez"). Al recrear la base de datos se cargaron los SQL sin `--default-character-set=utf8mb4`, y el cliente de MySQL de Windows los leyó con otra codificación. El script de restauración siempre pasa esa opción.
+- **El comando de carga del README de `database/` no funcionaba:** `mysql` no admite dos `source` en el mismo `-e`. Ahora va cada archivo en su propia llamada.
+- **Un producto estaba repetido** en los datos de prueba (la Game Boy Color, como 3 y como 15). Se quitó, y todos los productos están en un solo bloque.
+- **La lista va a tirones en el emulador**, también con la release firmada (mediana de 42 ms por fotograma). La app de Ajustes del propio Android da casi lo mismo en ese emulador (38 ms), así que el límite es el emulador de este PC. Queda por comprobar en un móvil real.
+- **El guion automático leía pantallas viejas:** cuando `uiautomator dump` fallaba, se leía el volcado anterior. Ahora se borra antes de cada volcado.
+
+### Pendiente fuera de esta fase
+
+- Hacer las fotos propias de `database/fotos-demo/`, restaurar la demo y repetir las capturas.
+- Probar la release en un móvil Android real, y compilar y arrancar en iOS en el Mac.
+
+---
+
+## Fuera de fase · Perfil de coleccionista (en pausa, versión 1.4)
+
+**Rama:** `feature/perfil-coleccionista`, que sale de la fase 8. No se fusiona hasta que la 1.0 esté cerrada.
+
+### Qué se hizo
+
+- Se pidió un rediseño: un Inicio parecido a las apps de segunda mano, cristal en toda la app, una biblioteca en portadas como las de las tiendas de juegos de PC y un perfil más personal (foto, biografía, juegos favoritos y reseñas con estrellas).
+- **Base de datos:** foto y biografía en `usuario`, y las tablas `juego_favorito` (hasta 4) y `resena` (una por usuario y juego), con datos de prueba.
+- **API:** endpoints de foto de perfil, favoritos y reseñas, con 4 pruebas. Las 41 pruebas de la API pasan.
+- **App:** modelos, `PerfilRepository`, tarjetas compacta y de portada, el selector de medias estrellas y un Inicio con categorías. Compila, pero aún no tiene las pantallas del perfil.
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Aparcarlo y pasarlo a la versión 1.4 | Meterlo en la 1.0 | Según el alcance, solo se añade algo nuevo cuando lo obligatorio está terminado, y la 1.0 aún no lo estaba |
+| La puntuación se guarda de 1 a 10 (medias estrellas) | Un `DECIMAL` de 0,5 a 5 | Con un entero no hay problemas de redondeo y se valida con un `CHECK` sencillo |
+| Guardar los favoritos sustituye la lista entera | Añadir, quitar y reordenar uno a uno | Son como mucho 4: una sola petición es más sencilla y no deja huecos en las posiciones |
+| Una reseña por usuario y juego; si ya existe, se cambia | Permitir varias del mismo juego | Es lo que espera el usuario, y lo garantiza una restricción `UNIQUE` |
+
+### Problemas y cómo se resolvieron
+
+- **Se empezó antes de cerrar la 1.0**, en contra del orden de las directrices. Se guardó en su propia rama sin mezclarlo con la fase 8, y se anotó en las directrices qué falta y qué choca con el sistema de diseño (el fondo en degradado y el Inicio, que es de la fase 10).

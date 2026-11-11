@@ -1,0 +1,5 @@
+# Archivos del IDE y del sistema que no se suben
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

@@ -1,0 +1,327 @@
+# Game Trader · Directrices de diseño y evolución después de la 1.0
+
+Este documento recoge **cómo tiene que verse y comportarse la app** (sistema de diseño) y **qué se añade después de la versión 1.0**: servidor portátil, nuevo Inicio, ubicación y recomendaciones, y las funcionalidades que diferencian a Game Trader de las apps de compraventa generalistas (ficha retro, precio orientativo, lista de deseos, intercambios...). Sustituye a cualquier instrucción anterior sobre estos temas que se haya dado en el chat.
+
+**La idea que guía todas las mejoras:** las apps generalistas no sirven bien para lo retro porque no distinguen región, autenticidad ni precio justo, y no conectan lo que uno busca con lo que otros tienen. Game Trader sí. Cada funcionalidad nueva tiene que reforzar esa idea; no se compite en lo que los grandes ya hacen bien (envíos, pagos, chat).
+
+Se lee junto a `docs/encargo-desarrollo.md`, `docs/version-1.0.md` y `docs/diario-desarrollo.md`. Si algo de aquí choca con lo que ya está construido y funciona, **no lo rompas para cumplirlo**: explica el conflicto y propón cómo encajarlo.
+
+---
+
+## 0. Reglas de trabajo (sin cambios)
+
+- **No se empieza nada de este documento hasta que la 1.0 esté cerrada** (apartado 9 de `docs/version-1.0.md`).
+- Una fase cada vez, en su propia rama. **Antes de escribir código, explica el plan y espera a que te digan "adelante".**
+- Nivel profesional, pero defendible por un alumno de DAM: arquitectura sencilla, nombres en español y comentarios breves que expliquen para qué sirve cada cosa.
+- Ningún texto visible escrito en el código (todo en los recursos, en castellano y gallego). Ninguna contraseña ni clave en el repositorio.
+- Al terminar cada fase: compila, pasa las pruebas, commits pequeños en español, push de la rama y su entrada en `docs/diario-desarrollo.md`. No se fusiona con `main` sin permiso.
+
+---
+
+## 1. Principios de diseño
+
+1. **La foto manda.** En un mercado de segunda mano se compra con los ojos: la imagen es siempre el elemento más grande de una tarjeta, y el precio el segundo más visible.
+2. **Sobrio y minimalista.** Blanco, negro y grises. El color no decora: solo se usa para comunicar (errores, estados).
+3. **El contenido primero.** Poca interfaz alrededor de los anuncios: nada de barras pesadas, bordes gruesos ni fondos de colores.
+4. **Coherencia.** Un mismo tipo de elemento se ve y se comporta igual en toda la app. Antes de crear un componente nuevo, se reutiliza uno existente.
+5. **Accesible por defecto.** Contraste suficiente, zonas táctiles grandes y textos que crecen con el tamaño de letra del sistema.
+6. **Nunca una pantalla muda.** Siempre hay algo que ver: un esqueleto mientras carga, un mensaje cuando no hay nada o un error con salida.
+
+---
+
+## 2. Sistema visual
+
+Los valores concretos (colores, tipografía, espaciado) **se definen una sola vez** en `ui/tema` y el resto de la app los usa por su rol (`MaterialTheme.colorScheme.primary`, etc.), nunca con valores escritos a mano. Si ya existen, se mantienen.
+
+### 2.1 Color
+
+| Rol | Modo claro | Modo oscuro | Uso |
+| --- | --- | --- | --- |
+| Fondo | `#FAFAFA` | `#0F0F0F` | Fondo de las pantallas |
+| Superficie | `#F0F0F0` | `#1A1A1A` | Tarjetas, campos de texto, chips sin seleccionar |
+| Superficie elevada | `#E4E4E4` | `#2A2A2A` | Chips seleccionados, píldora del menú, separadores marcados |
+| Texto principal | `#111111` | `#FFFFFF` | Títulos, precios, texto principal |
+| Texto secundario | `#6B6B6B` | `#A0A0A0` | Plataforma, ciudad, distancia, fechas, ayudas |
+| Acción principal | Negro sobre blanco | Blanco sobre negro | Botón principal ("Publicar", "Hacer oferta") |
+| Error | Rojo apagado | Rojo apagado claro | Solo errores y acciones destructivas |
+
+- **Ningún otro color de acento.** Los estados (reservado, vendido, aceptada...) se distinguen con texto e iconos, no solo con color.
+- Contraste mínimo **4,5:1** en texto normal y **3:1** en texto grande e iconos, en los dos modos.
+
+### 2.2 Tipografía
+
+- La fuente del sistema, con la escala de Material 3. Dos pesos: normal y seminegrita.
+- **Precio**: el texto más destacado de la tarjeta (seminegrita, `titleMedium` o mayor).
+- **Título del anuncio**: `bodyMedium` o `bodyLarge`, máximo 2 líneas con puntos suspensivos.
+- **Datos secundarios** (plataforma, distancia, fecha): `bodySmall` o `labelMedium`, en texto secundario.
+- **Títulos de pantalla y de sección**: `titleLarge` y `titleMedium`.
+- Formatos según el idioma: precio "45,00 €", distancia "a 3 km", fechas relativas ("hace 2 días").
+
+### 2.3 Espaciado, formas y elevación
+
+- Espaciado en múltiplos de **4 dp**. Margen lateral de las pantallas: **16 dp**. Separación entre tarjetas: **8 a 12 dp**.
+- Esquinas: tarjetas e imágenes **12 dp**; botones **12 dp**; chips, buscador y menú flotante en **cápsula** (redondeo completo).
+- **El efecto cristal** (translucidez con desenfoque) **solo en el menú flotante y en el buscador.** El resto de superficies son planas: sin fondos en degradado ni bordes de luz.
+- **Sin sombras** en tarjetas y elementos planos. Solo llevan sombra suave los elementos que flotan: menú, buscador fijo, botón flotante y diálogos.
+
+### 2.4 Iconos e imágenes
+
+- Iconos de Material en **contorno**, y **rellenos** solo para el estado activo (sección seleccionada, favorito marcado).
+- Fotos en tarjetas: **cuadradas (1:1)**, recortadas al centro. En el detalle, carrusel a ancho completo.
+- Mientras carga una foto, un fondo de superficie; al cargar, aparece con un fundido corto. Sin foto: marcador neutro con un icono.
+
+### 2.5 Movimiento
+
+- Animaciones cortas, de **150 a 300 ms**. Muelles (`spring`) para lo que se desliza o cambia de tamaño (menú, píldora, buscador).
+- Las animaciones acompañan, nunca hacen esperar. Si el sistema tiene activado "quitar animaciones", se respeta en lo posible.
+
+---
+
+## 3. Componentes
+
+| Componente | Cómo es |
+| --- | --- |
+| **Menú flotante** | El que ya existe (apartado 7.5 del encargo): cápsula de cristal con desenfoque, 5 secciones, píldora deslizante. No se cambia |
+| **Buscador** | Cápsula con efecto cristal, igual que el menú, con icono de lupa y texto de ayuda ("Buscar juegos, consolas..."). Al tocarlo se abre la pantalla de búsqueda con el historial reciente |
+| **Chips** | Cápsulas en fila horizontal deslizable. Sin seleccionar: superficie. Seleccionado: superficie elevada y texto en seminegrita |
+| **Tarjeta compacta** (cuadrículas y carruseles) | Foto cuadrada arriba con el corazón de favorito en la esquina (sobre un círculo translúcido para que se vea sobre cualquier foto). Debajo: precio, título (2 líneas), distancia o ciudad. Etiqueta "Reservado" sobre la foto si lo está. Si viene de una recomendación, una línea pequeña con el motivo |
+| **Tarjeta de objeto de biblioteca** | Igual que la compacta, sin precio; con la conservación y "caja y manual". Desde la versión 1.4, portada vertical 3:4 (apartado 11) |
+| **Botones** | Principal: relleno (negro en claro, blanco en oscuro). Secundario: contorno. Destructivo: texto en rojo apagado y siempre con confirmación |
+| **Estados** | **Cargando**: esqueletos con la forma del contenido (no un círculo girando en medio de la pantalla). **Vacío**: icono, frase que explica por qué está vacío y una acción ("Publicar mi primer anuncio"). **Error**: qué ha pasado, en lenguaje normal, y "Reintentar" |
+| **Avisos** | Confirmaciones breves ("Anuncio publicado") en un aviso inferior que no tape el menú flotante, con "Deshacer" cuando tenga sentido |
+| **Diálogos** | Solo para decisiones (borrar, hacer oferta). Título claro, una frase y dos botones |
+
+---
+
+## 4. Textos y tono
+
+- **Tuteo**, cercano y claro: "Publica tu primer anuncio", no "El usuario puede publicar".
+- **Frases cortas.** Un mensaje de error dice **qué ha pasado y qué hacer**: "No hay conexión con el servidor. Revisa la dirección en Ajustes" y no "Error 503".
+- Mismos términos en toda la app: anuncio, oferta, biblioteca, objeto, conservación, buzón.
+- Todo existe en castellano y en gallego, con la misma longitud aproximada para que el diseño aguante en los dos.
+
+---
+
+## 5. Accesibilidad y diseño adaptable
+
+- Zonas táctiles de al menos **48 × 48 dp**. `contentDescription` en todo icono que haga algo.
+- Con el tamaño de letra del sistema al **200 %**, nada se corta ni se solapa (los textos bajan de línea).
+- La información nunca depende solo del color.
+- Tamaños de ventana (`WindowSizeClass`):
+
+| Ancho | Columnas de la cuadrícula | Otros cambios |
+| --- | --- | --- |
+| Compacto (móvil vertical) | 2 | — |
+| Medio (móvil horizontal, tablet pequeña) | 3 | Menú flotante centrado, máximo 420 dp |
+| Expandido (tablet) | 4 | Detalle de anuncio a dos columnas (fotos a un lado, datos al otro) |
+
+---
+
+## 6. Fase 9 · Servidor portátil con Docker
+
+**Rama:** `feature/fase-9-servidor-docker`. **Objetivo:** que el servidor (MySQL + API) se monte en cualquier ordenador con Docker en pocos minutos. Un portátil hará de servidor de momento, pero no debe depender de ninguna máquina concreta.
+
+- `docker-compose.yml` en la raíz con dos servicios:
+  - `mysql` (MySQL 8), que la primera vez ejecuta `database/schema.sql` y `database/datos_prueba.sql`;
+  - `api`, construida con un `Dockerfile` de varias etapas en `api/` (compila con Gradle y ejecuta el `.jar` con un JRE).
+- **Volúmenes** para los datos de MySQL y para las fotos subidas, para que no se pierdan al reiniciar. Las fotos de `database/fotos-demo` se copian a la carpeta de fotos la primera vez.
+- Contraseñas y clave JWT en un **`.env` ignorado por Git**, con un `.env.example` de plantilla. La API sigue funcionando también sin Docker, para desarrollar.
+- Carpeta `servidor/` con **scripts `.bat`**: iniciar, parar, ver logs, restablecer los datos de demo, y **hacer y restaurar una copia de seguridad** (base de datos y fotos en un `.zip`) para mover los datos entre ordenadores.
+- Al arrancar, la API escribe en el log **las direcciones de red local** en las que se la encuentra (por ejemplo `http://192.168.1.34:8080`), para ponerlas en los Ajustes de la app.
+- `servidor/README.md`: cómo montar el servidor en un Windows nuevo (Docker Desktop con WSL 2, `.env`, abrir el puerto 8080 en el firewall, arrancar y conectar el móvil por la red local), y qué hacer si el móvil no lo encuentra (por ejemplo, una wifi que aísla los dispositivos: usar los datos compartidos del móvil).
+- En el diario, una explicación sencilla de qué es un contenedor, un volumen y Docker Compose, para la defensa.
+
+**Terminado cuando:** en un ordenador con Docker, tras clonar el repositorio y crear el `.env`, `servidor\iniciar.bat` deja la API respondiendo en `GET /api/version` y la app del emulador se conecta a ella; y una copia de seguridad hecha en un ordenador se restaura en otro.
+
+---
+
+## 7. Fase 10 · Nuevo Inicio, ubicación y recomendaciones
+
+**Rama:** `feature/fase-10-inicio-recomendaciones`.
+
+### 7.1 Pantalla de Inicio
+
+Estructura inspirada en las apps de compraventa de segunda mano (tipo Wallapop), pero **con el diseño propio de Game Trader**: no se copian logos, colores, nombres ni pantallas de ninguna marca.
+
+De arriba abajo:
+
+1. **Buscador fijo** con efecto cristal. Se queda arriba al hacer scroll; el contenido pasa por detrás desenfocado.
+2. **Chips de plataformas** deslizables en horizontal, con "Todas" la primera, y un botón de filtros al final.
+3. **Línea de ubicación**: "Cerca de A Coruña · 25 km". Al tocarla se elige el radio (5, 10, 25, 50 km o sin límite). Si no hay ubicación: "Activa la ubicación para ver lo que tienes cerca".
+4. **"Recomendado para ti"**: carrusel horizontal de tarjetas compactas, cada una con su motivo.
+5. **"Cerca de ti"**: carrusel horizontal ordenado por distancia.
+6. **"Novedades"**: cuadrícula (2, 3 o 4 columnas según el ancho) con **scroll infinito**.
+
+Además: pull-to-refresh, esqueletos mientras carga, y la pestaña **"Bibliotecas"** que ya existe se mantiene accesible desde Inicio.
+
+La **pantalla de búsqueda** (al tocar el buscador) muestra el historial reciente, con opción de borrar cada búsqueda o todas, y los resultados con los mismos filtros que el catálogo.
+
+### 7.2 Paginación
+
+El catálogo de la API pasa a devolver resultados **por páginas** (`pagina`, `tamano`, con un máximo de 50), con el total y si hay más páginas. La app carga la siguiente página al acercarse al final de la lista.
+
+### 7.3 Ubicación
+
+- Columnas `latitud` y `longitud` en `anuncio` (y en `elemento_biblioteca` si hace falta para "cerca de ti"), **redondeadas a 2 decimales (~1 km)** por privacidad. Se guardan desde el móvil al publicar.
+- Permiso de ubicación con `expect`/`actual` (Android e iOS), pedido **en el momento en que se necesita** y con una explicación previa. Si se deniega, todo funciona usando la ciudad del usuario, sin distancias.
+- El catálogo de la API acepta `lat`, `lon` y `radioKm`, calcula la distancia con la **fórmula de Haversine** y devuelve `distanciaKm` redondeada. **Nunca devuelve coordenadas de otros usuarios.**
+- `datos_prueba.sql` con coordenadas de ciudades gallegas (A Coruña, Santiago, Vigo, Ferrol, Lugo, Ourense...).
+
+### 7.4 Recomendaciones
+
+- Tabla `busqueda` (`id`, `usuario_id`, `texto`, `plataforma_id`, `tipo`, `fecha`). La app guarda las búsquedas del usuario conectado; se conservan las **últimas 50** por usuario.
+- `GET /api/anuncios/recomendados?lat=&lon=` con un **sistema de puntuación sencillo y documentado**, nunca *machine learning*. Por ejemplo:
+
+| Criterio | Puntos |
+| --- | --- |
+| La plataforma coincide con una búsqueda reciente | +3 |
+| Cada palabra de una búsqueda reciente que aparece en el título | +2 |
+| La plataforma coincide con anuncios a los que ha hecho ofertas | +2 |
+| A menos de 5 km / 20 km / 50 km | +3 / +2 / +1 |
+| Publicado hace menos de 7 días | +1 |
+
+- Se excluyen los anuncios propios y los no disponibles. Empates: el más reciente primero. **Sin historial**, se recomienda lo más cercano y reciente.
+- Cada recomendación trae su **motivo** ("Porque buscaste Zelda", "Cerca de ti", "Novedad") y la tarjeta lo muestra.
+- En Ajustes: **"Borrar historial de búsquedas"**, que borra también el historial en la API.
+- Pruebas unitarias del sistema de puntuación (cada criterio por separado y casos sin historial).
+
+**Terminado cuando:** con los datos de prueba, un usuario que busca "Zelda" ve juegos de Zelda y de Nintendo 64 primero en "Recomendado para ti", con su motivo; cambiar el radio cambia "Cerca de ti"; la cuadrícula de Novedades carga más al bajar; y con la ubicación denegada todo sigue funcionando. Se añaden estas pruebas al guion de `docs/version-1.0.md`.
+
+---
+
+## 8. Fase 11 · Ficha retro, precio orientativo y bajadas de precio (versión 1.2)
+
+**Rama:** `feature/fase-11-ficha-retro-precios`. Son las tres mejoras más baratas y las que mejor explican por qué Game Trader es distinta.
+
+### 8.1 Ficha retro completa
+
+En `anuncio` y en `elemento_biblioteca`, tres datos nuevos que en el mercado retro importan tanto como el precio:
+
+| Columna | Tipo | Valores |
+| --- | --- | --- |
+| `region` | `ENUM` | `PAL_ESPANA`, `PAL_EUROPA`, `NTSC_U` (América), `NTSC_J` (Japón), `OTRA` |
+| `probado` | `BOOLEAN` | Se ha comprobado que funciona |
+| `es_reproduccion` | `BOOLEAN` | Copia no oficial (*repro*). Por defecto `FALSE` |
+
+- **Formulario:** los tres campos al publicar y al editar. Si se marca "Reproducción", un aviso explica que se mostrará claramente a los compradores.
+- **Tarjetas y detalle:** etiquetas pequeñas ("PAL ES", "Probado"). Una reproducción lleva la etiqueta **"Reproducción" siempre visible**, sobre la foto, para que nadie se lleve un engaño.
+- **Filtros del catálogo:** región, "solo probados" y "ocultar reproducciones".
+- **Fotos guiadas:** al publicar, una lista de comprobación con las fotos recomendadas según el tipo. Se marcan solas a medida que se añaden fotos. Son sugerencias: no bloquean la publicación y el máximo sigue siendo 5.
+  - Juego: portada, contraportada, cartucho o disco y etiqueta.
+  - Consola: frontal, trasera, pegatina con el número de serie y accesorios incluidos.
+  - Accesorio: frontal y conectores.
+- `datos_prueba.sql` con regiones variadas, algunos probados y una reproducción.
+
+### 8.2 Precio orientativo
+
+- **Cálculo:** la **mediana** (no la media, para que un precio disparatado no la distorsione) de los anuncios **vendidos** del mismo producto en los últimos 12 meses. Si hay al menos 3 ventas con la misma conservación, solo esas; si no, todas las del producto. **Con menos de 3 ventas no se muestra** ("Aún no hay datos suficientes"). MySQL no tiene función de mediana: se calcula en Kotlin y se explica en el diario.
+- `GET /api/productos/{id}/precio-orientativo?conservacion=` → `{ mediana, minimo, maximo, numeroVentas }`.
+- **Detalle del anuncio:** "Precio habitual en Game Trader: 42 € (8 ventas)". Si el anuncio está al **90 % de la mediana o por debajo**, etiqueta **"Buen precio"** en la tarjeta y en el detalle.
+- **Al publicar:** en cuanto se elige el producto, se muestra el precio habitual como orientación.
+- `datos_prueba.sql` con un historial de ventas (unos 20 anuncios vendidos en distintas fechas) para que se vea en la demo.
+
+### 8.3 Bajadas de precio
+
+- Tabla `historial_precio` (`id`, `anuncio_id`, `precio_anterior`, `precio_nuevo`, `fecha`). Se escribe sola cada vez que el vendedor cambia el precio.
+- Si el precio ha bajado en los últimos 14 días, el anuncio incluye `precioAnterior` y la tarjeta muestra **"Ha bajado 5 €"** con el precio anterior tachado.
+- En Favoritos, los que han bajado de precio salen primero, y en Inicio aparece una fila **"Han bajado de precio"** con los favoritos rebajados (solo si hay alguno).
+
+**Terminado cuando:** se puede filtrar el catálogo por región, una reproducción se distingue a simple vista, el detalle de un juego con ventas muestra su precio habitual y la etiqueta "Buen precio" cuando corresponde, y al bajar el precio de un anuncio guardado en favoritos se ve la rebaja. Se añaden estas pruebas al guion de `docs/version-1.0.md`.
+
+---
+
+## 9. Fase 12 · Lista de deseos e intercambios (versión 1.3)
+
+**Rama:** `feature/fase-12-deseos-intercambios`. Convierte la biblioteca en algo útil: conectar lo que uno busca con lo que otros tienen, aunque no lo vendan.
+
+### 9.1 Lista de deseos con coincidencias
+
+- Tabla `deseo` (`id`, `usuario_id`, `texto`, `plataforma_id`, `precio_maximo` opcional, `region` opcional, `fecha`).
+- Endpoints: `GET`, `POST` y `DELETE` en `/api/usuarios/me/deseos`, y `GET /api/usuarios/me/deseos/coincidencias`. Este último devuelve, para cada deseo:
+  - los **anuncios disponibles** que coinciden (título que contiene el texto, misma plataforma, precio y región dentro de lo pedido);
+  - los **objetos de biblioteca** que coinciden, solo de usuarios que aceptan ofertas sobre su biblioteca.
+- **En la app:**
+  - Pantalla "Lista de deseos", desde el Perfil.
+  - Cuando una búsqueda no da resultados, un botón **"Avísame cuando aparezca"** que la convierte en deseo.
+  - Pantalla de coincidencias con dos bloques, "En venta" y "En bibliotecas" ("Laura tiene *Ocarina of Time* en su biblioteca"), con acceso directo a ver el anuncio o a hacer una oferta.
+  - **Aviso dentro de la app**: un contador en el Perfil con las coincidencias nuevas desde la última visita (la fecha de la última visita se guarda en local). Las notificaciones push quedan fuera.
+
+### 9.2 Intercambios
+
+- En `anuncio`, columna `acepta_intercambios` (`BOOLEAN`, por defecto `FALSE`), que el vendedor marca al publicar. La tarjeta muestra la etiqueta **"Acepta cambios"**, y hay un filtro para ver solo esos.
+- En `oferta`, columna `elemento_ofrecido_id`: un objeto **de la biblioteca de quien hace la oferta** que ofrece a cambio. El `CHECK` del importe pasa a "importe mayor que 0 **o** hay un objeto ofrecido" (se puede ofrecer solo el objeto, o objeto más dinero).
+- La API rechaza un intercambio si el anuncio no acepta cambios o si el objeto no es de quien hace la oferta.
+- **Diálogo de oferta:** si el anuncio acepta cambios, permite elegir un objeto de mi biblioteca, además del importe. En el Buzón se ve como "*Super Mario 64* + 10 €".
+- **Al aceptar:** funciona igual que una oferta normal (anuncio reservado y emails compartidos). El intercambio físico se acuerda fuera de la app, y la app sugiere a cada uno actualizar su biblioteca con un botón "Quitar de mi biblioteca".
+
+**Terminado cuando:** un usuario añade un deseo, otro publica un anuncio que coincide y el primero lo ve en sus coincidencias con el contador; también aparecen los objetos de biblioteca que coinciden; y se puede ofrecer un objeto de la biblioteca a cambio de un anuncio que acepta cambios, aceptarlo y verlo bien en el Buzón de los dos.
+
+---
+
+## 10. Fase 13 · Extras pequeños (solo si sobra tiempo)
+
+Por orden de prioridad, y cada uno solo si los anteriores están terminados y probados:
+
+1. **Vistos recientemente**: los últimos 20 anuncios abiertos, guardados en local con Room, en una fila en Inicio.
+2. **Compartir anuncio**: botón en el detalle que abre el menú de compartir del sistema (`expect`/`actual`).
+3. **Visitas**: contador de visitas de cada anuncio, visible solo para su vendedor en "Mis anuncios".
+4. **Reportar anuncio**: el usuario indica un motivo y queda pendiente para que el administrador lo revise desde la app de gestión.
+
+---
+
+## 11. Fase 14 · Perfil de coleccionista (versión 1.4)
+
+**Rama:** `feature/perfil-coleccionista` (ya existe y está en pausa). **Objetivo:** que el perfil cuente qué tipo de jugador y coleccionista es cada uno, no solo lo que vende. Se pidió durante la fase 8 y se aparcó para no retrasar la 1.0.
+
+**Ya hecho en la rama:**
+
+- **Base de datos:** `usuario.foto` y `usuario.biografia` (máximo 300 caracteres); tabla `juego_favorito` (hasta 4 por usuario, en las posiciones 1 a 4, sin repetir); tabla `resena` (`puntuacion` de 1 a 10 en medias estrellas, `texto` de hasta 2000 caracteres, una por usuario y juego).
+- **API:** subir y ver la foto de perfil, ver y guardar los favoritos (se sustituye la lista entera), y ver, crear o cambiar y borrar reseñas (solo su autor). Con pruebas en `PerfilServiceTest`.
+- **App:** modelos, `PerfilRepository`, el selector de medias estrellas y las tarjetas compacta y de portada. Todavía sin pantallas.
+
+**Lo que falta:**
+
+- **Editar perfil:** foto (de la galería o la cámara, como en Vender) y biografía, con validación.
+- **Perfil y perfil público:** foto, biografía, los **4 juegos favoritos** en portadas y el **diario de reseñas** (juego, estrellas, texto y fecha), al estilo de las apps de reseñas de cine.
+- **Reseñar un juego:** título, tipo, plataforma, estrellas y texto. Se crea, se edita y se borra con confirmación.
+- **Biblioteca en portadas:** "Mi biblioteca" y la biblioteca del perfil público en una cuadrícula de **portadas verticales 3:4**, como en las tiendas de juegos de PC. Al tocar una se abre la **ficha del objeto**: foto grande, datos, nota del dueño y fecha en que se añadió. El dueño puede editarlo, ponerlo a la venta o quitarlo; los demás, hacer una oferta si el dueño las acepta.
+- Pruebas de los nuevos ViewModels y del formulario de reseña, y estas pruebas añadidas al guion de `docs/version-1.0.md`.
+
+**Conflictos con este documento y cómo se resuelven:**
+
+- La rama tiene un **fondo en degradado y bordes de luz** en toda la app, que van contra el apartado 2.3. Al retomarla se quitan `FondoCristal` y `bordeCristal`, y el cristal se queda solo en el menú y el buscador.
+- La rama cambia también el **Inicio** (categorías con icono y tarjetas compactas). Eso es de la fase 10: al retomarla se deja el Inicio que haya entonces en `main`.
+- La **portada vertical** sustituye a la tarjeta cuadrada solo en la biblioteca. En el catálogo las fotos siguen siendo cuadradas.
+
+**Terminado cuando:** un usuario pone su foto, su biografía y sus 4 juegos favoritos y reseña un juego con 3,5 estrellas, y otro usuario lo ve todo en su perfil público; y al tocar una portada de la biblioteca se abre su ficha.
+
+---
+
+## 12. Hoja de ruta para la versión 2.0 (no implementar sin confirmación)
+
+Ideas con mucho potencial, pero grandes. **Solo se documentan**: no se empieza ninguna sin que se pida expresamente, y antes de hacerlo se presenta un plan con su coste.
+
+- **Completitud de colección y logros:** "Tienes 12 de los 700 juegos de NES", con logros de coleccionista. Necesita un catálogo completo de juegos, importado desde una API externa por la app de gestión, como planteaba el anteproyecto. Antes hay que revisar las condiciones de uso de esa API.
+- **Reputación del vendedor:** ventas completadas, antigüedad y tiempo de respuesta, y valoraciones del comprador tras cada venta. Hasta ahora las valoraciones de vendedores estaban fuera del alcance: habría que reabrir esa decisión.
+- **Seguir a usuarios:** seguir bibliotecas y ver en Inicio las novedades de la gente que sigues.
+- **Compartir la biblioteca como imagen** para redes sociales (Instagram, TikTok). Generar imágenes en Compose Multiplatform tiene su complejidad.
+
+**Fuera del alcance, también en el futuro:** chat entre usuarios, envíos y pago protegido. Es lo que mejor resuelven las apps grandes y lo más caro de construir y mantener.
+
+---
+
+## 13. Orden
+
+| Paso | Qué | Versión |
+| --- | --- | --- |
+| 1 | Cerrar la 1.0 (apartado 9 de `docs/version-1.0.md`), fusionarla con `main` y etiquetar `v1.0.0` | 1.0.0 |
+| 2 | Revisar que toda la app cumple los apartados 1 a 5 de este documento y corregir lo que no (rama `feature/ajustes-diseno`) | — |
+| 3 | Fase 9: servidor portátil con Docker | — |
+| 4 | Fase 10: nuevo Inicio, ubicación y recomendaciones | 1.1.0 |
+| 5 | Fase 11: ficha retro, precio orientativo y bajadas de precio | 1.2.0 |
+| 6 | Fase 12: lista de deseos e intercambios | 1.3.0 |
+| 7 | Fase 14: perfil de coleccionista | 1.4.0 |
+| 8 | Fase 13: extras pequeños, solo si sobra tiempo | — |
+| 9 | Hoja de ruta 2.0: solo si se pide expresamente | 2.0.0 |
+
+Al cerrar cada versión: se actualiza el número en la app, en iOS y en la API, se añade al `CHANGELOG.md`, se fusiona con `main` (con permiso) y se etiqueta (`v1.1.0`, `v1.2.0`...). **Cada versión tiene que quedar estable y entregable por sí sola**: si el tiempo se acaba a mitad de camino, se entrega la última versión cerrada.

@@ -1,0 +1,61 @@
+package com.alejandro.gametrader
+
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.alejandro.gametrader.datos.AnuncioRepository
+import com.alejandro.gametrader.datos.BibliotecaRepository
+import com.alejandro.gametrader.datos.FavoritoRepository
+import com.alejandro.gametrader.datos.OfertaRepository
+import com.alejandro.gametrader.datos.PreferenciasRepository
+import com.alejandro.gametrader.datos.SesionRepository
+import com.alejandro.gametrader.datos.UsuarioRepository
+import com.alejandro.gametrader.datos.constructorBaseDatos
+import com.alejandro.gametrader.datos.crearMotorHttp
+import com.alejandro.gametrader.datos.local.BaseDatosLocal
+import com.alejandro.gametrader.datos.remoto.ClienteApi
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import io.ktor.client.engine.HttpClientEngine
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
+// Crea una sola vez el cliente de la API, la base de datos local y los repositorios, y los reparte
+// a las pantallas. Hace a mano lo que haría un framework de inyección de dependencias
+class ContenedorApp(
+    baseDatos: BaseDatosLocal,
+    motorHttp: HttpClientEngine,
+) {
+    // Ámbito de las tareas que viven tanto como la app (por ejemplo, leer las preferencias)
+    private val ambito = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    val preferencias: PreferenciasRepository = PreferenciasRepository(baseDatos.preferenciaDao(), ambito)
+
+    val api: ClienteApi = ClienteApi(
+        motor = motorHttp,
+        urlServidor = { preferencias.actuales.urlServidor },
+        token = { preferencias.actuales.token },
+        alCerrarseSesion = { motivo -> ambito.launch { sesion.cerrarSesion(motivo) } },
+    )
+
+    val sesion: SesionRepository = SesionRepository(api, preferencias, baseDatos.favoritoDao(), ambito)
+    val usuarios: UsuarioRepository = UsuarioRepository(api, preferencias)
+    val anuncios: AnuncioRepository = AnuncioRepository(api)
+    val favoritos: FavoritoRepository = FavoritoRepository(baseDatos.favoritoDao(), anuncios)
+    val ofertas: OfertaRepository = OfertaRepository(api)
+    val bibliotecas: BibliotecaRepository = BibliotecaRepository(api)
+
+    companion object {
+        // Contenedor de la app real: base de datos SQLite incluida y el motor HTTP de cada plataforma
+        fun crear(): ContenedorApp {
+            val baseDatos = constructorBaseDatos()
+                .setDriver(BundledSQLiteDriver())
+                .setQueryCoroutineContext(Dispatchers.IO)
+                .build()
+            return ContenedorApp(baseDatos, crearMotorHttp())
+        }
+    }
+}
+
+// Da acceso al contenedor desde cualquier pantalla, sin pasarlo de una a otra
+val LocalContenedor = staticCompositionLocalOf<ContenedorApp> { error("Falta el ContenedorApp") }

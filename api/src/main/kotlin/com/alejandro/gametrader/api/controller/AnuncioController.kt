@@ -3,14 +3,14 @@ package com.alejandro.gametrader.api.controller
 import com.alejandro.gametrader.api.dto.AnuncioRequest
 import com.alejandro.gametrader.api.dto.AnuncioResponse
 import com.alejandro.gametrader.api.dto.CambioEstadoRequest
-import com.alejandro.gametrader.api.dto.ImagenResponse
+import com.alejandro.gametrader.api.dto.FotoResponse
 import com.alejandro.gametrader.api.dto.OfertaRequest
 import com.alejandro.gametrader.api.dto.OfertaResponse
 import com.alejandro.gametrader.api.model.EstadoConservacion
 import com.alejandro.gametrader.api.model.TipoProducto
 import com.alejandro.gametrader.api.security.UsuarioAutenticado
 import com.alejandro.gametrader.api.service.AnuncioService
-import com.alejandro.gametrader.api.service.ImagenService
+import com.alejandro.gametrader.api.service.FotoService
 import com.alejandro.gametrader.api.service.OfertaService
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
@@ -31,11 +31,12 @@ import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
 import java.math.BigDecimal
 
+// Anuncios: catálogo con filtros, detalle, publicar, editar, cambiar estado, borrar, subir fotos y ofertar
 @RestController
 @RequestMapping("/api/anuncios")
 class AnuncioController(
     private val anuncioService: AnuncioService,
-    private val imagenService: ImagenService,
+    private val fotoService: FotoService,
     private val ofertaService: OfertaService,
 ) {
 
@@ -44,12 +45,13 @@ class AnuncioController(
     fun buscar(
         @RequestParam(required = false) plataformaId: Long?,
         @RequestParam(required = false) tipo: TipoProducto?,
-        @RequestParam(required = false) estadoConservacion: EstadoConservacion?,
+        @RequestParam(required = false) conservacion: EstadoConservacion?,
         @RequestParam(required = false) precioMin: BigDecimal?,
         @RequestParam(required = false) precioMax: BigDecimal?,
+        @RequestParam(required = false) vendedorId: Long?,
         @RequestParam(required = false) texto: String?,
     ): List<AnuncioResponse> =
-        anuncioService.buscar(plataformaId, tipo, estadoConservacion, precioMin, precioMax, texto)
+        anuncioService.buscar(plataformaId, vendedorId, tipo, conservacion, precioMin, precioMax, texto)
 
     @GetMapping("/{id}")
     fun obtener(@PathVariable id: Long): AnuncioResponse = anuncioService.obtener(id)
@@ -81,13 +83,13 @@ class AnuncioController(
         anuncioService.borrar(usuario, id)
 
     // Subida de una foto (multipart/form-data, campo "archivo")
-    @PostMapping("/{id}/imagenes", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
+    @PostMapping("/{id}/fotos", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     @ResponseStatus(HttpStatus.CREATED)
-    fun subirImagen(
+    fun subirFoto(
         @AuthenticationPrincipal usuario: UsuarioAutenticado,
         @PathVariable id: Long,
         @RequestPart("archivo") archivo: MultipartFile,
-    ): ImagenResponse = imagenService.subir(usuario.id, id, archivo)
+    ): FotoResponse = fotoService.subir(usuario.id, id, archivo)
 
     @PostMapping("/{id}/ofertas")
     @ResponseStatus(HttpStatus.CREATED)

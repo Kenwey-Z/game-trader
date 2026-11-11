@@ -13,6 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
+// Registro e inicio de sesión: guarda las contraseñas con BCrypt y genera el token JWT
 @Service
 class AuthService(
     private val usuarioRepository: UsuarioRepository,
@@ -32,7 +33,7 @@ class AuthService(
             Usuario(
                 nombre = peticion.nombre!!.trim(),
                 email = email,
-                passwordHash = passwordEncoder.encode(peticion.password!!),
+                contrasenaHash = passwordEncoder.encode(peticion.contrasena!!),
                 ciudad = peticion.ciudad?.trim()?.ifBlank { null },
             )
         )
@@ -44,7 +45,7 @@ class AuthService(
         val usuario = usuarioRepository.findByEmailIgnoreCase(peticion.email!!.trim())
 
         // Mismo mensaje si falla el email o la contraseña, para no revelar qué cuentas existen
-        if (usuario == null || !passwordEncoder.matches(peticion.password!!, usuario.passwordHash)) {
+        if (usuario == null || !passwordEncoder.matches(peticion.contrasena!!, usuario.contrasenaHash)) {
             throw ApiException(HttpStatus.UNAUTHORIZED, "Email o contraseña incorrectos")
         }
         if (usuario.bloqueado) {

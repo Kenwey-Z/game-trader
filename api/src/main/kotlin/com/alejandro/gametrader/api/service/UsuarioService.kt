@@ -9,6 +9,7 @@ import com.alejandro.gametrader.api.repository.UsuarioRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
+// Perfil del usuario conectado: consultarlo y editar nombre y ciudad
 @Service
 class UsuarioService(private val usuarioRepository: UsuarioRepository) {
 
@@ -20,6 +21,7 @@ class UsuarioService(private val usuarioRepository: UsuarioRepository) {
         val usuario = buscar(usuarioId)
         usuario.nombre = peticion.nombre!!.trim()
         usuario.ciudad = peticion.ciudad?.trim()?.ifBlank { null }
+        peticion.aceptaOfertasBiblioteca?.let { usuario.aceptaOfertasBiblioteca = it }
         return usuario.toResponse()
     }
 

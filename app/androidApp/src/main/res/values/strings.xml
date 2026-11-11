@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo el nombre que sale debajo del icono. El resto de textos están en composeApp/composeResources -->
+<resources>
+    <string name="app_name">Game Trader</string>
+</resources>

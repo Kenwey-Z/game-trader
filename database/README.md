@@ -1,0 +1,83 @@
+# Game Trader · Base de datos
+
+Base de datos MySQL de Game Trader. La usan la API (`api/`) y la app de gestión de escritorio. La app móvil no se conecta nunca a MySQL: todo pasa por la API.
+
+## Archivos
+
+| Archivo | Qué hace |
+| --- | --- |
+| `schema.sql` | Borra la base de datos `game_trader` si existe y la crea vacía con sus 8 tablas. Se puede ejecutar tantas veces como haga falta |
+| `datos_prueba.sql` | Rellena la base de datos con usuarios, plataformas, productos, anuncios, bibliotecas, valoraciones y ofertas de prueba. Se ejecuta después de `schema.sql` |
+| `restaurar-demo.ps1` | Deja la base de datos **y las fotos** en el estado inicial de la demo, en un solo paso |
+| `fotos-demo/` | Fotos de la demo, con un nombre que dice a qué anuncio u objeto pertenecen (ver su `README.md`) |
+
+## Puesta en marcha
+
+**Requisitos:** MySQL 8. En el entorno de desarrollo escucha en el **puerto 3307**.
+
+Desde la carpeta `database`, en PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File restaurar-demo.ps1
+```
+
+El script pide la contraseña de MySQL (o la toma de la variable `DB_PASSWORD`) y hace tres cosas:
+
+1. Crea la base de datos de cero con `schema.sql` y `datos_prueba.sql`, en `utf8mb4`.
+2. Vacía la carpeta de fotos de la API (`api/uploads`) y copia en ella las de `fotos-demo/`.
+3. Enlaza cada foto con su anuncio u objeto de biblioteca según el nombre del archivo.
+
+Sirve también para **volver a dejar la demo como al principio** después de probar la app. Si MySQL no está en la ruta, el puerto o con el usuario por defecto, o la API guarda las fotos en otra carpeta, se indica así: `-Mysql "ruta\mysql.exe" -Puerto 3306 -Usuario root -FotosDir "C:\gametrader\fotos"`.
+
+Si solo quieres la base de datos, sin fotos, ejecuta los dos archivos por separado (`mysql` no admite dos `source` en el mismo `-e`):
+
+```powershell
+$mysql = "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe"
+& $mysql -u root -p -P 3307 --default-character-set=utf8mb4 -e "source schema.sql"
+& $mysql -u root -p -P 3307 --default-character-set=utf8mb4 -e "source datos_prueba.sql"
+```
+
+⚠️ Sin `--default-character-set=utf8mb4`, el cliente de MySQL de Windows lee los archivos con otra codificación y las tildes se guardan mal ("Laura P├®rez").
+
+También se pueden abrir los dos archivos en MySQL Workbench y ejecutarlos en ese orden.
+
+⚠️ `schema.sql` empieza con `DROP DATABASE IF EXISTS`: borra todos los datos que hubiera en `game_trader`.
+
+## Usuarios de prueba
+
+Todos tienen la contraseña `1234`.
+
+| Email | Nombre | Rol |
+| --- | --- | --- |
+| `admin@gametrader.com` | Administrador | `ADMIN` |
+| `laura@test.com` | Laura Pérez | `USUARIO` |
+| `marcos@test.com` | Marcos Rey | `USUARIO` |
+| `sara@test.com` | Sara Gómez | `USUARIO` (no acepta ofertas sobre su biblioteca) |
+
+## Tablas
+
+| Tabla | Qué guarda |
+| --- | --- |
+| `usuario` | Usuarios de la app y administradores. La contraseña se guarda solo como hash BCrypt en `contrasena_hash`. `acepta_ofertas_biblioteca` es el interruptor de las ofertas sobre su biblioteca |
+| `plataforma` | Consolas y sistemas (NES, Mega Drive, PlayStation...), con su fabricante y su `anio_lanzamiento` |
+| `producto` | Lo que se vende (juego, consola o accesorio) de una plataforma, independientemente de quién lo venda |
+| `anuncio` | Un usuario vende un producto concreto: precio, `conservacion`, si incluye caja y manual, y su `estado` de venta |
+| `foto` | Fotos de cada anuncio: el nombre del `archivo` guardado en el servidor y su `posicion`. Máximo 5 por anuncio |
+| `elemento_biblioteca` | Biblioteca personal: los objetos de la colección de cada usuario, estén o no a la venta, con una foto opcional |
+| `valoracion_biblioteca` | Valoraciones de las bibliotecas, de 1 a 5 estrellas. Una por usuario y biblioteca, y nunca la propia |
+| `oferta` | Ofertas de compra sobre un anuncio o sobre un objeto de biblioteca (exactamente uno de los dos, lo obliga un `CHECK`), con su importe y su estado |
+
+## Convenciones
+
+- Tablas en singular, en español y en `snake_case`. Clave primaria siempre `id`.
+- Claves foráneas `<tabla>_id`, o el papel que cumplen cuando lo aclara: `vendedor_id`, `comprador_id`.
+- Booleanos que se leen como una pregunta de sí o no (`bloqueado`, `incluye_caja`) y fechas con el prefijo `fecha_`.
+- Sin abreviaturas ni la letra ñ: `anio_lanzamiento`, `contrasena_hash`.
+- Los valores de los `ENUM` van en mayúsculas y son exactamente los mismos en la base de datos, la API y la app.
+
+## Reglas que se cumplen en la propia base de datos
+
+- El dinero se guarda en `DECIMAL(8,2)` con un `CHECK` que obliga a que sea mayor que 0.
+- Al borrar un anuncio, MySQL borra también sus fotos y sus ofertas (`ON DELETE CASCADE`). Lo mismo con las ofertas de un objeto de biblioteca.
+- Un usuario con anuncios no se puede borrar, porque las claves foráneas lo impiden: se bloquea con `bloqueado`.
+- Juego de caracteres `utf8mb4`, para que se guarden bien las tildes, la ñ y cualquier otro carácter.

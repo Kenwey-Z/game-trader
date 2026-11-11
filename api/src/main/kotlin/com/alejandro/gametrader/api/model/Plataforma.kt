@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 
+// Consola o sistema al que pertenece un producto: NES, Mega Drive, PlayStation...
 @Entity
 @Table(name = "plataforma")
 class Plataforma(
@@ -16,7 +17,8 @@ class Plataforma(
     @Column(nullable = false, length = 80)
     var fabricante: String,
 
-    var anio: Int? = null,
+    @Column(name = "anio_lanzamiento")
+    var anioLanzamiento: Int? = null,
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

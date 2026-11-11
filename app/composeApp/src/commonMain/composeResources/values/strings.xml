@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos de la app en castellano. Cada texto tiene su traducción en values-gl/strings.xml -->
+<resources>
+    <string name="app_name">Game Trader</string>
+
+    <!-- Menú inferior -->
+    <string name="nav_inicio">Inicio</string>
+    <string name="nav_favoritos">Favoritos</string>
+    <string name="nav_vender">Vender</string>
+    <string name="nav_buzon">Buzón</string>
+    <string name="nav_perfil">Perfil</string>
+
+
+    <!-- Comunes -->
+    <string name="volver">Volver</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="guardar">Guardar</string>
+    <string name="reintentar">Reintentar</string>
+    <string name="cargando">Cargando…</string>
+    <string name="mostrar_contrasena">Mostrar contraseña</string>
+    <string name="ocultar_contrasena">Ocultar contraseña</string>
+    <string name="campo_opcional">%1$s (opcional)</string>
+
+    <!-- Errores de los campos -->
+    <string name="error_obligatorio">Este campo es obligatorio</string>
+    <string name="error_email_no_valido">El email no es válido</string>
+    <string name="error_contrasena_corta">La contraseña debe tener al menos 6 caracteres</string>
+    <string name="error_contrasenas_distintas">Las contraseñas no coinciden</string>
+    <string name="error_demasiado_largo">El texto es demasiado largo</string>
+    <string name="error_url_no_valida">Escribe una dirección que empiece por http:// o https://</string>
+    <string name="error_importe_no_valido">Escribe un importe válido, con dos decimales como mucho</string>
+    <string name="error_importe_no_positivo">El importe debe ser mayor que 0</string>
+
+    <!-- Errores generales -->
+    <string name="error_sin_conexion">No se puede conectar con el servidor. Comprueba tu conexión y la dirección del servidor en Ajustes.</string>
+    <string name="error_servidor">El servidor ha tenido un problema. Inténtalo de nuevo en un momento.</string>
+    <string name="error_inesperado">Ha ocurrido un error inesperado.</string>
+    <string name="error_credenciales">Email o contraseña incorrectos</string>
+    <string name="error_cuenta_bloqueada">Tu cuenta está bloqueada. Contacta con el administrador.</string>
+    <string name="error_email_repetido">Ya existe una cuenta con ese email</string>
+    <string name="aviso_sesion_caducada">Tu sesión ha caducado. Vuelve a iniciar sesión.</string>
+
+    <!-- Login y registro -->
+    <string name="login_titulo">Inicia sesión</string>
+    <string name="login_subtitulo">Compra y vende consolas, juegos y accesorios retro</string>
+    <string name="campo_email">Email</string>
+    <string name="campo_contrasena">Contraseña</string>
+    <string name="campo_repetir_contrasena">Repite la contraseña</string>
+    <string name="campo_nombre">Nombre</string>
+    <string name="campo_ciudad">Ciudad</string>
+    <string name="boton_entrar">Entrar</string>
+    <string name="sin_cuenta">¿No tienes cuenta?</string>
+    <string name="boton_crear_cuenta">Crear cuenta</string>
+    <string name="registro_titulo">Crea tu cuenta</string>
+    <string name="boton_registrarse">Registrarse</string>
+    <string name="ya_tienes_cuenta">¿Ya tienes cuenta? Inicia sesión</string>
+
+    <!-- Perfil -->
+    <string name="perfil_editar">Editar perfil</string>
+    <string name="perfil_ajustes">Ajustes</string>
+    <string name="perfil_cerrar_sesion">Cerrar sesión</string>
+    <string name="perfil_sin_ciudad">Sin ciudad</string>
+    <string name="perfil_cerrar_sesion_pregunta">¿Quieres cerrar la sesión?</string>
+    <string name="perfil_cerrar_sesion_explicacion">Se borrarán de este móvil tu sesión y tus favoritos.</string>
+    <string name="perfil_guardado">Perfil guardado</string>
+
+    <!-- Ajustes -->
+    <string name="ajustes_titulo">Ajustes</string>
+    <string name="ajustes_apariencia">Apariencia</string>
+    <string name="ajustes_tema">Tema</string>
+    <string name="tema_sistema">El del sistema</string>
+    <string name="tema_claro">Claro</string>
+    <string name="tema_oscuro">Oscuro</string>
+    <string name="ajustes_idioma">Idioma</string>
+    <string name="idioma_sistema">El del sistema</string>
+    <string name="idioma_castellano">Castellano</string>
+    <string name="idioma_gallego">Galego</string>
+    <string name="ajustes_conexion">Conexión con el servidor</string>
+    <string name="ajustes_conexion_explicacion">Dirección de la API de Game Trader. El usuario y la contraseña se usan para rellenar el inicio de sesión.</string>
+    <string name="campo_url_servidor">URL del servidor</string>
+    <string name="campo_usuario_conexion">Usuario (email)</string>
+    <string name="campo_contrasena_conexion">Contraseña</string>
+    <string name="boton_probar_conexion">Probar conexión</string>
+    <string name="boton_restablecer">Valores por defecto</string>
+    <string name="conexion_probando">Probando la conexión…</string>
+    <string name="conexion_correcta">Conexión correcta: %1$s %2$s</string>
+    <string name="ajustes_guardados">Ajustes guardados</string>
+
+    <!-- Catálogo y filtros -->
+    <string name="inicio_buscar">Buscar juegos, consolas…</string>
+    <string name="filtros">Filtros</string>
+    <string name="filtros_con_cantidad">Filtros (%1$d)</string>
+    <string name="filtro_plataforma">Plataforma</string>
+    <string name="filtro_tipo">Tipo</string>
+    <string name="filtro_conservacion">Conservación</string>
+    <string name="filtro_precio">Precio</string>
+    <string name="filtro_todas">Todas</string>
+    <string name="filtro_todos">Todos</string>
+    <string name="precio_minimo">Mínimo</string>
+    <string name="precio_maximo">Máximo</string>
+    <string name="limpiar_filtros">Limpiar filtros</string>
+    <string name="borrar_busqueda">Borrar búsqueda</string>
+    <string name="aplicar_filtros">Ver resultados</string>
+    <string name="catalogo_vacio_titulo">No hay anuncios</string>
+    <string name="catalogo_vacio_filtros">Ningún anuncio coincide con tu búsqueda. Prueba con otros filtros.</string>
+    <string name="catalogo_vacio_sin_filtros">Todavía no hay anuncios publicados.</string>
+
+    <!-- Tipo de producto -->
+    <string name="tipo_consola">Consola</string>
+    <string name="tipo_juego">Juego</string>
+    <string name="tipo_accesorio">Accesorio</string>
+
+    <!-- Estado del anuncio -->
+    <string name="estado_disponible">Disponible</string>
+    <string name="estado_reservado">Reservado</string>
+    <string name="estado_vendido">Vendido</string>
+    <string name="estado_retirado">Retirado</string>
+
+    <!-- Favoritos -->
+    <string name="favorito_anadir">Añadir a favoritos</string>
+    <string name="favorito_quitar">Quitar de favoritos</string>
+    <string name="favoritos_vacio_titulo">Sin favoritos</string>
+    <string name="favoritos_vacio_texto">Pulsa el corazón de un anuncio para guardarlo aquí.</string>
+
+    <!-- Detalle -->
+    <string name="detalle_titulo">Anuncio</string>
+    <string name="detalle_vendedor">Vendedor</string>
+    <string name="detalle_descripcion">Descripción</string>
+    <string name="detalle_sin_descripcion">El vendedor no ha añadido ninguna descripción.</string>
+    <string name="detalle_publicado">Publicado el %1$s</string>
+    <string name="detalle_reservado_aviso">Este anuncio está reservado y no admite ofertas por ahora.</string>
+    <string name="detalle_no_disponible_aviso">Este anuncio ya no está a la venta.</string>
+    <string name="detalle_foto">Foto %1$d de %2$d</string>
+    <string name="error_anuncio_no_existe">Este anuncio ya no existe.</string>
+
+    <!-- Vender y editar -->
+    <string name="editar_anuncio">Editar anuncio</string>
+    <string name="campo_titulo">Título</string>
+    <string name="campo_precio">Precio</string>
+    <string name="campo_descripcion">Descripción</string>
+    <string name="campo_incluye_caja">Incluye la caja original</string>
+    <string name="campo_incluye_manual">Incluye el manual</string>
+    <string name="sugerencias_productos">Productos que ya existen</string>
+    <string name="fotos_titulo">Fotos (%1$d de %2$d)</string>
+    <string name="fotos_explicacion">La primera foto es la portada del anuncio.</string>
+    <string name="boton_galeria">Galería</string>
+    <string name="boton_camara">Cámara</string>
+    <string name="quitar_foto">Quitar foto</string>
+    <string name="error_maximo_fotos">Un anuncio puede tener como máximo 5 fotos</string>
+    <string name="error_foto_no_valida">No se ha podido leer la foto. Prueba con otra.</string>
+    <string name="error_subir_fotos">El anuncio se ha guardado, pero no se han podido subir todas las fotos. Pulsa de nuevo para reintentarlo.</string>
+    <string name="error_vendido_no_editable">Un anuncio vendido no se puede editar.</string>
+    <string name="boton_publicar">Publicar anuncio</string>
+    <string name="boton_guardar_cambios">Guardar cambios</string>
+
+    <!-- Mis anuncios -->
+    <string name="mis_anuncios">Mis anuncios</string>
+    <string name="mis_anuncios_vacio">Todavía no has publicado ningún anuncio.</string>
+    <string name="mas_opciones">Más opciones</string>
+    <string name="accion_editar">Editar</string>
+    <string name="accion_cambiar_estado">Cambiar estado</string>
+    <string name="accion_borrar">Borrar</string>
+    <string name="marcar_como">Marcar como %1$s</string>
+    <string name="borrar_anuncio_pregunta">¿Borrar este anuncio?</string>
+    <string name="borrar_anuncio_explicacion">Se borrarán también sus fotos y las ofertas que haya recibido. No se puede deshacer.</string>
+
+    <!-- Ofertas -->
+    <string name="boton_hacer_oferta">Hacer oferta</string>
+    <string name="oferta_titulo">Hacer una oferta</string>
+    <string name="oferta_explicacion">El vendedor pide %1$s €. Si acepta tu oferta, los dos veréis el email del otro para poneros de acuerdo.</string>
+    <string name="campo_importe">Importe</string>
+    <string name="boton_enviar_oferta">Enviar oferta</string>
+    <string name="oferta_enviada">Oferta enviada. La verás en el Buzón.</string>
+    <string name="oferta_pendiente_aviso">Ya tienes una oferta pendiente en este anuncio.</string>
+    <string name="error_oferta_propia">No puedes hacer una oferta a tu propio anuncio.</string>
+    <string name="error_oferta_no_disponible">Este anuncio ya no admite ofertas.</string>
+    <string name="buzon_recibidas">Recibidas</string>
+    <string name="buzon_enviadas">Enviadas</string>
+    <string name="buzon_vacio_recibidas">Todavía no has recibido ninguna oferta.</string>
+    <string name="buzon_vacio_enviadas">Todavía no has hecho ninguna oferta.</string>
+    <string name="buzon_vacio_titulo">No hay ofertas</string>
+    <string name="origen_anuncio">Anuncio</string>
+    <string name="origen_biblioteca">Biblioteca</string>
+    <string name="oferta_de">De %1$s</string>
+    <string name="oferta_para">Para %1$s</string>
+    <string name="oferta_pendiente">Pendiente</string>
+    <string name="oferta_aceptada">Aceptada</string>
+    <string name="oferta_rechazada">Rechazada</string>
+    <string name="boton_aceptar">Aceptar</string>
+    <string name="boton_rechazar">Rechazar</string>
+    <string name="aceptar_oferta_pregunta">¿Aceptar esta oferta?</string>
+    <string name="aceptar_oferta_explicacion">El anuncio quedará reservado y se rechazarán las demás ofertas pendientes.</string>
+    <string name="rechazar_oferta_pregunta">¿Rechazar esta oferta?</string>
+    <string name="contacto_titulo">Contacto de %1$s</string>
+    <string name="copiar_email">Copiar email</string>
+    <string name="escribir_email">Escribir</string>
+    <string name="email_copiado">Email copiado</string>
+
+    <!-- Biblioteca personal -->
+    <string name="mi_biblioteca">Mi biblioteca</string>
+    <string name="mi_biblioteca_explicacion">Lo que tienes en tu colección, esté o no a la venta.</string>
+    <string name="mi_biblioteca_vacia">Tu biblioteca está vacía. Añade lo que tengas en tu colección.</string>
+    <string name="biblioteca_vacia">Esta biblioteca todavía está vacía.</string>
+    <string name="boton_anadir_objeto">Añadir objeto</string>
+    <string name="anadir_objeto">Añadir a mi biblioteca</string>
+    <string name="editar_objeto">Editar objeto</string>
+    <string name="campo_comentario">Nota personal</string>
+    <string name="campo_comentario_valoracion">Comentario</string>
+    <string name="foto_objeto">Foto</string>
+    <string name="accion_quitar">Quitar</string>
+    <string name="accion_poner_venta">Poner a la venta</string>
+    <string name="quitar_objeto_pregunta">¿Quitar este objeto de tu biblioteca?</string>
+    <string name="quitar_objeto_explicacion">Se borrarán también su foto y las ofertas que haya recibido.</string>
+    <string name="perfil_publico">Perfil</string>
+    <string name="biblioteca_de">Biblioteca</string>
+    <string name="anuncios_activos">Anuncios activos</string>
+    <string name="sin_anuncios_activos">No tiene anuncios a la venta ahora mismo.</string>
+    <string name="valoraciones">Valoraciones</string>
+    <string name="sin_valoraciones">Todavía nadie ha valorado esta biblioteca.</string>
+    <plurals name="valoracion_media">
+        <item quantity="one">%1$s de 5 · %2$d valoración</item>
+        <item quantity="other">%1$s de 5 · %2$d valoraciones</item>
+    </plurals>
+    <string name="sin_valoracion_media">Sin valoraciones</string>
+    <plurals name="objetos_biblioteca">
+        <item quantity="one">%1$d objeto</item>
+        <item quantity="other">%1$d objetos</item>
+    </plurals>
+    <string name="boton_valorar">Valorar biblioteca</string>
+    <string name="valorar_titulo">Valorar la biblioteca</string>
+    <string name="valorar_explicacion">Puedes cambiar tu valoración cuando quieras.</string>
+    <string name="estrellas">%1$d de 5 estrellas</string>
+    <string name="elegir_estrellas">Elige de 1 a 5 estrellas</string>
+    <string name="boton_enviar">Enviar</string>
+    <string name="no_acepta_ofertas">No acepta ofertas sobre su biblioteca.</string>
+    <string name="error_no_acepta_ofertas">Este usuario no acepta ofertas sobre su biblioteca.</string>
+    <string name="oferta_biblioteca_explicacion">Este objeto no está a la venta, pero puedes ofrecerle un precio a su dueño. Si acepta, los dos veréis el email del otro.</string>
+    <string name="pestana_anuncios">Anuncios</string>
+    <string name="pestana_bibliotecas">Bibliotecas</string>
+    <string name="buscar_bibliotecas">Buscar por juego o consola…</string>
+    <string name="bibliotecas_vacio">No hay bibliotecas con ese juego o esa plataforma.</string>
+    <string name="ajustes_biblioteca">Biblioteca</string>
+    <string name="ajustes_aceptar_ofertas">Aceptar ofertas sobre mi biblioteca</string>
+    <string name="ajustes_aceptar_ofertas_explicacion">Si lo desactivas, nadie podrá hacerte ofertas nuevas sobre tu biblioteca. Las pendientes las puedes seguir respondiendo.</string>
+
+    <!-- Anuncios -->
+    <string name="precio">%1$s €</string>
+    <string name="sin_foto">Anuncio sin fotos</string>
+
+    <!-- Estado de conservación -->
+    <string name="conservacion_sin_abrir">Sin abrir</string>
+    <string name="conservacion_como_nuevo">Como nuevo</string>
+    <string name="conservacion_muy_bueno">Muy bueno</string>
+    <string name="conservacion_bueno">Bueno</string>
+    <string name="conservacion_aceptable">Aceptable</string>
+    <string name="conservacion_para_piezas">Para piezas</string>
+
+    <!-- Caja y manual -->
+    <string name="caja_y_manual">Caja y manual</string>
+    <string name="solo_caja">Solo caja</string>
+    <string name="solo_manual">Solo manual</string>
+    <string name="sin_caja_ni_manual">Sin caja ni manual</string>
+</resources>

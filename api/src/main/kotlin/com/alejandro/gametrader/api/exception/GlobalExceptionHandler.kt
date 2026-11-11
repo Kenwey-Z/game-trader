@@ -19,7 +19,7 @@ class GlobalExceptionHandler {
 
     @ExceptionHandler(ApiException::class)
     fun manejarApi(e: ApiException): ResponseEntity<ErrorResponse> =
-        respuesta(e.estado, e.message ?: "Error")
+        ResponseEntity.status(e.estado).body(ErrorResponse(e.estado.value(), e.message ?: "Error", e.errores))
 
     @ExceptionHandler(MethodArgumentNotValidException::class)
     fun manejarValidacion(e: MethodArgumentNotValidException): ResponseEntity<ErrorResponse> {
@@ -38,18 +38,27 @@ class GlobalExceptionHandler {
 
     @ExceptionHandler(MaxUploadSizeExceededException::class)
     fun manejarArchivoGrande(e: MaxUploadSizeExceededException): ResponseEntity<ErrorResponse> =
-        respuesta(HttpStatus.PAYLOAD_TOO_LARGE, "La imagen supera el tamaño máximo de 5 MB")
+        respuesta(HttpStatus.PAYLOAD_TOO_LARGE, "La foto supera el tamaño máximo de 5 MB")
 
     @ExceptionHandler(Exception::class)
     fun manejarInesperado(e: Exception): ResponseEntity<ErrorResponse> {
         // Errores propios de Spring MVC (ruta inexistente, método no permitido, falta un parámetro...)
-        // ya traen su código HTTP: se respeta en vez de convertirlos en un 500
+        // ya traen su código HTTP: se respeta en vez de convertirlos en un 500, con un mensaje en español
         if (e is org.springframework.web.ErrorResponse) {
             val estado = HttpStatus.resolve(e.statusCode.value()) ?: HttpStatus.INTERNAL_SERVER_ERROR
-            return respuesta(estado, e.body.detail ?: estado.reasonPhrase)
+            return respuesta(estado, mensajeDeSpring(estado))
         }
         log.error("Error no controlado", e)
         return respuesta(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno del servidor")
+    }
+
+    // Los mensajes de Spring vienen en inglés y con detalles internos: se cambian por uno claro para el usuario
+    private fun mensajeDeSpring(estado: HttpStatus): String = when (estado) {
+        HttpStatus.NOT_FOUND -> "La ruta no existe"
+        HttpStatus.METHOD_NOT_ALLOWED -> "Esta ruta no admite ese método"
+        HttpStatus.UNSUPPORTED_MEDIA_TYPE -> "El formato de los datos enviados no es válido"
+        HttpStatus.NOT_ACCEPTABLE -> "La API no puede responder en el formato pedido"
+        else -> if (estado.is4xxClientError) "La petición no es válida" else "Error interno del servidor"
     }
 
     private fun respuesta(estado: HttpStatus, mensaje: String) =

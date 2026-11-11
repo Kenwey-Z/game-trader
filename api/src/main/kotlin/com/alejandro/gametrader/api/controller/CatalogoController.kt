@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
+// Datos de referencia para filtros y formularios: plataformas y productos
 @RestController
 @RequestMapping("/api")
 class CatalogoController(private val catalogoService: CatalogoService) {

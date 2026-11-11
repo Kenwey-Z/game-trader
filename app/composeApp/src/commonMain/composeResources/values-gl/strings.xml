@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos da app en galego -->
+<resources>
+    <string name="app_name">Game Trader</string>
+
+    <!-- Menú inferior -->
+    <string name="nav_inicio">Inicio</string>
+    <string name="nav_favoritos">Favoritos</string>
+    <string name="nav_vender">Vender</string>
+    <string name="nav_buzon">Buzón</string>
+    <string name="nav_perfil">Perfil</string>
+
+
+    <!-- Comúns -->
+    <string name="volver">Volver</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="guardar">Gardar</string>
+    <string name="reintentar">Tentar de novo</string>
+    <string name="cargando">Cargando…</string>
+    <string name="mostrar_contrasena">Amosar contrasinal</string>
+    <string name="ocultar_contrasena">Agochar contrasinal</string>
+    <string name="campo_opcional">%1$s (opcional)</string>
+
+    <!-- Erros dos campos -->
+    <string name="error_obligatorio">Este campo é obrigatorio</string>
+    <string name="error_email_no_valido">O email non é válido</string>
+    <string name="error_contrasena_corta">O contrasinal debe ter polo menos 6 caracteres</string>
+    <string name="error_contrasenas_distintas">Os contrasinais non coinciden</string>
+    <string name="error_demasiado_largo">O texto é longo de máis</string>
+    <string name="error_url_no_valida">Escribe un enderezo que comece por http:// ou https://</string>
+    <string name="error_importe_no_valido">Escribe un importe válido, con dous decimais como moito</string>
+    <string name="error_importe_no_positivo">O importe debe ser maior ca 0</string>
+
+    <!-- Erros xerais -->
+    <string name="error_sin_conexion">Non se pode conectar co servidor. Comproba a túa conexión e o enderezo do servidor en Axustes.</string>
+    <string name="error_servidor">O servidor tivo un problema. Téntao de novo nun momento.</string>
+    <string name="error_inesperado">Produciuse un erro inesperado.</string>
+    <string name="error_credenciales">Email ou contrasinal incorrectos</string>
+    <string name="error_cuenta_bloqueada">A túa conta está bloqueada. Contacta co administrador.</string>
+    <string name="error_email_repetido">Xa existe unha conta con ese email</string>
+    <string name="aviso_sesion_caducada">A túa sesión caducou. Volve iniciar sesión.</string>
+
+    <!-- Inicio de sesión e rexistro -->
+    <string name="login_titulo">Inicia sesión</string>
+    <string name="login_subtitulo">Compra e vende consolas, xogos e accesorios retro</string>
+    <string name="campo_email">Email</string>
+    <string name="campo_contrasena">Contrasinal</string>
+    <string name="campo_repetir_contrasena">Repite o contrasinal</string>
+    <string name="campo_nombre">Nome</string>
+    <string name="campo_ciudad">Cidade</string>
+    <string name="boton_entrar">Entrar</string>
+    <string name="sin_cuenta">Non tes conta?</string>
+    <string name="boton_crear_cuenta">Crear conta</string>
+    <string name="registro_titulo">Crea a túa conta</string>
+    <string name="boton_registrarse">Rexistrarse</string>
+    <string name="ya_tienes_cuenta">Xa tes conta? Inicia sesión</string>
+
+    <!-- Perfil -->
+    <string name="perfil_editar">Editar perfil</string>
+    <string name="perfil_ajustes">Axustes</string>
+    <string name="perfil_cerrar_sesion">Pechar sesión</string>
+    <string name="perfil_sin_ciudad">Sen cidade</string>
+    <string name="perfil_cerrar_sesion_pregunta">Queres pechar a sesión?</string>
+    <string name="perfil_cerrar_sesion_explicacion">Borraranse deste móbil a túa sesión e os teus favoritos.</string>
+    <string name="perfil_guardado">Perfil gardado</string>
+
+    <!-- Axustes -->
+    <string name="ajustes_titulo">Axustes</string>
+    <string name="ajustes_apariencia">Aparencia</string>
+    <string name="ajustes_tema">Tema</string>
+    <string name="tema_sistema">O do sistema</string>
+    <string name="tema_claro">Claro</string>
+    <string name="tema_oscuro">Escuro</string>
+    <string name="ajustes_idioma">Idioma</string>
+    <string name="idioma_sistema">O do sistema</string>
+    <string name="idioma_castellano">Castellano</string>
+    <string name="idioma_gallego">Galego</string>
+    <string name="ajustes_conexion">Conexión co servidor</string>
+    <string name="ajustes_conexion_explicacion">Enderezo da API de Game Trader. O usuario e o contrasinal úsanse para encher o inicio de sesión.</string>
+    <string name="campo_url_servidor">URL do servidor</string>
+    <string name="campo_usuario_conexion">Usuario (email)</string>
+    <string name="campo_contrasena_conexion">Contrasinal</string>
+    <string name="boton_probar_conexion">Probar conexión</string>
+    <string name="boton_restablecer">Valores por defecto</string>
+    <string name="conexion_probando">Probando a conexión…</string>
+    <string name="conexion_correcta">Conexión correcta: %1$s %2$s</string>
+    <string name="ajustes_guardados">Axustes gardados</string>
+
+    <!-- Catálogo e filtros -->
+    <string name="inicio_buscar">Buscar xogos, consolas…</string>
+    <string name="filtros">Filtros</string>
+    <string name="filtros_con_cantidad">Filtros (%1$d)</string>
+    <string name="filtro_plataforma">Plataforma</string>
+    <string name="filtro_tipo">Tipo</string>
+    <string name="filtro_conservacion">Conservación</string>
+    <string name="filtro_precio">Prezo</string>
+    <string name="filtro_todas">Todas</string>
+    <string name="filtro_todos">Todos</string>
+    <string name="precio_minimo">Mínimo</string>
+    <string name="precio_maximo">Máximo</string>
+    <string name="limpiar_filtros">Limpar filtros</string>
+    <string name="borrar_busqueda">Borrar busca</string>
+    <string name="aplicar_filtros">Ver resultados</string>
+    <string name="catalogo_vacio_titulo">Non hai anuncios</string>
+    <string name="catalogo_vacio_filtros">Ningún anuncio coincide coa túa busca. Proba con outros filtros.</string>
+    <string name="catalogo_vacio_sin_filtros">Aínda non hai anuncios publicados.</string>
+
+    <!-- Tipo de produto -->
+    <string name="tipo_consola">Consola</string>
+    <string name="tipo_juego">Xogo</string>
+    <string name="tipo_accesorio">Accesorio</string>
+
+    <!-- Estado do anuncio -->
+    <string name="estado_disponible">Dispoñible</string>
+    <string name="estado_reservado">Reservado</string>
+    <string name="estado_vendido">Vendido</string>
+    <string name="estado_retirado">Retirado</string>
+
+    <!-- Favoritos -->
+    <string name="favorito_anadir">Engadir a favoritos</string>
+    <string name="favorito_quitar">Quitar de favoritos</string>
+    <string name="favoritos_vacio_titulo">Sen favoritos</string>
+    <string name="favoritos_vacio_texto">Preme o corazón dun anuncio para gardalo aquí.</string>
+
+    <!-- Detalle -->
+    <string name="detalle_titulo">Anuncio</string>
+    <string name="detalle_vendedor">Vendedor</string>
+    <string name="detalle_descripcion">Descrición</string>
+    <string name="detalle_sin_descripcion">O vendedor non engadiu ningunha descrición.</string>
+    <string name="detalle_publicado">Publicado o %1$s</string>
+    <string name="detalle_reservado_aviso">Este anuncio está reservado e polo de agora non admite ofertas.</string>
+    <string name="detalle_no_disponible_aviso">Este anuncio xa non está á venda.</string>
+    <string name="detalle_foto">Foto %1$d de %2$d</string>
+    <string name="error_anuncio_no_existe">Este anuncio xa non existe.</string>
+
+    <!-- Vender e editar -->
+    <string name="editar_anuncio">Editar anuncio</string>
+    <string name="campo_titulo">Título</string>
+    <string name="campo_precio">Prezo</string>
+    <string name="campo_descripcion">Descrición</string>
+    <string name="campo_incluye_caja">Inclúe a caixa orixinal</string>
+    <string name="campo_incluye_manual">Inclúe o manual</string>
+    <string name="sugerencias_productos">Produtos que xa existen</string>
+    <string name="fotos_titulo">Fotos (%1$d de %2$d)</string>
+    <string name="fotos_explicacion">A primeira foto é a portada do anuncio.</string>
+    <string name="boton_galeria">Galería</string>
+    <string name="boton_camara">Cámara</string>
+    <string name="quitar_foto">Quitar foto</string>
+    <string name="error_maximo_fotos">Un anuncio pode ter como moito 5 fotos</string>
+    <string name="error_foto_no_valida">Non se puido ler a foto. Proba con outra.</string>
+    <string name="error_subir_fotos">O anuncio gardouse, pero non se puideron subir todas as fotos. Preme de novo para tentalo outra vez.</string>
+    <string name="error_vendido_no_editable">Un anuncio vendido non se pode editar.</string>
+    <string name="boton_publicar">Publicar anuncio</string>
+    <string name="boton_guardar_cambios">Gardar os cambios</string>
+
+    <!-- Os meus anuncios -->
+    <string name="mis_anuncios">Os meus anuncios</string>
+    <string name="mis_anuncios_vacio">Aínda non publicaches ningún anuncio.</string>
+    <string name="mas_opciones">Máis opcións</string>
+    <string name="accion_editar">Editar</string>
+    <string name="accion_cambiar_estado">Cambiar estado</string>
+    <string name="accion_borrar">Borrar</string>
+    <string name="marcar_como">Marcar como %1$s</string>
+    <string name="borrar_anuncio_pregunta">Borrar este anuncio?</string>
+    <string name="borrar_anuncio_explicacion">Tamén se borrarán as súas fotos e as ofertas que recibise. Non se pode desfacer.</string>
+
+    <!-- Ofertas -->
+    <string name="boton_hacer_oferta">Facer oferta</string>
+    <string name="oferta_titulo">Facer unha oferta</string>
+    <string name="oferta_explicacion">O vendedor pide %1$s €. Se acepta a túa oferta, os dous veredes o email do outro para poñervos de acordo.</string>
+    <string name="campo_importe">Importe</string>
+    <string name="boton_enviar_oferta">Enviar oferta</string>
+    <string name="oferta_enviada">Oferta enviada. Verala no Buzón.</string>
+    <string name="oferta_pendiente_aviso">Xa tes unha oferta pendente neste anuncio.</string>
+    <string name="error_oferta_propia">Non podes facer unha oferta ao teu propio anuncio.</string>
+    <string name="error_oferta_no_disponible">Este anuncio xa non admite ofertas.</string>
+    <string name="buzon_recibidas">Recibidas</string>
+    <string name="buzon_enviadas">Enviadas</string>
+    <string name="buzon_vacio_recibidas">Aínda non recibiches ningunha oferta.</string>
+    <string name="buzon_vacio_enviadas">Aínda non fixeches ningunha oferta.</string>
+    <string name="buzon_vacio_titulo">Non hai ofertas</string>
+    <string name="origen_anuncio">Anuncio</string>
+    <string name="origen_biblioteca">Biblioteca</string>
+    <string name="oferta_de">De %1$s</string>
+    <string name="oferta_para">Para %1$s</string>
+    <string name="oferta_pendiente">Pendente</string>
+    <string name="oferta_aceptada">Aceptada</string>
+    <string name="oferta_rechazada">Rexeitada</string>
+    <string name="boton_aceptar">Aceptar</string>
+    <string name="boton_rechazar">Rexeitar</string>
+    <string name="aceptar_oferta_pregunta">Aceptar esta oferta?</string>
+    <string name="aceptar_oferta_explicacion">O anuncio quedará reservado e rexeitaranse as demais ofertas pendentes.</string>
+    <string name="rechazar_oferta_pregunta">Rexeitar esta oferta?</string>
+    <string name="contacto_titulo">Contacto de %1$s</string>
+    <string name="copiar_email">Copiar email</string>
+    <string name="escribir_email">Escribir</string>
+    <string name="email_copiado">Email copiado</string>
+
+    <!-- Biblioteca persoal -->
+    <string name="mi_biblioteca">A miña biblioteca</string>
+    <string name="mi_biblioteca_explicacion">O que tes na túa colección, estea ou non á venda.</string>
+    <string name="mi_biblioteca_vacia">A túa biblioteca está baleira. Engade o que teñas na túa colección.</string>
+    <string name="biblioteca_vacia">Esta biblioteca aínda está baleira.</string>
+    <string name="boton_anadir_objeto">Engadir obxecto</string>
+    <string name="anadir_objeto">Engadir á miña biblioteca</string>
+    <string name="editar_objeto">Editar obxecto</string>
+    <string name="campo_comentario">Nota persoal</string>
+    <string name="campo_comentario_valoracion">Comentario</string>
+    <string name="foto_objeto">Foto</string>
+    <string name="accion_quitar">Quitar</string>
+    <string name="accion_poner_venta">Poñer á venda</string>
+    <string name="quitar_objeto_pregunta">Quitar este obxecto da túa biblioteca?</string>
+    <string name="quitar_objeto_explicacion">Tamén se borrarán a súa foto e as ofertas que recibise.</string>
+    <string name="perfil_publico">Perfil</string>
+    <string name="biblioteca_de">Biblioteca</string>
+    <string name="anuncios_activos">Anuncios activos</string>
+    <string name="sin_anuncios_activos">Agora mesmo non ten anuncios á venda.</string>
+    <string name="valoraciones">Valoracións</string>
+    <string name="sin_valoraciones">Aínda ninguén valorou esta biblioteca.</string>
+    <plurals name="valoracion_media">
+        <item quantity="one">%1$s de 5 · %2$d valoración</item>
+        <item quantity="other">%1$s de 5 · %2$d valoracións</item>
+    </plurals>
+    <string name="sin_valoracion_media">Sen valoracións</string>
+    <plurals name="objetos_biblioteca">
+        <item quantity="one">%1$d obxecto</item>
+        <item quantity="other">%1$d obxectos</item>
+    </plurals>
+    <string name="boton_valorar">Valorar biblioteca</string>
+    <string name="valorar_titulo">Valorar a biblioteca</string>
+    <string name="valorar_explicacion">Podes cambiar a túa valoración cando queiras.</string>
+    <string name="estrellas">%1$d de 5 estrelas</string>
+    <string name="elegir_estrellas">Escolle de 1 a 5 estrelas</string>
+    <string name="boton_enviar">Enviar</string>
+    <string name="no_acepta_ofertas">Non acepta ofertas sobre a súa biblioteca.</string>
+    <string name="error_no_acepta_ofertas">Este usuario non acepta ofertas sobre a súa biblioteca.</string>
+    <string name="oferta_biblioteca_explicacion">Este obxecto non está á venda, pero podes ofrecerlle un prezo ao seu dono. Se acepta, os dous veredes o email do outro.</string>
+    <string name="pestana_anuncios">Anuncios</string>
+    <string name="pestana_bibliotecas">Bibliotecas</string>
+    <string name="buscar_bibliotecas">Buscar por xogo ou consola…</string>
+    <string name="bibliotecas_vacio">Non hai bibliotecas con ese xogo ou esa plataforma.</string>
+    <string name="ajustes_biblioteca">Biblioteca</string>
+    <string name="ajustes_aceptar_ofertas">Aceptar ofertas sobre a miña biblioteca</string>
+    <string name="ajustes_aceptar_ofertas_explicacion">Se o desactivas, ninguén poderá facerche ofertas novas sobre a túa biblioteca. As pendentes podes seguir respondéndoas.</string>
+
+    <!-- Anuncios -->
+    <string name="precio">%1$s €</string>
+    <string name="sin_foto">Anuncio sen fotos</string>
+
+    <!-- Estado de conservación -->
+    <string name="conservacion_sin_abrir">Sen abrir</string>
+    <string name="conservacion_como_nuevo">Coma novo</string>
+    <string name="conservacion_muy_bueno">Moi bo</string>
+    <string name="conservacion_bueno">Bo</string>
+    <string name="conservacion_aceptable">Aceptable</string>
+    <string name="conservacion_para_piezas">Para pezas</string>
+
+    <!-- Caixa e manual -->
+    <string name="caja_y_manual">Caixa e manual</string>
+    <string name="solo_caja">Só caixa</string>
+    <string name="solo_manual">Só manual</string>
+    <string name="sin_caja_ni_manual">Sen caixa nin manual</string>
+</resources>

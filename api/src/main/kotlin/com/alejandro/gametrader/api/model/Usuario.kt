@@ -10,6 +10,7 @@ import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.time.LocalDateTime
 
+// Usuario de la app. El rol ADMIN lo usa la app de gestión; un usuario bloqueado no puede usar la API
 @Entity
 @Table(name = "usuario")
 class Usuario(
@@ -19,8 +20,8 @@ class Usuario(
     @Column(nullable = false, unique = true, length = 150)
     var email: String,
 
-    @Column(name = "password_hash", nullable = false)
-    var passwordHash: String,
+    @Column(name = "contrasena_hash", nullable = false)
+    var contrasenaHash: String,
 
     @Column(length = 100)
     var ciudad: String? = null,
@@ -31,6 +32,10 @@ class Usuario(
 
     @Column(nullable = false)
     var bloqueado: Boolean = false,
+
+    // Si es false, nadie puede hacer ofertas nuevas sobre los objetos de su biblioteca
+    @Column(name = "acepta_ofertas_biblioteca", nullable = false)
+    var aceptaOfertasBiblioteca: Boolean = true,
 
     @Column(name = "fecha_registro", nullable = false, updatable = false)
     var fechaRegistro: LocalDateTime = LocalDateTime.now(),

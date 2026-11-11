@@ -1,15 +1,16 @@
 -- Game Trader · Datos de prueba
 -- Ejecutar DESPUÉS de schema.sql
 -- Todos los usuarios tienen la contraseña: 1234
+-- Las fotos no están aquí: las añade restaurar-demo.ps1 a partir de los archivos de fotos-demo/
 USE game_trader;
 
-INSERT INTO usuario (id, nombre, email, password_hash, ciudad, rol) VALUES
+INSERT INTO usuario (id, nombre, email, contrasena_hash, ciudad, rol) VALUES
 (1, 'Administrador', 'admin@gametrader.com', '$2a$10$ZBCM9ZOk7WDznkaFnCGnPuJDd9yZZ0uH2uP21HWl4ea4FIKBhbhRa', 'A Coruña', 'ADMIN'),
 (2, 'Laura Pérez', 'laura@test.com', '$2a$10$ZBCM9ZOk7WDznkaFnCGnPuJDd9yZZ0uH2uP21HWl4ea4FIKBhbhRa', 'A Coruña', 'USUARIO'),
 (3, 'Marcos Rey', 'marcos@test.com', '$2a$10$ZBCM9ZOk7WDznkaFnCGnPuJDd9yZZ0uH2uP21HWl4ea4FIKBhbhRa', 'Santiago de Compostela', 'USUARIO'),
 (4, 'Sara Gómez', 'sara@test.com', '$2a$10$ZBCM9ZOk7WDznkaFnCGnPuJDd9yZZ0uH2uP21HWl4ea4FIKBhbhRa', 'Vigo', 'USUARIO');
 
-INSERT INTO plataforma (id, nombre, fabricante, anio) VALUES
+INSERT INTO plataforma (id, nombre, fabricante, anio_lanzamiento) VALUES
 (1, 'NES', 'Nintendo', 1983),
 (2, 'Super Nintendo', 'Nintendo', 1990),
 (3, 'Nintendo 64', 'Nintendo', 1996),
@@ -26,9 +27,21 @@ INSERT INTO producto (id, titulo, tipo, plataforma_id) VALUES
 (6, 'Nintendo 64', 'CONSOLA', 3),
 (7, 'Pokémon Edición Oro', 'JUEGO', 4),
 (8, 'Mando DualShock', 'ACCESORIO', 6),
-(9, 'Super Mario Bros. 3', 'JUEGO', 1);
+(9, 'Super Mario Bros. 3', 'JUEGO', 1),
+(10, 'Super Nintendo', 'CONSOLA', 2),
+(11, 'The Legend of Zelda: A Link to the Past', 'JUEGO', 2),
+(12, 'Mega Drive', 'CONSOLA', 5),
+(13, 'Metal Gear Solid', 'JUEGO', 6),
+(14, 'Pokémon Edición Roja', 'JUEGO', 4),
+(15, 'Super Mario 64', 'JUEGO', 3),
+(16, 'Street Fighter II', 'JUEGO', 2),
+(17, 'PlayStation', 'CONSOLA', 6),
+(18, 'Crash Bandicoot', 'JUEGO', 6),
+(19, 'Zapper', 'ACCESORIO', 1),
+(20, 'Donkey Kong Country', 'JUEGO', 2),
+(21, 'Mando de Nintendo 64', 'ACCESORIO', 3);
 
-INSERT INTO anuncio (id, vendedor_id, producto_id, descripcion, precio, estado_conservacion,
+INSERT INTO anuncio (id, vendedor_id, producto_id, descripcion, precio, conservacion,
                      incluye_caja, incluye_manual, estado, fecha_publicacion, fecha_venta) VALUES
 (1, 2, 1, 'Cartucho original, funciona perfectamente. Manual en buen estado.', 45.00, 'MUY_BUENO', FALSE, TRUE, 'DISPONIBLE', '2026-10-20 10:15:00', NULL),
 (2, 3, 2, 'Completo con caja y manual, casi sin uso.', 60.00, 'COMO_NUEVO', TRUE, TRUE, 'DISPONIBLE', '2026-10-22 18:40:00', NULL),
@@ -37,11 +50,49 @@ INSERT INTO anuncio (id, vendedor_id, producto_id, descripcion, precio, estado_c
 (5, 2, 5, 'Con caja original, sin manual.', 25.00, 'MUY_BUENO', TRUE, FALSE, 'DISPONIBLE', '2026-10-28 20:05:00', NULL),
 (6, 4, 6, 'No enciende. Para piezas o para reparar.', 30.00, 'PARA_PIEZAS', FALSE, FALSE, 'DISPONIBLE', '2026-11-01 11:20:00', NULL),
 (7, 4, 7, 'Precintado de fábrica.', 120.00, 'SIN_ABRIR', TRUE, TRUE, 'DISPONIBLE', '2026-11-03 17:45:00', NULL),
-(8, 2, 8, 'Mando original gris, funciona bien.', 18.00, 'BUENO', FALSE, FALSE, 'VENDIDO', '2026-10-18 16:00:00', '2026-11-02 19:30:00');
+(8, 2, 8, 'Mando original gris, funciona bien.', 18.00, 'BUENO', FALSE, FALSE, 'VENDIDO', '2026-10-18 16:00:00', '2026-11-02 19:30:00'),
+(9, 3, 9, 'Cartucho suelto PAL. Probado, guarda bien las partidas.', 22.00, 'BUENO', FALSE, FALSE, 'DISPONIBLE', '2026-11-04 09:50:00', NULL),
+(10, 4, 15, 'Completo, con caja de cartón en muy buen estado.', 38.00, 'MUY_BUENO', TRUE, TRUE, 'DISPONIBLE', '2026-11-06 13:25:00', NULL),
+(11, 2, 16, 'Cartucho con manual. La etiqueta tiene una pequeña marca.', 28.00, 'BUENO', FALSE, TRUE, 'DISPONIBLE', '2026-11-07 18:00:00', NULL),
+(12, 3, 17, 'Modelo gris con un mando y todos los cables. Lee bien los discos.', 55.00, 'BUENO', FALSE, FALSE, 'DISPONIBLE', '2026-11-08 11:10:00', NULL),
+(13, 2, 18, 'Disco sin arañazos. Falta el manual.', 20.00, 'ACEPTABLE', TRUE, FALSE, 'RESERVADO', '2026-11-02 20:30:00', NULL),
+(14, 4, 19, 'Pistola original para jugar a Duck Hunt.', 15.00, 'MUY_BUENO', FALSE, FALSE, 'DISPONIBLE', '2026-11-09 16:40:00', NULL),
+(15, 3, 12, 'Con caja y dos mandos. Ya no la vendo.', 65.00, 'MUY_BUENO', TRUE, TRUE, 'RETIRADO', '2026-10-15 10:00:00', NULL),
+(16, 4, 20, 'Como nuevo, de una colección.', 30.00, 'COMO_NUEVO', TRUE, TRUE, 'VENDIDO', '2026-10-10 12:00:00', '2026-10-30 17:15:00'),
+(17, 2, 21, 'Mando gris original. El joystick va suave.', 12.00, 'BUENO', FALSE, FALSE, 'DISPONIBLE', '2026-11-10 19:45:00', NULL);
 
 INSERT INTO oferta (anuncio_id, comprador_id, importe, estado, fecha) VALUES
 (1, 3, 40.00, 'PENDIENTE', '2026-11-05 13:10:00'),
 (1, 4, 35.00, 'RECHAZADA', '2026-11-04 21:00:00'),
 (4, 2, 32.00, 'ACEPTADA', '2026-11-06 10:45:00'),
 (7, 3, 100.00, 'PENDIENTE', '2026-11-07 19:20:00'),
-(8, 4, 15.00, 'ACEPTADA', '2026-11-02 18:00:00');
+(8, 4, 15.00, 'ACEPTADA', '2026-11-02 18:00:00'),
+(10, 2, 35.00, 'PENDIENTE', '2026-11-09 10:30:00'),
+(12, 2, 50.00, 'PENDIENTE', '2026-11-10 12:00:00'),
+(13, 4, 18.00, 'ACEPTADA', '2026-11-04 17:00:00'),
+(13, 3, 15.00, 'RECHAZADA', '2026-11-03 22:10:00'),
+(16, 2, 28.00, 'ACEPTADA', '2026-10-29 21:00:00');
+
+-- Sara no acepta ofertas sobre su biblioteca (sirve para probar el interruptor)
+UPDATE usuario SET acepta_ofertas_biblioteca = FALSE WHERE id = 4;
+
+-- Objetos de las bibliotecas de los usuarios de prueba
+INSERT INTO elemento_biblioteca (id, usuario_id, producto_id, conservacion, incluye_caja, incluye_manual, comentario, foto, fecha_alta) VALUES
+(1, 2, 10, 'MUY_BUENO', TRUE, TRUE, 'La consola de mi infancia, con sus dos mandos.', NULL, '2026-09-01 10:00:00'),
+(2, 2, 11, 'BUENO', TRUE, FALSE, NULL, NULL, '2026-09-03 18:30:00'),
+(3, 2, 9, 'ACEPTABLE', FALSE, FALSE, 'Cartucho suelto, con la etiqueta algo gastada.', NULL, '2026-09-10 12:15:00'),
+(4, 3, 12, 'BUENO', FALSE, TRUE, NULL, NULL, '2026-08-20 09:00:00'),
+(5, 3, 13, 'COMO_NUEVO', TRUE, TRUE, 'Edición PAL con los dos discos.', NULL, '2026-08-25 21:40:00'),
+(6, 4, 14, 'MUY_BUENO', TRUE, TRUE, 'Guardo también la guía oficial.', NULL, '2026-07-15 17:00:00'),
+(7, 4, 3, 'BUENO', FALSE, FALSE, NULL, NULL, '2026-07-18 11:20:00');
+
+-- Valoraciones de las bibliotecas
+INSERT INTO valoracion_biblioteca (propietario_id, autor_id, puntuacion, comentario, fecha) VALUES
+(2, 3, 5, 'Una colección de Super Nintendo impecable.', '2026-10-01 20:00:00'),
+(2, 4, 4, NULL, '2026-10-03 12:30:00'),
+(3, 2, 4, 'Muy buen estado todo.', '2026-10-05 19:10:00'),
+(4, 2, 3, NULL, '2026-10-07 16:45:00');
+
+-- Una oferta sobre un objeto de biblioteca: Sara ofrece por la Super Nintendo de Laura
+INSERT INTO oferta (elemento_biblioteca_id, comprador_id, importe, estado, fecha) VALUES
+(1, 4, 90.00, 'PENDIENTE', '2026-11-08 18:00:00');

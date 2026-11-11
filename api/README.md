@@ -1,22 +1,32 @@
 # Game Trader · API REST
 
-API de Game Trader hecha con **Spring Boot 3.5 y Kotlin**. La usa la app Android para el registro, el inicio de sesión, el catálogo, los anuncios con sus fotos y las ofertas. La app de gestión de escritorio no pasa por aquí: se conecta directamente a MySQL por JDBC.
+API de Game Trader hecha con **Spring Boot 3.5 y Kotlin**. La usa la app móvil para el registro, el inicio de sesión, el catálogo, los anuncios con sus fotos y las ofertas. La app de gestión de escritorio no pasa por aquí: se conecta directamente a MySQL por JDBC.
 
 ## Puesta en marcha
 
-**Requisitos:** JDK 17 o superior (vale el que trae IntelliJ o Android Studio) y MySQL con la base de datos creada.
+**Requisitos:** JDK 17 o superior (vale el que trae Android Studio, en `C:\Program Files\Android\Android Studio\jbr`) y MySQL con la base de datos creada. El Gradle wrapper usa Gradle 9.1, que funciona con Java 17 a 25.
 
-1. **Crear la base de datos.** Ejecuta, en este orden, `database/schema.sql` y `database/datos_prueba.sql`. Todos los usuarios de prueba tienen la contraseña `1234`.
+1. **Crear la base de datos.** Sigue los pasos de [`database/README.md`](../database/README.md). Todos los usuarios de prueba tienen la contraseña `1234`.
 
-2. **Poner tu contraseña de MySQL.** Crea el archivo `api/config/application.yml`. Esa carpeta la ignora Git, así que la contraseña nunca se sube:
+2. **Crear la configuración local.** Crea el archivo `api/config/application.yml` con tu contraseña de MySQL y una clave JWT. Git ignora esa carpeta, así que nada de esto se sube:
 
    ```yaml
    spring:
      datasource:
-       password: tu-contraseña-de-mysql
+       password: "tu-contraseña-de-mysql"
+
+   app:
+     jwt:
+       secret: "una-clave-aleatoria-de-al-menos-32-caracteres"
    ```
 
-   Si tu MySQL no está en `localhost:3307` o el usuario no es `root`, añade también `url` y `username`.
+   Sin la clave JWT la API no arranca. Para generar una al azar en PowerShell:
+
+   ```powershell
+   $b = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
+   ```
+
+   Si tu MySQL no está en `localhost:3307` o el usuario no es `root`, añade también `url` y `username` debajo de `datasource`.
 
 3. **Arrancar.** Desde la carpeta `api`:
 
@@ -29,7 +39,56 @@ API de Game Trader hecha con **Spring Boot 3.5 y Kotlin**. La usa la app Android
 
 4. **Comprobar que responde.** Abre `http://localhost:8080/api/anuncios` en el navegador: tienen que salir los anuncios de prueba en JSON.
 
-Las pruebas se lanzan con `./gradlew test`.
+Las pruebas se lanzan con `./gradlew test`, y `./gradlew build` compila y pasa las pruebas.
+
+### Configuración con variables de entorno
+
+En el portátil que hará de servidor se puede configurar todo sin tocar archivos. Ojo: si existe `config/application.yml`, lo que ponga ese archivo manda sobre estas variables, así que en el servidor se usa una cosa o la otra, no las dos.
+
+| Variable | Para qué | Por defecto |
+| --- | --- | --- |
+| `DB_HOST` | Servidor de MySQL | `localhost` |
+| `DB_PORT` | Puerto de MySQL | `3307` |
+| `DB_USER` | Usuario de MySQL | `root` |
+| `DB_PASSWORD` | Contraseña de MySQL | vacía |
+| `JWT_SECRET` | Clave con la que se firman los tokens (mínimo 32 caracteres) | ninguna: es obligatoria |
+| `FOTOS_DIR` | Carpeta donde se guardan las fotos subidas | `./uploads` |
+| `PUERTO` | Puerto en el que escucha la API | `8080` |
+
+## Ejecutar en el servidor
+
+En el ordenador que hace de servidor no hace falta Gradle ni el código: basta con Java 17 o superior, MySQL con la base de datos creada y el `.jar`.
+
+1. **Generar el `.jar`** en el PC de desarrollo, desde la carpeta `api`:
+
+   ```bash
+   ./gradlew bootJar
+   ```
+
+   Sale en `api/build/libs/gametrader-api-1.0.0.jar`. Es el único `.jar` que se genera y ya lleva dentro todas las dependencias.
+
+2. **Copiarlo al servidor**, a una carpeta cualquiera (por ejemplo `C:\gametrader`).
+
+3. **Arrancarlo con las variables de entorno.** En PowerShell, desde esa carpeta:
+
+   ```powershell
+   $env:DB_PASSWORD = "contraseña-de-mysql"
+   $env:JWT_SECRET  = "clave-aleatoria-de-al-menos-32-caracteres"
+   $env:FOTOS_DIR   = "C:\gametrader\fotos"
+   java -jar gametrader-api-1.0.0.jar
+   ```
+
+   Si prefieres un archivo, crea `config\application.yml` al lado del `.jar`, igual que en el paso 2 de la puesta en marcha: Spring lo lee solo.
+
+4. **Comprobar el log.** Al terminar de arrancar, la API escribe su versión, el puerto, la carpeta de fotos y la base de datos a la que se ha conectado (sin la contraseña):
+
+   ```text
+   Game Trader API 1.0.0 escuchando en el puerto 8080
+   Carpeta de fotos: C:\gametrader\fotos
+   Base de datos: jdbc:mysql://localhost:3307/game_trader (usuario root)
+   ```
+
+5. **Conectar el móvil.** La API escucha en todas las interfaces de red, no solo en `localhost`. Busca la IP del servidor con `ipconfig` ("Dirección IPv4", por ejemplo `192.168.1.34`) y pon `http://192.168.1.34:8080` en los Ajustes de la app. Desde el navegador del móvil, `http://192.168.1.34:8080/api/version` tiene que devolver la versión. Si no responde, abre el puerto 8080 en el Firewall de Windows para las redes privadas.
 
 ## Arquitectura
 
@@ -48,23 +107,24 @@ La API sigue una arquitectura en capas. Cada petición entra por un controlador,
 **Decisiones principales:**
 
 - **Autenticación con JWT y sin sesiones.** Al iniciar sesión, la API devuelve un token firmado que caduca a las 72 horas. La app lo envía en cada petición con la cabecera `Authorization: Bearer <token>`. Si el administrador bloquea a un usuario, sus peticiones dejan de funcionar al momento, aunque el token no haya caducado.
-- **Contraseñas con BCrypt.** En la base de datos solo se guarda el hash.
-- **Fotos en disco, no en la base de datos.** Se guardan en la carpeta `uploads/` con un nombre aleatorio, y en `imagen_anuncio` se guarda solo ese nombre. Se suben y se descargan como flujos de bytes, sin cargar la imagen entera en memoria. Los archivos se borran únicamente cuando la transacción se confirma.
+- **Contraseñas con BCrypt.** En la base de datos solo se guarda el hash (`contrasena_hash`).
+- **Ninguna contraseña ni clave en el repositorio.** Salen de `api/config/application.yml` o de variables de entorno.
+- **Fotos en disco, no en la base de datos.** Se guardan en la carpeta `uploads/` con un nombre aleatorio, y en la tabla `foto` se guarda solo ese nombre. Se suben y se descargan como flujos de bytes, sin cargar la foto entera en memoria. Los archivos se borran únicamente cuando la transacción se confirma.
 - **El esquema lo crea `schema.sql`, no Hibernate** (`ddl-auto: none`). Así la base de datos es la misma para la API y para la app de gestión.
 - **Productos reutilizables.** Al publicar, si ya existe un producto con ese título en esa plataforma, el anuncio lo reutiliza. Si no, se crea.
 
 ## Endpoints
 
-Las rutas marcadas como públicas funcionan sin token; el resto necesitan `Authorization: Bearer <token>`.
+El JSON va en `camelCase` y las fechas en ISO 8601. Las rutas marcadas como públicas funcionan sin token; el resto necesitan `Authorization: Bearer <token>`.
 
 ### Autenticación y perfil
 
 | Método | Ruta | Acceso | Descripción |
 | --- | --- | --- | --- |
-| POST | `/api/auth/registro` | Pública | Crea una cuenta y devuelve token y usuario |
-| POST | `/api/auth/login` | Pública | Inicia sesión y devuelve token y usuario |
+| POST | `/api/auth/registro` | Pública | Crea una cuenta (`nombre`, `email`, `contrasena`, `ciudad`) y devuelve token y usuario |
+| POST | `/api/auth/login` | Pública | Inicia sesión (`email`, `contrasena`) y devuelve token y usuario |
 | GET | `/api/usuarios/me` | Token | Datos del usuario conectado |
-| PUT | `/api/usuarios/me` | Token | Edita nombre y ciudad |
+| PUT | `/api/usuarios/me` | Token | Edita nombre y ciudad, y `aceptaOfertasBiblioteca` (opcional): el interruptor para recibir o no ofertas sobre la biblioteca |
 | GET | `/api/usuarios/me/anuncios` | Token | Mis anuncios, en todos sus estados |
 
 ### Catálogo y anuncios
@@ -76,21 +136,21 @@ Las rutas marcadas como públicas funcionan sin token; el resto necesitan `Autho
 | GET | `/api/anuncios` | Pública | Catálogo: anuncios disponibles y reservados |
 | GET | `/api/anuncios/{id}` | Pública | Detalle de un anuncio |
 | POST | `/api/anuncios` | Token | Publica un anuncio |
-| PUT | `/api/anuncios/{id}` | Vendedor | Edita un anuncio |
+| PUT | `/api/anuncios/{id}` | Vendedor | Edita un anuncio (no si está vendido) |
 | PATCH | `/api/anuncios/{id}/estado` | Vendedor | Cambia el estado: `DISPONIBLE`, `RESERVADO`, `VENDIDO` o `RETIRADO` |
 | DELETE | `/api/anuncios/{id}` | Vendedor o admin | Borra el anuncio con sus fotos y ofertas |
 
-Filtros opcionales de `GET /api/anuncios`: `plataformaId`, `tipo` (`CONSOLA`, `JUEGO`, `ACCESORIO`), `estadoConservacion`, `precioMin`, `precioMax` y `texto`, que busca en el título.
+Filtros opcionales de `GET /api/anuncios`: `plataformaId`, `tipo` (`CONSOLA`, `JUEGO`, `ACCESORIO`), `conservacion` (`SIN_ABRIR`, `COMO_NUEVO`, `MUY_BUENO`, `BUENO`, `ACEPTABLE`, `PARA_PIEZAS`), `precioMin`, `precioMax`, `texto`, que busca en el título, y `vendedorId`, para ver los anuncios activos de un usuario en su perfil público.
 
 ### Fotos
 
 | Método | Ruta | Acceso | Descripción |
 | --- | --- | --- | --- |
-| POST | `/api/anuncios/{id}/imagenes` | Vendedor | Sube una foto (`multipart/form-data`, campo `archivo`). JPG, PNG o WEBP, hasta 5 MB y 5 fotos por anuncio |
-| GET | `/api/imagenes/{id}` | Pública | Descarga la foto |
-| DELETE | `/api/imagenes/{id}` | Vendedor o admin | Borra la foto |
+| POST | `/api/anuncios/{id}/fotos` | Vendedor | Sube una foto (`multipart/form-data`, campo `archivo`). JPG, PNG o WEBP, hasta 5 MB y 5 fotos por anuncio |
+| GET | `/api/fotos/{id}` | Pública | Descarga la foto |
+| DELETE | `/api/fotos/{id}` | Vendedor o admin | Borra la foto |
 
-Cada anuncio trae sus fotos con una `url` relativa, como `/api/imagenes/3`. La app le pone delante la dirección del servidor.
+Cada anuncio trae sus fotos en el campo `fotos`, ordenadas por `posicion` y con una `url` relativa, como `/api/fotos/3`. La app le pone delante la dirección del servidor.
 
 ### Ofertas
 
@@ -102,12 +162,37 @@ Cada anuncio trae sus fotos con una `url` relativa, como `/api/imagenes/3`. La a
 | POST | `/api/ofertas/{id}/aceptar` | Vendedor | Acepta la oferta |
 | POST | `/api/ofertas/{id}/rechazar` | Vendedor | Rechaza la oferta |
 
+Cada oferta indica su `origen` (`ANUNCIO` o `BIBLIOTECA`), su `titulo` y el `anuncioId` o el `elementoBibliotecaId`, según corresponda. `precioAnuncio` y `estadoAnuncio` solo vienen en las ofertas de anuncio.
+
 **Reglas de las ofertas:**
 
 - No se puede ofertar en un anuncio propio ni en uno que no esté disponible.
 - Cada comprador puede tener una sola oferta pendiente por anuncio.
 - Al aceptar una oferta, el anuncio pasa a `RESERVADO` y el resto de ofertas pendientes de ese anuncio se rechazan.
 - Cuando una oferta está aceptada, la respuesta incluye el email del comprador y del vendedor para que puedan ponerse de acuerdo. Los pagos quedan fuera del proyecto.
+
+### Biblioteca personal
+
+Lo que cada usuario tiene en su colección, esté o no a la venta. Cualquiera puede ver la biblioteca de otro; solo el dueño la modifica.
+
+| Método | Ruta | Acceso | Descripción |
+| --- | --- | --- | --- |
+| GET | `/api/usuarios/{id}` | Pública | Perfil público: nombre, ciudad, número de objetos, valoración media, número de valoraciones y si acepta ofertas de biblioteca |
+| GET | `/api/usuarios/{id}/biblioteca` | Pública | Biblioteca de un usuario |
+| GET | `/api/usuarios/{id}/valoraciones` | Pública | Valoraciones de su biblioteca, de la más reciente a la más antigua |
+| PUT | `/api/usuarios/{id}/valoraciones` | Token | Crea o cambia mi valoración (`{"puntuacion": 4, "comentario": "..."}`). No se puede valorar la biblioteca propia |
+| GET | `/api/bibliotecas?texto=&plataformaId=` | Pública | Descubrir bibliotecas: usuarios con objetos que coinciden, de mejor a peor valorados |
+| GET / POST | `/api/usuarios/me/biblioteca` | Token | Ver mi biblioteca y añadir un objeto (`titulo`, `tipo`, `plataformaId`, `conservacion`, `incluyeCaja`, `incluyeManual`, `comentario`) |
+| PUT / DELETE | `/api/usuarios/me/biblioteca/{id}` | Dueño | Editar o quitar un objeto (con su foto y sus ofertas) |
+| POST | `/api/usuarios/me/biblioteca/{id}/foto` | Dueño | Subir o cambiar la foto del objeto (`multipart/form-data`, campo `archivo`) |
+| GET | `/api/biblioteca/{id}/foto` | Pública | Descargar la foto del objeto |
+| POST | `/api/biblioteca/{id}/ofertas` | Token | Hacer una oferta sobre un objeto (`{"importe": 40.00}`) |
+
+**Reglas de la biblioteca:**
+
+- Las ofertas sobre un objeto siguen las mismas reglas que las de anuncio, con dos diferencias. Si el dueño tiene desactivadas las ofertas de biblioteca, se rechazan con 409, el mensaje "Este usuario no acepta ofertas sobre su biblioteca" y `errores.biblioteca = "no_acepta_ofertas"`. Y aceptarla no cambia el estado de nada: solo se comparten los emails.
+- Desactivar las ofertas de biblioteca bloquea solo las nuevas. Las pendientes se pueden seguir aceptando o rechazando.
+- La valoración media se calcula con una consulta y no se guarda en ninguna columna.
 
 ## Errores
 
@@ -126,9 +211,9 @@ Todos los errores tienen el mismo formato, con un mensaje que la app puede mostr
 | 400 | Datos no válidos o petición mal formada |
 | 401 | Falta el token, ha caducado o el login es incorrecto |
 | 403 | La acción no está permitida, por ejemplo editar el anuncio de otro, o la cuenta está bloqueada |
-| 404 | El anuncio, la oferta o la imagen no existen |
+| 404 | El anuncio, la oferta o la foto no existen |
 | 409 | Conflicto con el estado actual, por ejemplo ofertar en un anuncio reservado |
-| 413 | La imagen supera los 5 MB |
+| 413 | La foto supera los 5 MB |
 
 ## Ejemplos con curl
 
@@ -138,7 +223,7 @@ Desde Git Bash. En PowerShell, usa `curl.exe` en lugar de `curl`.
 # Iniciar sesión con un usuario de prueba y guardar el token
 TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"laura@test.com","password":"1234"}' | sed 's/.*"token":"\([^"]*\)".*/\1/')
+  -d '{"email":"laura@test.com","contrasena":"1234"}' | sed 's/.*"token":"\([^"]*\)".*/\1/')
 
 # Catálogo filtrado: juegos de Nintendo 64 por menos de 50 €
 curl "http://localhost:8080/api/anuncios?plataformaId=3&tipo=JUEGO&precioMax=50"
@@ -146,10 +231,10 @@ curl "http://localhost:8080/api/anuncios?plataformaId=3&tipo=JUEGO&precioMax=50"
 # Publicar un anuncio
 curl -X POST http://localhost:8080/api/anuncios \
   -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{"titulo":"Super Mario Bros. 3","tipo":"JUEGO","plataformaId":1,"precio":40,"estadoConservacion":"BUENO","incluyeCaja":false,"incluyeManual":true}'
+  -d '{"titulo":"Super Mario Bros. 3","tipo":"JUEGO","plataformaId":1,"precio":40,"conservacion":"BUENO","incluyeCaja":false,"incluyeManual":true}'
 
 # Subir una foto al anuncio 9
-curl -X POST http://localhost:8080/api/anuncios/9/imagenes \
+curl -X POST http://localhost:8080/api/anuncios/9/fotos \
   -H "Authorization: Bearer $TOKEN" -F "archivo=@foto.jpg"
 
 # Ofertas recibidas en mis anuncios

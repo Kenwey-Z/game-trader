@@ -1,10 +1,12 @@
 package com.alejandro.gametrader.api.security
 
+import com.alejandro.gametrader.api.exception.EscritorErrores
 import com.alejandro.gametrader.api.repository.UsuarioRepository
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.http.HttpHeaders
+import org.springframework.http.HttpStatus
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.context.SecurityContextHolder
@@ -16,6 +18,7 @@ import org.springframework.web.filter.OncePerRequestFilter
 class JwtAuthFilter(
     private val jwtService: JwtService,
     private val usuarioRepository: UsuarioRepository,
+    private val escritorErrores: EscritorErrores,
 ) : OncePerRequestFilter() {
 
     override fun doFilterInternal(
@@ -31,8 +34,20 @@ class JwtAuthFilter(
             val usuarioId = jwtService.obtenerUsuarioId(cabecera.removePrefix("Bearer ").trim())
             val usuario = usuarioId?.let { usuarioRepository.findById(it).orElse(null) }
 
-            // Un usuario bloqueado por el administrador deja de poder usar la API aunque tenga token
-            if (usuario != null && !usuario.bloqueado) {
+            // Un usuario bloqueado por el administrador deja de poder usar la API al momento, aunque
+            // su token siga siendo válido. Se responde 403 para que la app le diga que está bloqueado
+            if (usuario != null && usuario.bloqueado) {
+                escritorErrores.escribir(
+                    response,
+                    HttpStatus.FORBIDDEN,
+                    "Tu cuenta está bloqueada. Contacta con el administrador",
+                    // La app reconoce este caso por el campo "cuenta" y cierra la sesión con un aviso
+                    mapOf("cuenta" to "bloqueada"),
+                )
+                return
+            }
+
+            if (usuario != null) {
                 val principal = UsuarioAutenticado(usuario.id!!, usuario.email, usuario.rol)
                 val autenticacion = UsernamePasswordAuthenticationToken(
                     principal,

@@ -1,0 +1,67 @@
+# Versiones de todas las librerías de la app, en un solo sitio.
+# Todas son estables y compatibles entre sí (Compose Multiplatform 1.12 se compila con Kotlin 2.4).
+[versions]
+agp = "9.2.1"
+kotlin = "2.4.21"
+composeMultiplatform = "1.12.2"
+composeMaterial3 = "1.9.0"
+composeIconos = "1.7.3"
+androidxActivity = "1.13.0"
+navegacion = "2.10.0"
+lifecycle = "2.11.0"
+haze = "2.1.0"
+kotlinxSerializacion = "1.12.0"
+kotlinxCorrutinas = "1.11.0"
+kotlinxFechas = "0.7.1"
+ktor = "3.6.1"
+room = "2.8.5"
+coil = "3.6.3"
+filekit = "0.17.0"
+sqlite = "2.6.2"
+ksp = "2.3.13"
+android-compileSdk = "37"
+android-targetSdk = "36"
+android-minSdk = "24"
+
+[libraries]
+compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }
+compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "composeMultiplatform" }
+compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMultiplatform" }
+compose-ui-tooling-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "composeMultiplatform" }
+compose-recursos = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composeMultiplatform" }
+compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "composeMaterial3" }
+compose-iconos = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "composeIconos" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidxActivity" }
+navegacion-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navegacion" }
+lifecycle-viewmodel-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
+haze-blur = { module = "dev.chrisbanes.haze:haze-blur", version.ref = "haze" }
+kotlinx-serializacion-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializacion" }
+kotlinx-corrutinas = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinxCorrutinas" }
+kotlinx-corrutinas-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCorrutinas" }
+kotlinx-fechas = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxFechas" }
+ktor-cliente = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
+ktor-negociacion = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
+ktor-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
+ktor-motor-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
+ktor-motor-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
+ktor-motor-prueba = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
+room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+room-compilador = { module = "androidx.room:room-compiler", version.ref = "room" }
+sqlite-incluido = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
+coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
+coil-red-ktor = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" }
+filekit-nucleo = { module = "io.github.vinceglb:filekit-core", version.ref = "filekit" }
+filekit-dialogos = { module = "io.github.vinceglb:filekit-dialogs-compose", version.ref = "filekit" }
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+
+[plugins]
+android-aplicacion = { id = "com.android.application", version.ref = "agp" }
+android-kmp-libreria = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serializacion = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+room = { id = "androidx.room", version.ref = "room" }

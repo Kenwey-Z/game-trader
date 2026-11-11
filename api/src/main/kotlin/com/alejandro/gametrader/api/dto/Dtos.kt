@@ -3,11 +3,14 @@ package com.alejandro.gametrader.api.dto
 import com.alejandro.gametrader.api.model.EstadoAnuncio
 import com.alejandro.gametrader.api.model.EstadoConservacion
 import com.alejandro.gametrader.api.model.EstadoOferta
+import com.alejandro.gametrader.api.model.OrigenOferta
 import com.alejandro.gametrader.api.model.Rol
 import com.alejandro.gametrader.api.model.TipoProducto
 import jakarta.validation.constraints.DecimalMin
 import jakarta.validation.constraints.Digits
 import jakarta.validation.constraints.Email
+import jakarta.validation.constraints.Max
+import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
@@ -25,6 +28,11 @@ data class ErrorResponse(
     val errores: Map<String, String> = emptyMap(),
 )
 
+data class VersionResponse(
+    val nombre: String,
+    val version: String,
+)
+
 // ---------- Autenticación y usuarios ----------
 
 data class RegistroRequest(
@@ -39,7 +47,7 @@ data class RegistroRequest(
 
     @field:NotBlank(message = "La contraseña es obligatoria")
     @field:Size(min = 6, max = 72, message = "La contraseña debe tener entre 6 y 72 caracteres")
-    val password: String?,
+    val contrasena: String?,
 
     @field:Size(max = 100, message = "La ciudad no puede superar los 100 caracteres")
     val ciudad: String? = null,
@@ -50,7 +58,7 @@ data class LoginRequest(
     val email: String?,
 
     @field:NotBlank(message = "La contraseña es obligatoria")
-    val password: String?,
+    val contrasena: String?,
 )
 
 data class PerfilRequest(
@@ -60,6 +68,9 @@ data class PerfilRequest(
 
     @field:Size(max = 100, message = "La ciudad no puede superar los 100 caracteres")
     val ciudad: String? = null,
+
+    // Interruptor de Ajustes: si es null, no se cambia
+    val aceptaOfertasBiblioteca: Boolean? = null,
 )
 
 data class UsuarioResponse(
@@ -69,6 +80,7 @@ data class UsuarioResponse(
     val ciudad: String?,
     val rol: Rol,
     val fechaRegistro: LocalDateTime,
+    val aceptaOfertasBiblioteca: Boolean,
 )
 
 data class AuthResponse(
@@ -82,7 +94,7 @@ data class PlataformaResponse(
     val id: Long,
     val nombre: String,
     val fabricante: String,
-    val anio: Int?,
+    val anioLanzamiento: Int?,
 )
 
 data class ProductoResponse(
@@ -115,7 +127,7 @@ data class AnuncioRequest(
     val precio: BigDecimal?,
 
     @field:NotNull(message = "El estado de conservación es obligatorio")
-    val estadoConservacion: EstadoConservacion?,
+    val conservacion: EstadoConservacion?,
 
     val incluyeCaja: Boolean = false,
     val incluyeManual: Boolean = false,
@@ -132,10 +144,11 @@ data class VendedorResponse(
     val ciudad: String?,
 )
 
-data class ImagenResponse(
+// La URL es relativa (/api/fotos/3): la app le pone delante la dirección del servidor
+data class FotoResponse(
     val id: Long,
     val url: String,
-    val orden: Int,
+    val posicion: Int,
 )
 
 data class AnuncioResponse(
@@ -146,14 +159,14 @@ data class AnuncioResponse(
     val plataforma: String,
     val descripcion: String?,
     val precio: BigDecimal,
-    val estadoConservacion: EstadoConservacion,
+    val conservacion: EstadoConservacion,
     val incluyeCaja: Boolean,
     val incluyeManual: Boolean,
     val estado: EstadoAnuncio,
     val fechaPublicacion: LocalDateTime,
     val fechaVenta: LocalDateTime?,
     val vendedor: VendedorResponse,
-    val imagenes: List<ImagenResponse>,
+    val fotos: List<FotoResponse>,
 )
 
 // ---------- Ofertas ----------
@@ -172,15 +185,91 @@ data class ContactoResponse(
     val email: String?,
 )
 
+// Oferta del Buzón. Según su origen, lleva el id del anuncio o el del objeto de la biblioteca;
+// el precio y el estado solo existen si es sobre un anuncio
 data class OfertaResponse(
     val id: Long,
-    val anuncioId: Long,
-    val tituloAnuncio: String,
-    val precioAnuncio: BigDecimal,
-    val estadoAnuncio: EstadoAnuncio,
+    val origen: OrigenOferta,
+    val anuncioId: Long?,
+    val elementoBibliotecaId: Long?,
+    val titulo: String,
+    val precioAnuncio: BigDecimal?,
+    val estadoAnuncio: EstadoAnuncio?,
     val importe: BigDecimal,
     val estado: EstadoOferta,
     val fecha: LocalDateTime,
     val comprador: ContactoResponse,
     val vendedor: ContactoResponse,
+)
+
+// ---------- Biblioteca personal ----------
+
+// Datos de un objeto al añadirlo a mi biblioteca o editarlo. Igual que en los anuncios, el producto
+// se reutiliza si ya existe con ese título en esa plataforma
+data class ElementoBibliotecaRequest(
+    @field:NotBlank(message = "El título es obligatorio")
+    @field:Size(max = 150, message = "El título no puede superar los 150 caracteres")
+    val titulo: String?,
+
+    @field:NotNull(message = "El tipo es obligatorio")
+    val tipo: TipoProducto?,
+
+    @field:NotNull(message = "La plataforma es obligatoria")
+    val plataformaId: Long?,
+
+    @field:NotNull(message = "El estado de conservación es obligatorio")
+    val conservacion: EstadoConservacion?,
+
+    val incluyeCaja: Boolean = false,
+    val incluyeManual: Boolean = false,
+
+    @field:Size(max = 500, message = "El comentario no puede superar los 500 caracteres")
+    val comentario: String? = null,
+)
+
+data class ElementoBibliotecaResponse(
+    val id: Long,
+    val titulo: String,
+    val tipo: TipoProducto,
+    val plataformaId: Long,
+    val plataforma: String,
+    val conservacion: EstadoConservacion,
+    val incluyeCaja: Boolean,
+    val incluyeManual: Boolean,
+    val comentario: String?,
+    // Relativa, como las fotos de los anuncios. Null si el objeto no tiene foto
+    val fotoUrl: String?,
+    val fechaAlta: LocalDateTime,
+    val propietario: VendedorResponse,
+    val propietarioAceptaOfertas: Boolean,
+)
+
+// Perfil público de un usuario. Se usa también en "Descubrir bibliotecas"
+data class PerfilPublicoResponse(
+    val id: Long,
+    val nombre: String,
+    val ciudad: String?,
+    val objetosBiblioteca: Long,
+    // Null si nadie ha valorado todavía la biblioteca
+    val valoracionMedia: Double?,
+    val numeroValoraciones: Long,
+    val aceptaOfertasBiblioteca: Boolean,
+)
+
+data class ValoracionRequest(
+    @field:NotNull(message = "La puntuación es obligatoria")
+    @field:Min(value = 1, message = "La puntuación tiene que estar entre 1 y 5")
+    @field:Max(value = 5, message = "La puntuación tiene que estar entre 1 y 5")
+    val puntuacion: Int?,
+
+    @field:Size(max = 500, message = "El comentario no puede superar los 500 caracteres")
+    val comentario: String? = null,
+)
+
+data class ValoracionResponse(
+    val id: Long,
+    val autor: VendedorResponse,
+    val puntuacion: Int,
+    val comentario: String?,
+    val fecha: LocalDateTime,
 )

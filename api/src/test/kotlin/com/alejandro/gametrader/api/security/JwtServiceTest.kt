@@ -10,7 +10,7 @@ class JwtServiceTest {
 
     private val secreto = "clave-de-pruebas-con-mas-de-treinta-y-dos-caracteres"
     private val jwtService = JwtService(secreto, 1)
-    private val usuario = Usuario(nombre = "Prueba", email = "prueba@test.com", passwordHash = "x", id = 7L)
+    private val usuario = Usuario(nombre = "Prueba", email = "prueba@test.com", contrasenaHash = "x", id = 7L)
 
     @Test
     fun `un token generado devuelve el id de su usuario`() {

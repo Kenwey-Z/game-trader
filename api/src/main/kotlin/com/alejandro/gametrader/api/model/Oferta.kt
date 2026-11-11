@@ -14,12 +14,18 @@ import jakarta.persistence.Table
 import java.math.BigDecimal
 import java.time.LocalDateTime
 
+// Oferta de compra de un usuario. Va o a un anuncio o a un objeto de una biblioteca (nunca a los dos):
+// el dueño de lo ofertado la acepta o la rechaza
 @Entity
 @Table(name = "oferta")
 class Oferta(
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "anuncio_id", nullable = false)
-    var anuncio: Anuncio,
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "anuncio_id")
+    var anuncio: Anuncio? = null,
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "elemento_biblioteca_id")
+    var elementoBiblioteca: ElementoBiblioteca? = null,
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "comprador_id", nullable = false)
@@ -39,3 +45,9 @@ class Oferta(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 )
+
+// Dueño de lo que se oferta: el vendedor del anuncio o el dueño del objeto de la biblioteca
+val Oferta.vendedor: Usuario get() = anuncio?.vendedor ?: elementoBiblioteca!!.usuario
+
+// Título de lo que se oferta, para el Buzón
+val Oferta.titulo: String get() = anuncio?.producto?.titulo ?: elementoBiblioteca!!.producto.titulo

@@ -1,0 +1,59 @@
+package com.alejandro.gametrader.ui.navegacion
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Inbox
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.outlined.AddCircleOutline
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Inbox
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.nav_buzon
+import com.alejandro.gametrader.recursos.nav_favoritos
+import com.alejandro.gametrader.recursos.nav_inicio
+import com.alejandro.gametrader.recursos.nav_perfil
+import com.alejandro.gametrader.recursos.nav_vender
+import kotlinx.serialization.Serializable
+import org.jetbrains.compose.resources.StringResource
+
+// Rutas tipadas de la navegación: cada pantalla es un objeto o una clase con sus parámetros
+
+@Serializable object RutaInicio
+@Serializable object RutaFavoritos
+@Serializable object RutaVender
+@Serializable object RutaBuzon
+@Serializable object RutaPerfil
+
+// Pantallas sin sesión
+@Serializable object RutaLogin
+@Serializable object RutaRegistro
+
+// Pantallas secundarias: ocupan toda la vista y no muestran el menú flotante
+@Serializable object RutaAjustes
+@Serializable object RutaEditarPerfil
+@Serializable data class RutaDetalle(val anuncioId: Long)
+@Serializable data class RutaEditarAnuncio(val anuncioId: Long)
+@Serializable object RutaMiBiblioteca
+@Serializable object RutaNuevoElemento
+@Serializable data class RutaEditarElemento(val elementoId: Long)
+@Serializable data class RutaVenderDesdeBiblioteca(val elementoId: Long)
+@Serializable data class RutaPerfilPublico(val usuarioId: Long)
+
+// Las 5 secciones del menú flotante. El icono relleno es el de la sección activa y el de contorno el resto
+enum class Seccion(
+    val ruta: Any,
+    val titulo: StringResource,
+    val iconoActivo: ImageVector,
+    val iconoInactivo: ImageVector,
+) {
+    INICIO(RutaInicio, Res.string.nav_inicio, Icons.Filled.Home, Icons.Outlined.Home),
+    FAVORITOS(RutaFavoritos, Res.string.nav_favoritos, Icons.Filled.Favorite, Icons.Outlined.FavoriteBorder),
+    VENDER(RutaVender, Res.string.nav_vender, Icons.Filled.AddCircle, Icons.Outlined.AddCircleOutline),
+    BUZON(RutaBuzon, Res.string.nav_buzon, Icons.Filled.Inbox, Icons.Outlined.Inbox),
+    PERFIL(RutaPerfil, Res.string.nav_perfil, Icons.Filled.Person, Icons.Outlined.Person),
+}
