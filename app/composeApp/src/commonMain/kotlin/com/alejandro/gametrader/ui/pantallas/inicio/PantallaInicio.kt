@@ -55,6 +55,8 @@ import com.alejandro.gametrader.recursos.filtros
 import com.alejandro.gametrader.recursos.filtros_con_cantidad
 import com.alejandro.gametrader.recursos.inicio_buscar
 import com.alejandro.gametrader.recursos.limpiar_filtros
+import com.alejandro.gametrader.ui.componentes.coloresBuscador
+import com.alejandro.gametrader.ui.componentes.sombraBuscador
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoError
 import com.alejandro.gametrader.ui.componentes.EstadoVacio
@@ -63,8 +65,12 @@ import com.alejandro.gametrader.ui.componentes.TarjetaCargando
 import com.alejandro.gametrader.ui.navegacion.espacioInferiorMenu
 import org.jetbrains.compose.resources.stringResource
 
-// Ancho mínimo de cada tarjeta: en un móvil en vertical cabe una columna; en horizontal o en tablet, varias
-val ANCHO_MINIMO_TARJETA = 280.dp
+// Ancho mínimo de cada tarjeta de anuncio: en un móvil en vertical caben dos columnas, y en horizontal
+// o en una tablet, todas las que quepan. Así la cuadrícula ocupa siempre toda la pantalla
+val ANCHO_MINIMO_TARJETA = 160.dp
+
+// Las tarjetas de "Descubrir bibliotecas" son una fila con el dueño y sus datos: necesitan más ancho
+val ANCHO_MINIMO_TARJETA_BIBLIOTECA = 300.dp
 
 // Pestaña "Anuncios" de Inicio: el catálogo con su buscador, sus filtros y pull-to-refresh.
 // Las pestañas de Inicio van en la cabecera, para que se desplacen con la lista
@@ -209,7 +215,8 @@ private fun Cabecera(
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { foco.clearFocus() }),
                 shape = MaterialTheme.shapes.extraLarge,
-                modifier = Modifier.weight(1f),
+                colors = coloresBuscador(),
+                modifier = Modifier.weight(1f).sombraBuscador(),
             )
             FilledTonalButton(onClick = alAbrirFiltros, modifier = Modifier.padding(start = 4.dp)) {
                 Icon(Icons.Outlined.Tune, contentDescription = null)

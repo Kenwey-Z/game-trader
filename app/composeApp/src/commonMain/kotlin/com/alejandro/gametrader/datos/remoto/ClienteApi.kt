@@ -61,10 +61,6 @@ class ClienteApi(
     // Convierte una ruta relativa de la API (por ejemplo /api/fotos/3) en una URL completa
     fun urlCompleta(ruta: String): String = urlServidor().trimEnd('/') + ruta
 
-    // Versión de la API en otra dirección, aún sin guardar, para probar la conexión desde Ajustes
-    suspend fun versionEn(urlBase: String): VersionDto =
-        ejecutar { get(urlBase.trim().trimEnd('/') + "/api/version") }.body()
-
     suspend inline fun <reified T> get(ruta: String, parametros: Map<String, Any?> = emptyMap()): T =
         ejecutar {
             get(urlCompleta(ruta)) {

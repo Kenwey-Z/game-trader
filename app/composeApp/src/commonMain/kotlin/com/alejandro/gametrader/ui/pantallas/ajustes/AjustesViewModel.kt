@@ -20,19 +20,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-// Resultado del botón "Probar conexión"
-sealed interface PruebaConexion {
-    data object Probando : PruebaConexion
-    data class Correcta(val nombre: String, val version: String) : PruebaConexion
-    data class Fallida(val mensaje: Mensaje) : PruebaConexion
-}
-
 data class AjustesUiState(
     val urlServidor: String = "",
     val usuario: String = "",
     val contrasena: String = "",
     val errorUrl: ErrorCampo? = null,
-    val prueba: PruebaConexion? = null,
     val guardado: Boolean = false,
     val tema: Tema = Tema.SISTEMA,
     val idioma: Idioma = Idioma.SISTEMA,
@@ -51,29 +43,9 @@ class AjustesViewModel(
     private val _estado = MutableStateFlow(desde(preferencias.actuales))
     val estado: StateFlow<AjustesUiState> = _estado.asStateFlow()
 
-    fun cambiarUrl(texto: String) = _estado.update { it.copy(urlServidor = texto, errorUrl = null, prueba = null, guardado = false) }
+    fun cambiarUrl(texto: String) = _estado.update { it.copy(urlServidor = texto, errorUrl = null, guardado = false) }
     fun cambiarUsuario(texto: String) = _estado.update { it.copy(usuario = texto, guardado = false) }
     fun cambiarContrasena(texto: String) = _estado.update { it.copy(contrasena = texto, guardado = false) }
-
-    // Prueba la dirección escrita, aunque todavía no se haya guardado
-    fun probarConexion() {
-        val url = _estado.value.urlServidor
-        val error = Validacion.urlServidor(url)
-        if (error != null) {
-            _estado.update { it.copy(errorUrl = error) }
-            return
-        }
-        viewModelScope.launch {
-            _estado.update { it.copy(prueba = PruebaConexion.Probando) }
-            val resultado = try {
-                val version = sesion.probarConexion(url)
-                PruebaConexion.Correcta(version.nombre, version.version)
-            } catch (e: Exception) {
-                PruebaConexion.Fallida(e.aMensaje())
-            }
-            _estado.update { it.copy(prueba = resultado) }
-        }
-    }
 
     fun guardarConexion() {
         val actual = _estado.value
@@ -99,7 +71,6 @@ class AjustesViewModel(
                     usuario = porDefecto.usuarioConexion,
                     contrasena = porDefecto.contrasenaConexion,
                     errorUrl = null,
-                    prueba = null,
                     guardado = true,
                 )
             }

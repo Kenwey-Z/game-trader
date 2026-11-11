@@ -1,5 +1,7 @@
 package com.alejandro.gametrader.ui.pantallas.ajustes
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,24 +14,29 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -43,6 +50,7 @@ import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.ajustes_aceptar_ofertas
 import com.alejandro.gametrader.recursos.ajustes_aceptar_ofertas_explicacion
 import com.alejandro.gametrader.recursos.ajustes_apariencia
+import com.alejandro.gametrader.recursos.ajustes_avanzado
 import com.alejandro.gametrader.recursos.ajustes_biblioteca
 import com.alejandro.gametrader.recursos.ajustes_conexion
 import com.alejandro.gametrader.recursos.ajustes_conexion_explicacion
@@ -50,13 +58,10 @@ import com.alejandro.gametrader.recursos.ajustes_guardados
 import com.alejandro.gametrader.recursos.ajustes_idioma
 import com.alejandro.gametrader.recursos.ajustes_tema
 import com.alejandro.gametrader.recursos.ajustes_titulo
-import com.alejandro.gametrader.recursos.boton_probar_conexion
 import com.alejandro.gametrader.recursos.boton_restablecer
 import com.alejandro.gametrader.recursos.campo_contrasena_conexion
 import com.alejandro.gametrader.recursos.campo_url_servidor
 import com.alejandro.gametrader.recursos.campo_usuario_conexion
-import com.alejandro.gametrader.recursos.conexion_correcta
-import com.alejandro.gametrader.recursos.conexion_probando
 import com.alejandro.gametrader.recursos.guardar
 import com.alejandro.gametrader.recursos.idioma_castellano
 import com.alejandro.gametrader.recursos.idioma_gallego
@@ -90,8 +95,7 @@ fun PantallaAjustes(alVolver: () -> Unit) {
                 .imePadding()
                 .verticalScroll(rememberScrollState())
                 .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(horizontal = 20.dp, vertical = 8.dp)
-                .widthIn(max = 640.dp),
+                .padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             TituloSeccion(Res.string.ajustes_apariencia)
@@ -123,7 +127,13 @@ fun PantallaAjustes(alVolver: () -> Unit) {
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
-            TituloSeccion(Res.string.ajustes_conexion)
+            // La conexión con el servidor solo hace falta al instalar la app o al cambiar de servidor, así que
+            // va plegada dentro de "Avanzado" para no confundir a quien solo quiere usar la app
+            var avanzadoAbierto by rememberSaveable { mutableStateOf(false) }
+            FilaDesplegable(Res.string.ajustes_avanzado, avanzadoAbierto) { avanzadoAbierto = !avanzadoAbierto }
+            AnimatedVisibility(avanzadoAbierto) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(Res.string.ajustes_conexion), style = MaterialTheme.typography.titleSmall)
             Text(
                 stringResource(Res.string.ajustes_conexion_explicacion),
                 style = MaterialTheme.typography.bodyMedium,
@@ -151,32 +161,31 @@ fun PantallaAjustes(alVolver: () -> Unit) {
                 accionTeclado = ImeAction.Done,
             )
 
-            ResultadoPrueba(estado.prueba)
             if (estado.guardado) Aviso(stringResource(Res.string.ajustes_guardados))
-
-            OutlinedButton(onClick = viewModel::probarConexion, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(Res.string.boton_probar_conexion))
-            }
             BotonPrincipal(texto = stringResource(Res.string.guardar), alPulsar = viewModel::guardarConexion)
             TextButton(onClick = viewModel::restablecerConexion, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                 Text(stringResource(Res.string.boton_restablecer))
+            }
+                }
             }
             Spacer(Modifier.height(16.dp))
         }
     }
 }
 
+// Cabecera de una sección que se abre y se cierra al tocarla, con una flecha que indica si está abierta
 @Composable
-private fun ResultadoPrueba(prueba: PruebaConexion?) {
-    when (prueba) {
-        null -> Unit
-        PruebaConexion.Probando -> Row(verticalAlignment = Alignment.CenterVertically) {
-            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            Spacer(Modifier.size(12.dp))
-            Text(stringResource(Res.string.conexion_probando))
-        }
-        is PruebaConexion.Correcta -> Aviso(stringResource(Res.string.conexion_correcta, prueba.nombre, prueba.version))
-        is PruebaConexion.Fallida -> Aviso(prueba.mensaje.texto(), esError = true)
+private fun FilaDesplegable(texto: StringResource, abierta: Boolean, alPulsar: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(onClickLabel = stringResource(texto), onClick = alPulsar)
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(texto), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+        Icon(if (abierta) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null)
     }
 }
 

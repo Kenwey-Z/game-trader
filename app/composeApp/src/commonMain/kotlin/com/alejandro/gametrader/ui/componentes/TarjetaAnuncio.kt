@@ -3,7 +3,6 @@ package com.alejandro.gametrader.ui.componentes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
@@ -27,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.alejandro.gametrader.modelo.EstadoAnuncio
@@ -38,8 +37,9 @@ import com.alejandro.gametrader.recursos.precio
 import com.alejandro.gametrader.recursos.sin_foto
 import org.jetbrains.compose.resources.stringResource
 
-// Tarjeta de un anuncio: la foto, grande, es la protagonista; debajo van los datos y el precio destacado.
-// Se usa en el catálogo, en favoritos y en mis anuncios
+// Tarjeta compacta de un anuncio, pensada para ir en cuadrícula (dos por fila en el móvil): la foto
+// cuadrada es la protagonista y debajo van el precio, destacado, el título y los datos. Lleva las
+// esquinas muy redondeadas y una sombra suave para separarse del fondo
 @Composable
 fun TarjetaAnuncio(
     titulo: String,
@@ -58,56 +58,53 @@ fun TarjetaAnuncio(
     Card(
         onClick = alPulsar,
         modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        elevation = CardDefaults.cardElevation(defaultElevation = ELEVACION_TARJETA, pressedElevation = 1.dp),
     ) {
-        Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(1f).padding(6.dp).clip(MaterialTheme.shapes.medium)) {
             FotoRemota(url = urlFoto, descripcion = titulo, modifier = Modifier.fillMaxSize())
 
             // Si el anuncio no está disponible, una etiqueta sobre la foto lo dice
             if (estado != EstadoAnuncio.DISPONIBLE) {
-                EtiquetaEstado(estado, Modifier.align(Alignment.TopStart).padding(12.dp))
+                EtiquetaEstado(estado, Modifier.align(Alignment.TopStart).padding(8.dp))
             }
             if (esFavorito != null) {
                 BotonFavorito(
                     esFavorito = esFavorito,
                     alPulsar = alPulsarFavorito,
-                    modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                    modifier = Modifier.align(Alignment.TopEnd),
                 )
             }
         }
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp)) {
+            Text(
+                text = stringResource(Res.string.precio, formatearImporte(precio)),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.ExtraBold,
+            )
             Text(
                 text = titulo,
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.bodyMedium,
                 maxLines = 2,
+                minLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = nombrePlataforma(plataforma),
-                style = MaterialTheme.typography.bodyMedium,
+                text = nombrePlataforma(plataforma) + " · " + stringResource(conservacion.texto()),
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(conservacion.texto()),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.secondary,
-                    )
-                    Text(
-                        text = stringResource(textoCajaManual(incluyeCaja, incluyeManual)),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Text(
-                    text = stringResource(Res.string.precio, formatearImporte(precio)),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
+            Text(
+                text = stringResource(textoCajaManual(incluyeCaja, incluyeManual)),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -120,7 +117,7 @@ fun EtiquetaEstado(estado: EstadoAnuncio, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onPrimary,
         modifier = modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(CircleShape)
             .background(MaterialTheme.colorScheme.primary)
             .padding(horizontal = 10.dp, vertical = 4.dp),
     )
@@ -167,15 +164,20 @@ fun FotoSinImagen(modifier: Modifier = Modifier) {
 fun TarjetaCargando(modifier: Modifier = Modifier) {
     Card(
         modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        elevation = CardDefaults.cardElevation(defaultElevation = ELEVACION_TARJETA),
     ) {
-        BloqueCargando(Modifier.fillMaxWidth().aspectRatio(4f / 3f))
-        Column(Modifier.padding(16.dp)) {
-            BloqueCargando(Modifier.fillMaxWidth(0.8f), altura = 22.dp)
-            Spacer(Modifier.height(8.dp))
-            BloqueCargando(Modifier.fillMaxWidth(0.4f))
-            Spacer(Modifier.height(16.dp))
-            BloqueCargando(Modifier.fillMaxWidth(0.3f))
+        BloqueCargando(Modifier.fillMaxWidth().aspectRatio(1f).padding(6.dp))
+        Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp)) {
+            BloqueCargando(Modifier.fillMaxWidth(0.4f), altura = 20.dp)
+            Spacer(Modifier.height(6.dp))
+            BloqueCargando(Modifier.fillMaxWidth(0.9f))
+            Spacer(Modifier.height(6.dp))
+            BloqueCargando(Modifier.fillMaxWidth(0.6f))
         }
     }
 }
+
+// Sombra de las tarjetas: suave, solo para que se separen del fondo
+val ELEVACION_TARJETA = 3.dp

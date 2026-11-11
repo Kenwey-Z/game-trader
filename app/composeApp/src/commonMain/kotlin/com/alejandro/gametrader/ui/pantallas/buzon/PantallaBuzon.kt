@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -76,6 +75,7 @@ import com.alejandro.gametrader.recursos.origen_anuncio
 import com.alejandro.gametrader.recursos.origen_biblioteca
 import com.alejandro.gametrader.recursos.precio
 import com.alejandro.gametrader.recursos.rechazar_oferta_pregunta
+import com.alejandro.gametrader.ui.componentes.ELEVACION_TARJETA
 import com.alejandro.gametrader.ui.componentes.Aviso
 import com.alejandro.gametrader.ui.componentes.DialogoConfirmacion
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
@@ -159,7 +159,6 @@ fun PantallaBuzon(alAbrirAnuncio: (Long) -> Unit) {
                                 alRechazar = { viewModel.rechazar(oferta) },
                                 alAbrir = oferta.anuncioId?.let { id -> { alAbrirAnuncio(id) } },
                                 avisos = avisos,
-                                modifier = Modifier.widthIn(max = 720.dp),
                             )
                         }
                     }
@@ -229,9 +228,9 @@ private fun TarjetaOferta(
 
     val colores = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     if (alAbrir != null) {
-        Card(onClick = alAbrir, modifier = modifier.fillMaxWidth(), colors = colores) { contenido() }
+        Card(onClick = alAbrir, modifier = modifier.fillMaxWidth(), colors = colores, shape = MaterialTheme.shapes.large, elevation = CardDefaults.cardElevation(ELEVACION_TARJETA)) { contenido() }
     } else {
-        Card(modifier = modifier.fillMaxWidth(), colors = colores) { contenido() }
+        Card(modifier = modifier.fillMaxWidth(), colors = colores, shape = MaterialTheme.shapes.large, elevation = CardDefaults.cardElevation(ELEVACION_TARJETA)) { contenido() }
     }
 
     when (confirmar) {
