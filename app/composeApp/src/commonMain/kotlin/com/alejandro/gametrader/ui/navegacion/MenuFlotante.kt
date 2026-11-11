@@ -37,6 +37,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,6 +54,8 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.HazeInput
@@ -87,6 +90,10 @@ private val MARGEN_INFERIOR_MENU = 12.dp
 private val ANCHO_MAXIMO_MENU = 420.dp
 private val MARGEN_PILDORA = 6.dp
 private const val ESCALA_AL_PULSAR = 0.88f
+
+// La cápsula tiene una altura fija: la etiqueta crece con la letra del sistema solo hasta este límite.
+// El nombre de la sección lo sigue leyendo el lector de pantalla
+private const val ESCALA_MAXIMA_ETIQUETA = 1.3f
 
 // Desplazamiento mínimo del dedo (en píxeles) para encoger o recuperar el menú al hacer scroll
 private const val UMBRAL_SCROLL = 6f
@@ -222,13 +229,18 @@ private fun BotonSeccion(
             enter = fadeIn() + expandVertically(),
             exit = fadeOut() + shrinkVertically(),
         ) {
-            Text(
-                text = titulo,
-                style = MaterialTheme.typography.labelSmall,
-                color = colorContenido,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            val densidad = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides Density(densidad.density, densidad.fontScale.coerceAtMost(ESCALA_MAXIMA_ETIQUETA)),
+            ) {
+                Text(
+                    text = titulo,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colorContenido,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
