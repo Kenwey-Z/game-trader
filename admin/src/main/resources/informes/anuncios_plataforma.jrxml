@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Informe de anuncios por plataforma: cuántos hay de cada una, cuántos siguen a la venta, cuántos se han
+     vendido y su precio medio. Sirve para ver qué plataformas mueven más el mercado -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="anuncios_plataforma" pageWidth="595" pageHeight="842" columnWidth="535"
+              leftMargin="30" rightMargin="30" topMargin="30" bottomMargin="30"
+              whenNoDataType="AllSectionsNoDetail">
+    <style name="Base" isDefault="true" fontName="SansSerif" fontSize="9"/>
+    <style name="Cabecera" style="Base" isBold="true" mode="Opaque" backcolor="#EDEDF0"/>
+    <queryString>
+        <![CDATA[SELECT pl.nombre AS plataforma, pl.fabricante,
+       COUNT(*) AS anuncios,
+       CAST(SUM(a.estado = 'DISPONIBLE') AS SIGNED) AS disponibles,
+       CAST(SUM(a.estado = 'VENDIDO') AS SIGNED) AS vendidos,
+       AVG(a.precio) AS precio_medio
+FROM anuncio a
+  JOIN producto p ON p.id = a.producto_id
+  JOIN plataforma pl ON pl.id = p.plataforma_id
+GROUP BY pl.id, pl.nombre, pl.fabricante
+ORDER BY anuncios DESC, pl.nombre]]>
+    </queryString>
+    <field name="plataforma" class="java.lang.String"/>
+    <field name="fabricante" class="java.lang.String"/>
+    <field name="anuncios" class="java.lang.Long"/>
+    <field name="disponibles" class="java.lang.Long"/>
+    <field name="vendidos" class="java.lang.Long"/>
+    <field name="precio_medio" class="java.math.BigDecimal"/>
+    <variable name="totalAnuncios" class="java.lang.Long" calculation="Sum">
+        <variableExpression><![CDATA[$F{anuncios}]]></variableExpression>
+    </variable>
+    <title>
+        <band height="54">
+            <textField>
+                <reportElement x="0" y="0" width="535" height="26"/>
+                <textElement><font size="18" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$R{informe.plataformas.titulo}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="0" y="28" width="535" height="16"/>
+                <textElement><font size="9"/></textElement>
+                <textFieldExpression><![CDATA[msg($R{informe.generado}, new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(new java.util.Date()))]]></textFieldExpression>
+            </textField>
+        </band>
+    </title>
+    <columnHeader>
+        <band height="18">
+            <textField><reportElement style="Cabecera" x="0" y="0" width="150" height="18"/><textElement verticalAlignment="Middle"/><textFieldExpression><![CDATA[$R{columna.plataforma}]]></textFieldExpression></textField>
+            <textField><reportElement style="Cabecera" x="150" y="0" width="105" height="18"/><textElement verticalAlignment="Middle"/><textFieldExpression><![CDATA[$R{columna.fabricante}]]></textFieldExpression></textField>
+            <textField><reportElement style="Cabecera" x="255" y="0" width="70" height="18"/><textElement textAlignment="Right" verticalAlignment="Middle"/><textFieldExpression><![CDATA[$R{columna.anuncios}]]></textFieldExpression></textField>
+            <textField><reportElement style="Cabecera" x="325" y="0" width="70" height="18"/><textElement textAlignment="Right" verticalAlignment="Middle"/><textFieldExpression><![CDATA[$R{columna.disponibles}]]></textFieldExpression></textField>
+            <textField><reportElement style="Cabecera" x="395" y="0" width="60" height="18"/><textElement textAlignment="Right" verticalAlignment="Middle"/><textFieldExpression><![CDATA[$R{columna.vendidos}]]></textFieldExpression></textField>
+            <textField><reportElement style="Cabecera" x="455" y="0" width="80" height="18"/><textElement textAlignment="Right" verticalAlignment="Middle"/><textFieldExpression><![CDATA[$R{columna.precio.medio}]]></textFieldExpression></textField>
+        </band>
+    </columnHeader>
+    <detail>
+        <band height="16">
+            <textField><reportElement x="0" y="0" width="150" height="16"/><textElement verticalAlignment="Middle"/><textFieldExpression><![CDATA[$F{plataforma}]]></textFieldExpression></textField>
+            <textField><reportElement x="150" y="0" width="105" height="16"/><textElement verticalAlignment="Middle"/><textFieldExpression><![CDATA[$F{fabricante}]]></textFieldExpression></textField>
+            <textField><reportElement x="255" y="0" width="70" height="16"/><textElement textAlignment="Right" verticalAlignment="Middle"/><textFieldExpression><![CDATA[$F{anuncios}]]></textFieldExpression></textField>
+            <textField><reportElement x="325" y="0" width="70" height="16"/><textElement textAlignment="Right" verticalAlignment="Middle"/><textFieldExpression><![CDATA[$F{disponibles}]]></textFieldExpression></textField>
+            <textField><reportElement x="395" y="0" width="60" height="16"/><textElement textAlignment="Right" verticalAlignment="Middle"/><textFieldExpression><![CDATA[$F{vendidos}]]></textFieldExpression></textField>
+            <textField pattern="#,##0.00 €"><reportElement x="455" y="0" width="80" height="16"/><textElement textAlignment="Right" verticalAlignment="Middle"/><textFieldExpression><![CDATA[$F{precio_medio}]]></textFieldExpression></textField>
+        </band>
+    </detail>
+    <pageFooter>
+        <band height="18">
+            <textField>
+                <reportElement x="0" y="4" width="535" height="14"/>
+                <textElement textAlignment="Right"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[msg($R{informe.pagina}, $V{PAGE_NUMBER})]]></textFieldExpression>
+            </textField>
+        </band>
+    </pageFooter>
+    <summary>
+        <band height="28">
+            <textField>
+                <reportElement x="0" y="10" width="535" height="16"/>
+                <textElement><font isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[msg($R{informe.plataformas.total}, $V{totalAnuncios}, $V{REPORT_COUNT})]]></textFieldExpression>
+            </textField>
+        </band>
+    </summary>
+</jasperReport>
