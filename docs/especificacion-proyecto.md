@@ -1,6 +1,6 @@
-# Encargo de desarrollo · Game Trader
+# Especificación del proyecto · Game Trader
 
-Eres el desarrollador de **Game Trader**, el proyecto de fin de ciclo de DAM de Alejandro López Domínguez. Tu trabajo es terminar **la base de datos, el backend y la app móvil**. Lee este documento entero antes de empezar y síguelo al pie de la letra.
+Este documento describe **qué es Game Trader y cómo está construido**: la base de datos, el backend y la app móvil. Lo escribí al empezar el desarrollo de la versión 1.0, a partir del anteproyecto, y es la referencia de cada fase. Los cambios posteriores a la 1.0 están en `docs/directrices-diseno-y-evolucion.md` (apartado 14) y en el diario de desarrollo.
 
 ---
 
@@ -22,29 +22,29 @@ Los usuarios pueden:
   - Se pueden hacer **ofertas sobre los objetos de una biblioteca**, aunque no estén a la venta, por si el dueño se anima a venderlos.
   - Cada usuario puede **desactivar las ofertas sobre su biblioteca**, y entonces deja de recibir ofertas nuevas.
 
-**Fuera del alcance:** pagos reales, envíos, chat entre usuarios y valoraciones de vendedores por cada venta. Las únicas valoraciones que existen son las de las bibliotecas. No implementes nada de lo demás.
+**Fuera del alcance de la 1.0:** pagos reales, envíos, chat entre usuarios y valoraciones de vendedores por cada venta. Las únicas valoraciones que existen son las de las bibliotecas. (En la versión 1.1 se añadieron el chat y los amigos; los motivos están en el diario.)
 
 ---
 
-## 2. Alcance de este encargo
+## 2. Partes del proyecto
 
-**Haz solo esto:**
+Esta especificación cubre tres partes:
 
-1. **Base de datos:** revisarla y renombrarla con nombres simples y autoexplicativos (apartado 5).
+1. **Base de datos:** revisada y con nombres simples y autoexplicativos (apartado 5).
 2. **Backend:** la API REST en Spring Boot con Kotlin (apartado 6).
 3. **Frontend:** la app móvil en Kotlin Multiplatform y Compose Multiplatform, para Android e iOS (apartado 7).
 
-**No hagas:**
+Quedan aparte:
 
-- La app de gestión de escritorio (Java Swing y JasperReports), el instalador ni la memoria. Se harán aparte.
-- El despliegue. Más adelante un portátil hará de servidor, con MySQL y la API, y el móvil se conectará por la red local. Por eso **ninguna dirección, puerto, usuario ni contraseña puede ir fija en el código**: todo sale de la configuración (backend) o de la pantalla de ajustes (app).
-- La compilación de iOS. Se desarrolla en Windows y la parte de iOS se compila después en un Mac con Xcode. Deja el proyecto preparado para ello, pero no dependas de poder compilar iOS.
+- La app de gestión de escritorio (Java Swing y JasperReports), el instalador y la memoria.
+- El despliegue. Más adelante un portátil hará de servidor, con MySQL y la API, y el móvil se conectará por la red local. Por eso **ninguna dirección, puerto, usuario ni contraseña va fija en el código**: todo sale de la configuración (backend) o de la pantalla de ajustes (app).
+- La compilación de iOS. Desarrollo en Windows y la parte de iOS se compila después en un Mac con Xcode. El proyecto queda preparado para ello, pero el desarrollo no depende de poder compilar iOS.
 
 ---
 
-## 3. Cómo tiene que estar hecho: profesional, pero defendible
+## 3. Criterios de calidad: profesional, pero defendible
 
-Alejandro tiene que poder explicar cualquier parte del código ante un tribunal de DAM. Eso marca el estilo de todo el proyecto:
+Tengo que poder explicar cualquier parte del código ante el tribunal de DAM. Eso marca el estilo de todo el proyecto:
 
 - **Sencillo antes que ingenioso.** Arquitectura en capas clara y nada que no se pueda explicar en dos frases. Sin Clean Architecture con cinco capas, sin frameworks de inyección de dependencias (las dependencias se crean a mano en un contenedor sencillo) y sin abstracciones "por si acaso".
 - **Calidad profesional en lo que se ve:** validación de todos los datos, mensajes de error claros para el usuario, estados de carga, vacío y error en cada pantalla, y confirmación antes de borrar.
@@ -58,18 +58,20 @@ Alejandro tiene que poder explicar cualquier parte del código ante un tribunal 
 
 ---
 
-## 4. Estado actual del repositorio
+## 4. Punto de partida
+
+Al empezar la versión 1.0, el repositorio tenía esto:
 
 ```
 game_trader/
-├── android/     App Android de partida (Compose): tema, navegación y catálogo con datos de prueba
-├── api/         API Spring Boot en Kotlin: escrita, PERO TODAVÍA NO SE HA COMPILADO
+├── android/     Primer prototipo Android (Compose): tema, navegación y catálogo con datos de prueba
+├── api/         API Spring Boot en Kotlin, escrita pero sin compilar todavía
 ├── database/    schema.sql y datos_prueba.sql (MySQL)
 ├── docs/        Documentación
 ```
 
-- **`android/`**: proyecto Android con Jetpack Compose. Tiene un tema minimalista en blanco, negro y grises con modo oscuro (interruptor en Perfil), una barra inferior con 5 secciones (Inicio, Favoritos, Vender, Buzón y Perfil), el modelo `Anuncio` con el enum `EstadoConservacion`, una `TarjetaAnuncio` y el catálogo en Inicio con datos de prueba. **Se reutiliza en la migración a Multiplatform** (apartado 7.6).
-- **`api/`**: el backend completo, con su `README.md`. Lo primero es compilarlo, arreglar lo que falle y probarlo contra MySQL.
+- **`android/`**: prototipo con Jetpack Compose. Tema minimalista en blanco, negro y grises con modo oscuro, una barra inferior con 5 secciones (Inicio, Favoritos, Vender, Buzón y Perfil), el modelo `Anuncio` con el enum `EstadoConservacion`, una `TarjetaAnuncio` y el catálogo en Inicio con datos de prueba. **Se reutiliza en la migración a Multiplatform** (apartado 7.6).
+- **`api/`**: el backend, con su `README.md`. Lo primero era compilarlo, arreglar lo que fallara y probarlo contra MySQL.
 - **`database/`**: 6 tablas y datos de prueba. Todos los usuarios de prueba tienen la contraseña `1234`. En desarrollo, MySQL escucha en el **puerto 3307**.
 
 ---
@@ -84,13 +86,13 @@ game_trader/
 - Booleanos que se lean como una pregunta de sí o no: `bloqueado`, `incluye_caja`, `incluye_manual`.
 - Fechas con el prefijo `fecha_`: `fecha_registro`, `fecha_publicacion`, `fecha_venta`.
 - Sin abreviaturas ni la letra ñ: `anio_lanzamiento`, `contrasena_hash`.
-- Valores de los `ENUM` en MAYÚSCULAS. Tienen que ser **exactamente los mismos** en la base de datos, la API y la app.
+- Valores de los `ENUM` en MAYÚSCULAS. Son **exactamente los mismos** en la base de datos, la API y la app.
 
-### 5.2 Cambios propuestos
+### 5.2 Cambios sobre el esquema inicial
 
-Revisa el esquema actual y aplica, como mínimo, estos cambios. Si encuentras otro nombre confuso, cámbialo con el mismo criterio y apúntalo.
+Revisé el esquema del prototipo y apliqué, como mínimo, estos cambios. Cualquier otro nombre confuso se cambia con el mismo criterio y se apunta en el diario.
 
-| Tabla | Ahora | Pasa a | Por qué |
+| Tabla | Antes | Pasa a | Por qué |
 | --- | --- | --- | --- |
 | `usuario` | `password_hash` | `contrasena_hash` | Todo el esquema en español |
 | `plataforma` | `anio` | `anio_lanzamiento` | `anio` a secas no dice de qué año se trata |
@@ -100,7 +102,7 @@ Revisa el esquema actual y aplica, como mínimo, estos cambios. Si encuentras ot
 | `foto` | `ruta` | `archivo` | Guarda el nombre del archivo, no una ruta |
 | `foto` | `orden` | `posicion` | Posición de la foto dentro del anuncio |
 
-### 5.3 Esquema final esperado
+### 5.3 Esquema de la 1.0
 
 - **`usuario`**: `id`, `nombre`, `email` (único), `contrasena_hash`, `ciudad`, `rol` (`USUARIO`, `ADMIN`), `bloqueado`, `fecha_registro`.
 - **`plataforma`**: `id`, `nombre` (único), `fabricante`, `anio_lanzamiento`.
@@ -109,26 +111,26 @@ Revisa el esquema actual y aplica, como mínimo, estos cambios. Si encuentras ot
 - **`foto`**: `id`, `anuncio_id`, `archivo`, `posicion`. Único por (`anuncio_id`, `posicion`).
 - **`oferta`**: `id`, `anuncio_id`, `elemento_biblioteca_id`, `comprador_id`, `importe`, `estado` (`PENDIENTE`, `ACEPTADA`, `RECHAZADA`), `fecha`. Una oferta va **o** a un anuncio **o** a un objeto de una biblioteca: las dos columnas admiten nulos y un `CHECK` obliga a que haya exactamente una de las dos.
 
-Tablas y columnas nuevas para la biblioteca:
+Tablas y columnas de la biblioteca:
 
-- **`usuario`**: añade `acepta_ofertas_biblioteca` (`BOOLEAN`, por defecto `TRUE`).
+- **`usuario`**: columna `acepta_ofertas_biblioteca` (`BOOLEAN`, por defecto `TRUE`).
 - **`elemento_biblioteca`**: cada objeto que un usuario tiene en su colección. Columnas: `id`, `usuario_id`, `producto_id`, `conservacion`, `incluye_caja`, `incluye_manual`, `comentario` (nota personal del dueño, opcional), `foto` (nombre de archivo, opcional, una sola foto por objeto) y `fecha_alta`. Reutiliza `producto`, igual que los anuncios.
 - **`valoracion_biblioteca`**: `id`, `propietario_id` (dueño de la biblioteca), `autor_id` (quien valora), `puntuacion` (`TINYINT`, con `CHECK` entre 1 y 5), `comentario` (opcional) y `fecha`. Único por (`propietario_id`, `autor_id`): cada usuario valora una biblioteca una sola vez y puede cambiar su valoración.
 
-Añade a `datos_prueba.sql` varios objetos en las bibliotecas de los usuarios de prueba, algunas valoraciones, alguna oferta sobre un objeto de biblioteca y un usuario con las ofertas de biblioteca desactivadas.
+Los datos de prueba incluyen objetos en las bibliotecas de los usuarios de prueba, algunas valoraciones, alguna oferta sobre un objeto de biblioteca y un usuario con las ofertas de biblioteca desactivadas.
 
-Mantén las reglas actuales:
+Reglas que se mantienen del esquema inicial:
 
 - Dinero en `DECIMAL(8,2)` con `CHECK` mayor que 0.
 - `ON DELETE CASCADE` de `foto` y `oferta` hacia `anuncio`, y de `oferta` hacia `elemento_biblioteca`.
 - Un usuario con anuncios no se puede borrar: se bloquea.
 - Juego de caracteres `utf8mb4`.
 
-### 5.4 Entregables
+### 5.4 Resultado
 
-- `database/schema.sql` actualizado. Se tiene que poder ejecutar varias veces y dejar la base de datos limpia (`DROP DATABASE IF EXISTS`).
-- `database/datos_prueba.sql` adaptado a los nuevos nombres, con los mismos datos.
-- Las entidades JPA de la API actualizadas a los nuevos nombres.
+- `database/schema.sql`, que se puede ejecutar varias veces y deja la base de datos limpia (`DROP DATABASE IF EXISTS`).
+- `database/datos_prueba.sql` adaptado a los nuevos nombres.
+- Las entidades JPA de la API con los nuevos nombres.
 - Un comentario breve en `schema.sql` encima de cada tabla explicando qué guarda.
 
 ---
@@ -146,11 +148,11 @@ Capas: `controller` → `service` → `repository` → MySQL, más los paquetes 
 - Los controladores nunca devuelven entidades, solo DTO.
 - Cada método de servicio es una transacción.
 - `ddl-auto: none`: el esquema lo crea `schema.sql`.
-- La configuración sale de `application.yml` y se sobrescribe con `api/config/application.yml` (ignorado por Git) o con variables de entorno: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET` e `IMAGENES_DIR`. Así funcionará igual en el PC de desarrollo y en el portátil servidor.
+- La configuración sale de `application.yml` y se sobrescribe con `api/config/application.yml` (ignorado por Git) o con variables de entorno: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET` y `FOTOS_DIR`. Así funciona igual en el PC de desarrollo y en el portátil servidor.
 
 ### 6.3 Contrato de la API
 
-Ya está implementado. Mantenlo y documéntalo en `api/README.md`. El JSON va en `camelCase` y las fechas en ISO 8601.
+El JSON va en `camelCase` y las fechas en ISO 8601. Todo está documentado en `api/README.md`.
 
 | Método | Ruta | Acceso | Para qué |
 | --- | --- | --- | --- |
@@ -175,7 +177,7 @@ Ya está implementado. Mantenlo y documéntalo en `api/README.md`. El JSON va en
 | POST | `/api/ofertas/{id}/aceptar` | Vendedor | Aceptar una oferta |
 | POST | `/api/ofertas/{id}/rechazar` | Vendedor | Rechazar una oferta |
 
-**Endpoints nuevos de la biblioteca** (hay que implementarlos):
+**Endpoints de la biblioteca:**
 
 | Método | Ruta | Acceso | Para qué |
 | --- | --- | --- | --- |
@@ -190,7 +192,7 @@ Ya está implementado. Mantenlo y documéntalo en `api/README.md`. El JSON va en
 | GET | `/api/biblioteca/{id}/foto` | Pública | Descargar la foto del objeto |
 | POST | `/api/biblioteca/{id}/ofertas` | Token | Hacer una oferta sobre un objeto de una biblioteca |
 
-`PUT /api/usuarios/me` pasa a aceptar también `aceptaOfertasBiblioteca`, el interruptor para recibir o no ofertas sobre la biblioteca. Las ofertas de `/api/ofertas/enviadas` y `/recibidas` incluyen un campo `origen` (`ANUNCIO` o `BIBLIOTECA`), con el título del objeto y el id del anuncio o del objeto de biblioteca, según corresponda.
+`PUT /api/usuarios/me` acepta también `aceptaOfertasBiblioteca`, el interruptor para recibir o no ofertas sobre la biblioteca. Las ofertas de `/api/ofertas/enviadas` y `/recibidas` incluyen un campo `origen` (`ANUNCIO` o `BIBLIOTECA`), con el título del objeto y el id del anuncio o del objeto de biblioteca, según corresponda.
 
 Con el cambio de nombres de la base de datos, en la API **`imagenes` pasa a `fotos`** (rutas, DTO y clases) y **`estadoConservacion` pasa a `conservacion`**.
 
@@ -215,7 +217,7 @@ Con el cambio de nombres de la base de datos, en la API **`imagenes` pasa a `fot
 
 ### 6.5 Pruebas
 
-Pruebas unitarias de JWT (ya existen), de las reglas de las ofertas (incluidas las de biblioteca y el interruptor para desactivarlas), de las valoraciones y de los permisos de anuncios, fotos y biblioteca. `./gradlew build` tiene que pasar sin errores.
+Pruebas unitarias de JWT, de las reglas de las ofertas (incluidas las de biblioteca y el interruptor para desactivarlas), de las valoraciones y de los permisos de anuncios, fotos y biblioteca. `./gradlew build` pasa sin errores.
 
 ---
 
@@ -234,14 +236,14 @@ Pruebas unitarias de JWT (ya existen), de las reglas de las ofertas (incluidas l
 | ViewModels | **lifecycle-viewmodel-compose** multiplataforma, con `StateFlow` |
 | Fechas | **kotlinx-datetime** |
 | Textos e idiomas | **Recursos de Compose Multiplatform** (`composeResources/values` y `values-gl`) |
-| Elegir fotos | Selector de imágenes multiplataforma (por ejemplo, FileKit), o `expect`/`actual` |
+| Elegir fotos | **FileKit**, selector de imágenes multiplataforma |
 | Desenfoque del fondo (efecto cristal) | **Haze** (`dev.chrisbanes.haze`), compatible con Android e iOS |
 
-Usa versiones estables y compatibles entre sí, gestionadas con un catálogo de versiones (`gradle/libs.versions.toml`).
+Se usan versiones estables y compatibles entre sí, gestionadas con un catálogo de versiones (`gradle/libs.versions.toml`).
 
 ### 7.2 Estructura del proyecto
 
-Crea el proyecto con la estructura estándar del asistente de Kotlin Multiplatform de JetBrains, con Android e iOS y la interfaz compartida, en una carpeta nueva **`app/`**:
+El proyecto sigue la estructura estándar de Kotlin Multiplatform para Android e iOS con la interfaz compartida, en la carpeta **`app/`**:
 
 ```
 app/
@@ -253,7 +255,7 @@ app/
 └── iosApp/                 Proyecto de Xcode que arranca la app en iOS
 ```
 
-Dentro de `commonMain`, organiza los paquetes así:
+Dentro de `commonMain`, los paquetes se organizan así:
 
 ```
 com.alejandro.gametrader
@@ -270,7 +272,7 @@ com.alejandro.gametrader
 └── ContenedorApp.kt  Crea el cliente, la base de datos y los repositorios (sin framework de DI)
 ```
 
-- El código específico de una plataforma (elegir fotos, reproducir un sonido, crear la base de datos Room) va en `androidMain` y `iosMain` con `expect`/`actual`, y es el mínimo posible.
+- El código específico de una plataforma (reproducir un sonido, crear la base de datos Room, el motor HTTP) va en `androidMain` y `iosMain` con `expect`/`actual`, y es el mínimo posible.
 - Cada pantalla expone un único estado (`StateFlow<...UiState>`) con sus casos de cargando, contenido, vacío y error. La pantalla solo pinta ese estado y envía eventos al ViewModel.
 
 ### 7.3 Pantallas
@@ -280,8 +282,8 @@ Menú flotante inferior con efecto cristal (apartado 7.5) con **5 secciones: Ini
 | Pantalla | Qué hace |
 | --- | --- |
 | **Login y registro** | Formularios validados. Al entrar, el token se guarda en local y la sesión se mantiene al cerrar la app |
-| **Inicio (catálogo)** | Lista de anuncios con buscador y filtros (plataforma, tipo, conservación y rango de precio). Pull-to-refresh. Toca un anuncio para ver su detalle |
-| **Detalle de anuncio** | Fotos deslizables, datos completos, vendedor y ciudad, botón de favorito y botón "Hacer oferta", que abre un diálogo con el importe. Si el anuncio es tuyo: editar, cambiar el estado y borrar con confirmación |
+| **Inicio (catálogo)** | Lista de anuncios con buscador y filtros (plataforma, tipo, conservación y rango de precio). Pull-to-refresh. Al tocar un anuncio se abre su detalle |
+| **Detalle de anuncio** | Fotos deslizables, datos completos, vendedor y ciudad, botón de favorito y botón "Hacer oferta", que abre un diálogo con el importe. Si el anuncio es mío: editar, cambiar el estado y borrar con confirmación |
 | **Favoritos** | Anuncios guardados en local con Room. Se pueden quitar |
 | **Vender** | Formulario para publicar o editar: título (con sugerencias de `/api/productos`), tipo, plataforma, precio, conservación, caja, manual, descripción y hasta 5 fotos de la galería o la cámara. Valida antes de enviar |
 | **Buzón** | Dos pestañas: ofertas recibidas (con aceptar y rechazar) y ofertas enviadas. Cada oferta indica si es sobre un anuncio o sobre un objeto de biblioteca. Si una oferta está aceptada, muestra el email del otro usuario. Suena un sonido cuando se acepta una oferta |
@@ -289,13 +291,13 @@ Menú flotante inferior con efecto cristal (apartado 7.5) con **5 secciones: Ini
 | **Mi biblioteca** | Cuadrícula con los objetos de mi colección. Añadir, editar y quitar objetos, con una foto cada uno. Desde un objeto, botón "Poner a la venta", que abre Vender con los datos ya rellenados |
 | **Perfil público** | Se abre al tocar el vendedor de un anuncio o una biblioteca. Muestra nombre, ciudad, valoración media con estrellas, su biblioteca, sus anuncios activos, las valoraciones recibidas y el botón "Valorar biblioteca". En cada objeto de la biblioteca, "Hacer oferta" si el dueño las acepta; si no, un aviso de que no acepta ofertas |
 | **Descubrir bibliotecas** | En Inicio, una pestaña "Bibliotecas" al lado de "Anuncios", con las bibliotecas mejor valoradas y un buscador por juego o plataforma |
-| **Ajustes** | Interruptor "Aceptar ofertas sobre mi biblioteca" (se guarda en la API), idioma (castellano o gallego), tema (claro, oscuro o el del sistema) y conexión con el servidor (URL, usuario y contraseña), con valores por defecto y un botón "Probar conexión". Todo se guarda en local |
+| **Ajustes** | Interruptor "Aceptar ofertas sobre mi biblioteca" (se guarda en la API), idioma (castellano o gallego), tema (claro, oscuro o el del sistema) y conexión con el servidor (URL, usuario y contraseña), con valores por defecto. Todo se guarda en local |
 
 URL del servidor por defecto: `http://10.0.2.2:8080` en el emulador de Android y `http://localhost:8080` en el simulador de iOS. Las URL de las fotos que devuelve la API son relativas (`/api/fotos/3`): la app les pone delante la URL del servidor configurada.
 
 ### 7.4 Requisitos de la plantilla del centro
 
-Son obligatorios. Comprueba que se cumplen todos antes de dar el trabajo por terminado:
+Son obligatorios, y la 1.0 no se da por terminada hasta que se cumplen todos:
 
 | Requisito | Cómo se cumple |
 | --- | --- |
@@ -315,7 +317,7 @@ Son obligatorios. Comprueba que se cumplen todos antes de dar el trabajo por ter
 
 ### 7.5 Diseño visual
 
-- **Minimalista y sobrio:** blanco, negro y grises, sin color de acento. En modo oscuro, fondo casi negro y texto blanco. Mantén los colores que ya tiene `android/ui/theme`.
+- **Minimalista y sobrio:** blanco, negro y grises, sin color de acento. En modo oscuro, fondo casi negro y texto blanco. Se mantienen los colores del prototipo.
 - **La foto es la protagonista** de la tarjeta: imagen grande arriba y, debajo, título, plataforma, conservación, caja y manual, y el precio destacado. Si un anuncio no tiene fotos, se muestra un marcador neutro con un icono.
 - Material 3, espaciado generoso y tipografía limpia.
 - Estados de carga con indicadores o placeholders animados, nunca pantallas en blanco.
@@ -332,7 +334,7 @@ La navegación principal no es la barra de Material pegada al borde, sino una **
 
 **Efecto cristal**
 
-- El contenido **pasa por detrás del menú** al hacer scroll y se ve **desenfocado** a través de él. Se consigue con Haze: la pantalla es la fuente del desenfoque (`hazeSource`) y el menú lo aplica (`hazeEffect`), con un radio de unos 20–24 dp.
+- El contenido **pasa por detrás del menú** al hacer scroll y se ve **desenfocado** a través de él. Se consigue con Haze: la pantalla es la fuente del desenfoque y el menú lo aplica, con un radio de unos 20–24 dp.
 - Encima del desenfoque, un **tinte translúcido** del tema: en modo claro, blanco al 60–70 % de opacidad; en modo oscuro, casi negro al 50–60 %. Así los iconos se leen bien sobre cualquier foto.
 - **Borde fino de luz**: 1 dp de blanco semitransparente (en torno al 30 % en claro y al 15 % en oscuro). Le da el aspecto de vidrio.
 - **Sombra suave y difusa** debajo de la cápsula para separarla del contenido. Nada de sombras duras.
@@ -342,33 +344,33 @@ La navegación principal no es la barra de Material pegada al borde, sino una **
 
 - Debajo del icono activo hay una **píldora interior** algo más opaca que el resto del cristal. Al cambiar de sección, la píldora **se desliza** hasta el nuevo icono con una animación de muelle (`spring`), sin saltos.
 - El icono activo se dibuja relleno, y los demás en contorno con el texto en gris.
-- La etiqueta de texto **solo se muestra en la sección activa**, debajo de su icono o al lado. Las demás muestran solo el icono, con su `contentDescription` para la accesibilidad.
+- La etiqueta de texto **solo se muestra en la sección activa**. Las demás muestran solo el icono, con su `contentDescription` para la accesibilidad.
 - Al pulsar, un pequeño efecto de escala (encoger un poco y volver) da sensación de respuesta física.
 
 **Comportamiento**
 
-- Al hacer scroll hacia abajo en listas largas, el menú puede **encogerse ligeramente** (menos alto y sin etiqueta) y recuperar su tamaño al subir. Que sea sutil, nunca que desaparezca.
+- Al hacer scroll hacia abajo en listas largas, el menú se **encoge ligeramente** (menos alto y sin etiqueta) y recupera su tamaño al subir. Es sutil: nunca desaparece.
 - Todas las listas reservan **espacio al final** (`contentPadding` inferior igual a la altura del menú más su margen), para que el último elemento no quede tapado.
 - El menú se oculta en las pantallas secundarias que ocupan toda la vista (detalle de anuncio, formularios, ajustes), con una animación de deslizamiento hacia abajo.
 
 **Compatibilidad**
 
-- Haze desenfoca de verdad en **Android 12 o superior** y en **iOS**. En Android 7 a 11 no hay desenfoque: el menú usa el mismo tinte pero **más opaco** (en torno al 90 %), y debe seguir viéndose bien.
-- Implementa el menú como **un solo componente** (`MenuFlotante`) en `ui/navegacion`, con los parámetros del efecto (radio de desenfoque, opacidad del tinte y del borde) como constantes con nombre al principio del archivo, para poder ajustarlos sin tocar la lógica.
-- Comprueba el contraste de iconos y textos sobre fondos claros, oscuros y sobre fotos con mucho color.
+- Haze desenfoca de verdad en **Android 12 o superior** y en **iOS**. En Android 7 a 11 no hay desenfoque: el menú usa el mismo tinte pero **más opaco** (en torno al 90 %), y sigue viéndose bien.
+- El menú es **un solo componente** (`MenuFlotante`) en `ui/navegacion`, con los parámetros del efecto (radio de desenfoque, opacidad del tinte y del borde) como constantes con nombre al principio del archivo, para poder ajustarlos sin tocar la lógica.
+- Se comprueba el contraste de iconos y textos sobre fondos claros, oscuros y sobre fotos con mucho color.
 
-### 7.6 Migración desde `android/`
+### 7.6 Migración desde el prototipo `android/`
 
-- Lleva a `commonMain` el tema (`Color.kt`, `Theme.kt`, `Type.kt`), las secciones de navegación, el modelo y `TarjetaAnuncio`, adaptándolos a Compose Multiplatform.
-- Pasa los textos de `res/values/strings.xml` a los recursos de Compose Multiplatform y añade la traducción al gallego.
-- Cuando la app nueva funcione en Android, borra la carpeta `android/`.
+- El tema, las secciones de navegación, el modelo y `TarjetaAnuncio` pasan a `commonMain`, adaptados a Compose Multiplatform.
+- Los textos de `res/values/strings.xml` pasan a los recursos de Compose Multiplatform, con su traducción al gallego.
+- Cuando la app nueva funciona en Android, se borra la carpeta `android/`.
 - Paquete: `com.alejandro.gametrader`.
 
 ### 7.7 Preparación para iOS
 
-- El proyecto `iosApp` tiene que poder abrirse en Xcode y compilar sin cambios en el código común.
-- En el `Info.plist`, permite conexiones HTTP a la red local (`NSAllowsLocalNetworking`) y añade la descripción del permiso de red local (`NSLocalNetworkUsageDescription`) y las del acceso a fotos y cámara. En Android, permite el tráfico HTTP sin cifrar con una configuración de seguridad de red.
-- Documenta en `app/README.md` los pasos para compilar en el Mac.
+- El proyecto `iosApp` se abre en Xcode y compila sin cambios en el código común.
+- En el `Info.plist` se permiten las conexiones HTTP a la red local (`NSAllowsLocalNetworking`) y se describen los permisos de red local (`NSLocalNetworkUsageDescription`), fotos y cámara. En Android se permite el tráfico HTTP sin cifrar con una configuración de seguridad de red, porque el servidor está en la red local.
+- Los pasos para compilar en el Mac están en `app/README.md`.
 
 ### 7.8 Pruebas
 
@@ -378,7 +380,7 @@ Pruebas en `commonTest` de los ViewModels principales (catálogo, publicar y ofe
 
 ## 8. Orden de trabajo
 
-Trabaja por fases y no empieces una sin haber terminado la anterior. Al final de cada fase, todo compila y las pruebas pasan.
+El trabajo se organiza por fases, y no se empieza una sin haber terminado la anterior. Al final de cada fase, todo compila y las pruebas pasan.
 
 | Fase | Trabajo | Terminado cuando… |
 | --- | --- | --- |
@@ -397,14 +399,14 @@ La biblioteca va **después** de la compraventa a propósito: es lo que diferenc
 
 ## 9. Git
 
-- `main` siempre funciona. Cada fase va en su propia rama (`feature/base-datos`, `feature/app-multiplatform`, `feature/login`...) y se fusiona cuando está terminada.
+- `main` siempre funciona. Cada fase va en su propia rama (`feature/fase-1-base-datos`, `feature/fase-2-app-multiplatform`...) y se fusiona cuando está terminada.
 - Commits pequeños, en español y en imperativo: "Añade...", "Corrige...", "Renombra...".
-- Nunca subas `build/`, `.gradle/`, `.idea/`, `local.properties`, `api/config/` ni `api/uploads/`.
+- Nunca se suben `build/`, `.gradle/`, `.idea/`, `local.properties`, `api/config/` ni `api/uploads/`.
 
 ---
 
 ## 10. Documentación
 
 - **`README.md` en cada parte** (`database/`, `api/`, `app/`), con cómo ponerla en marcha.
-- Al terminar cada fase, un resumen breve: qué se ha hecho, qué decisiones se han tomado y por qué, y qué problemas han salido y cómo se han resuelto. Servirá para la memoria y para preparar la defensa.
-- Si algo de este encargo no se puede hacer o conviene hacerlo de otra forma, no lo cambies sin más: explica el motivo y propón la alternativa.
+- Al terminar cada fase, una entrada en el diario de desarrollo: qué se ha hecho, qué decisiones se han tomado y por qué, y qué problemas han salido y cómo se han resuelto. Sirve para la memoria y para preparar la defensa.
+- Si algo de esta especificación no se puede hacer o conviene hacerlo de otra forma, se anota en el diario el motivo y la alternativa elegida.

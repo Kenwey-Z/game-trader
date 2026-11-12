@@ -2,7 +2,7 @@
 
 La **versión 1.0** es la que se entrega y se defiende: una app completa, estable y presentable, con su backend. Este documento define qué tiene que cumplir para poder llamarla 1.0, cómo se comprueba y cómo se publica.
 
-Complementa a `docs/encargo-desarrollo.md`: el encargo explica **cómo** se construye cada parte, y este documento dice **cuándo está terminado**. Solo cubre el backend (`api/`) y la app (`app/`). La base de datos entra en la medida en que la usan.
+Complementa a `docs/especificacion-proyecto.md`: la especificación explica **cómo** se construye cada parte, y este documento dice **cuándo está terminado**. Solo cubre el backend (`api/`) y la app (`app/`). La base de datos entra en la medida en que la usan.
 
 ---
 
@@ -60,7 +60,7 @@ Cada funcionalidad está terminada cuando cumple **todo** lo de su columna "Term
 | Tema | Claro, oscuro o el del sistema, y se mantiene al reiniciar |
 | Conexión | URL, usuario y contraseña, con valores por defecto. "Probar conexión" llama a `GET /api/version` y dice si responde y con qué versión |
 
-Además, se cumplen **todos** los requisitos de la plantilla del centro (encargo, apartado 7.4).
+Además, se cumplen **todos** los requisitos de la plantilla del centro (especificación, apartado 7.4).
 
 ---
 
@@ -176,7 +176,7 @@ El despliegue en el portátil se hará más adelante, pero la 1.0 tiene que deja
 ## 9. Lista final antes de etiquetar la 1.0
 
 - [ ] Todas las funcionalidades del apartado 1 cumplen su "Terminado cuando…"
-- [ ] Todos los requisitos de la plantilla (encargo, apartado 7.4) se cumplen
+- [ ] Todos los requisitos de la plantilla (especificación, apartado 7.4) se cumplen
 - [ ] `./gradlew build` pasa en `api/` y en `app/`
 - [ ] Las 15 pruebas manuales del apartado 5 pasan en el emulador de Android
 - [ ] La app compila y arranca en iOS (simulador o iPhone)

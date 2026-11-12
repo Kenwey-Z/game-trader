@@ -53,6 +53,6 @@ App de gestión (escritorio) ─────────────────
 | [`CHANGELOG.md`](CHANGELOG.md) | Qué incluye cada versión |
 | [`docs/diario-desarrollo.md`](docs/diario-desarrollo.md) | Qué se hizo en cada fase, las decisiones y los problemas |
 | [`docs/version-1.0.md`](docs/version-1.0.md) | Qué tiene que cumplir la 1.0 y el guion de pruebas de la demo |
-| [`docs/encargo-desarrollo.md`](docs/encargo-desarrollo.md) | Cómo se construye cada parte |
+| [`docs/especificacion-proyecto.md`](docs/especificacion-proyecto.md) | Especificación del proyecto: qué es y cómo se construye cada parte |
 | [`docs/directrices-diseno-y-evolucion.md`](docs/directrices-diseno-y-evolucion.md) | Sistema de diseño y lo que viene después de la 1.0 |
 | [`docs/capturas/`](docs/capturas/README.md) | Capturas de las pantallas principales |
