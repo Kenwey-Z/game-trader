@@ -6,7 +6,7 @@ Base de datos MySQL de Game Trader. La usan la API (`api/`) y la app de gestión
 
 | Archivo | Qué hace |
 | --- | --- |
-| `schema.sql` | Borra la base de datos `game_trader` si existe y la crea vacía con sus 14 tablas. Se puede ejecutar tantas veces como haga falta |
+| `schema.sql` | Borra la base de datos `game_trader` si existe y la crea vacía con sus 16 tablas. Se puede ejecutar tantas veces como haga falta |
 | `plataformas.sql` | Catálogo de plataformas (unas 50 consolas y ordenadores, más "Otra") y de sus modelos (Fat, Slim, Lite...). Se ejecuta después de `schema.sql` |
 | `datos_prueba.sql` | Rellena la base de datos con usuarios, plataformas, productos, anuncios, bibliotecas, valoraciones y ofertas de prueba. Se ejecuta después de `schema.sql` |
 | `restaurar-demo.ps1` | Deja la base de datos **y las fotos** en el estado inicial de la demo, en un solo paso |
@@ -74,6 +74,8 @@ Todos tienen la contraseña `1234`.
 | `mensaje` | Mensajes de cada conversación, con su autor, su fecha y si el otro usuario ya lo ha leído (`leido`) |
 | `resena` | Reseñas de juegos: una por usuario y juego, con la puntuación en medias estrellas (de 1 a 10) y un texto opcional |
 | `deseo` | Lista de deseos: los juegos que busca cada usuario, sin repetir |
+| `me_gusta_resena` | "Me gusta" de las reseñas: uno como mucho por usuario y reseña |
+| `comentario_resena` | Comentarios de las reseñas. Se borran con su reseña |
 
 ## Convenciones
 

@@ -104,12 +104,6 @@ class BibliotecaController(
         @Valid @RequestBody peticion: ValoracionRequest,
     ): ValoracionResponse = valoracionService.valorar(usuario.id, id, peticion)
 
-    @GetMapping("/bibliotecas")
-    fun descubrir(
-        @RequestParam(required = false) texto: String?,
-        @RequestParam(required = false) plataformaId: Long?,
-    ): List<PerfilPublicoResponse> = bibliotecaService.descubrir(texto, plataformaId)
-
     // La foto se envía como flujo de bytes leído directamente del archivo
     @GetMapping("/biblioteca/{id}/foto")
     fun descargarFoto(@PathVariable id: Long): ResponseEntity<Resource> {

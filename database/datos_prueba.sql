@@ -138,3 +138,20 @@ INSERT INTO deseo (usuario_id, producto_id, fecha) VALUES
 (3, 26, '2026-11-03 18:00:00'),
 (4, 1, '2026-11-05 20:45:00'),
 (4, 16, '2026-11-07 13:15:00');
+
+-- "Me gusta" de las reseñas (las reseñas tienen los id 1 a 8, en el orden en que se insertan arriba)
+INSERT INTO me_gusta_resena (usuario_id, resena_id, fecha) VALUES
+(3, 1, '2026-10-29 09:00:00'),
+(4, 1, '2026-10-29 12:30:00'),
+(2, 4, '2026-10-31 10:00:00'),
+(4, 4, '2026-10-31 18:00:00'),
+(2, 6, '2026-11-08 21:00:00'),
+(3, 7, '2026-11-02 08:15:00');
+
+-- Comentarios de las reseñas
+INSERT INTO comentario_resena (resena_id, usuario_id, texto, fecha) VALUES
+(1, 3, 'Totalmente de acuerdo, la banda sonora es una pasada.', '2026-10-29 09:05:00'),
+(1, 2, '¡Gracias! Tengo que volver a jugarlo este invierno.', '2026-10-29 10:40:00'),
+(4, 2, 'Lo tengo pendiente desde hace años. ¿Merece la pena la versión PAL?', '2026-10-31 10:02:00'),
+(4, 3, 'Sí, la traducción al castellano está bien. Te lo recomiendo.', '2026-10-31 11:20:00'),
+(6, 4, '¿Cuántas salidas secretas encontraste?', '2026-11-08 22:00:00');

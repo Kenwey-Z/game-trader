@@ -189,3 +189,26 @@ CREATE TABLE deseo (
     FOREIGN KEY (usuario_id) REFERENCES usuario(id),
     FOREIGN KEY (producto_id) REFERENCES producto(id)
 );
+
+-- "Me gusta" de las reseñas: cada usuario da como mucho uno a cada reseña. Si se borra la reseña, se borran
+CREATE TABLE me_gusta_resena (
+    id           BIGINT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id   BIGINT NOT NULL,
+    resena_id    BIGINT NOT NULL,
+    fecha        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (usuario_id, resena_id),
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id),
+    FOREIGN KEY (resena_id) REFERENCES resena(id) ON DELETE CASCADE
+);
+
+-- Comentarios de las reseñas, del más antiguo al más nuevo. Si se borra la reseña, se borran
+CREATE TABLE comentario_resena (
+    id           BIGINT AUTO_INCREMENT PRIMARY KEY,
+    resena_id    BIGINT NOT NULL,
+    usuario_id   BIGINT NOT NULL,
+    texto        VARCHAR(500) NOT NULL,
+    fecha        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_comentario_resena (resena_id, fecha),
+    FOREIGN KEY (resena_id) REFERENCES resena(id) ON DELETE CASCADE,
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id)
+);

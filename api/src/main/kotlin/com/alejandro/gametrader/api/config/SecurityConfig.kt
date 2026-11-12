@@ -53,7 +53,8 @@ class SecurityConfig(
                         "/api/usuarios/{id}/valoraciones",
                         "/api/usuarios/{id}/resenas",
                         "/api/usuarios/{id}/deseos",
-                        "/api/bibliotecas",
+                        "/api/resenas/{id}",
+                        "/api/resenas/{id}/comentarios",
                         "/api/biblioteca/{id}/foto",
                     ).permitAll()
                     .requestMatchers("/error").permitAll()

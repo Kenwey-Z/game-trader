@@ -57,3 +57,46 @@ class Deseo(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 )
+
+// Un "me gusta" de un usuario a una reseña. Como mucho uno por usuario y reseña
+@Entity
+@Table(name = "me_gusta_resena")
+class MeGustaResena(
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "usuario_id", nullable = false)
+    var usuario: Usuario,
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "resena_id", nullable = false)
+    var resena: Resena,
+
+    @Column(nullable = false)
+    var fecha: LocalDateTime = LocalDateTime.now(),
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    var id: Long? = null,
+)
+
+// Un comentario a una reseña
+@Entity
+@Table(name = "comentario_resena")
+class ComentarioResena(
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "resena_id", nullable = false)
+    var resena: Resena,
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "usuario_id", nullable = false)
+    var usuario: Usuario,
+
+    @Column(nullable = false, length = 500)
+    var texto: String,
+
+    @Column(nullable = false)
+    var fecha: LocalDateTime = LocalDateTime.now(),
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    var id: Long? = null,
+)

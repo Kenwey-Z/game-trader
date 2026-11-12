@@ -187,7 +187,6 @@ Lo que cada usuario tiene en su colección, esté o no a la venta. Cualquiera pu
 | GET | `/api/usuarios/{id}/biblioteca` | Pública | Biblioteca de un usuario |
 | GET | `/api/usuarios/{id}/valoraciones` | Pública | Valoraciones de su biblioteca, de la más reciente a la más antigua |
 | PUT | `/api/usuarios/{id}/valoraciones` | Token | Crea o cambia mi valoración (`{"puntuacion": 4, "comentario": "..."}`). No se puede valorar la biblioteca propia |
-| GET | `/api/bibliotecas?texto=&plataformaId=` | Pública | Descubrir bibliotecas: usuarios con objetos que coinciden, de mejor a peor valorados |
 | GET / POST | `/api/usuarios/me/biblioteca` | Token | Ver mi biblioteca y añadir un objeto (`titulo`, `tipo`, `plataformaId`, `conservacion`, `incluyeCaja`, `incluyeManual`, `comentario`) |
 | PUT / DELETE | `/api/usuarios/me/biblioteca/{id}` | Dueño | Editar o quitar un objeto (con su foto y sus ofertas) |
 | POST | `/api/usuarios/me/biblioteca/{id}/foto` | Dueño | Subir o cambiar la foto del objeto (`multipart/form-data`, campo `archivo`) |

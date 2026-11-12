@@ -102,17 +102,6 @@ class BibliotecaService(
     @Transactional(readOnly = true)
     fun perfilPublico(usuarioId: Long): PerfilPublicoResponse = buscarUsuario(usuarioId).aPerfilPublico()
 
-    // Descubrir bibliotecas: usuarios con objetos que coinciden con la búsqueda, de mejor a peor valorados
-    // (los que aún no tienen valoraciones, al final)
-    @Transactional(readOnly = true)
-    fun descubrir(texto: String?, plataformaId: Long?): List<PerfilPublicoResponse> =
-        elementoRepository.buscarPropietarios(texto.limpio(), plataformaId)
-            .map { it.aPerfilPublico() }
-            .sortedWith(
-                compareByDescending<PerfilPublicoResponse> { it.valoracionMedia ?: -1.0 }
-                    .thenByDescending { it.objetosBiblioteca },
-            )
-
     private fun Usuario.aPerfilPublico() = PerfilPublicoResponse(
         id = id!!,
         nombre = nombre,

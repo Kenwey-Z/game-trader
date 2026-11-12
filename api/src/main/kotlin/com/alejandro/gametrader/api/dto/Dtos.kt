@@ -378,6 +378,25 @@ data class ResenaResponse(
     val puntuacion: Int,
     val texto: String?,
     val fecha: LocalDateTime,
+    val meGustas: Long = 0,
+    // Si el usuario que pide la reseña le ha dado "me gusta". Sin token, siempre false
+    val meGustaAMi: Boolean = false,
+    val numeroComentarios: Long = 0,
+)
+
+data class MeGustaResponse(val meGustas: Long, val meGustaAMi: Boolean)
+
+data class ComentarioRequest(
+    @field:NotBlank(message = "Escribe un comentario")
+    @field:Size(max = 500, message = "El comentario no puede superar los 500 caracteres")
+    val texto: String?,
+)
+
+data class ComentarioResponse(
+    val id: Long,
+    val autor: VendedorResponse,
+    val texto: String,
+    val fecha: LocalDateTime,
 )
 
 // ---------- Lista de deseos ----------
