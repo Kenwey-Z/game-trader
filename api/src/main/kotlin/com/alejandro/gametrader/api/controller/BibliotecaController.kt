@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.api.controller
 
+import com.alejandro.gametrader.api.dto.DestacadoRequest
 import com.alejandro.gametrader.api.dto.ElementoBibliotecaRequest
 import com.alejandro.gametrader.api.dto.ElementoBibliotecaResponse
 import com.alejandro.gametrader.api.dto.OfertaRequest
@@ -68,6 +69,14 @@ class BibliotecaController(
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun quitar(@AuthenticationPrincipal usuario: UsuarioAutenticado, @PathVariable id: Long) =
         bibliotecaService.quitar(usuario.id, id)
+
+    // Marca o desmarca un objeto de mi biblioteca como juego favorito (como mucho 4)
+    @PutMapping("/usuarios/me/biblioteca/{id}/destacado")
+    fun destacar(
+        @AuthenticationPrincipal usuario: UsuarioAutenticado,
+        @PathVariable id: Long,
+        @Valid @RequestBody peticion: DestacadoRequest,
+    ): ElementoBibliotecaResponse = bibliotecaService.destacar(usuario.id, id, peticion.destacado!!)
 
     @PostMapping("/usuarios/me/biblioteca/{id}/foto", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     fun subirFoto(

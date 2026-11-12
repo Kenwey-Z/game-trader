@@ -7,7 +7,9 @@ import com.alejandro.gametrader.api.model.ElementoBiblioteca
 import com.alejandro.gametrader.api.model.EstadoConservacion
 import com.alejandro.gametrader.api.model.TipoProducto
 import com.alejandro.gametrader.api.model.ValoracionBiblioteca
+import com.alejandro.gametrader.api.repository.DeseoRepository
 import com.alejandro.gametrader.api.repository.ElementoBibliotecaRepository
+import com.alejandro.gametrader.api.repository.ResenaRepository
 import com.alejandro.gametrader.api.repository.ModeloRepository
 import com.alejandro.gametrader.api.repository.PlataformaRepository
 import com.alejandro.gametrader.api.repository.ProductoRepository
@@ -25,6 +27,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 // Permisos de la biblioteca (solo el dueño la modifica) y reglas de las valoraciones
 class BibliotecaServiceTest {
@@ -48,7 +51,10 @@ class BibliotecaServiceTest {
     @BeforeTest
     fun preparar() {
         val catalogo = CatalogoService(mock(PlataformaRepository::class.java), mock(ProductoRepository::class.java), mock(ModeloRepository::class.java))
-        biblioteca = BibliotecaService(elementoRepository, usuarioRepository, valoracionRepository, catalogo, AlmacenFotos(carpeta.toString()))
+        biblioteca = BibliotecaService(
+            elementoRepository, usuarioRepository, valoracionRepository, catalogo, AlmacenFotos(carpeta.toString()),
+            mock(ResenaRepository::class.java), mock(DeseoRepository::class.java),
+        )
         `when`(usuarioRepository.findById(LAURA.id!!)).thenReturn(Optional.of(LAURA))
         `when`(usuarioRepository.findById(MARCOS.id!!)).thenReturn(Optional.of(MARCOS))
     }
@@ -120,5 +126,34 @@ class BibliotecaServiceTest {
         assertEquals(5, existente.puntuacion)
         assertEquals(null, existente.comentario)
         verify(valoracionRepository, never()).save(cualquiera<ValoracionBiblioteca>())
+    }
+
+    @Test
+    fun `se pueden tener como mucho 4 juegos favoritos`() {
+        objetoDeLaura()
+        `when`(elementoRepository.countByUsuarioIdAndDestacadoTrue(LAURA.id!!)).thenReturn(MAXIMO_FAVORITOS.toLong())
+
+        val error = assertFailsWith<ApiException> { biblioteca.destacar(LAURA.id!!, 30, true) }
+
+        assertEquals(HttpStatus.CONFLICT, error.estado)
+    }
+
+    @Test
+    fun `con menos de 4 favoritos se puede destacar otro`() {
+        val objeto = objetoDeLaura()
+        `when`(elementoRepository.countByUsuarioIdAndDestacadoTrue(LAURA.id!!)).thenReturn(3)
+
+        biblioteca.destacar(LAURA.id!!, 30, true)
+
+        assertTrue(objeto.destacado)
+    }
+
+    @Test
+    fun `nadie puede destacar un objeto de otra biblioteca`() {
+        objetoDeLaura()
+
+        val error = assertFailsWith<ApiException> { biblioteca.destacar(MARCOS.id!!, 30, true) }
+
+        assertEquals(HttpStatus.FORBIDDEN, error.estado)
     }
 }

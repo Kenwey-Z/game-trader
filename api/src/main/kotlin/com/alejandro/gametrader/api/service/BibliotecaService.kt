@@ -7,12 +7,17 @@ import com.alejandro.gametrader.api.dto.toResponse
 import com.alejandro.gametrader.api.exception.ApiException
 import com.alejandro.gametrader.api.model.ElementoBiblioteca
 import com.alejandro.gametrader.api.model.Usuario
+import com.alejandro.gametrader.api.repository.DeseoRepository
 import com.alejandro.gametrader.api.repository.ElementoBibliotecaRepository
+import com.alejandro.gametrader.api.repository.ResenaRepository
 import com.alejandro.gametrader.api.repository.UsuarioRepository
 import com.alejandro.gametrader.api.repository.ValoracionBibliotecaRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
+
+// Juegos favoritos que se pueden destacar en una biblioteca
+const val MAXIMO_FAVORITOS = 4
 
 // Biblioteca personal: lo que cada usuario tiene en su colección. Solo el dueño añade, edita o quita
 // objetos; cualquiera puede ver la biblioteca de otro y su perfil público
@@ -23,6 +28,8 @@ class BibliotecaService(
     private val valoracionRepository: ValoracionBibliotecaRepository,
     private val catalogo: CatalogoService,
     private val almacen: AlmacenFotos,
+    private val resenaRepository: ResenaRepository,
+    private val deseoRepository: DeseoRepository,
 ) {
 
     @Transactional(readOnly = true)
@@ -61,6 +68,17 @@ class BibliotecaService(
         val elemento = elementoPropio(usuarioId, id)
         elementoRepository.delete(elemento)
         almacen.borrarAlConfirmar(listOfNotNull(elemento.foto))
+    }
+
+    // Marca o desmarca un objeto como juego favorito. Como mucho hay 4 favoritos, que salen los primeros
+    @Transactional
+    fun destacar(usuarioId: Long, id: Long, destacado: Boolean): ElementoBibliotecaResponse {
+        val elemento = elementoPropio(usuarioId, id)
+        if (destacado && !elemento.destacado && elementoRepository.countByUsuarioIdAndDestacadoTrue(usuarioId) >= MAXIMO_FAVORITOS) {
+            throw ApiException.conflicto("Puedes tener como mucho $MAXIMO_FAVORITOS juegos favoritos")
+        }
+        elemento.destacado = destacado
+        return elemento.toResponse()
     }
 
     // Cada objeto tiene como mucho una foto: si ya tenía, la nueva la sustituye
@@ -103,6 +121,8 @@ class BibliotecaService(
         valoracionMedia = valoracionRepository.mediaDe(id!!),
         numeroValoraciones = valoracionRepository.countByPropietarioId(id!!),
         aceptaOfertasBiblioteca = aceptaOfertasBiblioteca,
+        numeroResenas = resenaRepository.countByUsuarioId(id!!),
+        numeroDeseos = deseoRepository.countByUsuarioId(id!!),
     )
 
     private fun buscarUsuario(id: Long): Usuario =

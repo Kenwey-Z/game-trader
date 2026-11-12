@@ -33,7 +33,10 @@ INSERT INTO producto (id, titulo, tipo, plataforma_id) VALUES
 (20, 'Donkey Kong Country', 'JUEGO', 2),
 (21, 'Mando de Nintendo 64', 'ACCESORIO', 3),
 (22, 'PlayStation 2', 'CONSOLA', 24),
-(23, 'Nintendo DS', 'CONSOLA', 11);
+(23, 'Nintendo DS', 'CONSOLA', 11),
+(24, 'Chrono Trigger', 'JUEGO', 2),
+(25, 'Castlevania: Symphony of the Night', 'JUEGO', 6),
+(26, 'EarthBound', 'JUEGO', 2);
 
 INSERT INTO anuncio (id, vendedor_id, producto_id, descripcion, precio, conservacion,
                      incluye_caja, incluye_manual, estado, fecha_publicacion, fecha_venta) VALUES
@@ -112,3 +115,26 @@ INSERT INTO mensaje (conversacion_id, autor_id, texto, fecha, leido) VALUES
 (1, 3, 'Hola, Laura. ¿El Ocarina of Time funciona bien? ¿Guarda las partidas?', '2026-11-05 13:05:00', TRUE),
 (1, 2, '¡Hola! Sí, lo probé la semana pasada y guarda sin problema.', '2026-11-05 13:12:00', TRUE),
 (1, 3, 'Genial. Te acabo de hacer una oferta de 40 €.', '2026-11-05 13:25:00', FALSE);
+
+-- Juegos favoritos: objetos destacados en las bibliotecas
+UPDATE elemento_biblioteca SET destacado = TRUE WHERE id IN (2, 3, 5, 6);
+
+-- Reseñas de juegos (puntuación en medias estrellas: 10 son 5 estrellas y 7 son 3,5)
+INSERT INTO resena (usuario_id, producto_id, puntuacion, texto, fecha) VALUES
+(2, 11, 10, 'El mejor Zelda en 2D. La música del Mundo Oscuro sigue siendo increíble.', '2026-10-28 21:00:00'),
+(2, 1, 9, 'Revolucionó los juegos en 3D. El templo del agua se me sigue atragantando.', '2026-11-02 18:30:00'),
+(2, 18, 6, 'Divertido, aunque algunos saltos son injustos.', '2026-11-09 16:00:00'),
+(3, 13, 10, 'Una historia de cine en una PlayStation. Imprescindible.', '2026-10-30 22:15:00'),
+(3, 4, 8, 'Larguísimo y precioso, aunque los gráficos han envejecido.', '2026-11-04 20:00:00'),
+(3, 2, 9, 'Plataformas perfectas: cada nivel tiene un secreto.', '2026-11-08 19:20:00'),
+(4, 14, 9, 'Mi primer Pokémon. Lo he terminado tres veces.', '2026-11-01 17:45:00'),
+(4, 20, 7, NULL, '2026-11-06 12:10:00');
+
+-- Listas de deseos. Algunos juegos deseados están a la venta (Super Mario 64, Ocarina of Time, Street Fighter II)
+INSERT INTO deseo (usuario_id, producto_id, fecha) VALUES
+(2, 24, '2026-10-20 10:00:00'),
+(2, 25, '2026-10-25 11:30:00'),
+(3, 15, '2026-11-01 09:00:00'),
+(3, 26, '2026-11-03 18:00:00'),
+(4, 1, '2026-11-05 20:45:00'),
+(4, 16, '2026-11-07 13:15:00');
