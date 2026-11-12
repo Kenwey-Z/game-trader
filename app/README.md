@@ -103,4 +103,4 @@ iOS solo se puede compilar en macOS. En Windows, Gradle se salta los destinos de
 
 En el simulador de iOS, el ordenador es `http://localhost:8080`. En un iPhone real, usa la IP del ordenador en la red local (por ejemplo `http://192.168.1.20:8080`). La primera vez, iOS pide permiso para usar la red local.
 
-**Ya está preparado en el proyecto:** conexiones HTTP a la red local (`NSAllowsLocalNetworking`), los textos de los permisos de red local, fotos y cámara, castellano y gallego como idiomas, y la versión 1.0.0.
+**Ya está preparado en el proyecto:** conexiones HTTP a la red local (`NSAllowsLocalNetworking`), los textos de los permisos de red local, fotos y cámara, castellano y gallego como idiomas, y la versión 1.1.0.

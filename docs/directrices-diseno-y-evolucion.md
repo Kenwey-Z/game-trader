@@ -85,7 +85,7 @@ Los valores concretos (colores, tipografía, espaciado) **se definen una sola ve
 | **Buscador** | Cápsula con efecto cristal, igual que el menú, con icono de lupa y texto de ayuda ("Buscar juegos, consolas..."). Al tocarlo se abre la pantalla de búsqueda con el historial reciente |
 | **Chips** | Cápsulas en fila horizontal deslizable. Sin seleccionar: superficie. Seleccionado: superficie elevada y texto en seminegrita |
 | **Tarjeta compacta** (cuadrículas y carruseles) | Foto cuadrada arriba con el corazón de favorito en la esquina (sobre un círculo translúcido para que se vea sobre cualquier foto). Debajo: precio, título (2 líneas), distancia o ciudad. Etiqueta "Reservado" sobre la foto si lo está. Si viene de una recomendación, una línea pequeña con el motivo |
-| **Tarjeta de objeto de biblioteca** | Igual que la compacta, sin precio; con la conservación y "caja y manual". Desde la versión 1.4, portada vertical 3:4 (apartado 11) |
+| **Tarjeta de objeto de biblioteca** | Igual que la compacta, sin precio; con la conservación y "caja y manual". Desde la versión 1.5, portada vertical 3:4 (apartado 11) |
 | **Botones** | Principal: relleno (negro en claro, blanco en oscuro). Secundario: contorno. Destructivo: texto en rojo apagado y siempre con confirmación |
 | **Estados** | **Cargando**: esqueletos con la forma del contenido (no un círculo girando en medio de la pantalla). **Vacío**: icono, frase que explica por qué está vacío y una acción ("Publicar mi primer anuncio"). **Error**: qué ha pasado, en lenguaje normal, y "Reintentar" |
 | **Avisos** | Confirmaciones breves ("Anuncio publicado") en un aviso inferior que no tape el menú flotante, con "Deshacer" cuando tenga sentido |
@@ -189,7 +189,7 @@ El catálogo de la API pasa a devolver resultados **por páginas** (`pagina`, `t
 
 ---
 
-## 8. Fase 11 · Ficha retro, precio orientativo y bajadas de precio (versión 1.2)
+## 8. Fase 11 · Ficha retro, precio orientativo y bajadas de precio (versión 1.3)
 
 **Rama:** `feature/fase-11-ficha-retro-precios`. Son las tres mejoras más baratas y las que mejor explican por qué Game Trader es distinta.
 
@@ -230,7 +230,7 @@ En `anuncio` y en `elemento_biblioteca`, tres datos nuevos que en el mercado ret
 
 ---
 
-## 9. Fase 12 · Lista de deseos e intercambios (versión 1.3)
+## 9. Fase 12 · Lista de deseos e intercambios (versión 1.4)
 
 **Rama:** `feature/fase-12-deseos-intercambios`. Convierte la biblioteca en algo útil: conectar lo que uno busca con lo que otros tienen, aunque no lo vendan.
 
@@ -269,7 +269,7 @@ Por orden de prioridad, y cada uno solo si los anteriores están terminados y pr
 
 ---
 
-## 11. Fase 14 · Perfil de coleccionista (versión 1.4)
+## 11. Fase 14 · Perfil de coleccionista (versión 1.5)
 
 **Rama:** `feature/perfil-coleccionista` (ya existe y está en pausa). **Objetivo:** que el perfil cuente qué tipo de jugador y coleccionista es cada uno, no solo lo que vende. Se pidió durante la fase 8 y se aparcó para no retrasar la 1.0.
 
@@ -306,7 +306,7 @@ Ideas con mucho potencial, pero grandes. **Solo se documentan**: no se empieza n
 - **Seguir a usuarios:** seguir bibliotecas y ver en Inicio las novedades de la gente que sigues.
 - **Compartir la biblioteca como imagen** para redes sociales (Instagram, TikTok). Generar imágenes en Compose Multiplatform tiene su complejidad.
 
-**Fuera del alcance, también en el futuro:** chat entre usuarios, envíos y pago protegido. Es lo que mejor resuelven las apps grandes y lo más caro de construir y mantener.
+**Fuera del alcance, también en el futuro:** envíos y pago protegido. Es lo que mejor resuelven las apps grandes y lo más caro de construir y mantener. El chat entre usuarios estaba en esta lista, pero se decidió incluirlo en la versión 1.1, junto con el sistema de amigos (ver el diario de desarrollo).
 
 ---
 
@@ -314,14 +314,15 @@ Ideas con mucho potencial, pero grandes. **Solo se documentan**: no se empieza n
 
 | Paso | Qué | Versión |
 | --- | --- | --- |
-| 1 | Cerrar la 1.0 (apartado 9 de `docs/version-1.0.md`), fusionarla con `main` y etiquetar `v1.0.0` | 1.0.0 |
-| 2 | Revisar que toda la app cumple los apartados 1 a 5 de este documento y corregir lo que no (rama `feature/ajustes-diseno`) | — |
-| 3 | Fase 9: servidor portátil con Docker | — |
-| 4 | Fase 10: nuevo Inicio, ubicación y recomendaciones | 1.1.0 |
-| 5 | Fase 11: ficha retro, precio orientativo y bajadas de precio | 1.2.0 |
-| 6 | Fase 12: lista de deseos e intercambios | 1.3.0 |
-| 7 | Fase 14: perfil de coleccionista | 1.4.0 |
-| 8 | Fase 13: extras pequeños, solo si sobra tiempo | — |
-| 9 | Hoja de ruta 2.0: solo si se pide expresamente | 2.0.0 |
+| 1 | Cerrar la 1.0 (apartado 9 de `docs/version-1.0.md`), fusionarla con `main` y etiquetar `v1.0.0` (hecho) | 1.0.0 |
+| 2 | Versión 1.1: catálogo completo de plataformas con sus modelos, filtros desplegables, estilo redondeado con la letra Nunito, amigos y chat (hecho) | 1.1.0 |
+| 3 | Revisar que toda la app cumple los apartados 1 a 5 de este documento y corregir lo que no (rama `feature/ajustes-diseno`) | — |
+| 4 | Fase 9: servidor portátil con Docker | — |
+| 5 | Fase 10: nuevo Inicio, ubicación y recomendaciones | 1.2.0 |
+| 6 | Fase 11: ficha retro, precio orientativo y bajadas de precio | 1.3.0 |
+| 7 | Fase 12: lista de deseos e intercambios | 1.4.0 |
+| 8 | Fase 14: perfil de coleccionista | 1.5.0 |
+| 9 | Fase 13: extras pequeños, solo si sobra tiempo | — |
+| 10 | Hoja de ruta 2.0: solo si se pide expresamente | 2.0.0 |
 
 Al cerrar cada versión: se actualiza el número en la app, en iOS y en la API, se añade al `CHANGELOG.md`, se fusiona con `main` (con permiso) y se etiqueta (`v1.1.0`, `v1.2.0`...). **Cada versión tiene que quedar estable y entregable por sí sola**: si el tiempo se acaba a mitad de camino, se entrega la última versión cerrada.

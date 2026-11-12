@@ -365,3 +365,41 @@ Una entrada por fase: qué se hizo, qué se decidió (y qué alternativa se desc
 ### Problemas y cómo se resolvieron
 
 - **Se empezó antes de cerrar la 1.0**, en contra del orden de las directrices. Se guardó en su propia rama sin mezclarlo con la fase 8, y se anotó en las directrices qué falta y qué choca con el sistema de diseño (el fondo en degradado y el Inicio, que es de la fase 10).
+
+---
+
+## Versión 1.1 · Plataformas con modelos, estilo amigable, amigos y chat
+
+**Ramas:** `feature/plataformas-y-filtros`, `feature/estilo-amigable`, `feature/amigos-y-chat` y `feature/revision-version-1-1`. Se hizo después de cerrar la 1.0 (fusionada en `main` con la etiqueta `v1.0.0`).
+
+### Qué se hizo
+
+- **Plataformas:** el catálogo pasa de 6 a 54 plataformas (consolas de Nintendo, Sega, Sony, Microsoft, Atari, SNK y otras, ordenadores clásicos y "Otra"), en un archivo propio, `database/plataformas.sql`. Cada consola tiene sus **modelos** (Fat, Slim, Lite, XL...) en la tabla `modelo`, y un anuncio de consola puede indicar el suyo.
+- **Filtros desplegables:** plataforma, modelo, tipo y conservación se eligen en desplegables, y el catálogo filtra también por modelo. Los formularios usan el mismo desplegable para la plataforma.
+- **Estilo amigable:** letra Nunito, esquinas más redondeadas, sombra suave en las tarjetas y tarjetas de anuncio más pequeñas (dos por fila en el móvil). Las pantallas ocupan todo el ancho.
+- **Ajustes:** la conexión con el servidor pasa a una sección "Avanzado" plegada, y se quita "Probar conexión".
+- **Amigos:** solicitudes de amistad desde el perfil público, y pantalla "Amigos" en el perfil para aceptarlas, rechazarlas o dejar de ser amigos.
+- **Chat:** conversaciones entre usuarios, que se abren desde un anuncio, un perfil o la lista de amigos. Están en la pestaña "Mensajes" del Buzón, con los mensajes sin leer.
+- **Versión 1.1.0** en la app, en iOS y en la API, y su entrada en el `CHANGELOG.md`.
+- **Pruebas nuevas:** en la API, reglas del modelo, de las amistades y permisos del chat (53 en total). En la app, ViewModels del chat y de los amigos y el modelo en Vender (46 en total).
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Las plataformas van en `plataformas.sql`, separadas de los datos de prueba | Dejarlas en `datos_prueba.sql` | Son datos de referencia que la app necesita siempre, no datos de prueba |
+| El modelo es una tabla aparte enlazada al anuncio, y es opcional | Escribirlo en el título, o una columna de texto libre | Así se puede filtrar por modelo, y cada consola solo ofrece sus propios modelos |
+| "Otra" es una plataforma más, que la API pone siempre la última | Un campo de texto libre para la plataforma | Cubre lo que no está en la lista sin complicar el formulario ni los filtros |
+| Nunito incluida en la app en cinco pesos fijos | La letra del sistema, o la versión variable de Nunito | La letra del sistema no es redondeada, y Android 7 no admite letras variables |
+| El chat pide los mensajes nuevos cada 3 segundos mientras está abierto | WebSockets o notificaciones push | Es mucho más sencillo de programar y de explicar, y suficiente para un chat entre particulares |
+| Una conversación por pareja, con el id menor siempre como `usuario1_id` | Una conversación por anuncio | Con un `UNIQUE` la base de datos garantiza que no hay dos conversaciones de la misma pareja |
+| Rechazar una solicitud o dejar de ser amigos borra la fila | Un estado `RECHAZADA` | Así se puede volver a enviar la solicitud más adelante y la tabla solo guarda lo vigente |
+| La conexión con el servidor sigue en Ajustes, pero plegada en "Avanzado" | Quitarla del todo | Es un requisito de la plantilla del centro (apartado 7.4 del encargo) y hace falta para conectar el móvil al servidor |
+| El chat y los amigos entran en la 1.1 | Dejarlos fuera, como decían las directrices | Se decidió incluirlos. Las directrices se actualizaron y las versiones siguientes pasan a ser la 1.2 a la 1.5 |
+
+### Problemas y cómo se resolvieron
+
+- **Los archivos salían con saltos de línea de Windows** y algunas ediciones automáticas no encontraban el texto. Git los guarda con LF; se normalizan antes de editarlos.
+- **Kotlin/Native no admite comas en los nombres de las pruebas** (otra vez, como en la fase 7). Lo detectó la compilación para iOS en Windows, y se quitaron las comas.
+- **Una prueba del chat fallaba a veces** porque comparaba fechas con milisegundos con otras recortadas a segundos. Ahora parte de una fecha fija.
+- **Los mensajes con "¡" daban error al probar la API desde la terminal.** Era la codificación de la terminal de Windows, no la API: enviando el JSON desde un archivo en UTF-8 funciona.

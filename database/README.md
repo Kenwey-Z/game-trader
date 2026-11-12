@@ -6,7 +6,7 @@ Base de datos MySQL de Game Trader. La usan la API (`api/`) y la app de gestión
 
 | Archivo | Qué hace |
 | --- | --- |
-| `schema.sql` | Borra la base de datos `game_trader` si existe y la crea vacía con sus 8 tablas. Se puede ejecutar tantas veces como haga falta |
+| `schema.sql` | Borra la base de datos `game_trader` si existe y la crea vacía con sus 12 tablas. Se puede ejecutar tantas veces como haga falta |
 | `plataformas.sql` | Catálogo de plataformas (unas 50 consolas y ordenadores, más "Otra") y de sus modelos (Fat, Slim, Lite...). Se ejecuta después de `schema.sql` |
 | `datos_prueba.sql` | Rellena la base de datos con usuarios, plataformas, productos, anuncios, bibliotecas, valoraciones y ofertas de prueba. Se ejecuta después de `schema.sql` |
 | `restaurar-demo.ps1` | Deja la base de datos **y las fotos** en el estado inicial de la demo, en un solo paso |
@@ -69,6 +69,9 @@ Todos tienen la contraseña `1234`.
 | `elemento_biblioteca` | Biblioteca personal: los objetos de la colección de cada usuario, estén o no a la venta, con una foto opcional |
 | `valoracion_biblioteca` | Valoraciones de las bibliotecas, de 1 a 5 estrellas. Una por usuario y biblioteca, y nunca la propia |
 | `oferta` | Ofertas de compra sobre un anuncio o sobre un objeto de biblioteca (exactamente uno de los dos, lo obliga un `CHECK`), con su importe y su estado |
+| `amistad` | Solicitudes de amistad entre usuarios, `PENDIENTE` o `ACEPTADA`. Rechazar o dejar de ser amigos borra la fila |
+| `conversacion` | Una conversación del chat por cada pareja de usuarios. `usuario1_id` es siempre el id menor, para que la pareja no pueda tener dos |
+| `mensaje` | Mensajes de cada conversación, con su autor, su fecha y si el otro usuario ya lo ha leído (`leido`) |
 
 ## Convenciones
 

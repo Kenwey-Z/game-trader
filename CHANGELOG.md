@@ -2,6 +2,32 @@
 
 Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Git.
 
+## [1.1.0] · Sin publicar
+
+### Catálogo y anuncios
+
+- Catálogo completo de unas 50 plataformas (consolas de Nintendo, Sega, Sony, Microsoft, Atari, SNK, NEC y otras, y ordenadores clásicos), más la opción "Otra" para lo que no está en la lista.
+- Modelos o versiones de cada consola (Fat, Slim, Lite, XL...). Al anunciar una consola se puede indicar su modelo, el detalle lo muestra y el catálogo se puede filtrar por él.
+- Los filtros del catálogo y las plataformas de los formularios se eligen en desplegables.
+
+### Amigos y chat
+
+- Sistema de amigos: enviar, aceptar y rechazar solicitudes desde el perfil público, y una pantalla "Amigos" en el perfil.
+- Chat entre usuarios: se abre desde un anuncio ("Enviar mensaje" al vendedor), desde un perfil o desde la lista de amigos. Las conversaciones están en la nueva pestaña "Mensajes" del Buzón, con los mensajes sin leer.
+
+### Diseño
+
+- Letra Nunito, redondeada y cercana, incluida en la app.
+- Tarjetas de anuncio más pequeñas (dos por fila en el móvil y todas las que quepan en horizontal o en tablet), con esquinas redondeadas y sombra suave. El buscador es una cápsula rellena.
+- Todas las pantallas ocupan el ancho completo, también en tablet.
+- La conexión con el servidor pasa a Ajustes > Avanzado, y se quita el botón de probar la conexión.
+
+### Correcciones
+
+- Plurales correctos ("1 valoración", "1 objeto").
+- El campo de comentario al valorar una biblioteca tiene su propio texto.
+- Con la letra del sistema muy grande, la etiqueta del menú flotante y los botones del Buzón ya no se cortan.
+
 ## [1.0.0] · 2026-11-11
 
 Primera versión completa: app para Android (y preparada para iOS), API REST y base de datos.
