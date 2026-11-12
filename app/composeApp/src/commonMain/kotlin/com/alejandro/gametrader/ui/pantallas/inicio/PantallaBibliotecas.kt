@@ -45,6 +45,7 @@ import com.alejandro.gametrader.recursos.objetos_biblioteca
 import org.jetbrains.compose.resources.pluralStringResource
 import com.alejandro.gametrader.recursos.pestana_anuncios
 import com.alejandro.gametrader.recursos.pestana_bibliotecas
+import com.alejandro.gametrader.recursos.pestana_resenas
 import com.alejandro.gametrader.ui.componentes.ELEVACION_TARJETA
 import com.alejandro.gametrader.ui.componentes.coloresBuscador
 import com.alejandro.gametrader.ui.componentes.sombraBuscador
@@ -62,9 +63,9 @@ import com.alejandro.gametrader.ui.navegacion.espacioInferiorMenu
 import com.alejandro.gametrader.ui.pantallas.perfil.Inicial
 import org.jetbrains.compose.resources.stringResource
 
-enum class PestanaInicio { ANUNCIOS, BIBLIOTECAS }
+enum class PestanaInicio { ANUNCIOS, BIBLIOTECAS, RESENAS }
 
-// Sección Inicio, con dos pestañas: el catálogo de anuncios y "Descubrir bibliotecas"
+// Sección Inicio, con tres pestañas: el catálogo de anuncios, "Descubrir bibliotecas" y el feed de reseñas
 @Composable
 fun PantallaInicio(alAbrirAnuncio: (Long) -> Unit, alAbrirPerfil: (Long) -> Unit) {
     var pestana by rememberSaveable { mutableStateOf(PestanaInicio.ANUNCIOS) }
@@ -72,6 +73,7 @@ fun PantallaInicio(alAbrirAnuncio: (Long) -> Unit, alAbrirPerfil: (Long) -> Unit
     when (pestana) {
         PestanaInicio.ANUNCIOS -> CatalogoAnuncios(alAbrirAnuncio, pestanas)
         PestanaInicio.BIBLIOTECAS -> DescubrirBibliotecas(alAbrirPerfil, pestanas)
+        PestanaInicio.RESENAS -> FeedResenas(alAbrirPerfil, pestanas)
     }
 }
 
@@ -87,6 +89,11 @@ private fun SelectorPestanas(actual: PestanaInicio, alElegir: (PestanaInicio) ->
             selected = actual == PestanaInicio.BIBLIOTECAS,
             onClick = { alElegir(PestanaInicio.BIBLIOTECAS) },
             text = { Text(stringResource(Res.string.pestana_bibliotecas)) },
+        )
+        Tab(
+            selected = actual == PestanaInicio.RESENAS,
+            onClick = { alElegir(PestanaInicio.RESENAS) },
+            text = { Text(stringResource(Res.string.pestana_resenas)) },
         )
     }
 }
