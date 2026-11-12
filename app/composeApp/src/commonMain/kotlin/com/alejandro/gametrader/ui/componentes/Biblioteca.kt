@@ -31,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -45,6 +46,7 @@ import com.alejandro.gametrader.recursos.campo_comentario_valoracion
 import com.alejandro.gametrader.recursos.campo_opcional
 import com.alejandro.gametrader.recursos.cancelar
 import com.alejandro.gametrader.recursos.elegir_estrellas
+import com.alejandro.gametrader.recursos.es_favorito
 import com.alejandro.gametrader.recursos.estrellas
 import com.alejandro.gametrader.recursos.sin_valoracion_media
 import com.alejandro.gametrader.recursos.valoracion_media
@@ -56,17 +58,23 @@ import kotlin.math.roundToInt
 
 // Valoración en estrellas, de 0 a 5 y con medias estrellas (por ejemplo, una media de 3,5)
 @Composable
-fun Estrellas(valor: Double, modifier: Modifier = Modifier, tamano: Dp = 20.dp) {
+fun Estrellas(
+    valor: Double,
+    modifier: Modifier = Modifier,
+    tamano: Dp = 20.dp,
+    color: Color = MaterialTheme.colorScheme.onSurface,
+    descripcion: String? = null,
+) {
     val enMitades = (valor * 2).roundToInt()
-    val descripcion = stringResource(Res.string.estrellas, (enMitades + 1) / 2)
-    Row(modifier.semantics(mergeDescendants = true) { contentDescription = descripcion }) {
+    val textoLector = descripcion ?: stringResource(Res.string.estrellas, (enMitades + 1) / 2)
+    Row(modifier.semantics(mergeDescendants = true) { contentDescription = textoLector }) {
         repeat(5) { i ->
             val icono = when {
                 enMitades >= (i + 1) * 2 -> Icons.Filled.Star
                 enMitades == i * 2 + 1 -> Icons.AutoMirrored.Filled.StarHalf
                 else -> Icons.Outlined.StarOutline
             }
-            Icon(icono, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(tamano))
+            Icon(icono, contentDescription = null, tint = color, modifier = Modifier.size(tamano))
         }
     }
 }
@@ -106,6 +114,14 @@ fun TarjetaElemento(
         FotoRemota(urlFoto, elemento.titulo, Modifier.fillMaxWidth().aspectRatio(1f))
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.Top) {
+                if (elemento.destacado) {
+                    Icon(
+                        Icons.Filled.Star,
+                        contentDescription = stringResource(Res.string.es_favorito),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(end = 4.dp, top = 2.dp).size(18.dp),
+                    )
+                }
                 Text(
                     elemento.titulo,
                     style = MaterialTheme.typography.titleMedium,
