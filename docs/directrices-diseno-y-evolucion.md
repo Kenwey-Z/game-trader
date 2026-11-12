@@ -1,20 +1,20 @@
 # Game Trader · Directrices de diseño y evolución después de la 1.0
 
-Este documento recoge **cómo tiene que verse y comportarse la app** (sistema de diseño) y **qué se añade después de la versión 1.0**: servidor portátil, nuevo Inicio, ubicación y recomendaciones, y las funcionalidades que diferencian a Game Trader de las apps de compraventa generalistas (ficha retro, precio orientativo, lista de deseos, intercambios...). Sustituye a cualquier instrucción anterior sobre estos temas que se haya dado en el chat.
+Este documento recoge **cómo tiene que verse y comportarse la app** (sistema de diseño) y **qué se añade después de la versión 1.0**: servidor portátil, nuevo Inicio, ubicación y recomendaciones, y las funcionalidades que diferencian a Game Trader de las apps de compraventa generalistas (ficha retro, precio orientativo, lista de deseos, intercambios...).
 
-**La idea que guía todas las mejoras:** las apps generalistas no sirven bien para lo retro porque no distinguen región, autenticidad ni precio justo, y no conectan lo que uno busca con lo que otros tienen. Game Trader sí. Cada funcionalidad nueva tiene que reforzar esa idea; no se compite en lo que los grandes ya hacen bien (envíos, pagos, chat).
+**La idea que guía todas las mejoras:** las apps generalistas no sirven bien para lo retro porque no distinguen región, autenticidad ni precio justo, y no conectan lo que uno busca con lo que otros tienen. Game Trader sí. Cada funcionalidad nueva tiene que reforzar esa idea; no se compite en lo que los grandes ya hacen bien (envíos y pagos).
 
-Se lee junto a `docs/encargo-desarrollo.md`, `docs/version-1.0.md` y `docs/diario-desarrollo.md`. Si algo de aquí choca con lo que ya está construido y funciona, **no lo rompas para cumplirlo**: explica el conflicto y propón cómo encajarlo.
+Se lee junto a `docs/especificacion-proyecto.md`, `docs/version-1.0.md` y `docs/diario-desarrollo.md`. Si algo de aquí choca con lo que ya está construido y funciona, **no se rompe para cumplirlo**: se anota el conflicto en el diario y cómo se encaja.
 
 ---
 
-## 0. Reglas de trabajo (sin cambios)
+## 0. Reglas de trabajo
 
-- **No se empieza nada de este documento hasta que la 1.0 esté cerrada** (apartado 9 de `docs/version-1.0.md`).
-- Una fase cada vez, en su propia rama. **Antes de escribir código, explica el plan y espera a que te digan "adelante".**
+- **Lo de este documento se empieza después de cerrar la 1.0** (apartado 9 de `docs/version-1.0.md`), para tener siempre una versión entregable.
+- Una fase cada vez, en su propia rama. **Antes de escribir código, se planifica la fase**: qué tablas, endpoints y pantallas cambian, y en qué orden.
 - Nivel profesional, pero defendible por un alumno de DAM: arquitectura sencilla, nombres en español y comentarios breves que expliquen para qué sirve cada cosa.
 - Ningún texto visible escrito en el código (todo en los recursos, en castellano y gallego). Ninguna contraseña ni clave en el repositorio.
-- Al terminar cada fase: compila, pasa las pruebas, commits pequeños en español, push de la rama y su entrada en `docs/diario-desarrollo.md`. No se fusiona con `main` sin permiso.
+- Al terminar cada fase: compila, pasa las pruebas, commits pequeños en español, push de la rama y su entrada en `docs/diario-desarrollo.md`. Solo se fusiona con `main` cuando todo funciona.
 
 ---
 
@@ -61,7 +61,7 @@ Los valores concretos (colores, tipografía, espaciado) **se definen una sola ve
 
 - Espaciado en múltiplos de **4 dp**. Margen lateral de las pantallas: **16 dp**. Separación entre tarjetas: **8 a 12 dp**.
 - Esquinas **muy redondeadas**, para un aspecto amable: tarjetas **22 dp**, fotos dentro de la tarjeta **18 dp**, campos y menús **22 dp**; botones, chips, buscador y menú flotante en **cápsula** (redondeo completo).
-- **El efecto cristal** (translucidez con desenfoque) **solo en el menú flotante y en el buscador.** El resto de superficies son planas: sin fondos en degradado ni bordes de luz.
+- **El efecto cristal** (translucidez con desenfoque) **solo en el menú flotante.** El resto de superficies son planas, sin fondos en degradado ni bordes de luz, y se separan del fondo con una sombra suave.
 - **Sombra suave (3 dp)** en todas las tarjetas y en el buscador, que son blancas (gris oscuro en modo oscuro) sobre un fondo algo más gris. Así se separan del fondo sin bordes. Los elementos que flotan (menú, botón flotante y diálogos) llevan una sombra algo mayor.
 
 ### 2.4 Iconos e imágenes
@@ -81,8 +81,8 @@ Los valores concretos (colores, tipografía, espaciado) **se definen una sola ve
 
 | Componente | Cómo es |
 | --- | --- |
-| **Menú flotante** | El que ya existe (apartado 7.5 del encargo): cápsula de cristal con desenfoque, 5 secciones, píldora deslizante. No se cambia |
-| **Buscador** | Cápsula con efecto cristal, igual que el menú, con icono de lupa y texto de ayuda ("Buscar juegos, consolas..."). Al tocarlo se abre la pantalla de búsqueda con el historial reciente |
+| **Menú flotante** | El que ya existe (apartado 7.5 de la especificación): cápsula de cristal con desenfoque, 5 secciones, píldora deslizante. No se cambia |
+| **Buscador** | Cápsula rellena (blanca en modo claro y gris oscuro en el oscuro) con la misma sombra suave que las tarjetas, con icono de lupa y texto de ayuda ("Buscar juegos, consolas..."). Al tocarlo se abre la pantalla de búsqueda con el historial reciente |
 | **Chips** | Cápsulas en fila horizontal deslizable. Sin seleccionar: superficie. Seleccionado: superficie elevada y texto en seminegrita |
 | **Tarjeta compacta** (cuadrículas y carruseles) | Foto cuadrada arriba con el corazón de favorito en la esquina (sobre un círculo translúcido para que se vea sobre cualquier foto). Debajo: precio, título (2 líneas), distancia o ciudad. Etiqueta "Reservado" sobre la foto si lo está. Si viene de una recomendación, una línea pequeña con el motivo |
 | **Tarjeta de objeto de biblioteca** | Igual que la compacta, sin precio; con la conservación y "caja y manual". Desde la versión 1.5, portada vertical 3:4 (apartado 11) |
@@ -145,7 +145,7 @@ Estructura inspirada en las apps de compraventa de segunda mano (tipo Wallapop),
 
 De arriba abajo:
 
-1. **Buscador fijo** con efecto cristal. Se queda arriba al hacer scroll; el contenido pasa por detrás desenfocado.
+1. **Buscador fijo**, la cápsula rellena del apartado 3. Se queda arriba al hacer scroll.
 2. **Chips de plataformas** deslizables en horizontal, con "Todas" la primera, y un botón de filtros al final.
 3. **Línea de ubicación**: "Cerca de A Coruña · 25 km". Al tocarla se elige el radio (5, 10, 25, 50 km o sin límite). Si no hay ubicación: "Activa la ubicación para ver lo que tienes cerca".
 4. **"Recomendado para ti"**: carrusel horizontal de tarjetas compactas, cada una con su motivo.
@@ -271,7 +271,7 @@ Por orden de prioridad, y cada uno solo si los anteriores están terminados y pr
 
 ## 11. Fase 14 · Perfil de coleccionista (versión 1.5)
 
-**Rama:** `feature/perfil-coleccionista` (ya existe y está en pausa). **Objetivo:** que el perfil cuente qué tipo de jugador y coleccionista es cada uno, no solo lo que vende. Se pidió durante la fase 8 y se aparcó para no retrasar la 1.0.
+**Rama:** `feature/perfil-coleccionista` (ya existe y está en pausa). **Objetivo:** que el perfil cuente qué tipo de jugador y coleccionista es cada uno, no solo lo que vende. Lo empecé durante la fase 8 y lo aparqué para no retrasar la 1.0.
 
 **Ya hecho en la rama:**
 
@@ -289,7 +289,7 @@ Por orden de prioridad, y cada uno solo si los anteriores están terminados y pr
 
 **Conflictos con este documento y cómo se resuelven:**
 
-- La rama tiene un **fondo en degradado y bordes de luz** en toda la app, que van contra el apartado 2.3. Al retomarla se quitan `FondoCristal` y `bordeCristal`, y el cristal se queda solo en el menú y el buscador.
+- La rama tiene un **fondo en degradado y bordes de luz** en toda la app, que van contra el apartado 2.3. Al retomarla se quitan `FondoCristal` y `bordeCristal`, y el cristal se queda solo en el menú flotante.
 - La rama cambia también el **Inicio** (categorías con icono y tarjetas compactas). Eso es de la fase 10: al retomarla se deja el Inicio que haya entonces en `main`.
 - La **portada vertical** sustituye a la tarjeta cuadrada solo en la biblioteca. En el catálogo las fotos siguen siendo cuadradas.
 
@@ -297,9 +297,9 @@ Por orden de prioridad, y cada uno solo si los anteriores están terminados y pr
 
 ---
 
-## 12. Hoja de ruta para la versión 2.0 (no implementar sin confirmación)
+## 12. Hoja de ruta para la versión 2.0 (solo ideas)
 
-Ideas con mucho potencial, pero grandes. **Solo se documentan**: no se empieza ninguna sin que se pida expresamente, y antes de hacerlo se presenta un plan con su coste.
+Ideas con mucho potencial, pero grandes. **Solo se documentan**: antes de empezar cualquiera, hay que estimar su coste y decidir si compensa.
 
 - **Completitud de colección y logros:** "Tienes 12 de los 700 juegos de NES", con logros de coleccionista. Necesita un catálogo completo de juegos, importado desde una API externa por la app de gestión, como planteaba el anteproyecto. Antes hay que revisar las condiciones de uso de esa API.
 - **Reputación del vendedor:** ventas completadas, antigüedad y tiempo de respuesta, y valoraciones del comprador tras cada venta. Hasta ahora las valoraciones de vendedores estaban fuera del alcance: habría que reabrir esa decisión.
@@ -325,4 +325,23 @@ Ideas con mucho potencial, pero grandes. **Solo se documentan**: no se empieza n
 | 9 | Fase 13: extras pequeños, solo si sobra tiempo | — |
 | 10 | Hoja de ruta 2.0: solo si se pide expresamente | 2.0.0 |
 
-Al cerrar cada versión: se actualiza el número en la app, en iOS y en la API, se añade al `CHANGELOG.md`, se fusiona con `main` (con permiso) y se etiqueta (`v1.1.0`, `v1.2.0`...). **Cada versión tiene que quedar estable y entregable por sí sola**: si el tiempo se acaba a mitad de camino, se entrega la última versión cerrada.
+Al cerrar cada versión: se actualiza el número en la app, en iOS y en la API, se añade al `CHANGELOG.md`, se fusiona con `main` y se etiqueta (`v1.1.0`, `v1.2.0`...). **Cada versión tiene que quedar estable y entregable por sí sola**: si el tiempo se acaba a mitad de camino, se entrega la última versión cerrada.
+
+---
+
+## 14. Cambios en la versión 1.1 respecto a lo planificado
+
+Al cerrar la 1.0 y usar la app con los datos de demostración, vi que algunas cosas de este documento no encajaban con lo que necesita un coleccionista. Estos son los cambios que hice en la versión 1.1, qué decía el plan y por qué lo cambié. Los detalles técnicos están en la entrada de la versión 1.1 del diario.
+
+| Tema | Lo planificado | Lo que se hizo | Por qué |
+| --- | --- | --- | --- |
+| **Tipografía** | La fuente del sistema, con los titulares en serif | **Nunito**, incluida en la app en cinco pesos | La serif daba un aire serio y frío para una app de ocio, y la fuente del sistema cambia de un móvil a otro. Nunito es redondeada y amigable, se lee bien y se ve igual en Android e iOS. Tiene licencia libre (SIL OFL) |
+| **Tarjetas y sombras** | Tarjetas planas sin sombra, de una columna en el móvil, con esquinas de 12 dp | Tarjetas compactas (dos por fila en el móvil), esquinas de 22 dp y sombra suave de 3 dp | Con una tarjeta por fila se veían muy pocos anuncios a la vez; con dos, de un vistazo se ven el doble. Sin sombra, las tarjetas blancas sobre fondo casi blanco no se distinguían; la sombra suave las separa sin añadir bordes ni colores |
+| **Buscador** | Cápsula de cristal, como el menú | Cápsula rellena con la misma sombra que las tarjetas | El cristal solo luce si hay contenido detrás moviéndose. En el buscador, fijo arriba, no aportaba nada y se leía peor. Así el cristal queda como seña del menú flotante |
+| **Plataformas** | Las 6 plataformas de los datos de prueba, en chips | 54 plataformas en un archivo propio (`plataformas.sql`), con sus **modelos** (Fat, Slim, Lite...), la opción **"Otra"** y desplegables en los filtros y formularios | En el mercado retro el modelo cambia el precio (una PS2 Fat no vale lo mismo que una Slim), y con solo 6 plataformas no se podía anunciar casi nada. Con tantas opciones, los chips no cabían: un desplegable con el fabricante al lado es más claro |
+| **Chat** | Fuera del alcance, también en el futuro | Chat entre usuarios, que se abre desde un anuncio, un perfil o un amigo | Para preguntar algo antes de ofertar (si un juego guarda partidas, si la consola tiene mandos...) había que hacer una oferta para ver el email del otro. El chat quita ese paso, y hacerlo sencillo (consultando los mensajes nuevos cada pocos segundos) lo dejaba al alcance del proyecto |
+| **Amigos** | No estaba previsto | Solicitudes de amistad y lista de amigos | Refuerza la parte social, que es lo que diferencia a Game Trader: seguir la colección de la gente con tus mismos gustos y escribirle con un toque |
+| **Conexión con el servidor** | En Ajustes, con "Probar conexión" | Plegada en **Ajustes > Avanzado**, sin "Probar conexión" | Es un requisito de la plantilla y hace falta al conectar el móvil al servidor, pero confundía a quien solo quiere usar la app. "Probar conexión" era una herramienta de desarrollo |
+| **Numeración de versiones** | Fase 10 como versión 1.1 | La 1.1 son estos cambios, y las fases siguientes pasan a ser las versiones 1.2 a 1.5 | Cada versión tiene que quedar cerrada y entregable por sí sola, así que la 1.1 recoge lo que ya está hecho y probado |
+
+Lo demás del documento (los principios de diseño, el color sin acento, la foto como protagonista, la accesibilidad y las fases siguientes) se mantiene.
