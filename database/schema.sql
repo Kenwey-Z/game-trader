@@ -13,6 +13,8 @@ CREATE TABLE usuario (
     ciudad           VARCHAR(100),
     rol              ENUM('USUARIO', 'ADMIN') NOT NULL DEFAULT 'USUARIO',
     bloqueado        BOOLEAN NOT NULL DEFAULT FALSE,
+    -- Al cerrar sesión se guarda la hora: los tokens emitidos antes dejan de valer
+    tokens_validos_desde  DATETIME,
     -- Si el usuario acepta recibir ofertas sobre los objetos de su biblioteca
     acepta_ofertas_biblioteca  BOOLEAN NOT NULL DEFAULT TRUE,
     fecha_registro   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP

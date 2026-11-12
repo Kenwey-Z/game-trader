@@ -1,6 +1,7 @@
 package com.alejandro.gametrader.api.security
 
 import com.alejandro.gametrader.api.exception.ApiException
+import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Component
 import java.time.Clock
@@ -19,6 +20,8 @@ val DURACION_BLOQUEO_LOGIN: Duration = Duration.ofMinutes(15)
 // reinicia, los contadores empiezan de cero, que para este proyecto es suficiente
 @Component
 class LimiteIntentosLogin {
+
+    private val log = LoggerFactory.getLogger(javaClass)
 
     // Reloj de la API. Las pruebas lo sustituyen por uno fijo para no tener que esperar 15 minutos
     var reloj: Clock = Clock.systemUTC()
@@ -45,6 +48,8 @@ class LimiteIntentosLogin {
         intentosPorEmail.compute(clave(email)) { _, anteriores ->
             val fallos = (anteriores?.fallos ?: 0) + 1
             if (fallos >= MAXIMO_INTENTOS_LOGIN) {
+                // Queda en el log del servidor, para que el administrador vea los intentos de ataque
+                log.warn("Login de {} bloqueado {} minutos tras {} intentos fallidos", clave(email), DURACION_BLOQUEO_LOGIN.toMinutes(), fallos)
                 Intentos(0, Instant.now(reloj).plus(DURACION_BLOQUEO_LOGIN))
             } else {
                 Intentos(fallos, null)

@@ -31,8 +31,10 @@ class JwtAuthFilter(
         if (cabecera != null && cabecera.startsWith("Bearer ") &&
             SecurityContextHolder.getContext().authentication == null
         ) {
-            val usuarioId = jwtService.obtenerUsuarioId(cabecera.removePrefix("Bearer ").trim())
-            val usuario = usuarioId?.let { usuarioRepository.findById(it).orElse(null) }
+            val token = jwtService.leer(cabecera.removePrefix("Bearer ").trim())
+            // Un token de antes del último cierre de sesión se trata como si no hubiera token
+            val usuario = token?.let { usuarioRepository.findById(it.usuarioId).orElse(null) }
+                ?.takeUnless { token.revocadoPara(it) }
 
             // Un usuario bloqueado por el administrador deja de poder usar la API al momento, aunque
             // su token siga siendo válido. Se responde 403 para que la app le diga que está bloqueado

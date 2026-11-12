@@ -5,6 +5,13 @@ server:
   port: ${PUERTO:8080}
   # Todas las interfaces de red, no solo localhost, para que el móvil encuentre la API en la red local
   address: 0.0.0.0
+  # HTTPS opcional: en la red local la API va por HTTP; para publicarla en internet se activa con un
+  # certificado en formato PKCS12 (por ejemplo, el de Let's Encrypt convertido) y sus variables
+  ssl:
+    enabled: ${SSL_ACTIVADO:false}
+    key-store: ${SSL_ALMACEN:}
+    key-store-password: ${SSL_CONTRASENA:}
+    key-store-type: PKCS12
 
 spring:
   application:

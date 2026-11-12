@@ -7,6 +7,8 @@ import io.jsonwebtoken.security.Keys
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import java.nio.charset.StandardCharsets
+import java.time.Instant
+import java.time.ZoneId
 import java.util.Date
 import javax.crypto.SecretKey
 
@@ -31,18 +33,30 @@ class JwtService(
     }
 
     // Devuelve el id del usuario si el token es válido y no ha caducado; si no, null
-    fun obtenerUsuarioId(token: String): Long? =
+    fun obtenerUsuarioId(token: String): Long? = leer(token)?.usuarioId
+
+    // Lee un token válido y no caducado: de quién es y cuándo se emitió. Si no es válido, null
+    fun leer(token: String): TokenLeido? =
         try {
-            Jwts.parser()
+            val datos = Jwts.parser()
                 .verifyWith(clave)
                 .build()
                 .parseSignedClaims(token)
                 .payload
-                .subject
-                ?.toLongOrNull()
+            val usuarioId = datos.subject?.toLongOrNull()
+            if (usuarioId == null || datos.issuedAt == null) null else TokenLeido(usuarioId, datos.issuedAt.toInstant())
         } catch (e: JwtException) {
             null
         } catch (e: IllegalArgumentException) {
             null
         }
+}
+
+// Lo que se saca de un token válido: el usuario y el momento en que se emitió
+data class TokenLeido(val usuarioId: Long, val emitido: Instant)
+
+// Un token deja de valer si se emitió antes del último cierre de sesión del usuario
+fun TokenLeido.revocadoPara(usuario: Usuario): Boolean {
+    val desde = usuario.tokensValidosDesde ?: return false
+    return emitido.isBefore(desde.atZone(ZoneId.systemDefault()).toInstant())
 }
