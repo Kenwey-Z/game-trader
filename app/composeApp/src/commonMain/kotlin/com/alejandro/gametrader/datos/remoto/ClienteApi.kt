@@ -27,7 +27,10 @@ import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlin.coroutines.CoroutineContext
 
 // Motivos por los que la API puede cerrar la sesión: el token ha caducado o el usuario está bloqueado
 enum class MotivoCierreSesion { CADUCADA, BLOQUEADA }
@@ -48,6 +51,9 @@ class ClienteApi(
     private val urlServidor: () -> String,
     private val token: () -> String?,
     private val alCerrarseSesion: (MotivoCierreSesion) -> Unit,
+    // Dónde se lee el JSON de las respuestas: fuera del hilo principal en la app. En las pruebas se lee
+    // en el mismo hilo, para que ninguna respuesta llegue después de que la prueba haya terminado
+    val contextoLectura: CoroutineContext = Dispatchers.Default,
 ) {
     private val json = Json {
         ignoreUnknownKeys = true
@@ -72,7 +78,7 @@ class ClienteApi(
                 parametros.forEach { (nombre, valor) -> if (valor != null) parameter(nombre, valor) }
                 autorizar()
             }
-        }.body()
+        }.leer()
 
     suspend inline fun <reified T> post(ruta: String, cuerpo: Any? = null): T =
         ejecutar {
@@ -83,7 +89,7 @@ class ClienteApi(
                     setBody(cuerpo)
                 }
             }
-        }.body()
+        }.leer()
 
     suspend inline fun <reified T> put(ruta: String, cuerpo: Any): T =
         ejecutar {
@@ -92,7 +98,7 @@ class ClienteApi(
                 contentType(ContentType.Application.Json)
                 setBody(cuerpo)
             }
-        }.body()
+        }.leer()
 
     suspend inline fun <reified T> patch(ruta: String, cuerpo: Any): T =
         ejecutar {
@@ -101,7 +107,7 @@ class ClienteApi(
                 contentType(ContentType.Application.Json)
                 setBody(cuerpo)
             }
-        }.body()
+        }.leer()
 
     suspend fun delete(ruta: String) {
         ejecutar { delete(urlCompleta(ruta)) { autorizar() } }
@@ -132,12 +138,12 @@ class ClienteApi(
                     ),
                 )
             }
-        }.body()
+        }.leer()
 
     // GET que puede responder 204 (sin contenido): entonces devuelve null
     suspend inline fun <reified T> getOpcional(ruta: String): T? {
         val respuesta = ejecutar { get(urlCompleta(ruta)) { autorizar() } }
-        return if (respuesta.status == HttpStatusCode.NoContent) null else respuesta.body()
+        return if (respuesta.status == HttpStatusCode.NoContent) null else respuesta.leer()
     }
 
     // Descarga un archivo grande (el APK de una actualización) avisando del progreso, de 0 a 1. Tiene más
@@ -149,7 +155,11 @@ class ClienteApi(
                 timeout { requestTimeoutMillis = TIEMPO_MAXIMO_DESCARGA_MS }
                 onDownload { recibidos, total -> if (total != null && total > 0) alProgreso(recibidos.toFloat() / total) }
             }
-        }.body()
+        }.leer()
+
+    // El JSON de la respuesta se convierte en objetos fuera del hilo principal: con listas largas (el catálogo,
+    // el feed) así la interfaz no se queda un instante parada al llegar los datos
+    suspend inline fun <reified T> HttpResponse.leer(): T = withContext(contextoLectura) { body<T>() }
 
     fun HttpRequestBuilder.autorizar() {
         token()?.let { bearerAuth(it) }

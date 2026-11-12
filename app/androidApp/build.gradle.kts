@@ -41,8 +41,11 @@ android {
 
     buildTypes {
         release {
-            // Sin ofuscación (R8): la 1.0 no se ha probado entera con ella
-            isMinifyEnabled = false
+            // R8 quita el código y los recursos que la app no usa y optimiza el resto: el APK ocupa menos y la
+            // app arranca y va más rápida. Las reglas para lo que no se puede quitar están en proguard-rules.pro
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (datosFirma != null) signingConfig = signingConfigs.getByName("release")
         }
     }
