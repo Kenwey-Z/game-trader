@@ -8,6 +8,7 @@ import com.alejandro.gametrader.api.exception.ApiException
 import com.alejandro.gametrader.api.model.Usuario
 import com.alejandro.gametrader.api.repository.UsuarioRepository
 import com.alejandro.gametrader.api.security.JwtService
+import com.alejandro.gametrader.api.security.LimiteIntentosLogin
 import org.springframework.http.HttpStatus
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
@@ -19,6 +20,7 @@ class AuthService(
     private val usuarioRepository: UsuarioRepository,
     private val passwordEncoder: PasswordEncoder,
     private val jwtService: JwtService,
+    private val limiteIntentos: LimiteIntentosLogin,
 ) {
 
     @Transactional
@@ -42,12 +44,17 @@ class AuthService(
 
     @Transactional(readOnly = true)
     fun login(peticion: LoginRequest): AuthResponse {
-        val usuario = usuarioRepository.findByEmailIgnoreCase(peticion.email!!.trim())
+        val email = peticion.email!!.trim()
+        // Tras varios fallos seguidos, el email queda bloqueado un rato (ataques de fuerza bruta)
+        limiteIntentos.comprobar(email)
+        val usuario = usuarioRepository.findByEmailIgnoreCase(email)
 
         // Mismo mensaje si falla el email o la contraseña, para no revelar qué cuentas existen
         if (usuario == null || !passwordEncoder.matches(peticion.contrasena!!, usuario.contrasenaHash)) {
+            limiteIntentos.registrarFallo(email)
             throw ApiException(HttpStatus.UNAUTHORIZED, "Email o contraseña incorrectos")
         }
+        limiteIntentos.registrarAcierto(email)
         if (usuario.bloqueado) {
             throw ApiException.prohibido("Tu cuenta está bloqueada. Contacta con el administrador")
         }

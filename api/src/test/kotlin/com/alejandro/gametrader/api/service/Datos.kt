@@ -38,3 +38,6 @@ fun <T> cualquiera(): T {
     Mockito.any<T>()
     return null as T
 }
+
+// Primeros bytes de un JPG de verdad: la API comprueba la firma del archivo, no solo el tipo declarado
+val CABECERA_JPG = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE0.toByte(), 1, 2, 3)

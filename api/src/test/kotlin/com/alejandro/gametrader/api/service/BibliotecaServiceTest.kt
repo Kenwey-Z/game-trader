@@ -86,7 +86,7 @@ class BibliotecaServiceTest {
     @Test
     fun `nadie puede subir la foto de un objeto de otro`() {
         objetoDeLaura()
-        val foto = org.springframework.mock.web.MockMultipartFile("archivo", "f.jpg", "image/jpeg", byteArrayOf(1))
+        val foto = org.springframework.mock.web.MockMultipartFile("archivo", "f.jpg", "image/jpeg", CABECERA_JPG)
         assertEquals(HttpStatus.FORBIDDEN, assertFailsWith<ApiException> { biblioteca.subirFoto(MARCOS.id!!, 30, foto) }.estado)
     }
 
