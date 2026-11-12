@@ -200,6 +200,21 @@ Lo que cada usuario tiene en su colección, esté o no a la venta. Cualquiera pu
 - Desactivar las ofertas de biblioteca bloquea solo las nuevas. Las pendientes se pueden seguir aceptando o rechazando.
 - La valoración media se calcula con una consulta y no se guarda en ninguna columna.
 
+### Reseñas y lista de deseos
+
+| Método | Ruta | Acceso | Qué hace |
+| --- | --- | --- | --- |
+| GET | `/api/resenas?soloAmigos=` | Token | Feed: las últimas 50 reseñas de todos, o solo las de mis amigos con `soloAmigos=true` |
+| GET | `/api/usuarios/{id}/resenas` | Pública | Reseñas de un usuario, la más reciente primero |
+| PUT | `/api/usuarios/me/resenas` | Token | Reseñar un juego (`titulo`, `tipo`, `plataformaId`, `puntuacion` de 1 a 10 en medias estrellas y `texto` opcional). Si ya lo había reseñado, se cambia la reseña |
+| DELETE | `/api/usuarios/me/resenas/{id}` | Token | Borrar una reseña mía |
+| GET | `/api/usuarios/{id}/deseos` | Pública | Lista de deseos de un usuario, con cuántos anuncios de cada juego hay a la venta (`anunciosDisponibles`) |
+| POST | `/api/usuarios/me/deseos` | Token | Añadir un juego a mi lista de deseos (`titulo`, `tipo`, `plataformaId`). No se puede repetir (409) |
+| DELETE | `/api/usuarios/me/deseos/{id}` | Token | Quitar un juego de mi lista de deseos |
+| PUT | `/api/usuarios/me/biblioteca/{id}/destacado` | Token | Marcar o desmarcar un objeto de mi biblioteca como juego favorito (`destacado`). Como mucho 4 (409); los favoritos salen los primeros en la biblioteca |
+
+El perfil público (`GET /api/usuarios/{id}`) incluye también `numeroResenas` y `numeroDeseos`.
+
 ### Amigos
 
 Todo necesita token.

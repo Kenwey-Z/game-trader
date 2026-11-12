@@ -40,6 +40,10 @@ class ElementoBiblioteca(
 
     var foto: String? = null,
 
+    // Juego favorito: como mucho 4 por usuario, que salen los primeros en su biblioteca
+    @Column(nullable = false)
+    var destacado: Boolean = false,
+
     @Column(name = "fecha_alta", nullable = false, updatable = false)
     var fechaAlta: LocalDateTime = LocalDateTime.now(),
 

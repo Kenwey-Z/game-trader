@@ -10,6 +10,7 @@ import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.modelo.EstadoConservacion
 import com.alejandro.gametrader.modelo.TipoProducto
 import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.error_maximo_favoritos
 import com.alejandro.gametrader.recursos.error_no_acepta_ofertas
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.Mensaje
@@ -29,8 +30,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-// Pruebas de la biblioteca: perfil público (carga, valorar y ofertar, también con el interruptor
-// desactivado) y el formulario para añadir un objeto
+// Pruebas de la biblioteca: perfil público (carga y valorar), biblioteca de otro usuario (ofertar, también
+// con el interruptor desactivado), juegos favoritos de la mía y el formulario para añadir un objeto
 @OptIn(ExperimentalCoroutinesApi::class)
 class BibliotecaViewModelTest {
 
@@ -43,20 +44,20 @@ class BibliotecaViewModelTest {
     private val elementoJson = """
         {"id":1,"titulo":"Super Nintendo","tipo":"CONSOLA","plataformaId":2,"plataforma":"Super Nintendo",
          "conservacion":"MUY_BUENO","incluyeCaja":true,"incluyeManual":true,"fechaAlta":"2026-09-01T10:00:00",
-         "propietario":{"id":2,"nombre":"Laura"},"propietarioAceptaOfertas":true}
+         "propietario":{"id":2,"nombre":"Laura"},"propietarioAceptaOfertas":true,"destacado":true}
     """.trimIndent()
 
     private fun perfilJson(media: String) =
-        """{"id":2,"nombre":"Laura","ciudad":"A Coruña","objetosBiblioteca":1,"valoracionMedia":$media,"numeroValoraciones":2,"aceptaOfertasBiblioteca":true}"""
+        """{"id":2,"nombre":"Laura","ciudad":"A Coruña","objetosBiblioteca":1,"valoracionMedia":$media,"numeroValoraciones":2,"aceptaOfertasBiblioteca":true,"numeroResenas":3,"numeroDeseos":1}"""
 
     private val ofertaJson = """
         {"id":9,"origen":"BIBLIOTECA","elementoBibliotecaId":1,"titulo":"Super Nintendo","importe":80.0,"estado":"PENDIENTE",
          "fecha":"2026-11-10T21:00:00","comprador":{"id":3,"nombre":"Marcos"},"vendedor":{"id":2,"nombre":"Laura"}}
     """.trimIndent()
 
-    // API falsa para el perfil público de Laura. Tras valorar, la media pasa de 4,5 a 4,0.
+    // API falsa con el perfil público y la biblioteca de Laura. Tras valorar, la media pasa de 4,5 a 4,0.
     // Si [noAcepta] es true, las ofertas sobre su biblioteca se rechazan como hace la API real
-    private fun TestScope.crearPerfil(noAcepta: Boolean = false): Pair<EntornoPrueba, PerfilPublicoViewModel> {
+    private fun TestScope.crearEntorno(noAcepta: Boolean = false): EntornoPrueba {
         var valorada = false
         val entorno = EntornoPrueba(backgroundScope) { peticion ->
             val ruta = peticion.url.encodedPath
@@ -80,25 +81,46 @@ class BibliotecaViewModelTest {
                 else -> json("[]")
             }
         }
-        val viewModel = PerfilPublicoViewModel(2, BibliotecaRepository(entorno.api), OfertaRepository(entorno.api), entorno.sesion)
-        return entorno to viewModel
+        return entorno
+    }
+
+    // El perfil público se carga al abrir la pantalla, no al crear el ViewModel
+    private fun TestScope.crearPerfil(): PerfilPublicoViewModel {
+        val entorno = crearEntorno()
+        return PerfilPublicoViewModel(2, BibliotecaRepository(entorno.api), entorno.sesion).also { it.cargar() }
+    }
+
+    private fun TestScope.crearBiblioteca(noAcepta: Boolean = false): BibliotecaUsuarioViewModel {
+        val entorno = crearEntorno(noAcepta)
+        return BibliotecaUsuarioViewModel(2, BibliotecaRepository(entorno.api), OfertaRepository(entorno.api), entorno.sesion)
     }
 
     private fun PerfilPublicoViewModel.datos() = (estado.value.datos as EstadoCarga.Contenido).datos
+    private fun BibliotecaUsuarioViewModel.elementos() = (estado.value.datos as EstadoCarga.Contenido).datos.elementos
 
     @Test
-    fun `el perfil publico carga los datos con la biblioteca los anuncios y las valoraciones`() = runTest(UnconfinedTestDispatcher()) {
-        val (_, viewModel) = crearPerfil()
+    fun `el perfil publico carga los datos con los contadores de resenas y deseos`() = runTest(UnconfinedTestDispatcher()) {
+        val viewModel = crearPerfil()
         esperarA { viewModel.estado.value.datos is EstadoCarga.Contenido }
 
         assertEquals("Laura", viewModel.datos().perfil.nombre)
         assertEquals(4.5, viewModel.datos().perfil.valoracionMedia)
-        assertEquals("Super Nintendo", viewModel.datos().biblioteca.single().titulo)
+        assertEquals(3, viewModel.datos().perfil.numeroResenas)
+        assertEquals(1, viewModel.datos().perfil.numeroDeseos)
+    }
+
+    @Test
+    fun `la biblioteca de otro usuario se carga en su propia pantalla`() = runTest(UnconfinedTestDispatcher()) {
+        val viewModel = crearBiblioteca()
+        esperarA { viewModel.estado.value.datos is EstadoCarga.Contenido }
+
+        assertEquals("Super Nintendo", viewModel.elementos().single().titulo)
+        assertTrue(viewModel.elementos().single().destacado)
     }
 
     @Test
     fun `al valorar se cierra el dialogo y se actualiza la media`() = runTest(UnconfinedTestDispatcher()) {
-        val (_, viewModel) = crearPerfil()
+        val viewModel = crearPerfil()
         esperarA { viewModel.estado.value.datos is EstadoCarga.Contenido }
         viewModel.abrirValoracion()
 
@@ -110,9 +132,9 @@ class BibliotecaViewModelTest {
 
     @Test
     fun `una oferta sobre un objeto queda marcada como enviada`() = runTest(UnconfinedTestDispatcher()) {
-        val (_, viewModel) = crearPerfil()
+        val viewModel = crearBiblioteca()
         esperarA { viewModel.estado.value.datos is EstadoCarga.Contenido }
-        viewModel.abrirOferta(viewModel.datos().biblioteca.single())
+        viewModel.abrirOferta(viewModel.elementos().single())
 
         viewModel.ofertar(80.0)
         esperarA { 1L in viewModel.estado.value.ofertasEnviadas }
@@ -122,15 +144,47 @@ class BibliotecaViewModelTest {
 
     @Test
     fun `si el dueno ha desactivado las ofertas se muestra su mensaje traducido`() = runTest(UnconfinedTestDispatcher()) {
-        val (_, viewModel) = crearPerfil(noAcepta = true)
+        val viewModel = crearBiblioteca(noAcepta = true)
         esperarA { viewModel.estado.value.datos is EstadoCarga.Contenido }
-        viewModel.abrirOferta(viewModel.datos().biblioteca.single())
+        viewModel.abrirOferta(viewModel.elementos().single())
 
         viewModel.ofertar(80.0)
         esperarA { viewModel.estado.value.errorOferta != null && !viewModel.estado.value.enviandoOferta }
 
         assertEquals(Mensaje.DeRecursos(Res.string.error_no_acepta_ofertas), viewModel.estado.value.errorOferta)
         assertTrue(viewModel.estado.value.ofertasEnviadas.isEmpty())
+    }
+
+    @Test
+    fun `con 4 favoritos no se puede marcar otro y no se llama a la API`() = runTest(UnconfinedTestDispatcher()) {
+        val favoritos = (1..4).joinToString(",") { elementoJson.replace("\"id\":1,", "\"id\":$it,") }
+        val noFavorito = elementoJson.replace("\"id\":1,", "\"id\":5,").replace("\"destacado\":true", "\"destacado\":false")
+        val entorno = EntornoPrueba(backgroundScope) { json("[$favoritos,$noFavorito]") }
+        val viewModel = MiBibliotecaViewModel(BibliotecaRepository(entorno.api))
+        viewModel.cargar()
+        esperarA { viewModel.elementos.value is EstadoCarga.Contenido }
+
+        viewModel.alternarFavorito((viewModel.elementos.value as EstadoCarga.Contenido).datos.last())
+
+        assertEquals(Mensaje.DeRecursos(Res.string.error_maximo_favoritos), viewModel.errorAccion.value)
+        assertTrue(entorno.peticiones.none { it.url.encodedPath.endsWith("/destacado") })
+    }
+
+    @Test
+    fun `quitar un favorito se envia a la API aunque ya haya 4`() = runTest(UnconfinedTestDispatcher()) {
+        val favoritos = (1..4).joinToString(",") { elementoJson.replace("\"id\":1,", "\"id\":$it,") }
+        val entorno = EntornoPrueba(backgroundScope) { peticion ->
+            if (peticion.url.encodedPath.endsWith("/destacado")) json(elementoJson.replace("\"destacado\":true", "\"destacado\":false"))
+            else json("[$favoritos]")
+        }
+        val viewModel = MiBibliotecaViewModel(BibliotecaRepository(entorno.api))
+        viewModel.cargar()
+        esperarA { viewModel.elementos.value is EstadoCarga.Contenido }
+
+        viewModel.alternarFavorito((viewModel.elementos.value as EstadoCarga.Contenido).datos.first())
+        esperarA { entorno.peticiones.any { it.method == HttpMethod.Put && it.url.encodedPath == "/api/usuarios/me/biblioteca/1/destacado" } }
+
+        assertNull(viewModel.errorAccion.value)
     }
 
     @Test

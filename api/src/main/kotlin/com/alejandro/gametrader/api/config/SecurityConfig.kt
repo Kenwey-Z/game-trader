@@ -51,6 +51,8 @@ class SecurityConfig(
                         "/api/usuarios/{id}",
                         "/api/usuarios/{id}/biblioteca",
                         "/api/usuarios/{id}/valoraciones",
+                        "/api/usuarios/{id}/resenas",
+                        "/api/usuarios/{id}/deseos",
                         "/api/bibliotecas",
                         "/api/biblioteca/{id}/foto",
                     ).permitAll()

@@ -24,6 +24,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.alejandro.gametrader.modelo.Anuncio
 import com.alejandro.gametrader.modelo.EstadoAnuncio
 import com.alejandro.gametrader.recursos.mi_biblioteca
+import com.alejandro.gametrader.recursos.mi_lista_deseos
+import com.alejandro.gametrader.recursos.mis_resenas
+import com.alejandro.gametrader.recursos.objetos_biblioteca
+import org.jetbrains.compose.resources.pluralStringResource
 import com.alejandro.gametrader.recursos.amigos_titulo
 import com.alejandro.gametrader.recursos.mis_anuncios
 import com.alejandro.gametrader.recursos.mis_anuncios_vacio
@@ -42,6 +46,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.CollectionsBookmark
+import androidx.compose.material.icons.outlined.Bookmarks
+import androidx.compose.material.icons.outlined.RateReview
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Settings
@@ -75,7 +81,8 @@ import com.alejandro.gametrader.ui.componentes.DialogoConfirmacion
 import com.alejandro.gametrader.ui.navegacion.espacioInferiorMenu
 import org.jetbrains.compose.resources.stringResource
 
-// Sección Perfil: mis datos, editar el perfil, ajustes, cerrar sesión y mis anuncios con su estado
+// Sección Perfil: mis datos, mi biblioteca, mis reseñas, mi lista de deseos, amigos, editar el perfil,
+// ajustes, cerrar sesión y mis anuncios con su estado
 @Composable
 fun PantallaPerfil(
     alEditarPerfil: () -> Unit,
@@ -84,6 +91,8 @@ fun PantallaPerfil(
     alEditarAnuncio: (Long) -> Unit,
     alAbrirMiBiblioteca: () -> Unit,
     alAbrirAmigos: () -> Unit,
+    alAbrirResenas: (usuarioId: Long, nombre: String) -> Unit,
+    alAbrirDeseos: (usuarioId: Long, nombre: String) -> Unit,
 ) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel { PerfilViewModel(contenedor.sesion, contenedor.usuarios, contenedor.anuncios, contenedor.bibliotecas) }
@@ -128,10 +137,29 @@ fun PantallaPerfil(
             Spacer(Modifier.padding(12.dp))
             HorizontalDivider()
         }
-        item { OpcionPerfil(Icons.Outlined.CollectionsBookmark, stringResource(Res.string.mi_biblioteca), alAbrirMiBiblioteca) }
-        item { OpcionPerfil(Icons.Outlined.Group, stringResource(Res.string.amigos_titulo), alAbrirAmigos) }
-        item { OpcionPerfil(Icons.Outlined.Edit, stringResource(Res.string.perfil_editar), alEditarPerfil) }
-        item { OpcionPerfil(Icons.Outlined.Settings, stringResource(Res.string.perfil_ajustes), alAbrirAjustes) }
+        item {
+            OpcionPerfil(
+                Icons.Outlined.CollectionsBookmark,
+                stringResource(Res.string.mi_biblioteca),
+                detalle = miPerfilPublico?.let { pluralStringResource(Res.plurals.objetos_biblioteca, it.objetosBiblioteca.toInt(), it.objetosBiblioteca.toInt()) },
+                alPulsar = alAbrirMiBiblioteca,
+            )
+        }
+        usuario?.let { yo ->
+            item {
+                OpcionPerfil(Icons.Outlined.RateReview, stringResource(Res.string.mis_resenas), miPerfilPublico?.numeroResenas?.toString()) {
+                    alAbrirResenas(yo.id, yo.nombre)
+                }
+            }
+            item {
+                OpcionPerfil(Icons.Outlined.Bookmarks, stringResource(Res.string.mi_lista_deseos), miPerfilPublico?.numeroDeseos?.toString()) {
+                    alAbrirDeseos(yo.id, yo.nombre)
+                }
+            }
+        }
+        item { OpcionPerfil(Icons.Outlined.Group, stringResource(Res.string.amigos_titulo), alPulsar = alAbrirAmigos) }
+        item { OpcionPerfil(Icons.Outlined.Edit, stringResource(Res.string.perfil_editar), alPulsar = alEditarPerfil) }
+        item { OpcionPerfil(Icons.Outlined.Settings, stringResource(Res.string.perfil_ajustes), alPulsar = alAbrirAjustes) }
         item {
             OpcionPerfil(Icons.AutoMirrored.Outlined.Logout, stringResource(Res.string.perfil_cerrar_sesion)) {
                 confirmarCierre = true
@@ -202,13 +230,19 @@ fun Inicial(nombre: String, modifier: Modifier = Modifier) {
     }
 }
 
-// Fila de una opción del perfil, con su icono y una flecha
+// Fila de una opción del perfil, con su icono y una flecha. El detalle (por ejemplo, cuántas reseñas hay)
+// se ve a la derecha, antes de la flecha
 @Composable
-fun OpcionPerfil(icono: ImageVector, texto: String, alPulsar: () -> Unit) {
+fun OpcionPerfil(icono: ImageVector, texto: String, detalle: String? = null, alPulsar: () -> Unit) {
     ListItem(
         headlineContent = { Text(texto) },
         leadingContent = { Icon(icono, contentDescription = null) },
-        trailingContent = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null) },
+        trailingContent = {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                detalle?.let { Text(it, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null)
+            }
+        },
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.background),
         modifier = Modifier.clickable(onClick = alPulsar),
     )

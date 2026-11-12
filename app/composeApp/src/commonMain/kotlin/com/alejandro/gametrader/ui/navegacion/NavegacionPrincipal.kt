@@ -33,15 +33,19 @@ import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaAjustes
 import com.alejandro.gametrader.ui.pantallas.amigos.PantallaAmigos
 import com.alejandro.gametrader.ui.pantallas.chat.PantallaChat
+import com.alejandro.gametrader.ui.pantallas.biblioteca.PantallaBibliotecaUsuario
 import com.alejandro.gametrader.ui.pantallas.biblioteca.PantallaElemento
 import com.alejandro.gametrader.ui.pantallas.biblioteca.PantallaMiBiblioteca
 import com.alejandro.gametrader.ui.pantallas.biblioteca.PantallaPerfilPublico
 import com.alejandro.gametrader.ui.pantallas.buzon.PantallaBuzon
+import com.alejandro.gametrader.ui.pantallas.deseos.PantallaAnunciosJuego
+import com.alejandro.gametrader.ui.pantallas.deseos.PantallaDeseos
 import com.alejandro.gametrader.ui.pantallas.detalle.PantallaDetalle
 import com.alejandro.gametrader.ui.pantallas.favoritos.PantallaFavoritos
 import com.alejandro.gametrader.ui.pantallas.inicio.PantallaInicio
 import com.alejandro.gametrader.ui.pantallas.perfil.PantallaEditarPerfil
 import com.alejandro.gametrader.ui.pantallas.perfil.PantallaPerfil
+import com.alejandro.gametrader.ui.pantallas.resenas.PantallaResenas
 import com.alejandro.gametrader.ui.pantallas.vender.PantallaVender
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
@@ -105,6 +109,8 @@ fun NavegacionPrincipal() {
                     alEditarAnuncio = { navegador.navigate(RutaEditarAnuncio(it)) },
                     alAbrirMiBiblioteca = { navegador.navigate(RutaMiBiblioteca) },
                     alAbrirAmigos = { navegador.navigate(RutaAmigos) },
+                    alAbrirResenas = { id, nombre -> navegador.navigate(RutaResenas(id, nombre)) },
+                    alAbrirDeseos = { id, nombre -> navegador.navigate(RutaDeseos(id, nombre)) },
                 )
             }
             composable<RutaAjustes> { PantallaAjustes(alVolver = { navegador.popBackStack() }) }
@@ -149,6 +155,35 @@ fun NavegacionPrincipal() {
                     alVolver = { navegador.popBackStack() },
                     alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
                     alAbrirChat = { id, nombre -> navegador.navigate(RutaChat(id, nombre)) },
+                    alAbrirBiblioteca = { id, nombre -> navegador.navigate(RutaBibliotecaUsuario(id, nombre)) },
+                    alAbrirResenas = { id, nombre -> navegador.navigate(RutaResenas(id, nombre)) },
+                    alAbrirDeseos = { id, nombre -> navegador.navigate(RutaDeseos(id, nombre)) },
+                )
+            }
+            composable<RutaBibliotecaUsuario> { entrada ->
+                val ruta = entrada.toRoute<RutaBibliotecaUsuario>()
+                PantallaBibliotecaUsuario(ruta.usuarioId, ruta.nombre, alVolver = { navegador.popBackStack() })
+            }
+            composable<RutaResenas> { entrada ->
+                val ruta = entrada.toRoute<RutaResenas>()
+                PantallaResenas(ruta.usuarioId, ruta.nombre, alVolver = { navegador.popBackStack() })
+            }
+            composable<RutaDeseos> { entrada ->
+                val ruta = entrada.toRoute<RutaDeseos>()
+                PantallaDeseos(
+                    usuarioId = ruta.usuarioId,
+                    nombre = ruta.nombre,
+                    alVolver = { navegador.popBackStack() },
+                    alVerAnuncios = { titulo, plataformaId -> navegador.navigate(RutaAnunciosJuego(titulo, plataformaId)) },
+                )
+            }
+            composable<RutaAnunciosJuego> { entrada ->
+                val ruta = entrada.toRoute<RutaAnunciosJuego>()
+                PantallaAnunciosJuego(
+                    titulo = ruta.titulo,
+                    plataformaId = ruta.plataformaId,
+                    alVolver = { navegador.popBackStack() },
+                    alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
                 )
             }
             composable<RutaAmigos> {

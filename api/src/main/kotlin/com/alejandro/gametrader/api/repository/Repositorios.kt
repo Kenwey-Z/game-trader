@@ -3,6 +3,7 @@ package com.alejandro.gametrader.api.repository
 import com.alejandro.gametrader.api.model.Amistad
 import com.alejandro.gametrader.api.model.Anuncio
 import com.alejandro.gametrader.api.model.Conversacion
+import com.alejandro.gametrader.api.model.Deseo
 import com.alejandro.gametrader.api.model.ElementoBiblioteca
 import com.alejandro.gametrader.api.model.EstadoAnuncio
 import com.alejandro.gametrader.api.model.EstadoConservacion
@@ -13,9 +14,11 @@ import com.alejandro.gametrader.api.model.Modelo
 import com.alejandro.gametrader.api.model.Oferta
 import com.alejandro.gametrader.api.model.Plataforma
 import com.alejandro.gametrader.api.model.Producto
+import com.alejandro.gametrader.api.model.Resena
 import com.alejandro.gametrader.api.model.TipoProducto
 import com.alejandro.gametrader.api.model.Usuario
 import com.alejandro.gametrader.api.model.ValoracionBiblioteca
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
@@ -52,6 +55,9 @@ interface ProductoRepository : JpaRepository<Producto, Long> {
 }
 
 interface AnuncioRepository : JpaRepository<Anuncio, Long> {
+
+    // Anuncios disponibles de un producto que no son del usuario: los que podría comprar de su lista de deseos
+    fun countByProductoIdAndEstadoAndVendedorIdNot(productoId: Long, estado: EstadoAnuncio, vendedorId: Long): Long
 
     // Catálogo con filtros opcionales: si un filtro llega a null, no se aplica
     @Query(
@@ -152,12 +158,14 @@ interface ElementoBibliotecaRepository : JpaRepository<ElementoBiblioteca, Long>
           JOIN FETCH p.plataforma
           JOIN FETCH e.usuario
         WHERE e.usuario.id = :usuarioId
-        ORDER BY e.fechaAlta DESC
+        ORDER BY e.destacado DESC, e.fechaAlta DESC
         """
     )
     fun findDelUsuario(@Param("usuarioId") usuarioId: Long): List<ElementoBiblioteca>
 
     fun countByUsuarioId(usuarioId: Long): Long
+
+    fun countByUsuarioIdAndDestacadoTrue(usuarioId: Long): Long
 
     // Usuarios (no bloqueados) con algún objeto en su biblioteca que coincida con el texto y la plataforma
     @Query(
@@ -263,4 +271,68 @@ interface MensajeRepository : JpaRepository<Mensaje, Long> {
     @Modifying
     @Query("UPDATE Mensaje m SET m.leido = true WHERE m.conversacion.id = :conversacionId AND m.autor.id <> :lectorId AND m.leido = false")
     fun marcarLeidos(@Param("conversacionId") conversacionId: Long, @Param("lectorId") lectorId: Long): Int
+}
+
+interface ResenaRepository : JpaRepository<Resena, Long> {
+
+    // Reseñas de un usuario, la más reciente primero
+    @Query(
+        """
+        SELECT r FROM Resena r
+          JOIN FETCH r.producto p
+          JOIN FETCH p.plataforma
+          JOIN FETCH r.usuario
+        WHERE r.usuario.id = :usuarioId
+        ORDER BY r.fecha DESC
+        """
+    )
+    fun findDelUsuario(@Param("usuarioId") usuarioId: Long): List<Resena>
+
+    // Feed: las últimas reseñas de todos los usuarios. La página limita cuántas se devuelven
+    @Query(
+        """
+        SELECT r FROM Resena r
+          JOIN FETCH r.producto p
+          JOIN FETCH p.plataforma
+          JOIN FETCH r.usuario
+        ORDER BY r.fecha DESC
+        """
+    )
+    fun recientes(pagina: Pageable): List<Resena>
+
+    // Feed de amigos: las últimas reseñas de los usuarios indicados
+    @Query(
+        """
+        SELECT r FROM Resena r
+          JOIN FETCH r.producto p
+          JOIN FETCH p.plataforma
+          JOIN FETCH r.usuario
+        WHERE r.usuario.id IN :usuarioIds
+        ORDER BY r.fecha DESC
+        """
+    )
+    fun recientesDe(@Param("usuarioIds") usuarioIds: Collection<Long>, pagina: Pageable): List<Resena>
+
+    fun findByUsuarioIdAndProductoId(usuarioId: Long, productoId: Long): Resena?
+
+    fun countByUsuarioId(usuarioId: Long): Long
+}
+
+interface DeseoRepository : JpaRepository<Deseo, Long> {
+
+    // Lista de deseos de un usuario, el más reciente primero
+    @Query(
+        """
+        SELECT d FROM Deseo d
+          JOIN FETCH d.producto p
+          JOIN FETCH p.plataforma
+        WHERE d.usuario.id = :usuarioId
+        ORDER BY d.fecha DESC
+        """
+    )
+    fun findDelUsuario(@Param("usuarioId") usuarioId: Long): List<Deseo>
+
+    fun existsByUsuarioIdAndProductoId(usuarioId: Long, productoId: Long): Boolean
+
+    fun countByUsuarioId(usuarioId: Long): Long
 }

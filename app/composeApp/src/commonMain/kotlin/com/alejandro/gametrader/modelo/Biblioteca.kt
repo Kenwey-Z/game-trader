@@ -3,6 +3,9 @@ package com.alejandro.gametrader.modelo
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
 
+// Juegos favoritos que se pueden destacar en una biblioteca, igual que en la API
+const val MAXIMO_FAVORITOS = 4
+
 // Un objeto de la biblioteca personal de un usuario, esté o no a la venta
 @Serializable
 data class ElementoBiblioteca(
@@ -20,6 +23,8 @@ data class ElementoBiblioteca(
     val fechaAlta: LocalDateTime,
     val propietario: Vendedor,
     val propietarioAceptaOfertas: Boolean,
+    // Juego favorito: sale arriba de la biblioteca, destacado. Como mucho MAXIMO_FAVORITOS
+    val destacado: Boolean = false,
 )
 
 // Perfil público de un usuario, que también resume su biblioteca en "Descubrir bibliotecas"
@@ -33,6 +38,8 @@ data class PerfilPublico(
     val valoracionMedia: Double? = null,
     val numeroValoraciones: Long,
     val aceptaOfertasBiblioteca: Boolean,
+    val numeroResenas: Long = 0,
+    val numeroDeseos: Long = 0,
 )
 
 @Serializable

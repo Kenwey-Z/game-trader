@@ -103,6 +103,7 @@ fun ElementoBiblioteca.toResponse() = ElementoBibliotecaResponse(
     fechaAlta = fechaAlta,
     propietario = VendedorResponse(usuario.id!!, usuario.nombre, usuario.ciudad),
     propietarioAceptaOfertas = usuario.aceptaOfertasBiblioteca,
+    destacado = destacado,
 )
 
 fun ValoracionBiblioteca.toResponse() = ValoracionResponse(

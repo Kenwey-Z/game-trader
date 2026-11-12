@@ -87,6 +87,8 @@ CREATE TABLE elemento_biblioteca (
     incluye_manual  BOOLEAN NOT NULL DEFAULT FALSE,
     comentario      VARCHAR(500),
     foto            VARCHAR(255),
+    -- Juegos favoritos: como mucho 4 objetos destacados por usuario, que salen arriba en su biblioteca
+    destacado       BOOLEAN NOT NULL DEFAULT FALSE,
     fecha_alta      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (usuario_id) REFERENCES usuario(id),
     FOREIGN KEY (producto_id) REFERENCES producto(id)
@@ -161,4 +163,29 @@ CREATE TABLE mensaje (
     leido            BOOLEAN NOT NULL DEFAULT FALSE,
     FOREIGN KEY (conversacion_id) REFERENCES conversacion(id) ON DELETE CASCADE,
     FOREIGN KEY (autor_id) REFERENCES usuario(id)
+);
+
+-- Reseñas de juegos: cada usuario puntúa un juego una sola vez (puede cambiar su reseña).
+-- La puntuación va en medias estrellas, de 1 a 10 (de media estrella a 5 estrellas), y el texto es opcional
+CREATE TABLE resena (
+    id           BIGINT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id   BIGINT NOT NULL,
+    producto_id  BIGINT NOT NULL,
+    puntuacion   TINYINT NOT NULL CHECK (puntuacion BETWEEN 1 AND 10),
+    texto        VARCHAR(2000),
+    fecha        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (usuario_id, producto_id),
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id),
+    FOREIGN KEY (producto_id) REFERENCES producto(id)
+);
+
+-- Lista de deseos: los juegos que un usuario busca. Cada juego, una sola vez
+CREATE TABLE deseo (
+    id           BIGINT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id   BIGINT NOT NULL,
+    producto_id  BIGINT NOT NULL,
+    fecha        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (usuario_id, producto_id),
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id),
+    FOREIGN KEY (producto_id) REFERENCES producto(id)
 );

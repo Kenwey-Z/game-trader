@@ -10,6 +10,8 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.Delete
@@ -39,6 +41,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.accion_editar
+import com.alejandro.gametrader.recursos.accion_marcar_favorito
+import com.alejandro.gametrader.recursos.accion_quitar_favorito
+import com.alejandro.gametrader.recursos.coleccion
 import com.alejandro.gametrader.recursos.accion_poner_venta
 import com.alejandro.gametrader.recursos.accion_quitar
 import com.alejandro.gametrader.recursos.boton_anadir_objeto
@@ -55,6 +60,7 @@ import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
 import com.alejandro.gametrader.ui.componentes.EstadoVacio
+import com.alejandro.gametrader.ui.componentes.FilaFavoritos
 import com.alejandro.gametrader.ui.componentes.TarjetaElemento
 import com.alejandro.gametrader.ui.componentes.texto
 import com.alejandro.gametrader.ui.pantallas.inicio.filaCompleta
@@ -63,8 +69,8 @@ import org.jetbrains.compose.resources.stringResource
 // Ancho mínimo de cada objeto en la cuadrícula: dos columnas en un móvil, más en tablet
 val ANCHO_MINIMO_OBJETO = 160.dp
 
-// Mi biblioteca: cuadrícula con los objetos de mi colección. Desde cada objeto se puede editar,
-// ponerlo a la venta (abre Vender con sus datos) o quitarlo
+// Mi biblioteca: arriba mis juegos favoritos y debajo la cuadrícula con toda mi colección. Desde cada
+// objeto se puede editar, marcar como favorito, ponerlo a la venta (abre Vender con sus datos) o quitarlo
 @Composable
 fun PantallaMiBiblioteca(
     alVolver: () -> Unit,
@@ -117,6 +123,15 @@ fun PantallaMiBiblioteca(
                             )
                         }
                         errorAccion?.let { mensaje -> filaCompleta { Aviso(mensaje.texto(), esError = true) } }
+                        filaCompleta {
+                            FilaFavoritos(
+                                favoritos = carga.datos.filter { it.destacado },
+                                urlFoto = viewModel::urlFoto,
+                                mostrarHuecos = true,
+                                alPulsar = { alEditar(it.id) },
+                            )
+                        }
+                        filaCompleta { Text(stringResource(Res.string.coleccion), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp)) }
                         items(carga.datos, key = { it.id }) { elemento ->
                             TarjetaElemento(
                                 elemento = elemento,
@@ -124,7 +139,9 @@ fun PantallaMiBiblioteca(
                                 alPulsar = { alEditar(elemento.id) },
                                 menu = {
                                     MenuElemento(
+                                        esFavorito = elemento.destacado,
                                         alEditar = { alEditar(elemento.id) },
+                                        alAlternarFavorito = { viewModel.alternarFavorito(elemento) },
                                         alPonerALaVenta = { alPonerALaVenta(elemento.id) },
                                         alQuitar = { viewModel.quitar(elemento) },
                                     )
@@ -138,9 +155,15 @@ fun PantallaMiBiblioteca(
     }
 }
 
-// Menú "⋮" de un objeto de mi biblioteca. Quitar pide confirmación
+// Menú "⋮" de un objeto de mi biblioteca. Quitar pide confirmación; marcar como favorito lo destaca arriba
 @Composable
-private fun MenuElemento(alEditar: () -> Unit, alPonerALaVenta: () -> Unit, alQuitar: () -> Unit) {
+private fun MenuElemento(
+    esFavorito: Boolean,
+    alEditar: () -> Unit,
+    alAlternarFavorito: () -> Unit,
+    alPonerALaVenta: () -> Unit,
+    alQuitar: () -> Unit,
+) {
     var abierto by rememberSaveable { mutableStateOf(false) }
     var confirmar by rememberSaveable { mutableStateOf(false) }
     Box {
@@ -152,6 +175,11 @@ private fun MenuElemento(alEditar: () -> Unit, alPonerALaVenta: () -> Unit, alQu
                 text = { Text(stringResource(Res.string.accion_editar)) },
                 leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
                 onClick = { abierto = false; alEditar() },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(if (esFavorito) Res.string.accion_quitar_favorito else Res.string.accion_marcar_favorito)) },
+                leadingIcon = { Icon(if (esFavorito) Icons.Outlined.StarOutline else Icons.Filled.Star, contentDescription = null) },
+                onClick = { abierto = false; alAlternarFavorito() },
             )
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.accion_poner_venta)) },

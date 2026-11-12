@@ -256,6 +256,8 @@ data class ElementoBibliotecaResponse(
     val fechaAlta: LocalDateTime,
     val propietario: VendedorResponse,
     val propietarioAceptaOfertas: Boolean,
+    // Si es uno de sus juegos favoritos
+    val destacado: Boolean,
 )
 
 // Perfil público de un usuario. Se usa también en "Descubrir bibliotecas"
@@ -268,6 +270,8 @@ data class PerfilPublicoResponse(
     val valoracionMedia: Double?,
     val numeroValoraciones: Long,
     val aceptaOfertasBiblioteca: Boolean,
+    val numeroResenas: Long,
+    val numeroDeseos: Long,
 )
 
 data class ValoracionRequest(
@@ -331,4 +335,72 @@ data class MensajeResponse(
     val texto: String,
     val fecha: LocalDateTime,
     val leido: Boolean,
+)
+
+// ---------- Biblioteca: juegos favoritos ----------
+
+data class DestacadoRequest(
+    @field:NotNull(message = "Indica si es favorito")
+    val destacado: Boolean?,
+)
+
+// ---------- Reseñas ----------
+
+// Para reseñar un juego se indica igual que al anunciarlo: título, tipo y plataforma
+data class ResenaRequest(
+    @field:NotBlank(message = "El título es obligatorio")
+    @field:Size(max = 150, message = "El título no puede superar los 150 caracteres")
+    val titulo: String?,
+
+    @field:NotNull(message = "El tipo es obligatorio")
+    val tipo: TipoProducto?,
+
+    @field:NotNull(message = "La plataforma es obligatoria")
+    val plataformaId: Long?,
+
+    // En medias estrellas: 1 es media estrella y 10 son cinco estrellas
+    @field:NotNull(message = "La puntuación es obligatoria")
+    @field:Min(value = 1, message = "La puntuación va de media estrella a 5 estrellas")
+    @field:Max(value = 10, message = "La puntuación va de media estrella a 5 estrellas")
+    val puntuacion: Int?,
+
+    @field:Size(max = 2000, message = "La reseña no puede superar los 2000 caracteres")
+    val texto: String? = null,
+)
+
+data class ResenaResponse(
+    val id: Long,
+    val autor: VendedorResponse,
+    val titulo: String,
+    val tipo: TipoProducto,
+    val plataformaId: Long,
+    val plataforma: String,
+    val puntuacion: Int,
+    val texto: String?,
+    val fecha: LocalDateTime,
+)
+
+// ---------- Lista de deseos ----------
+
+data class DeseoRequest(
+    @field:NotBlank(message = "El título es obligatorio")
+    @field:Size(max = 150, message = "El título no puede superar los 150 caracteres")
+    val titulo: String?,
+
+    @field:NotNull(message = "El tipo es obligatorio")
+    val tipo: TipoProducto?,
+
+    @field:NotNull(message = "La plataforma es obligatoria")
+    val plataformaId: Long?,
+)
+
+// anunciosDisponibles: cuántos anuncios de ese juego hay a la venta ahora mismo (de otros usuarios)
+data class DeseoResponse(
+    val id: Long,
+    val titulo: String,
+    val tipo: TipoProducto,
+    val plataformaId: Long,
+    val plataforma: String,
+    val anunciosDisponibles: Long,
+    val fecha: LocalDateTime,
 )

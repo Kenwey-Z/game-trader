@@ -77,3 +77,19 @@ data class NuevaConversacionPeticion(val usuarioId: Long)
 
 @Serializable
 data class NuevoMensajePeticion(val texto: String)
+
+@Serializable
+data class DestacadoPeticion(val destacado: Boolean)
+
+// Reseña de un juego al escribirla o cambiarla
+@Serializable
+data class ResenaPeticion(
+    val titulo: String,
+    val tipo: TipoProducto,
+    val plataformaId: Long,
+    val puntuacion: Int,
+    val texto: String?,
+)
+
+@Serializable
+data class DeseoPeticion(val titulo: String, val tipo: TipoProducto, val plataformaId: Long)

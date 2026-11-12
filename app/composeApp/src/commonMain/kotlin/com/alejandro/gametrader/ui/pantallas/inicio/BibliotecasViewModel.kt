@@ -54,7 +54,6 @@ class BibliotecasViewModel(
         }
     }
 
-    // Pulsar la plataforma elegida la quita del filtro
     // null es "Todas"
     fun elegirPlataforma(id: Long?) {
         _estado.update { it.copy(plataformaId = id) }

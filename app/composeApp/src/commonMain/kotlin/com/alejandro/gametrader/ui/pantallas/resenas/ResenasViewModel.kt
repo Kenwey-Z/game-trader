@@ -1,0 +1,169 @@
+package com.alejandro.gametrader.ui.pantallas.resenas
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.alejandro.gametrader.datos.AnuncioRepository
+import com.alejandro.gametrader.datos.EstadoSesion
+import com.alejandro.gametrader.datos.ResenaRepository
+import com.alejandro.gametrader.datos.SesionRepository
+import com.alejandro.gametrader.datos.remoto.ResenaPeticion
+import com.alejandro.gametrader.modelo.ErrorCampo
+import com.alejandro.gametrader.modelo.LONGITUD_MAXIMA_RESENA
+import com.alejandro.gametrader.modelo.PUNTUACION_MAXIMA_RESENA
+import com.alejandro.gametrader.modelo.Plataforma
+import com.alejandro.gametrader.modelo.Resena
+import com.alejandro.gametrader.modelo.TipoProducto
+import com.alejandro.gametrader.modelo.Validacion
+import com.alejandro.gametrader.ui.componentes.EstadoCarga
+import com.alejandro.gametrader.ui.componentes.Mensaje
+import com.alejandro.gametrader.ui.componentes.aMensaje
+import com.alejandro.gametrader.ui.componentes.cargarEstado
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+// Formulario para escribir una reseña (id = null) o cambiar una mía. Al cambiarla, el juego no se
+// puede tocar: la reseña es de ese juego
+data class FormularioResena(
+    val id: Long? = null,
+    val titulo: String = "",
+    val plataformaId: Long? = null,
+    // Nombre de la plataforma de la reseña que se está cambiando, para enseñarlo sin el desplegable
+    val plataforma: String = "",
+    // De 1 a 10 medias estrellas; 0 es que todavía no se ha elegido
+    val puntuacion: Int = 0,
+    val texto: String = "",
+    val errorTitulo: ErrorCampo? = null,
+    val errorPlataforma: ErrorCampo? = null,
+    val sinPuntuacion: Boolean = false,
+    val errorTexto: ErrorCampo? = null,
+    val enviando: Boolean = false,
+    val error: Mensaje? = null,
+)
+
+data class ResenasUiState(
+    val resenas: EstadoCarga<List<Resena>> = EstadoCarga.Cargando,
+    val plataformas: List<Plataforma> = emptyList(),
+    // Formulario abierto; null si está cerrado
+    val formulario: FormularioResena? = null,
+    val errorAccion: Mensaje? = null,
+)
+
+// Reseñas de un usuario. Si son las mías, aquí las escribo, las cambio y las borro
+class ResenasViewModel(
+    private val usuarioId: Long,
+    private val resenas: ResenaRepository,
+    private val anuncios: AnuncioRepository,
+    private val sesion: SesionRepository,
+) : ViewModel() {
+
+    private val _estado = MutableStateFlow(ResenasUiState())
+    val estado: StateFlow<ResenasUiState> = _estado.asStateFlow()
+
+    val sonMias: Boolean get() = (sesion.estado.value as? EstadoSesion.Iniciada)?.usuario?.id == usuarioId
+
+    init {
+        cargar()
+        // Las plataformas solo hacen falta para escribir reseñas
+        if (sonMias) {
+            viewModelScope.launch {
+                val plataformas = cargarEstado { anuncios.plataformas() }
+                if (plataformas is EstadoCarga.Contenido) _estado.update { it.copy(plataformas = plataformas.datos) }
+            }
+        }
+    }
+
+    fun cargar() {
+        viewModelScope.launch {
+            _estado.update { it.copy(resenas = EstadoCarga.Cargando) }
+            val cargadas = cargarEstado { resenas.resenasDe(usuarioId) }
+            _estado.update { it.copy(resenas = cargadas) }
+        }
+    }
+
+    fun nuevaResena() = _estado.update { it.copy(formulario = FormularioResena()) }
+
+    fun cambiarResena(resena: Resena) = _estado.update {
+        it.copy(
+            formulario = FormularioResena(
+                id = resena.id,
+                titulo = resena.titulo,
+                plataformaId = resena.plataformaId,
+                plataforma = resena.plataforma,
+                puntuacion = resena.puntuacion,
+                texto = resena.texto.orEmpty(),
+            ),
+        )
+    }
+
+    fun cerrarFormulario() = _estado.update { if (it.formulario?.enviando == true) it else it.copy(formulario = null) }
+
+    fun cambiarTitulo(texto: String) = formulario { it.copy(titulo = texto, errorTitulo = null) }
+    fun cambiarPlataforma(id: Long) = formulario { it.copy(plataformaId = id, errorPlataforma = null) }
+    fun cambiarPuntuacion(valor: Int) = formulario {
+        it.copy(puntuacion = valor.coerceIn(1, PUNTUACION_MAXIMA_RESENA), sinPuntuacion = false)
+    }
+    fun cambiarTexto(texto: String) = formulario { it.copy(texto = texto, errorTexto = null) }
+
+    fun guardar() {
+        val actual = _estado.value.formulario ?: return
+        if (actual.enviando) return
+        val validado = actual.copy(
+            errorTitulo = Validacion.titulo(actual.titulo),
+            errorPlataforma = if (actual.plataformaId == null) ErrorCampo.OBLIGATORIO else null,
+            sinPuntuacion = actual.puntuacion !in 1..PUNTUACION_MAXIMA_RESENA,
+            errorTexto = Validacion.opcional(actual.texto, LONGITUD_MAXIMA_RESENA),
+        )
+        if (validado.errorTitulo != null || validado.errorPlataforma != null || validado.sinPuntuacion || validado.errorTexto != null) {
+            formulario { validado }
+            return
+        }
+        val peticion = ResenaPeticion(
+            titulo = actual.titulo.trim(),
+            tipo = TipoProducto.JUEGO,
+            plataformaId = actual.plataformaId!!,
+            puntuacion = actual.puntuacion,
+            texto = actual.texto.trim().ifBlank { null },
+        )
+        viewModelScope.launch {
+            formulario { it.copy(enviando = true, error = null) }
+            try {
+                val guardada = resenas.resenar(peticion)
+                // Si ya había reseñado ese juego, la API devuelve la misma reseña cambiada: se quita la
+                // anterior y la nueva sale la primera, porque es la más reciente
+                _estado.update { estado ->
+                    val lista = (estado.resenas as? EstadoCarga.Contenido)?.datos.orEmpty().filterNot { it.id == guardada.id }
+                    estado.copy(resenas = EstadoCarga.Contenido(listOf(guardada) + lista), formulario = null)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                formulario { it.copy(enviando = false, error = e.aMensaje()) }
+            }
+        }
+    }
+
+    fun borrar(resena: Resena) {
+        viewModelScope.launch {
+            _estado.update { it.copy(errorAccion = null) }
+            try {
+                resenas.borrar(resena.id)
+                _estado.update { estado ->
+                    val lista = (estado.resenas as? EstadoCarga.Contenido)?.datos.orEmpty().filterNot { it.id == resena.id }
+                    estado.copy(resenas = EstadoCarga.Contenido(lista))
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _estado.update { it.copy(errorAccion = e.aMensaje()) }
+            }
+        }
+    }
+
+    // Cambia el formulario abierto, si lo hay
+    private fun formulario(cambio: (FormularioResena) -> FormularioResena) =
+        _estado.update { estado -> estado.formulario?.let { estado.copy(formulario = cambio(it)) } ?: estado }
+}

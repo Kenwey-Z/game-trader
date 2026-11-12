@@ -232,6 +232,8 @@ En `anuncio` y en `elemento_biblioteca`, tres datos nuevos que en el mercado ret
 
 ## 9. Fase 12 · Lista de deseos e intercambios (versión 1.4)
 
+> **Nota:** la lista de deseos básica (sin coincidencias aproximadas, precio máximo ni región) se adelantó a la versión 1.1. Ver el apartado 14.
+
 **Rama:** `feature/fase-12-deseos-intercambios`. Convierte la biblioteca en algo útil: conectar lo que uno busca con lo que otros tienen, aunque no lo vendan.
 
 ### 9.1 Lista de deseos con coincidencias
@@ -270,6 +272,8 @@ Por orden de prioridad, y cada uno solo si los anteriores están terminados y pr
 ---
 
 ## 11. Fase 14 · Perfil de coleccionista (versión 1.5)
+
+> **Nota:** las reseñas con medias estrellas y los 4 juegos favoritos se adelantaron a la versión 1.1, más sencillos que aquí: los favoritos son una marca en la biblioteca (`elemento_biblioteca.destacado`) en lugar de la tabla `juego_favorito`. De esta fase queda la foto y la biografía del perfil. Ver el apartado 14.
 
 **Rama:** `feature/perfil-coleccionista` (ya existe y está en pausa). **Objetivo:** que el perfil cuente qué tipo de jugador y coleccionista es cada uno, no solo lo que vende. Lo empecé durante la fase 8 y lo aparqué para no retrasar la 1.0.
 
@@ -315,13 +319,13 @@ Ideas con mucho potencial, pero grandes. **Solo se documentan**: antes de empeza
 | Paso | Qué | Versión |
 | --- | --- | --- |
 | 1 | Cerrar la 1.0 (apartado 9 de `docs/version-1.0.md`), fusionarla con `main` y etiquetar `v1.0.0` (hecho) | 1.0.0 |
-| 2 | Versión 1.1: catálogo completo de plataformas con sus modelos, filtros desplegables, estilo redondeado con la letra Nunito, amigos y chat (hecho) | 1.1.0 |
+| 2 | Versión 1.1: catálogo completo de plataformas con sus modelos, filtros desplegables, estilo redondeado con la letra Nunito, amigos, chat, reseñas con feed, lista de deseos y juegos favoritos (hecho) | 1.1.0 |
 | 3 | Revisar que toda la app cumple los apartados 1 a 5 de este documento y corregir lo que no (rama `feature/ajustes-diseno`) | — |
 | 4 | Fase 9: servidor portátil con Docker | — |
 | 5 | Fase 10: nuevo Inicio, ubicación y recomendaciones | 1.2.0 |
 | 6 | Fase 11: ficha retro, precio orientativo y bajadas de precio | 1.3.0 |
-| 7 | Fase 12: lista de deseos e intercambios | 1.4.0 |
-| 8 | Fase 14: perfil de coleccionista | 1.5.0 |
+| 7 | Fase 12: coincidencias de la lista de deseos e intercambios (la lista básica ya está en la 1.1) | 1.4.0 |
+| 8 | Fase 14: foto y biografía del perfil (las reseñas y los favoritos ya están en la 1.1) | 1.5.0 |
 | 9 | Fase 13: extras pequeños, solo si sobra tiempo | — |
 | 10 | Hoja de ruta 2.0: solo si se pide expresamente | 2.0.0 |
 
@@ -331,7 +335,7 @@ Al cerrar cada versión: se actualiza el número en la app, en iOS y en la API, 
 
 ## 14. Cambios en la versión 1.1 respecto a lo planificado
 
-Al cerrar la 1.0 y usar la app con los datos de demostración, vi que algunas cosas de este documento no encajaban con lo que necesita un coleccionista. Estos son los cambios que hice en la versión 1.1, qué decía el plan y por qué lo cambié. Los detalles técnicos están en la entrada de la versión 1.1 del diario.
+Al cerrar la 1.0 y usar la app con los datos de demostración, vi que algunas cosas de este documento no encajaban con lo que necesita un coleccionista. Estos son los cambios que hice en la versión 1.1, qué decía el plan y por qué lo cambié. Las reseñas, la lista de deseos y los favoritos los añadí al final de la versión, adelantándolos de las fases 12 y 14. Los detalles técnicos están en la entrada de la versión 1.1 del diario.
 
 | Tema | Lo planificado | Lo que se hizo | Por qué |
 | --- | --- | --- | --- |
@@ -342,6 +346,10 @@ Al cerrar la 1.0 y usar la app con los datos de demostración, vi que algunas co
 | **Chat** | Fuera del alcance, también en el futuro | Chat entre usuarios, que se abre desde un anuncio, un perfil o un amigo | Para preguntar algo antes de ofertar (si un juego guarda partidas, si la consola tiene mandos...) había que hacer una oferta para ver el email del otro. El chat quita ese paso, y hacerlo sencillo (consultando los mensajes nuevos cada pocos segundos) lo dejaba al alcance del proyecto |
 | **Amigos** | No estaba previsto | Solicitudes de amistad y lista de amigos | Refuerza la parte social, que es lo que diferencia a Game Trader: seguir la colección de la gente con tus mismos gustos y escribirle con un toque |
 | **Conexión con el servidor** | En Ajustes, con "Probar conexión" | Plegada en **Ajustes > Avanzado**, sin "Probar conexión" | Es un requisito de la plantilla y hace falta al conectar el móvil al servidor, pero confundía a quien solo quiere usar la app. "Probar conexión" era una herramienta de desarrollo |
+| **Reseñas de juegos** | Fase 14 (versión 1.5), dentro del perfil de coleccionista | Reseñas de media a 5 estrellas con texto, en una pantalla que se abre desde el perfil, y un **feed** en Inicio (de todos o de mis amigos) | Sin reseñas, la parte social se quedaba en mirar colecciones. Con el feed y los amigos de esta versión, la app tiene algo nuevo que ver cada día, y la base (tabla `resena` con puntuación de 1 a 10) es la misma que pedía el plan |
+| **Juegos favoritos** | Tabla `juego_favorito` con 4 posiciones, en el perfil | Hasta 4 objetos de la biblioteca marcados como favoritos (`destacado`), que salen arriba de la biblioteca en carátulas | Un favorito tiene que estar en mi colección: marcarlo en la biblioteca evita otra tabla y es más fácil de explicar |
+| **Lista de deseos** | Fase 12 (versión 1.4), con coincidencias por texto, precio máximo y región | Lista de juegos buscados, con cuántos anuncios de cada uno hay a la venta y un botón para verlos | Es la mitad útil de la fase 12 y cuesta poco. Las coincidencias aproximadas y los intercambios siguen en la fase 12 |
+| **Biblioteca** | Dentro del perfil público | En su propia pantalla. El perfil tiene botones para la biblioteca, las reseñas y la lista de deseos, con cuántos hay de cada una | Con reseñas y deseos, el perfil se hacía larguísimo. Así cada cosa tiene su pantalla y el perfil queda como resumen |
 | **Numeración de versiones** | Fase 10 como versión 1.1 | La 1.1 son estos cambios, y las fases siguientes pasan a ser las versiones 1.2 a 1.5 | Cada versión tiene que quedar cerrada y entregable por sí sola, así que la 1.1 recoge lo que ya está hecho y probado |
 
 Lo demás del documento (los principios de diseño, el color sin acento, la foto como protagonista, la accesibilidad y las fases siguientes) se mantiene.

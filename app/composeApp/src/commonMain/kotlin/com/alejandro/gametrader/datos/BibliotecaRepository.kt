@@ -1,6 +1,7 @@
 package com.alejandro.gametrader.datos
 
 import com.alejandro.gametrader.datos.remoto.ClienteApi
+import com.alejandro.gametrader.datos.remoto.DestacadoPeticion
 import com.alejandro.gametrader.datos.remoto.ElementoBibliotecaPeticion
 import com.alejandro.gametrader.datos.remoto.ValoracionPeticion
 import com.alejandro.gametrader.modelo.Anuncio
@@ -20,6 +21,10 @@ class BibliotecaRepository(private val api: ClienteApi) {
         api.put("/api/usuarios/me/biblioteca/$id", peticion)
 
     suspend fun quitar(id: Long) = api.delete("/api/usuarios/me/biblioteca/$id")
+
+    // Marca o desmarca un objeto como juego favorito. La API no deja tener más de MAXIMO_FAVORITOS
+    suspend fun destacar(id: Long, destacado: Boolean): ElementoBiblioteca =
+        api.put("/api/usuarios/me/biblioteca/$id/destacado", DestacadoPeticion(destacado))
 
     // La foto se prepara antes en JPEG, igual que las de los anuncios
     suspend fun subirFoto(id: Long, bytes: ByteArray): ElementoBiblioteca =

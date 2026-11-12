@@ -13,13 +13,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CollectionsBookmark
+import androidx.compose.material.icons.outlined.RateReview
+import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,53 +31,53 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
-import com.alejandro.gametrader.modelo.ElementoBiblioteca
 import com.alejandro.gametrader.modelo.Valoracion
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.anuncios_activos
 import com.alejandro.gametrader.recursos.biblioteca_de
-import com.alejandro.gametrader.recursos.biblioteca_vacia
-import com.alejandro.gametrader.recursos.boton_hacer_oferta
 import com.alejandro.gametrader.recursos.boton_valorar
+import com.alejandro.gametrader.recursos.lista_deseos
 import com.alejandro.gametrader.recursos.no_acepta_ofertas
 import com.alejandro.gametrader.recursos.objetos_biblioteca
-import org.jetbrains.compose.resources.pluralStringResource
-import com.alejandro.gametrader.recursos.oferta_biblioteca_explicacion
-import com.alejandro.gametrader.recursos.oferta_enviada
 import com.alejandro.gametrader.recursos.perfil_publico
+import com.alejandro.gametrader.recursos.resenas_titulo
 import com.alejandro.gametrader.recursos.sin_anuncios_activos
 import com.alejandro.gametrader.recursos.sin_valoraciones
 import com.alejandro.gametrader.recursos.valoraciones
 import com.alejandro.gametrader.ui.componentes.Aviso
 import com.alejandro.gametrader.ui.componentes.BarraSecundaria
-import com.alejandro.gametrader.ui.componentes.DialogoOferta
 import com.alejandro.gametrader.ui.componentes.DialogoValoracion
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
 import com.alejandro.gametrader.ui.componentes.Estrellas
 import com.alejandro.gametrader.ui.componentes.ResumenValoracion
-import com.alejandro.gametrader.ui.pantallas.amigos.BotonesAmistad
 import com.alejandro.gametrader.ui.componentes.TarjetaAnuncio
-import com.alejandro.gametrader.ui.componentes.TarjetaElemento
 import com.alejandro.gametrader.ui.componentes.formatearFecha
+import com.alejandro.gametrader.ui.pantallas.amigos.BotonesAmistad
 import com.alejandro.gametrader.ui.pantallas.perfil.Inicial
+import com.alejandro.gametrader.ui.pantallas.perfil.OpcionPerfil
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-// Perfil público de un usuario: nombre, ciudad, valoración media, su biblioteca, sus anuncios activos
-// y las valoraciones recibidas
+// Perfil público de un usuario: nombre, ciudad, valoración media, botones para abrir su biblioteca,
+// sus reseñas y su lista de deseos, sus anuncios activos y las valoraciones de su biblioteca
 @Composable
 fun PantallaPerfilPublico(
     usuarioId: Long,
     alVolver: () -> Unit,
     alAbrirAnuncio: (Long) -> Unit,
     alAbrirChat: (usuarioId: Long, nombre: String) -> Unit,
+    alAbrirBiblioteca: (usuarioId: Long, nombre: String) -> Unit,
+    alAbrirResenas: (usuarioId: Long, nombre: String) -> Unit,
+    alAbrirDeseos: (usuarioId: Long, nombre: String) -> Unit,
 ) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel(key = "perfil-$usuarioId") {
-        PerfilPublicoViewModel(usuarioId, contenedor.bibliotecas, contenedor.ofertas, contenedor.sesion)
+        PerfilPublicoViewModel(usuarioId, contenedor.bibliotecas, contenedor.sesion)
     }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { viewModel.cargar() }
 
     Scaffold(topBar = { BarraSecundaria(stringResource(Res.string.perfil_publico), alVolver) }) { margenes ->
         Box(Modifier.fillMaxSize().padding(margenes)) {
@@ -113,27 +117,25 @@ fun PantallaPerfilPublico(
                             }
                         }
 
-                        item { TituloSeccion(stringResource(Res.string.biblioteca_de) + " · " + pluralStringResource(Res.plurals.objetos_biblioteca, perfil.objetosBiblioteca.toInt(), perfil.objetosBiblioteca.toInt())) }
+                        // Cada botón abre su pantalla; a la derecha se ve cuántos hay
                         item {
-                            if (datos.biblioteca.isEmpty()) {
-                                TextoVacio(stringResource(Res.string.biblioteca_vacia))
-                            } else {
-                                LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    items(datos.biblioteca, key = { it.id }) { elemento ->
-                                        TarjetaElemento(
-                                            elemento = elemento,
-                                            urlFoto = elemento.fotoUrl?.let(viewModel::urlFoto),
-                                            modifier = Modifier.width(180.dp),
-                                        ) {
-                                            AccionOferta(
-                                                elemento = elemento,
-                                                visible = !viewModel.esMiPerfil && perfil.aceptaOfertasBiblioteca,
-                                                enviada = elemento.id in estado.ofertasEnviadas,
-                                                alOfertar = { viewModel.abrirOferta(elemento) },
-                                            )
-                                        }
-                                    }
-                                }
+                            Column(Modifier.padding(top = 12.dp)) {
+                                OpcionPerfil(
+                                    Icons.Outlined.CollectionsBookmark,
+                                    stringResource(Res.string.biblioteca_de),
+                                    detalle = pluralStringResource(Res.plurals.objetos_biblioteca, perfil.objetosBiblioteca.toInt(), perfil.objetosBiblioteca.toInt()),
+                                ) { alAbrirBiblioteca(usuarioId, perfil.nombre) }
+                                OpcionPerfil(
+                                    Icons.Outlined.RateReview,
+                                    stringResource(Res.string.resenas_titulo),
+                                    detalle = perfil.numeroResenas.toString(),
+                                ) { alAbrirResenas(usuarioId, perfil.nombre) }
+                                OpcionPerfil(
+                                    Icons.Outlined.Bookmarks,
+                                    stringResource(Res.string.lista_deseos),
+                                    detalle = perfil.numeroDeseos.toString(),
+                                ) { alAbrirDeseos(usuarioId, perfil.nombre) }
+                                HorizontalDivider()
                             }
                         }
 
@@ -182,28 +184,6 @@ fun PantallaPerfilPublico(
             alEnviar = viewModel::valorar,
             alCancelar = viewModel::cerrarValoracion,
         )
-    }
-    if (estado.ofertandoA != null) {
-        DialogoOferta(
-            explicacion = stringResource(Res.string.oferta_biblioteca_explicacion),
-            enviando = estado.enviandoOferta,
-            error = estado.errorOferta,
-            alEnviar = viewModel::ofertar,
-            alCancelar = viewModel::cerrarOferta,
-        )
-    }
-}
-
-// Debajo de cada objeto: "Hacer oferta" si el dueño las acepta, o "Oferta enviada" si ya la he hecho
-@Composable
-private fun AccionOferta(elemento: ElementoBiblioteca, visible: Boolean, enviada: Boolean, alOfertar: () -> Unit) {
-    if (!visible) return
-    if (enviada) {
-        Text(stringResource(Res.string.oferta_enviada), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    } else {
-        TextButton(onClick = alOfertar, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(Res.string.boton_hacer_oferta))
-        }
     }
 }
 

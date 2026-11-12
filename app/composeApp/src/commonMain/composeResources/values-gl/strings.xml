@@ -295,4 +295,53 @@
     <string name="amigos_cancelar_solicitud">Cancelar solicitude</string>
     <string name="amigos_cancelar_pregunta">Cancelar a solicitude?</string>
     <string name="amigos_eliminar_texto">Poderás volver enviarlle unha solicitude a %1$s cando queiras.</string>
+
+    <!-- Xogos favoritos da biblioteca -->
+    <string name="juegos_favoritos">Xogos favoritos</string>
+    <string name="juegos_favoritos_explicacion">Marca ata 4 xogos favoritos desde o menú de cada obxecto e sairán aquí, destacados.</string>
+    <string name="accion_marcar_favorito">Marcar como favorito</string>
+    <string name="accion_quitar_favorito">Quitar de favoritos</string>
+    <string name="error_maximo_favoritos">Só podes ter 4 xogos favoritos. Quita un antes de marcar outro.</string>
+    <string name="es_favorito">Xogo favorito</string>
+    <string name="coleccion">Colección</string>
+    <string name="biblioteca_de_usuario">Biblioteca de %1$s</string>
+
+    <!-- Recensións de xogos -->
+    <string name="pestana_resenas">Recensións</string>
+    <string name="resenas_titulo">Recensións</string>
+    <string name="mis_resenas">As miñas recensións</string>
+    <string name="resenas_de">Recensións de %1$s</string>
+    <string name="resenas_vacio_mias">Aínda non recensionaches ningún xogo. Preme «Recensionar un xogo» para escribir a primeira.</string>
+    <string name="resenas_vacio">Aínda non recensionou ningún xogo.</string>
+    <string name="boton_resenar">Recensionar un xogo</string>
+    <string name="resena_nueva">Nova recensión</string>
+    <string name="resena_cambiar">Cambiar recensión</string>
+    <string name="resena_explicacion">Se xa recensionaras este xogo, cámbiase a túa recensión anterior.</string>
+    <string name="campo_texto_resena">Que che pareceu</string>
+    <string name="tu_puntuacion">A túa puntuación</string>
+    <string name="elegir_media_estrellas">Escolle de media a 5 estrelas</string>
+    <string name="puntuacion_estrellas">%1$s de 5 estrelas</string>
+    <string name="borrar_resena_pregunta">Borrar esta recensión?</string>
+    <string name="borrar_resena_explicacion">A recensión desaparecerá do teu perfil e do feed.</string>
+    <string name="feed_todos">Todos</string>
+    <string name="feed_amigos">Amigos</string>
+    <string name="feed_vacio">Aínda non hai recensións. Escribe a primeira desde o teu perfil.</string>
+    <string name="feed_vacio_amigos">Os teus amigos aínda non escribiron recensións.</string>
+
+    <!-- Lista de desexos -->
+    <string name="lista_deseos">Lista de desexos</string>
+    <string name="mi_lista_deseos">A miña lista de desexos</string>
+    <string name="deseos_de">Desexos de %1$s</string>
+    <string name="deseos_vacio_mios">Engade os xogos que buscas e verás axiña se alguén os vende.</string>
+    <string name="deseos_vacio">A súa lista de desexos está baleira.</string>
+    <string name="boton_anadir_deseo">Engadir xogo</string>
+    <string name="anadir_deseo_titulo">Engadir á lista de desexos</string>
+    <plurals name="deseo_a_la_venta">
+        <item quantity="one">%1$d á venda</item>
+        <item quantity="other">%1$d á venda</item>
+    </plurals>
+    <string name="deseo_sin_anuncios">Ninguén o vende agora mesmo</string>
+    <string name="quitar_deseo_pregunta">Quitar da túa lista de desexos?</string>
+    <string name="error_deseo_repetido">Ese xogo xa está na túa lista de desexos.</string>
+    <string name="anuncios_juego_vacio">Xa non queda ningún anuncio deste xogo á venda.</string>
 </resources>
