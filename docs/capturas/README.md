@@ -14,8 +14,6 @@ Pantallas principales de la app, para la memoria y para demostrar el diseño ada
 | `filtros` | Hoja de filtros con desplegables: plataforma, modelo, tipo, conservación y precio |
 | `filtros-plataformas` | El desplegable de plataformas, con el fabricante de cada una |
 | `detalle` | Detalle de un anuncio. En la tablet, a dos columnas |
-| `bibliotecas` | "Descubrir bibliotecas", con las mejor valoradas primero |
-| `perfil-publico` | Perfil público tal y como era en la versión 1.0, con la biblioteca dentro del perfil |
 | `favoritos` | Anuncios guardados en el móvil |
 | `vender` | Formulario de publicar un anuncio |
 | `buzon` | Ofertas recibidas, con su origen (anuncio o biblioteca) y su estado |
@@ -27,7 +25,8 @@ Pantallas principales de la app, para la memoria y para demostrar el diseño ada
 | `amigos` | Mis amigos y las solicitudes de amistad |
 | `perfil-publico-amistad` | Perfil público de una amiga, con los botones de amistad y "Enviar mensaje", y los botones de su biblioteca, sus reseñas y su lista de deseos |
 | `feed-resenas` | Pestaña "Reseñas" de Inicio: las últimas reseñas, de todos o de mis amigos |
+| `comentarios` | Comentarios de una reseña, con la reseña arriba y el campo para escribir abajo (solo en el móvil) |
 | `biblioteca-favoritos` | Biblioteca de otro usuario en su propia pantalla, con sus juegos favoritos destacados |
 | `deseos` | Mi lista de deseos, con los anuncios a la venta de cada juego |
 
-Están hechas en el emulador, con la sesión de Laura y los datos de `database/datos_prueba.sql`. Mientras `database/fotos-demo/` no tenga fotos, los anuncios se ven con el marcador neutro: cuando las tenga, se restaura la demo (`database/restaurar-demo.ps1`) y se repiten.
+Están hechas en el emulador con la versión release, con la sesión de Laura y los datos de `database/datos_prueba.sql`. Mientras `database/fotos-demo/` no tenga fotos, los anuncios se ven con el marcador neutro: cuando las tenga, se restaura la demo (`database/restaurar-demo.ps1`) y se repiten.
