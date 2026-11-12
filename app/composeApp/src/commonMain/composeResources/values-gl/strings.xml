@@ -37,6 +37,7 @@
     <string name="error_inesperado">Produciuse un erro inesperado.</string>
     <string name="error_credenciales">Email ou contrasinal incorrectos</string>
     <string name="error_cuenta_bloqueada">A túa conta está bloqueada. Contacta co administrador.</string>
+    <string name="error_demasiados_intentos">Demasiados intentos fallidos. Agarda 15 minutos e volve intentalo.</string>
     <string name="error_email_repetido">Xa existe unha conta con ese email</string>
     <string name="aviso_sesion_caducada">A túa sesión caducou. Volve iniciar sesión.</string>
 

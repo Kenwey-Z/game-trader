@@ -9,6 +9,7 @@ import com.alejandro.gametrader.modelo.Validacion
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.error_credenciales
 import com.alejandro.gametrader.recursos.error_cuenta_bloqueada
+import com.alejandro.gametrader.recursos.error_demasiados_intentos
 import com.alejandro.gametrader.ui.componentes.Mensaje
 import com.alejandro.gametrader.ui.componentes.aMensaje
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -61,7 +62,11 @@ class LoginViewModel(
                 sesion.iniciarSesion(actual.email, actual.contrasena)
             } catch (e: Exception) {
                 val mensaje = e.aMensaje(
-                    mapOf(401 to Res.string.error_credenciales, 403 to Res.string.error_cuenta_bloqueada),
+                    mapOf(
+                        401 to Res.string.error_credenciales,
+                        403 to Res.string.error_cuenta_bloqueada,
+                        429 to Res.string.error_demasiados_intentos,
+                    ),
                 )
                 _estado.update { it.copy(error = mensaje) }
             } finally {
