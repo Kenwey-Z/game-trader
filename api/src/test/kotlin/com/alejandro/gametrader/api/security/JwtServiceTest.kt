@@ -3,7 +3,11 @@ package com.alejandro.gametrader.api.security
 import com.alejandro.gametrader.api.model.Usuario
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import java.time.Instant
+import java.time.LocalDateTime
 
 // Pruebas unitarias del token: no necesitan base de datos ni arrancar Spring
 class JwtServiceTest {
@@ -34,5 +38,30 @@ class JwtServiceTest {
     @Test
     fun `un texto que no es un token no es valido`() {
         assertNull(jwtService.obtenerUsuarioId("esto-no-es-un-token"))
+    }
+
+    @Test
+    fun `un token sigue valiendo si el usuario no ha cerrado sesion`() {
+        val token = jwtService.leer(jwtService.generarToken(usuario))!!
+
+        assertFalse(token.revocadoPara(usuario))
+    }
+
+    @Test
+    fun `un token emitido antes del cierre de sesion ya no vale`() {
+        val token = TokenLeido(7, Instant.now().minusSeconds(60))
+        val usuarioQueCerroSesion = Usuario(nombre = "Prueba", email = "p@test.com", contrasenaHash = "x", id = 7L,
+            tokensValidosDesde = LocalDateTime.now())
+
+        assertTrue(token.revocadoPara(usuarioQueCerroSesion))
+    }
+
+    @Test
+    fun `un token emitido despues del cierre de sesion vale`() {
+        val usuarioQueCerroSesion = Usuario(nombre = "Prueba", email = "p@test.com", contrasenaHash = "x", id = 7L,
+            tokensValidosDesde = LocalDateTime.now().minusMinutes(5))
+        val token = jwtService.leer(jwtService.generarToken(usuarioQueCerroSesion))!!
+
+        assertFalse(token.revocadoPara(usuarioQueCerroSesion))
     }
 }

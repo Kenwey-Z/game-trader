@@ -1,5 +1,6 @@
 package com.alejandro.gametrader
 
+import com.alejandro.gametrader.datos.AlmacenSeguro
 import com.alejandro.gametrader.datos.PreferenciasRepository
 import com.alejandro.gametrader.datos.SesionRepository
 import com.alejandro.gametrader.datos.local.Favorito
@@ -27,7 +28,7 @@ import kotlinx.coroutines.withTimeout
 // Piezas falsas para las pruebas: sustituyen a la base de datos Room y a la API real
 
 class PreferenciaDaoFalso : PreferenciaDao {
-    private val datos = MutableStateFlow<Map<String, String>>(emptyMap())
+    val datos = MutableStateFlow<Map<String, String>>(emptyMap())
     override fun observarTodas(): Flow<List<Preferencia>> = datos.map { mapa -> mapa.map { Preferencia(it.key, it.value) } }
     override suspend fun guardar(preferencia: Preferencia) {
         datos.value = datos.value + (preferencia.clave to preferencia.valor)
@@ -51,6 +52,15 @@ class FavoritoDaoFalso : FavoritoDao {
     }
 }
 
+// Almacén seguro en memoria: en las pruebas no hay Android Keystore ni llavero de iOS
+class AlmacenSeguroFalso : AlmacenSeguro {
+    val datos = mutableMapOf<String, String>()
+    override fun leer(clave: String): String? = datos[clave]
+    override fun guardar(clave: String, valor: String?) {
+        if (valor == null) datos.remove(clave) else datos[clave] = valor
+    }
+}
+
 // Respuesta JSON de la API falsa
 fun MockRequestHandleScope.json(cuerpo: String, estado: HttpStatusCode = HttpStatusCode.OK): HttpResponseData =
     respond(cuerpo, estado, headersOf(HttpHeaders.ContentType, "application/json"))
@@ -63,7 +73,8 @@ class EntornoPrueba(
 ) {
     val peticiones = mutableListOf<HttpRequestData>()
     val favoritoDao = FavoritoDaoFalso()
-    val preferencias = PreferenciasRepository(PreferenciaDaoFalso(), ambito)
+    val almacenSeguro = AlmacenSeguroFalso()
+    val preferencias = PreferenciasRepository(PreferenciaDaoFalso(), almacenSeguro, ambito)
     val api = ClienteApi(
         motor = MockEngine { peticion ->
             peticiones += peticion

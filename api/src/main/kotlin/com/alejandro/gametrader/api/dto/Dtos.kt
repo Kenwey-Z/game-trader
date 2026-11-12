@@ -14,6 +14,7 @@ import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
 import java.math.BigDecimal
 import java.time.LocalDateTime
@@ -47,7 +48,8 @@ data class RegistroRequest(
     val email: String?,
 
     @field:NotBlank(message = "La contraseña es obligatoria")
-    @field:Size(min = 6, max = 72, message = "La contraseña debe tener entre 6 y 72 caracteres")
+    @field:Size(min = 8, max = 72, message = "La contraseña debe tener entre 8 y 72 caracteres")
+    @field:Pattern(regexp = "^(?=.*\\p{L})(?=.*\\d).*$", message = "La contraseña tiene que llevar letras y números")
     val contrasena: String?,
 
     @field:Size(max = 100, message = "La ciudad no puede superar los 100 caracteres")

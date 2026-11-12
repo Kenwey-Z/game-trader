@@ -24,10 +24,12 @@
     <!-- Errores de los campos -->
     <string name="error_obligatorio">Este campo es obligatorio</string>
     <string name="error_email_no_valido">El email no es válido</string>
-    <string name="error_contrasena_corta">La contraseña debe tener al menos 6 caracteres</string>
+    <string name="error_contrasena_corta">La contraseña debe tener al menos 8 caracteres</string>
+    <string name="error_contrasena_debil">La contraseña tiene que llevar letras y números</string>
     <string name="error_contrasenas_distintas">Las contraseñas no coinciden</string>
     <string name="error_demasiado_largo">El texto es demasiado largo</string>
     <string name="error_url_no_valida">Escribe una dirección que empiece por http:// o https://</string>
+    <string name="error_url_sin_https">Fuera de la red local, la dirección tiene que empezar por https://</string>
     <string name="error_importe_no_valido">Escribe un importe válido, con dos decimales como mucho</string>
     <string name="error_importe_no_positivo">El importe debe ser mayor que 0</string>
 

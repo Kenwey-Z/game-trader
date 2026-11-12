@@ -54,6 +54,9 @@ En el portátil que hará de servidor se puede configurar todo sin tocar archivo
 | `JWT_SECRET` | Clave con la que se firman los tokens (mínimo 32 caracteres) | ninguna: es obligatoria |
 | `FOTOS_DIR` | Carpeta donde se guardan las fotos subidas | `./uploads` |
 | `PUERTO` | Puerto en el que escucha la API | `8080` |
+| `SSL_ACTIVADO` | `true` para servir la API por HTTPS | `false` |
+| `SSL_ALMACEN` | Certificado en formato PKCS12, por ejemplo `file:C:/gametrader/certificado.p12` | ninguno |
+| `SSL_CONTRASENA` | Contraseña de ese certificado | ninguna |
 
 ## Ejecutar en el servidor
 
@@ -123,6 +126,7 @@ El JSON va en `camelCase` y las fechas en ISO 8601. Las rutas marcadas como púb
 | --- | --- | --- | --- |
 | POST | `/api/auth/registro` | Pública | Crea una cuenta (`nombre`, `email`, `contrasena`, `ciudad`) y devuelve token y usuario |
 | POST | `/api/auth/login` | Pública | Inicia sesión (`email`, `contrasena`) y devuelve token y usuario |
+| POST | `/api/auth/logout` | Token | Cierra la sesión en el servidor: el token deja de valer aunque no haya caducado |
 | GET | `/api/usuarios/me` | Token | Datos del usuario conectado |
 | PUT | `/api/usuarios/me` | Token | Edita nombre y ciudad, y `aceptaOfertasBiblioteca` (opcional): el interruptor para recibir o no ofertas sobre la biblioteca |
 | GET | `/api/usuarios/me/anuncios` | Token | Mis anuncios, en todos sus estados |
@@ -225,13 +229,14 @@ La app no tiene una conexión abierta con el servidor: mientras el chat está en
 
 ## Seguridad
 
-- **Contraseñas** guardadas solo como hash BCrypt. El login responde lo mismo si falla el email o la contraseña, para no revelar qué cuentas existen.
+- **Contraseñas** guardadas solo como hash BCrypt, de al menos 8 caracteres con letras y números. El login responde lo mismo si falla el email o la contraseña, para no revelar qué cuentas existen. Los fallos quedan en el log del servidor.
 - **Límite de intentos:** tras 5 contraseñas incorrectas seguidas para el mismo email, su login queda bloqueado 15 minutos (429). Frena los ataques de fuerza bruta. Los contadores están en memoria y empiezan de cero al reiniciar la API.
-- **Tokens JWT** firmados con la clave de `JWT_SECRET` (mínimo 32 caracteres), que caducan a las 72 horas. Un usuario bloqueado pierde el acceso al momento, aunque su token siga siendo válido.
+- **Tokens JWT** firmados con la clave de `JWT_SECRET` (mínimo 32 caracteres), que caducan a las 72 horas. Al cerrar sesión (`POST /api/auth/logout`) se guarda la hora en `usuario.tokens_validos_desde`, y los tokens emitidos antes dejan de valer: si alguien hubiera copiado uno, ya no le sirve. Un usuario bloqueado pierde el acceso al momento.
 - **Permisos en el servidor:** cada servicio comprueba que el usuario puede hacer lo que pide (sus anuncios, sus ofertas, sus conversaciones...). La app nunca es la que decide.
 - **Fotos:** solo JPG, PNG o WEBP de hasta 5 MB. Además del tipo declarado se comprueban los primeros bytes del archivo, se guardan con un nombre aleatorio y no se puede leer nada fuera de la carpeta de fotos.
 - **Datos privados:** el email de otro usuario solo se ve en una oferta aceptada, y los mensajes del chat solo los ven sus dos participantes.
 - **Sin secretos en el repositorio:** contraseñas y claves solo en `api/config/` (ignorada por Git) o en variables de entorno.
+- **En el móvil**, el token y la contraseña de la conexión no se guardan en la base de datos de la app, sino cifrados: en Android con una clave del Android Keystore y en iOS en el llavero (Keychain). La app tampoco se incluye en las copias de seguridad de Android.
 
 Al montar el servidor conviene además:
 
@@ -242,7 +247,7 @@ Al montar el servidor conviene además:
   GRANT SELECT, INSERT, UPDATE, DELETE ON game_trader.* TO 'gametrader'@'localhost';
   ```
 
-- **No abrir el puerto 8080 a internet.** La API habla HTTP sin cifrar, pensada para la red local. Si algún día se publica en internet, tiene que ir detrás de un servidor con HTTPS (por ejemplo, Nginx con un certificado de Let's Encrypt).
+- **No abrir el puerto 8080 a internet sin HTTPS.** En la red local la API habla HTTP. Para publicarla en internet hay que activar HTTPS con un certificado de verdad (por ejemplo, de Let's Encrypt, convertido a PKCS12) y las variables `SSL_ACTIVADO`, `SSL_ALMACEN` y `SSL_CONTRASENA`. La app no deja usar una dirección `http://` fuera de la red local.
 
 ## Errores
 

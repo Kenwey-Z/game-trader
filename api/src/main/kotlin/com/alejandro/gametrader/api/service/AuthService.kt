@@ -9,10 +9,13 @@ import com.alejandro.gametrader.api.model.Usuario
 import com.alejandro.gametrader.api.repository.UsuarioRepository
 import com.alejandro.gametrader.api.security.JwtService
 import com.alejandro.gametrader.api.security.LimiteIntentosLogin
+import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.time.LocalDateTime
+import java.time.temporal.ChronoUnit
 
 // Registro e inicio de sesión: guarda las contraseñas con BCrypt y genera el token JWT
 @Service
@@ -22,6 +25,8 @@ class AuthService(
     private val jwtService: JwtService,
     private val limiteIntentos: LimiteIntentosLogin,
 ) {
+
+    private val log = LoggerFactory.getLogger(javaClass)
 
     @Transactional
     fun registrar(peticion: RegistroRequest): AuthResponse {
@@ -51,6 +56,7 @@ class AuthService(
 
         // Mismo mensaje si falla el email o la contraseña, para no revelar qué cuentas existen
         if (usuario == null || !passwordEncoder.matches(peticion.contrasena!!, usuario.contrasenaHash)) {
+            log.warn("Login fallido para {}", email)
             limiteIntentos.registrarFallo(email)
             throw ApiException(HttpStatus.UNAUTHORIZED, "Email o contraseña incorrectos")
         }
@@ -59,5 +65,14 @@ class AuthService(
             throw ApiException.prohibido("Tu cuenta está bloqueada. Contacta con el administrador")
         }
         return AuthResponse(jwtService.generarToken(usuario), usuario.toResponse())
+    }
+
+    // Cierra la sesión en el servidor: todos los tokens del usuario emitidos hasta ahora dejan de valer.
+    // Así, si alguien hubiera copiado el token, ya no le sirve
+    @Transactional
+    fun cerrarSesion(usuarioId: Long) {
+        val usuario = usuarioRepository.findById(usuarioId)
+            .orElseThrow { ApiException.noEncontrado("El usuario no existe") }
+        usuario.tokensValidosDesde = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS)
     }
 }

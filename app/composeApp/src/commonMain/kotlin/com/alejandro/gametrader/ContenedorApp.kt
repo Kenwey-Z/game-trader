@@ -1,6 +1,7 @@
 package com.alejandro.gametrader
 
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.alejandro.gametrader.datos.AlmacenSeguro
 import com.alejandro.gametrader.datos.AmigoRepository
 import com.alejandro.gametrader.datos.AnuncioRepository
 import com.alejandro.gametrader.datos.BibliotecaRepository
@@ -11,6 +12,7 @@ import com.alejandro.gametrader.datos.PreferenciasRepository
 import com.alejandro.gametrader.datos.SesionRepository
 import com.alejandro.gametrader.datos.UsuarioRepository
 import com.alejandro.gametrader.datos.constructorBaseDatos
+import com.alejandro.gametrader.datos.crearAlmacenSeguro
 import com.alejandro.gametrader.datos.crearMotorHttp
 import com.alejandro.gametrader.datos.local.BaseDatosLocal
 import com.alejandro.gametrader.datos.remoto.ClienteApi
@@ -27,11 +29,12 @@ import kotlinx.coroutines.launch
 class ContenedorApp(
     baseDatos: BaseDatosLocal,
     motorHttp: HttpClientEngine,
+    almacenSeguro: AlmacenSeguro,
 ) {
     // Ámbito de las tareas que viven tanto como la app (por ejemplo, leer las preferencias)
     private val ambito = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    val preferencias: PreferenciasRepository = PreferenciasRepository(baseDatos.preferenciaDao(), ambito)
+    val preferencias: PreferenciasRepository = PreferenciasRepository(baseDatos.preferenciaDao(), almacenSeguro, ambito)
 
     val api: ClienteApi = ClienteApi(
         motor = motorHttp,
@@ -56,7 +59,7 @@ class ContenedorApp(
                 .setDriver(BundledSQLiteDriver())
                 .setQueryCoroutineContext(Dispatchers.IO)
                 .build()
-            return ContenedorApp(baseDatos, crearMotorHttp())
+            return ContenedorApp(baseDatos, crearMotorHttp(), crearAlmacenSeguro())
         }
     }
 }

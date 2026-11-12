@@ -33,6 +33,10 @@ class Usuario(
     @Column(nullable = false)
     var bloqueado: Boolean = false,
 
+    // Al cerrar sesión se guarda la hora: los tokens emitidos antes ya no valen, aunque no hayan caducado
+    @Column(name = "tokens_validos_desde")
+    var tokensValidosDesde: LocalDateTime? = null,
+
     // Si es false, nadie puede hacer ofertas nuevas sobre los objetos de su biblioteca
     @Column(name = "acepta_ofertas_biblioteca", nullable = false)
     var aceptaOfertasBiblioteca: Boolean = true,

@@ -60,7 +60,7 @@ Todos tienen la contraseña `1234`.
 
 | Tabla | Qué guarda |
 | --- | --- |
-| `usuario` | Usuarios de la app y administradores. La contraseña se guarda solo como hash BCrypt en `contrasena_hash`. `acepta_ofertas_biblioteca` es el interruptor de las ofertas sobre su biblioteca |
+| `usuario` | Usuarios de la app y administradores. La contraseña se guarda solo como hash BCrypt en `contrasena_hash`. `acepta_ofertas_biblioteca` es el interruptor de las ofertas sobre su biblioteca, y `tokens_validos_desde`, la hora del último cierre de sesión (los tokens emitidos antes ya no valen) |
 | `plataforma` | Consolas y sistemas (NES, Mega Drive, PlayStation...), con su fabricante y su `anio_lanzamiento` |
 | `modelo` | Modelos o versiones de cada plataforma (Fat, Slim, Lite...). Un anuncio de consola puede indicar el suyo en `modelo_id` |
 | `producto` | Lo que se vende (juego, consola o accesorio) de una plataforma, independientemente de quién lo venda |

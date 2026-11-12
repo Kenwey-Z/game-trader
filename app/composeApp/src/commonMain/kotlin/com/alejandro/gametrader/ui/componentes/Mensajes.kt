@@ -6,6 +6,7 @@ import com.alejandro.gametrader.datos.remoto.ErrorSinConexion
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.error_contrasena_corta
+import com.alejandro.gametrader.recursos.error_contrasena_debil
 import com.alejandro.gametrader.recursos.error_contrasenas_distintas
 import com.alejandro.gametrader.recursos.error_demasiado_largo
 import com.alejandro.gametrader.recursos.error_email_no_valido
@@ -16,6 +17,7 @@ import com.alejandro.gametrader.recursos.error_obligatorio
 import com.alejandro.gametrader.recursos.error_servidor
 import com.alejandro.gametrader.recursos.error_sin_conexion
 import com.alejandro.gametrader.recursos.error_url_no_valida
+import com.alejandro.gametrader.recursos.error_url_sin_https
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -45,9 +47,11 @@ fun ErrorCampo.texto(): StringResource = when (this) {
     ErrorCampo.OBLIGATORIO -> Res.string.error_obligatorio
     ErrorCampo.EMAIL_NO_VALIDO -> Res.string.error_email_no_valido
     ErrorCampo.CONTRASENA_CORTA -> Res.string.error_contrasena_corta
+    ErrorCampo.CONTRASENA_DEBIL -> Res.string.error_contrasena_debil
     ErrorCampo.CONTRASENAS_DISTINTAS -> Res.string.error_contrasenas_distintas
     ErrorCampo.DEMASIADO_LARGO -> Res.string.error_demasiado_largo
     ErrorCampo.URL_NO_VALIDA -> Res.string.error_url_no_valida
+    ErrorCampo.URL_SIN_HTTPS -> Res.string.error_url_sin_https
     ErrorCampo.IMPORTE_NO_VALIDO -> Res.string.error_importe_no_valido
     ErrorCampo.IMPORTE_NO_POSITIVO -> Res.string.error_importe_no_positivo
 }
