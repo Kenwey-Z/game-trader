@@ -487,3 +487,40 @@ Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de 
 
 - **Las carátulas de los favoritos sin foto no se distinguían** del recuadro destacado, porque el hueco de la foto tiene el mismo gris. Las metí en una superficie con sombra.
 - **La app del emulador no se dejaba actualizar** porque estaba firmada con la clave de la versión release. La desinstalé del emulador y puse la de depuración.
+
+---
+
+## Versión 1.1 · Comentarios y "me gusta", actualizaciones automáticas y optimización
+
+**Rama:** `feature/comentarios-likes-actualizaciones`. Sigue dentro de la versión 1.1.0.
+
+### Qué se hizo
+
+- **"Me gusta" y comentarios en las reseñas.** Cada reseña tiene un corazón y un bocadillo con su número. El "me gusta" se ve al momento y, si la API falla, vuelve a como estaba. Los comentarios tienen su pantalla, con la reseña arriba y el campo para escribir abajo, el mismo que el del chat (lo pasé a `componentes` para no repetirlo).
+- **Se quita la pestaña Bibliotecas de Inicio**, y con ella el endpoint `/api/bibliotecas`, su consulta y sus textos. Las bibliotecas se siguen viendo desde el perfil de cada usuario.
+- **Actualizaciones automáticas de la app Android.** Una acción de GitHub compila el APK firmado en cada cambio de la app en `main` y lo publica como versión del repositorio. Al abrir la app se le pregunta a la API si hay una versión más nueva; si la hay, se descarga con una barra de progreso y se abre el instalador de Android.
+- **Optimización:**
+  - R8 en la versión release: el APK baja de 21,5 MB a 7,7 MB.
+  - Las respuestas JSON de la API van comprimidas con gzip: unas cinco veces menos datos por la wifi (el catálogo de la demo pasa de 6,9 KB a 1,5 KB).
+  - El JSON se lee fuera del hilo principal.
+- **Base de datos:** tablas `me_gusta_resena` y `comentario_resena` (16 tablas en total).
+- **Pruebas:** en la API, "me gusta", recuentos, permisos de los comentarios y lectura de la versión de GitHub (89 en total). En la app, "me gusta" con su vuelta atrás si falla, comentarios y actualizaciones (67 en total).
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Los "me gusta" y comentarios de una lista de reseñas se cuentan con una consulta `GROUP BY` | Contarlos reseña a reseña | Con 50 reseñas serían 100 consultas más; así son 3 en total |
+| El "me gusta" se ve al momento y se deshace si la API falla | Esperar la respuesta de la API | Es lo que espera el usuario de un corazón: que responda al tocarlo |
+| Un comentario lo borra quien lo escribió o el autor de la reseña | Solo quien lo escribió | Así cada uno puede moderar lo que se dice en sus reseñas |
+| El APK se descarga a través de nuestra API | Hacer público el repositorio, o un repositorio público solo para los APK | El código sigue privado y el token de GitHub no sale del servidor: ni va en la app ni en el repositorio |
+| El `versionCode` lo pone la acción de GitHub (100 + número de ejecución) | Subirlo a mano en cada cambio | Siempre crece, que es lo que necesita Android para instalar encima, y no se olvida nunca |
+| Instalar con el instalador de Android (`ACTION_VIEW` y un `FileProvider`) | La API `PackageInstaller` | Es mucho menos código y Android pide confirmación al usuario igualmente |
+| Activar R8 ahora | Dejarlo desactivado, como en la 1.0 | Con las pantallas ya estables, merecía la pena: probé la release entera en el emulador y todo funciona |
+| Medir las consultas de cada endpoint antes de tocar la base de datos | Añadir índices o `JOIN FETCH` por si acaso | Todos los endpoints hacían entre 2 y 7 consultas y respondían en menos de 40 ms: no había nada que arreglar ahí |
+
+### Problemas y cómo se resolvieron
+
+- **Dos pruebas fallaban de vez en cuando** después de leer el JSON en otro hilo: una respuesta llegaba cuando la prueba ya había terminado. Ahora el hilo de lectura se puede elegir, y en las pruebas se lee en el mismo.
+- **Se había subido al repositorio un archivo temporal del compilador de Kotlin** (`api/.kotlin/`). Lo quité y añadí la carpeta al `.gitignore`.
+- **El registro de SQL no salía** con `LOGGING_LEVEL_ORG_HIBERNATE_SQL`: Spring pasa el nombre a minúsculas y el logger se llama `org.hibernate.SQL`. Se mide con `SPRING_JPA_SHOW_SQL=true`.
