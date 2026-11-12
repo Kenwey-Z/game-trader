@@ -16,7 +16,9 @@ android {
         applicationId = "com.alejandro.gametrader"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 2
+        // La acción de GitHub da a cada APK un versionCode mayor que el anterior (.github/workflows/apk.yml).
+        // Al compilar en el PC es 2
+        versionCode = providers.gradleProperty("codigoVersion").orNull?.toInt() ?: 2
         versionName = "1.1.0"
     }
 

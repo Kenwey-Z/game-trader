@@ -7,6 +7,7 @@ composeMultiplatform = "1.12.2"
 composeMaterial3 = "1.9.0"
 composeIconos = "1.7.3"
 androidxActivity = "1.13.0"
+androidxCore = "1.17.0"
 navegacion = "2.10.0"
 lifecycle = "2.11.0"
 haze = "2.1.0"
@@ -32,6 +33,7 @@ compose-recursos = { module = "org.jetbrains.compose.components:components-resou
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "composeMaterial3" }
 compose-iconos = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "composeIconos" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidxActivity" }
+androidx-core = { module = "androidx.core:core-ktx", version.ref = "androidxCore" }
 navegacion-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navegacion" }
 lifecycle-viewmodel-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }

@@ -25,6 +25,7 @@ import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -51,6 +52,8 @@ import com.alejandro.gametrader.recursos.ajustes_aceptar_ofertas
 import com.alejandro.gametrader.recursos.ajustes_aceptar_ofertas_explicacion
 import com.alejandro.gametrader.recursos.ajustes_apariencia
 import com.alejandro.gametrader.recursos.ajustes_avanzado
+import com.alejandro.gametrader.recursos.ajustes_actualizaciones
+import com.alejandro.gametrader.recursos.buscar_actualizaciones
 import com.alejandro.gametrader.recursos.ajustes_biblioteca
 import com.alejandro.gametrader.recursos.ajustes_conexion
 import com.alejandro.gametrader.recursos.ajustes_conexion_explicacion
@@ -82,7 +85,7 @@ import org.jetbrains.compose.resources.stringResource
 // Pantalla de ajustes: apariencia y conexión con el servidor. Se puede abrir también sin sesión,
 // desde el login, para configurar la dirección del servidor antes de entrar
 @Composable
-fun PantallaAjustes(alVolver: () -> Unit) {
+fun PantallaAjustes(alVolver: () -> Unit, alBuscarActualizaciones: (() -> Unit)? = null) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel { AjustesViewModel(contenedor.preferencias, contenedor.sesion, contenedor.usuarios) }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
@@ -123,6 +126,13 @@ fun PantallaAjustes(alVolver: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 estado.errorBiblioteca?.let { Aviso(it.texto(), esError = true) }
+            }
+
+            // Solo con la sesión iniciada y en Android: en iOS la app se actualiza desde la App Store
+            alBuscarActualizaciones?.let { buscar ->
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                TituloSeccion(Res.string.ajustes_actualizaciones)
+                OutlinedButton(onClick = buscar) { Text(stringResource(Res.string.buscar_actualizaciones)) }
             }
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))

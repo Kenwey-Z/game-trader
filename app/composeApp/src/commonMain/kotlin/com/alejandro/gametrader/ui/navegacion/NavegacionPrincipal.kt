@@ -30,6 +30,11 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.alejandro.gametrader.LocalContenedor
+import com.alejandro.gametrader.datos.versionInstalada
+import com.alejandro.gametrader.ui.pantallas.actualizacion.ActualizacionViewModel
+import com.alejandro.gametrader.ui.pantallas.actualizacion.DialogoActualizacion
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaAjustes
 import com.alejandro.gametrader.ui.pantallas.amigos.PantallaAmigos
 import com.alejandro.gametrader.ui.pantallas.chat.PantallaChat
@@ -74,6 +79,12 @@ fun NavegacionPrincipal() {
     val contenedor = LocalContenedor.current
     LaunchedEffect(Unit) { runCatching { contenedor.usuarios.miPerfil() } }
 
+    // Al abrir la app se mira si hay una versión nueva (solo en Android). Si la hay, sale un diálogo para instalarla
+    val actualizacion = viewModel { ActualizacionViewModel(contenedor.actualizaciones) }
+    val estadoActualizacion by actualizacion.estado.collectAsStateWithLifecycle()
+    val hayActualizaciones = remember { versionInstalada() != null }
+    LaunchedEffect(Unit) { if (hayActualizaciones) actualizacion.buscar() }
+
     Box(
         Modifier
             .fillMaxSize()
@@ -115,7 +126,12 @@ fun NavegacionPrincipal() {
                     alAbrirDeseos = { id, nombre -> navegador.navigate(RutaDeseos(id, nombre)) },
                 )
             }
-            composable<RutaAjustes> { PantallaAjustes(alVolver = { navegador.popBackStack() }) }
+            composable<RutaAjustes> {
+                PantallaAjustes(
+                    alVolver = { navegador.popBackStack() },
+                    alBuscarActualizaciones = if (hayActualizaciones) ({ actualizacion.buscar(aMano = true) }) else null,
+                )
+            }
             composable<RutaEditarPerfil> { PantallaEditarPerfil(alVolver = { navegador.popBackStack() }) }
             composable<RutaDetalle> { entrada ->
                 val ruta = entrada.toRoute<RutaDetalle>()
@@ -242,6 +258,10 @@ fun NavegacionPrincipal() {
                 alPulsar = { seccion -> navegador.irASeccion(seccion) },
             )
         }
+    }
+
+    if (estadoActualizacion.dialogoVisible) {
+        DialogoActualizacion(estadoActualizacion, actualizacion::actualizar, actualizacion::cerrar)
     }
 }
 

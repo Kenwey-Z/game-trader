@@ -4,6 +4,8 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.onDownload
+import io.ktor.client.plugins.timeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.bearerAuth
@@ -35,6 +37,9 @@ class ErrorApi(val estado: Int, val mensaje: String, val errores: Map<String, St
 
 // No se ha podido hablar con la API: sin red, servidor apagado o dirección mal configurada
 class ErrorSinConexion(causa: Throwable) : Exception(causa)
+
+// Tiempo máximo para descargar una actualización de la app (5 minutos)
+const val TIEMPO_MAXIMO_DESCARGA_MS = 300_000L
 
 // Cliente HTTP de la API. Pone delante de cada ruta la URL del servidor configurada en Ajustes,
 // añade el token de la sesión y convierte las respuestas de error en ErrorApi
@@ -126,6 +131,23 @@ class ClienteApi(
                         },
                     ),
                 )
+            }
+        }.body()
+
+    // GET que puede responder 204 (sin contenido): entonces devuelve null
+    suspend inline fun <reified T> getOpcional(ruta: String): T? {
+        val respuesta = ejecutar { get(urlCompleta(ruta)) { autorizar() } }
+        return if (respuesta.status == HttpStatusCode.NoContent) null else respuesta.body()
+    }
+
+    // Descarga un archivo grande (el APK de una actualización) avisando del progreso, de 0 a 1. Tiene más
+    // tiempo que las peticiones normales, porque en una wifi lenta puede tardar varios minutos
+    suspend fun descargar(ruta: String, alProgreso: (Float) -> Unit): ByteArray =
+        ejecutar {
+            get(urlCompleta(ruta)) {
+                autorizar()
+                timeout { requestTimeoutMillis = TIEMPO_MAXIMO_DESCARGA_MS }
+                onDownload { recibidos, total -> if (total != null && total > 0) alProgreso(recibidos.toFloat() / total) }
             }
         }.body()
 

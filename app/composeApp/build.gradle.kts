@@ -63,6 +63,8 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.ktor.motor.okhttp)
+            // FileProvider: para pasarle al instalador de Android el APK de una actualización
+            implementation(libs.androidx.core)
         }
         iosMain.dependencies {
             implementation(libs.ktor.motor.darwin)
