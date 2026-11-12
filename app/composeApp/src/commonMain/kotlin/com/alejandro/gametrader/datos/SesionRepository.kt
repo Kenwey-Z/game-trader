@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.datos
 
+import kotlinx.coroutines.CancellationException
 import com.alejandro.gametrader.datos.local.FavoritoDao
 import com.alejandro.gametrader.datos.remoto.AuthDto
 import com.alejandro.gametrader.datos.remoto.ClienteApi
@@ -57,6 +58,16 @@ class SesionRepository(
 
     // Cierra la sesión: borra el token, los datos del usuario y sus favoritos guardados en el móvil
     suspend fun cerrarSesion(motivo: MotivoCierreSesion? = null) {
+        // Si la cierra el usuario, se avisa también a la API para que el token deje de valer. Si falla
+        // (por ejemplo, sin conexión), la sesión se cierra igualmente en el móvil
+        if (motivo == null) {
+            try {
+                api.postSinRespuesta("/api/auth/logout")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+            }
+        }
         motivoUltimoCierre.value = motivo
         preferencias.borrarSesion()
         favoritoDao.borrarTodos()

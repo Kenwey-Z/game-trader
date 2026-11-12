@@ -102,6 +102,11 @@ class ClienteApi(
         ejecutar { delete(urlCompleta(ruta)) { autorizar() } }
     }
 
+    // POST sin cuerpo ni respuesta, por ejemplo para cerrar la sesión en el servidor
+    suspend fun postSinRespuesta(ruta: String) {
+        ejecutar { post(urlCompleta(ruta)) { autorizar() } }
+    }
+
     // Sube un archivo como multipart/form-data en el campo "archivo". Los bytes se envían tal cual
     suspend inline fun <reified T> subirArchivo(ruta: String, bytes: ByteArray, nombre: String, tipo: String): T =
         ejecutar {
