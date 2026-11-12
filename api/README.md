@@ -57,6 +57,10 @@ En el portátil que hará de servidor se puede configurar todo sin tocar archivo
 | `SSL_ACTIVADO` | `true` para servir la API por HTTPS | `false` |
 | `SSL_ALMACEN` | Certificado en formato PKCS12, por ejemplo `file:C:/gametrader/certificado.p12` | ninguno |
 | `SSL_CONTRASENA` | Contraseña de ese certificado | ninguna |
+| `GITHUB_TOKEN` | Token de GitHub de solo lectura para las actualizaciones de la app (ver más abajo). Sin él, la API funciona igual pero no ofrece actualizaciones | ninguno |
+| `GITHUB_REPOSITORIO` | Repositorio donde se publican los APK | `Kenwey-Z/game-trader` |
+
+**Crear el token de GitHub:** en GitHub, *Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token*. En *Repository access* se elige solo este repositorio, y en *Permissions > Contents* se da *Read-only*. El token se pone en `GITHUB_TOKEN` (o en `app.github.token` de `config/application.yml`), **nunca en el repositorio**. Al arrancar, el log dice si las actualizaciones están activadas.
 
 ## Ejecutar en el servidor
 
@@ -211,8 +215,23 @@ Lo que cada usuario tiene en su colección, esté o no a la venta. Cualquiera pu
 | POST | `/api/usuarios/me/deseos` | Token | Añadir un juego a mi lista de deseos (`titulo`, `tipo`, `plataformaId`). No se puede repetir (409) |
 | DELETE | `/api/usuarios/me/deseos/{id}` | Token | Quitar un juego de mi lista de deseos |
 | PUT | `/api/usuarios/me/biblioteca/{id}/destacado` | Token | Marcar o desmarcar un objeto de mi biblioteca como juego favorito (`destacado`). Como mucho 4 (409); los favoritos salen los primeros en la biblioteca |
+| GET | `/api/resenas/{id}` | Pública | Una reseña sola (la que se ve encima de sus comentarios) |
+| PUT | `/api/resenas/{id}/me-gusta` | Token | Dar "me gusta" a una reseña. Darlo dos veces no hace nada. Devuelve `meGustas` y `meGustaAMi` |
+| DELETE | `/api/resenas/{id}/me-gusta` | Token | Quitar mi "me gusta" |
+| GET | `/api/resenas/{id}/comentarios` | Pública | Comentarios de una reseña, del más antiguo al más nuevo |
+| POST | `/api/resenas/{id}/comentarios` | Token | Comentar una reseña (`texto`, de 1 a 500 caracteres) |
+| DELETE | `/api/comentarios/{id}` | Token | Borrar un comentario. Puede hacerlo quien lo escribió o el autor de la reseña (si no, 403) |
 
-El perfil público (`GET /api/usuarios/{id}`) incluye también `numeroResenas` y `numeroDeseos`.
+El perfil público (`GET /api/usuarios/{id}`) incluye también `numeroResenas` y `numeroDeseos`. Cada reseña lleva `meGustas`, `numeroComentarios` y `meGustaAMi` (si quien la pide le ha dado "me gusta"; sin token, siempre `false`). Los "me gusta" y los comentarios de toda una lista se cuentan con una sola consulta, no con una por reseña.
+
+### Actualizaciones de la app
+
+| Método | Ruta | Acceso | Qué hace |
+| --- | --- | --- | --- |
+| GET | `/api/actualizacion` | Token | Última versión de la app publicada en GitHub (`versionCode`, `versionName`, `notas`, `tamano`). 204 si no hay ninguna o si no está configurado `GITHUB_TOKEN` |
+| GET | `/api/actualizacion/apk` | Token | Descarga el APK de esa versión. La API lo va pasando al móvil a medida que llega de GitHub |
+
+La acción `.github/workflows/apk.yml` compila el APK firmado en cada cambio de la app en `main` y lo publica como versión del repositorio, con la etiqueta `apk-<versionCode>`. Como el repositorio es privado, el móvil no puede descargarlo: la API lo pide a GitHub con un **token de solo lectura** que está solo en el servidor (`GITHUB_TOKEN`). La API guarda la última versión en memoria 10 minutos para no preguntar a GitHub en cada petición.
 
 ### Amigos
 
