@@ -1,0 +1,4 @@
+# Configuración con la contraseña de MySQL: nunca va al repositorio
+config.properties
+build/
+.gradle/
