@@ -2,7 +2,7 @@
 
 Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Git.
 
-## [1.1.0] · 2026-11-12
+## [1.1.0] · 2026-11-13
 
 ### Catálogo y anuncios
 
