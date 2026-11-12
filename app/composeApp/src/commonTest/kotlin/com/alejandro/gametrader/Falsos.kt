@@ -24,6 +24,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlin.coroutines.EmptyCoroutineContext
 
 // Piezas falsas para las pruebas: sustituyen a la base de datos Room y a la API real
 
@@ -83,6 +84,7 @@ class EntornoPrueba(
         urlServidor = { "http://servidor" },
         token = { preferencias.actuales.token },
         alCerrarseSesion = {},
+        contextoLectura = EmptyCoroutineContext,
     )
     val sesion = SesionRepository(api, preferencias, favoritoDao, ambito)
 }

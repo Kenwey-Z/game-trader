@@ -10,13 +10,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.StarHalf
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -34,7 +38,12 @@ import androidx.compose.ui.unit.dp
 import com.alejandro.gametrader.modelo.PUNTUACION_MAXIMA_RESENA
 import com.alejandro.gametrader.modelo.Resena
 import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.dar_me_gusta
+import com.alejandro.gametrader.recursos.me_gustas
+import com.alejandro.gametrader.recursos.numero_comentarios
 import com.alejandro.gametrader.recursos.puntuacion_estrellas
+import com.alejandro.gametrader.recursos.quitar_me_gusta
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -42,13 +51,15 @@ import kotlin.math.roundToInt
 fun formatearEstrellas(puntuacion: Int): String =
     if (puntuacion % 2 == 0) "${puntuacion / 2}" else "${puntuacion / 2},5"
 
-// Tarjeta de una reseña: el juego, sus estrellas, el texto y la fecha. En el feed se ve también el autor,
-// que se puede pulsar para abrir su perfil
+// Tarjeta de una reseña: el juego, sus estrellas, el texto y la fecha, y debajo sus "me gusta" y comentarios.
+// En el feed se ve también el autor, que se puede pulsar para abrir su perfil
 @Composable
 fun TarjetaResena(
     resena: Resena,
     modifier: Modifier = Modifier,
     alPulsarAutor: (() -> Unit)? = null,
+    alPulsarMeGusta: (() -> Unit)? = null,
+    alAbrirComentarios: (() -> Unit)? = null,
     menu: @Composable () -> Unit = {},
 ) {
     Card(
@@ -91,6 +102,35 @@ fun TarjetaResena(
             )
             resena.texto?.let {
                 Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 12.dp))
+            }
+            if (alPulsarMeGusta != null || alAbrirComentarios != null) {
+                PieResena(resena, alPulsarMeGusta, alAbrirComentarios)
+            }
+        }
+    }
+}
+
+// Corazón de "me gusta" y botón de comentarios, cada uno con su número. Si no se pasa una acción, ese botón no sale
+@Composable
+fun PieResena(resena: Resena, alPulsarMeGusta: (() -> Unit)?, alAbrirComentarios: (() -> Unit)?) {
+    Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (alPulsarMeGusta != null) {
+            val descripcion = pluralStringResource(Res.plurals.me_gustas, resena.meGustas.toInt(), resena.meGustas.toInt()) +
+                ". " + stringResource(if (resena.meGustaAMi) Res.string.quitar_me_gusta else Res.string.dar_me_gusta)
+            TextButton(onClick = alPulsarMeGusta, modifier = Modifier.semantics { contentDescription = descripcion }) {
+                Icon(
+                    if (resena.meGustaAMi) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(resena.meGustas.toString(), modifier = Modifier.padding(start = 6.dp))
+            }
+        }
+        if (alAbrirComentarios != null) {
+            val descripcion = pluralStringResource(Res.plurals.numero_comentarios, resena.numeroComentarios.toInt(), resena.numeroComentarios.toInt())
+            TextButton(onClick = alAbrirComentarios, modifier = Modifier.semantics { contentDescription = descripcion }) {
+                Icon(Icons.Outlined.ChatBubbleOutline, contentDescription = null, modifier = Modifier.size(20.dp))
+                Text(resena.numeroComentarios.toString(), modifier = Modifier.padding(start = 6.dp))
             }
         }
     }

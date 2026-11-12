@@ -23,6 +23,22 @@ data class Resena(
     val puntuacion: Int,
     val texto: String? = null,
     val fecha: LocalDateTime,
+    val meGustas: Long = 0,
+    // Si le he dado "me gusta" yo
+    val meGustaAMi: Boolean = false,
+    val numeroComentarios: Long = 0,
+)
+
+// Longitud máxima de un comentario, la misma que en la API
+const val LONGITUD_MAXIMA_COMENTARIO = 500
+
+// Un comentario a una reseña
+@Serializable
+data class ComentarioResena(
+    val id: Long,
+    val autor: Vendedor,
+    val texto: String,
+    val fecha: LocalDateTime,
 )
 
 // Un juego de la lista de deseos, con cuántos anuncios suyos hay ahora a la venta
@@ -36,3 +52,7 @@ data class Deseo(
     val anunciosDisponibles: Long = 0,
     val fecha: LocalDateTime,
 )
+
+// La reseña como quedará al pulsar "me gusta", para enseñarlo al momento sin esperar a la API
+fun Resena.conMeGustaCambiado(): Resena =
+    copy(meGustaAMi = !meGustaAMi, meGustas = (meGustas + if (meGustaAMi) -1 else 1).coerceAtLeast(0))

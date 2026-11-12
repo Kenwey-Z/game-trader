@@ -45,6 +45,7 @@ import com.alejandro.gametrader.recursos.chat_escribe
 import com.alejandro.gametrader.recursos.chat_sin_mensajes
 import com.alejandro.gametrader.recursos.chat_sin_mensajes_texto
 import com.alejandro.gametrader.recursos.chat_enviar
+import com.alejandro.gametrader.ui.componentes.CampoEscribir
 import com.alejandro.gametrader.ui.componentes.BarraSecundaria
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
@@ -92,8 +93,10 @@ fun PantallaChat(usuarioId: Long, nombre: String, alVolver: () -> Unit) {
                     }
                 }
             }
-            CampoMensaje(
+            CampoEscribir(
                 texto = estado.texto,
+                textoVacio = stringResource(Res.string.chat_escribe),
+                descripcionEnviar = stringResource(Res.string.chat_enviar),
                 enviando = estado.enviando,
                 error = estado.errorEnvio?.texto() ?: estado.errorTexto?.let { stringResource(it.texto()) },
                 alCambiar = viewModel::cambiarTexto,
@@ -159,47 +162,3 @@ private fun Burbuja(mensaje: MensajeChat, esMio: Boolean) {
     }
 }
 
-// Campo para escribir y botón de enviar. Si el envío falla, el texto se queda y debajo sale el error
-@Composable
-private fun CampoMensaje(
-    texto: String,
-    enviando: Boolean,
-    error: String?,
-    alCambiar: (String) -> Unit,
-    alEnviar: () -> Unit,
-) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .navigationBarsPadding()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
-                value = texto,
-                onValueChange = alCambiar,
-                placeholder = { Text(stringResource(Res.string.chat_escribe)) },
-                maxLines = 4,
-                shape = MaterialTheme.shapes.extraLarge,
-                isError = error != null,
-                modifier = Modifier.weight(1f),
-            )
-            FilledIconButton(onClick = alEnviar, enabled = texto.isNotBlank() && !enviando) {
-                if (enviando) {
-                    CircularProgressIndicator(Modifier.padding(10.dp), strokeWidth = 2.dp)
-                } else {
-                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = stringResource(Res.string.chat_enviar))
-                }
-            }
-        }
-        if (error != null) {
-            Text(
-                error,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(start = 16.dp, top = 4.dp),
-            )
-        }
-    }
-}

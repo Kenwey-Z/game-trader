@@ -1,0 +1,76 @@
+# Compila el APK firmado de la app cada vez que se sube algo de la app a main, y lo publica como una versión
+# del repositorio con la etiqueta "apk-<versionCode>". La API se lo pasa a los móviles, que se actualizan
+# solos (ver "Actualizaciones de la app" en app/README.md).
+#
+# Necesita estos secretos del repositorio (Settings > Secrets and variables > Actions):
+#   FIRMA_ALMACEN_BASE64   el almacén de claves (.jks) en Base64
+#   FIRMA_CONTRASENA       la contraseña del almacén
+#   FIRMA_ALIAS            el alias de la clave
+#   FIRMA_CONTRASENA_CLAVE la contraseña de la clave
+name: APK de la app
+
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", ".github/workflows/apk.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Si se suben dos cambios seguidos, se compilan uno detrás de otro y no a la vez
+concurrency: apk
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # El versionCode tiene que crecer en cada APK para que Android acepte instalarlo encima.
+      # Se suma 100 para que siempre sea mayor que el de las compilaciones hechas en el PC
+      - name: Calcula la versión
+        run: |
+          echo "CODIGO=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          echo "NOMBRE=$(grep -oP 'versionName = "\K[^"]+' app/androidApp/build.gradle.kts)" >> "$GITHUB_ENV"
+
+      # La firma tiene que ser la misma que la de la app instalada en los móviles: si no, Android no la actualiza
+      - name: Prepara la firma
+        env:
+          ALMACEN: ${{ secrets.FIRMA_ALMACEN_BASE64 }}
+          CONTRASENA: ${{ secrets.FIRMA_CONTRASENA }}
+          ALIAS: ${{ secrets.FIRMA_ALIAS }}
+          CONTRASENA_CLAVE: ${{ secrets.FIRMA_CONTRASENA_CLAVE }}
+        run: |
+          if [ -z "$ALMACEN" ]; then
+            echo "::error::Faltan los secretos de la firma. Están explicados al principio de este archivo"
+            exit 1
+          fi
+          echo "$ALMACEN" | base64 -d > "$RUNNER_TEMP/firma.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/firma.jks"
+            echo "storePassword=$CONTRASENA"
+            echo "keyAlias=$ALIAS"
+            echo "keyPassword=$CONTRASENA_CLAVE"
+          } > app/keystore.properties
+
+      - name: Compila el APK
+        working-directory: app
+        run: ./gradlew :androidApp:assembleRelease -PcodigoVersion="$CODIGO" --no-configuration-cache
+
+      - name: Publica la versión
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/androidApp/build/outputs/apk/release/androidApp-release.apk game-trader.apk
+          gh release create "apk-$CODIGO" game-trader.apk \
+            --title "Game Trader $NOMBRE ($CODIGO)" \
+            --notes "$(git log -1 --pretty=%s)" \
+            --target "$GITHUB_SHA"

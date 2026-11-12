@@ -3,11 +3,16 @@ package com.alejandro.gametrader.api.service
 import com.alejandro.gametrader.api.dto.DeseoRequest
 import com.alejandro.gametrader.api.dto.ResenaRequest
 import com.alejandro.gametrader.api.exception.ApiException
+import com.alejandro.gametrader.api.model.ComentarioResena
 import com.alejandro.gametrader.api.model.Deseo
+import com.alejandro.gametrader.api.model.MeGustaResena
 import com.alejandro.gametrader.api.model.Resena
 import com.alejandro.gametrader.api.model.TipoProducto
 import com.alejandro.gametrader.api.repository.AmistadRepository
 import com.alejandro.gametrader.api.repository.AnuncioRepository
+import com.alejandro.gametrader.api.repository.ComentarioResenaRepository
+import com.alejandro.gametrader.api.repository.MeGustaResenaRepository
+import com.alejandro.gametrader.api.repository.RecuentoResena
 import com.alejandro.gametrader.api.repository.DeseoRepository
 import com.alejandro.gametrader.api.repository.ModeloRepository
 import com.alejandro.gametrader.api.repository.PlataformaRepository
@@ -28,7 +33,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 // Reglas de las reseñas y de la lista de deseos: una reseña por juego (que se puede cambiar), solo su
-// autor la borra, el feed de amigos sin amigos sale vacío y un juego no se repite en la lista de deseos
+// autor la borra, el feed de amigos sin amigos sale vacío, un juego no se repite en la lista de deseos,
+// un "me gusta" no se duplica, los recuentos salen bien y quién puede borrar un comentario
 class ResenaServiceTest {
 
     private val resenaRepository = mock(ResenaRepository::class.java)
@@ -38,7 +44,10 @@ class ResenaServiceTest {
     private val productoRepository = mock(ProductoRepository::class.java)
     private val plataformaRepository = mock(PlataformaRepository::class.java)
     private val catalogo = CatalogoService(plataformaRepository, productoRepository, mock(ModeloRepository::class.java))
-    private val resenas = ResenaService(resenaRepository, usuarioRepository, amistadRepository, catalogo)
+    private val meGustaRepository = mock(MeGustaResenaRepository::class.java)
+    private val comentarioRepository = mock(ComentarioResenaRepository::class.java)
+    private val resenas = ResenaService(resenaRepository, usuarioRepository, amistadRepository, catalogo, meGustaRepository, comentarioRepository)
+    private val comentarios = ComentarioService(comentarioRepository, resenaRepository, usuarioRepository)
     private val deseos = DeseoService(deseoRepository, usuarioRepository, mock(AnuncioRepository::class.java), catalogo)
 
     private val mario = anuncioDeLaura().producto
@@ -111,5 +120,61 @@ class ResenaServiceTest {
         val error = assertFailsWith<ApiException> { deseos.quitar(MARCOS.id!!, 4) }
 
         assertEquals(HttpStatus.FORBIDDEN, error.estado)
+    }
+
+    @Test
+    fun `dar me gusta dos veces no crea un segundo me gusta`() {
+        val resena = Resena(LAURA, mario, 8, id = 1)
+        `when`(resenaRepository.findById(1)).thenReturn(Optional.of(resena))
+        `when`(meGustaRepository.findByUsuarioIdAndResenaId(MARCOS.id!!, 1)).thenReturn(MeGustaResena(MARCOS, resena, id = 5))
+        `when`(meGustaRepository.countByResenaId(1)).thenReturn(1)
+
+        val respuesta = resenas.darMeGusta(MARCOS.id!!, 1)
+
+        assertEquals(1, respuesta.meGustas)
+        assertTrue(respuesta.meGustaAMi)
+        verify(meGustaRepository, never()).save(cualquiera<MeGustaResena>())
+    }
+
+    @Test
+    fun `cada resena lleva sus me gusta, sus comentarios y si me gusta a mi`() {
+        val resena = Resena(LAURA, mario, 8, id = 1)
+        `when`(usuarioRepository.existsById(LAURA.id!!)).thenReturn(true)
+        `when`(resenaRepository.findDelUsuario(LAURA.id!!)).thenReturn(listOf(resena))
+        `when`(meGustaRepository.contarPorResena(listOf(1L))).thenReturn(listOf(recuento(1, 3)))
+        `when`(comentarioRepository.contarPorResena(listOf(1L))).thenReturn(listOf(recuento(1, 2)))
+        `when`(meGustaRepository.resenasConMeGusta(MARCOS.id!!, listOf(1L))).thenReturn(listOf(1L))
+
+        val respuesta = resenas.resenasDe(LAURA.id!!, lectorId = MARCOS.id).single()
+
+        assertEquals(3, respuesta.meGustas)
+        assertEquals(2, respuesta.numeroComentarios)
+        assertTrue(respuesta.meGustaAMi)
+    }
+
+    @Test
+    fun `el autor de la resena puede borrar un comentario de otro`() {
+        val comentario = ComentarioResena(Resena(LAURA, mario, 8, id = 1), MARCOS, "Hola", id = 7)
+        `when`(comentarioRepository.findById(7)).thenReturn(Optional.of(comentario))
+
+        comentarios.borrar(LAURA.id!!, 7)
+
+        verify(comentarioRepository).delete(comentario)
+    }
+
+    @Test
+    fun `nadie mas puede borrar un comentario ajeno`() {
+        val comentario = ComentarioResena(Resena(LAURA, mario, 8, id = 1), LAURA, "Hola", id = 7)
+        `when`(comentarioRepository.findById(7)).thenReturn(Optional.of(comentario))
+
+        val error = assertFailsWith<ApiException> { comentarios.borrar(MARCOS.id!!, 7) }
+
+        assertEquals(HttpStatus.FORBIDDEN, error.estado)
+        verify(comentarioRepository, never()).delete(cualquiera<ComentarioResena>())
+    }
+
+    private fun recuento(id: Long, numero: Long) = object : RecuentoResena {
+        override val resenaId = id
+        override val cantidad = numero
     }
 }

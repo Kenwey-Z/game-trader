@@ -241,9 +241,6 @@
     <string name="error_no_acepta_ofertas">Este usuario non acepta ofertas sobre a súa biblioteca.</string>
     <string name="oferta_biblioteca_explicacion">Este obxecto non está á venda, pero podes ofrecerlle un prezo ao seu dono. Se acepta, os dous veredes o email do outro.</string>
     <string name="pestana_anuncios">Anuncios</string>
-    <string name="pestana_bibliotecas">Bibliotecas</string>
-    <string name="buscar_bibliotecas">Buscar por xogo ou consola…</string>
-    <string name="bibliotecas_vacio">Non hai bibliotecas con ese xogo ou esa plataforma.</string>
     <string name="ajustes_biblioteca">Biblioteca</string>
     <string name="ajustes_aceptar_ofertas">Aceptar ofertas sobre a miña biblioteca</string>
     <string name="ajustes_aceptar_ofertas_explicacion">Se o desactivas, ninguén poderá facerche ofertas novas sobre a túa biblioteca. As pendentes podes seguir respondéndoas.</string>
@@ -344,4 +341,34 @@
     <string name="quitar_deseo_pregunta">Quitar da túa lista de desexos?</string>
     <string name="error_deseo_repetido">Ese xogo xa está na túa lista de desexos.</string>
     <string name="anuncios_juego_vacio">Xa non queda ningún anuncio deste xogo á venda.</string>
+
+    <!-- Gústame e comentarios das recensións -->
+    <string name="dar_me_gusta">Dar gústame</string>
+    <string name="quitar_me_gusta">Quitar gústame</string>
+    <plurals name="me_gustas">
+        <item quantity="one">%1$d gústame</item>
+        <item quantity="other">%1$d gústame</item>
+    </plurals>
+    <plurals name="numero_comentarios">
+        <item quantity="one">%1$d comentario</item>
+        <item quantity="other">%1$d comentarios</item>
+    </plurals>
+    <string name="comentarios_titulo">Comentarios</string>
+    <string name="escribe_comentario">Escribe un comentario…</string>
+    <string name="enviar_comentario">Enviar comentario</string>
+    <string name="sin_comentarios">Aínda non hai comentarios. Sé o primeiro en comentar esta recensión.</string>
+    <string name="borrar_comentario">Borrar comentario</string>
+    <string name="borrar_comentario_pregunta">Borrar este comentario?</string>
+
+    <!-- Actualizacións da app -->
+    <string name="actualizacion_titulo">Actualización</string>
+    <string name="actualizacion_disponible">Hai unha versión nova de Game Trader: %1$s.</string>
+    <string name="actualizacion_explicacion">Descárgase e instálase enriba da que tes. Non perdes nada: a túa sesión e os teus favoritos mantéñense.</string>
+    <string name="actualizacion_descargando">Descargando… %1$s</string>
+    <string name="actualizacion_al_dia">Xa tes a última versión.</string>
+    <string name="actualizar">Actualizar</string>
+    <string name="mas_tarde">Máis tarde</string>
+    <string name="cerrar">Pechar</string>
+    <string name="ajustes_actualizaciones">Actualizacións</string>
+    <string name="buscar_actualizaciones">Buscar actualizacións</string>
 </resources>

@@ -14,6 +14,7 @@ import com.alejandro.gametrader.modelo.Plataforma
 import com.alejandro.gametrader.modelo.Resena
 import com.alejandro.gametrader.modelo.TipoProducto
 import com.alejandro.gametrader.modelo.Validacion
+import com.alejandro.gametrader.modelo.conMeGustaCambiado
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.Mensaje
 import com.alejandro.gametrader.ui.componentes.aMensaje
@@ -52,7 +53,7 @@ data class ResenasUiState(
     val errorAccion: Mensaje? = null,
 )
 
-// Reseñas de un usuario. Si son las mías, aquí las escribo, las cambio y las borro
+// Reseñas de un usuario, con sus "me gusta". Si son las mías, aquí las escribo, las cambio y las borro
 class ResenasViewModel(
     private val usuarioId: Long,
     private val resenas: ResenaRepository,
@@ -66,7 +67,6 @@ class ResenasViewModel(
     val sonMias: Boolean get() = (sesion.estado.value as? EstadoSesion.Iniciada)?.usuario?.id == usuarioId
 
     init {
-        cargar()
         // Las plataformas solo hacen falta para escribir reseñas
         if (sonMias) {
             viewModelScope.launch {
@@ -76,9 +76,10 @@ class ResenasViewModel(
         }
     }
 
+    // Se llama cada vez que se abre la pantalla, también al volver de los comentarios de una reseña
     fun cargar() {
         viewModelScope.launch {
-            _estado.update { it.copy(resenas = EstadoCarga.Cargando) }
+            if (_estado.value.resenas !is EstadoCarga.Contenido) _estado.update { it.copy(resenas = EstadoCarga.Cargando) }
             val cargadas = cargarEstado { resenas.resenasDe(usuarioId) }
             _estado.update { it.copy(resenas = cargadas) }
         }
@@ -161,6 +162,26 @@ class ResenasViewModel(
                 _estado.update { it.copy(errorAccion = e.aMensaje()) }
             }
         }
+    }
+
+    // El "me gusta" cambia al momento. Si la API falla, la reseña vuelve a como estaba
+    fun alternarMeGusta(resena: Resena) {
+        reemplazar(resena.conMeGustaCambiado())
+        viewModelScope.launch {
+            val definitiva = try {
+                resenas.alternarMeGusta(resena)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                resena
+            }
+            reemplazar(definitiva)
+        }
+    }
+
+    private fun reemplazar(resena: Resena) = _estado.update { estado ->
+        val lista = (estado.resenas as? EstadoCarga.Contenido)?.datos ?: return@update estado
+        estado.copy(resenas = EstadoCarga.Contenido(lista.map { if (it.id == resena.id) resena else it }))
     }
 
     // Cambia el formulario abierto, si lo hay

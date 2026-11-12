@@ -27,7 +27,7 @@ data class ElementoBiblioteca(
     val destacado: Boolean = false,
 )
 
-// Perfil público de un usuario, que también resume su biblioteca en "Descubrir bibliotecas"
+// Perfil público de un usuario, con el resumen de su biblioteca, sus reseñas y su lista de deseos
 @Serializable
 data class PerfilPublico(
     val id: Long,

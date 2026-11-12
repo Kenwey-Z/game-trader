@@ -76,7 +76,24 @@ La versión que se instala en un móvil real es un **APK firmado** con un keysto
 
 4. **Instalarlo** en el móvil: pásale el archivo y ábrelo (Android pide permiso para instalar apps de origen desconocido), o con el móvil conectado por USB: `adb install androidApp-release.apk`. Si antes había una versión *debug* instalada, hay que desinstalarla primero, porque está firmada con otra clave.
 
-La ofuscación (R8) está desactivada: la 1.0 no se ha probado entera con ella.
+La versión release pasa por **R8**, que quita el código y los recursos que no se usan y optimiza el resto: el APK baja de 21,5 MB a 7,7 MB y la app va más rápida. Las reglas propias están en `androidApp/proguard-rules.pro`. Para medir cómo va la app hay que usar la release: la debug es bastante más lenta.
+
+### Actualizaciones de la app
+
+La app Android se actualiza sola con lo que haya en `main`:
+
+1. Al subir a `main` un cambio de la app, la acción de GitHub `.github/workflows/apk.yml` compila el APK firmado y lo publica como versión del repositorio. Su `versionCode` es 100 más el número de la ejecución, así que siempre crece.
+2. Al abrir la app (con la sesión iniciada) se le pregunta a la API si hay una versión más nueva que la instalada. También se puede buscar a mano en **Ajustes > Actualizaciones**.
+3. Si la hay, sale un diálogo con sus novedades. Al pulsar **Actualizar** se descarga el APK a través de la API, con una barra de progreso, y se abre el instalador de Android. La primera vez Android pide permiso para instalar apps desde Game Trader.
+
+**Lo que hay que configurar una vez:**
+
+- En GitHub, *Settings > Secrets and variables > Actions*, cuatro secretos con la firma (la misma con la que se instaló la app en los móviles; si no, Android no deja actualizar):
+  - `FIRMA_ALMACEN_BASE64`: el keystore en Base64. En PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes(".gametrader-firmagametrader.jks")) | Set-Clipboard`
+  - `FIRMA_CONTRASENA`, `FIRMA_ALIAS` y `FIRMA_CONTRASENA_CLAVE`: los mismos valores que en `keystore.properties`.
+- En el servidor, la variable `GITHUB_TOKEN` (explicada en `api/README.md`).
+
+Una app *debug* instalada desde Android Studio no se puede actualizar así, porque está firmada con otra clave. En iOS no hay actualizaciones por APK: la app se actualiza desde la App Store.
 
 ## Compilar y ejecutar en iOS (en un Mac)
 

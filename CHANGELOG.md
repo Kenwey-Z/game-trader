@@ -21,7 +21,15 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 - Feed de reseñas en una nueva pestaña de Inicio, con las últimas de todos o solo de mis amigos.
 - Lista de deseos: los juegos que busco, con cuántos anuncios de cada uno hay a la venta y un botón para verlos.
 - Hasta 4 juegos favoritos destacados arriba de la biblioteca.
+- "Me gusta" y comentarios en las reseñas. Un comentario lo puede borrar quien lo escribió o el autor de la reseña.
 - La biblioteca de cada usuario se ve en su propia pantalla. El perfil público tiene botones para su biblioteca, sus reseñas y su lista de deseos.
+
+### Actualizaciones y rendimiento
+
+- La app Android se actualiza sola: al abrirla avisa si hay una versión nueva en GitHub y la instala. También se puede buscar en Ajustes > Actualizaciones.
+- El APK de la versión release pasa de 21,5 MB a 7,7 MB (R8).
+- Las respuestas de la API van comprimidas con gzip: unas cinco veces menos datos por la wifi.
+- Se quita la pestaña Bibliotecas de Inicio: las bibliotecas se ven desde el perfil de cada usuario.
 
 ### Diseño
 

@@ -3,3 +3,6 @@
 *.iml
 .DS_Store
 Thumbs.db
+
+# Archivos temporales del compilador de Kotlin
+.kotlin/

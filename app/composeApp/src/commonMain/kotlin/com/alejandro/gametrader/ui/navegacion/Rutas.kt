@@ -49,6 +49,7 @@ import org.jetbrains.compose.resources.StringResource
 // Igual que en el chat, el nombre del usuario va en la ruta para el título de la barra
 @Serializable data class RutaBibliotecaUsuario(val usuarioId: Long, val nombre: String)
 @Serializable data class RutaResenas(val usuarioId: Long, val nombre: String)
+@Serializable data class RutaComentarios(val resenaId: Long)
 @Serializable data class RutaDeseos(val usuarioId: Long, val nombre: String)
 @Serializable data class RutaAnunciosJuego(val titulo: String, val plataformaId: Long)
 

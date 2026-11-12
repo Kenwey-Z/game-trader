@@ -3,7 +3,9 @@ package com.alejandro.gametrader.api.repository
 import com.alejandro.gametrader.api.model.Amistad
 import com.alejandro.gametrader.api.model.Anuncio
 import com.alejandro.gametrader.api.model.Conversacion
+import com.alejandro.gametrader.api.model.ComentarioResena
 import com.alejandro.gametrader.api.model.Deseo
+import com.alejandro.gametrader.api.model.MeGustaResena
 import com.alejandro.gametrader.api.model.ElementoBiblioteca
 import com.alejandro.gametrader.api.model.EstadoAnuncio
 import com.alejandro.gametrader.api.model.EstadoConservacion
@@ -167,21 +169,6 @@ interface ElementoBibliotecaRepository : JpaRepository<ElementoBiblioteca, Long>
 
     fun countByUsuarioIdAndDestacadoTrue(usuarioId: Long): Long
 
-    // Usuarios (no bloqueados) con algún objeto en su biblioteca que coincida con el texto y la plataforma
-    @Query(
-        """
-        SELECT DISTINCT u FROM ElementoBiblioteca e
-          JOIN e.usuario u
-          JOIN e.producto p
-        WHERE u.bloqueado = false
-          AND (:plataformaId IS NULL OR p.plataforma.id = :plataformaId)
-          AND (:texto IS NULL OR LOWER(p.titulo) LIKE LOWER(CONCAT('%', :texto, '%')))
-        """
-    )
-    fun buscarPropietarios(
-        @Param("texto") texto: String?,
-        @Param("plataformaId") plataformaId: Long?,
-    ): List<Usuario>
 }
 
 interface ValoracionBibliotecaRepository : JpaRepository<ValoracionBiblioteca, Long> {
@@ -316,6 +303,56 @@ interface ResenaRepository : JpaRepository<Resena, Long> {
     fun findByUsuarioIdAndProductoId(usuarioId: Long, productoId: Long): Resena?
 
     fun countByUsuarioId(usuarioId: Long): Long
+}
+
+// Cuántos "me gusta" o comentarios tiene cada reseña. Se cuentan todas las reseñas de una lista en una sola
+// consulta, en vez de una consulta por reseña
+interface RecuentoResena {
+    val resenaId: Long
+    val cantidad: Long
+}
+
+interface MeGustaResenaRepository : JpaRepository<MeGustaResena, Long> {
+
+    fun findByUsuarioIdAndResenaId(usuarioId: Long, resenaId: Long): MeGustaResena?
+
+    fun countByResenaId(resenaId: Long): Long
+
+    @Query(
+        """
+        SELECT m.resena.id AS resenaId, COUNT(m) AS cantidad FROM MeGustaResena m
+        WHERE m.resena.id IN :resenaIds
+        GROUP BY m.resena.id
+        """
+    )
+    fun contarPorResena(@Param("resenaIds") resenaIds: Collection<Long>): List<RecuentoResena>
+
+    // De esas reseñas, a cuáles les ha dado "me gusta" el usuario
+    @Query("SELECT m.resena.id FROM MeGustaResena m WHERE m.usuario.id = :usuarioId AND m.resena.id IN :resenaIds")
+    fun resenasConMeGusta(@Param("usuarioId") usuarioId: Long, @Param("resenaIds") resenaIds: Collection<Long>): List<Long>
+}
+
+interface ComentarioResenaRepository : JpaRepository<ComentarioResena, Long> {
+
+    // Comentarios de una reseña, del más antiguo al más nuevo, con su autor
+    @Query(
+        """
+        SELECT c FROM ComentarioResena c
+          JOIN FETCH c.usuario
+        WHERE c.resena.id = :resenaId
+        ORDER BY c.fecha, c.id
+        """
+    )
+    fun findDeResena(@Param("resenaId") resenaId: Long): List<ComentarioResena>
+
+    @Query(
+        """
+        SELECT c.resena.id AS resenaId, COUNT(c) AS cantidad FROM ComentarioResena c
+        WHERE c.resena.id IN :resenaIds
+        GROUP BY c.resena.id
+        """
+    )
+    fun contarPorResena(@Param("resenaIds") resenaIds: Collection<Long>): List<RecuentoResena>
 }
 
 interface DeseoRepository : JpaRepository<Deseo, Long> {
