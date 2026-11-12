@@ -41,3 +41,8 @@ app:
   fotos:
     directorio: ${FOTOS_DIR:./uploads}
     maximo-por-anuncio: 5
+  # Actualizaciones de la app: la acción de GitHub publica cada APK como una versión del repositorio, y la API
+  # se la pasa al móvil. El token (de solo lectura) va solo en el servidor; sin token, no hay actualizaciones
+  github:
+    repositorio: ${GITHUB_REPOSITORIO:Kenwey-Z/game-trader}
+    token: ${GITHUB_TOKEN:}

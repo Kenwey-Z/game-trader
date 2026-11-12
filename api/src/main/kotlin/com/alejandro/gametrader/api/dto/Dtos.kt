@@ -423,3 +423,13 @@ data class DeseoResponse(
     val anunciosDisponibles: Long,
     val fecha: LocalDateTime,
 )
+
+// ---------- Actualizaciones de la app ----------
+
+data class ActualizacionResponse(
+    val versionCode: Long,
+    val versionName: String,
+    val notas: String?,
+    // Tamaño del APK en bytes, para la barra de progreso de la descarga
+    val tamano: Long,
+)
