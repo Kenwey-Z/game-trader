@@ -1,5 +1,8 @@
 package com.alejandro.gametrader.ui.pantallas.detalle
 
+import com.alejandro.gametrader.recursos.chat_enviar_mensaje
+import androidx.compose.material.icons.automirrored.outlined.Chat
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -95,6 +98,7 @@ fun PantallaDetalle(
     alVolver: () -> Unit,
     alEditar: (Long) -> Unit,
     alAbrirVendedor: ((Long) -> Unit)? = null,
+    alAbrirChat: ((usuarioId: Long, nombre: String) -> Unit)? = null,
 ) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel(key = "detalle-$anuncioId") {
@@ -161,6 +165,7 @@ fun PantallaDetalle(
                                     errorAccion?.let { Aviso(it.texto(), esError = true) }
                                     DatosAnuncio(anuncio, alAbrirVendedor)
                                     if (!esMio) SeccionOferta(anuncio, oferta, viewModel::abrirDialogoOferta)
+                                    if (!esMio && alAbrirChat != null) BotonMensaje { alAbrirChat(anuncio.vendedor.id, anuncio.vendedor.nombre) }
                                 }
                             }
                         } else {
@@ -170,6 +175,7 @@ fun PantallaDetalle(
                                     errorAccion?.let { Aviso(it.texto(), esError = true) }
                                     DatosAnuncio(anuncio, alAbrirVendedor)
                                     if (!esMio) SeccionOferta(anuncio, oferta, viewModel::abrirDialogoOferta)
+                                    if (!esMio && alAbrirChat != null) BotonMensaje { alAbrirChat(anuncio.vendedor.id, anuncio.vendedor.nombre) }
                                 }
                             }
                         }
@@ -316,5 +322,14 @@ private fun SeccionOferta(anuncio: Anuncio, oferta: OfertaDetalleUiState, alAbri
             oferta.tengoPendiente -> Aviso(stringResource(Res.string.oferta_pendiente_aviso))
             else -> BotonPrincipal(stringResource(Res.string.boton_hacer_oferta), alAbrirDialogo)
         }
+    }
+}
+
+// "Enviar mensaje" al vendedor, para preguntarle por el anuncio antes de hacer una oferta
+@Composable
+private fun BotonMensaje(alPulsar: () -> Unit) {
+    OutlinedButton(onClick = alPulsar, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+        Icon(Icons.AutoMirrored.Outlined.Chat, contentDescription = null, modifier = Modifier.size(18.dp))
+        Text(stringResource(Res.string.chat_enviar_mensaje), modifier = Modifier.padding(start = 8.dp))
     }
 }

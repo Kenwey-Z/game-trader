@@ -1,11 +1,14 @@
 package com.alejandro.gametrader.api.repository
 
+import com.alejandro.gametrader.api.model.Amistad
 import com.alejandro.gametrader.api.model.Anuncio
+import com.alejandro.gametrader.api.model.Conversacion
 import com.alejandro.gametrader.api.model.ElementoBiblioteca
 import com.alejandro.gametrader.api.model.EstadoAnuncio
 import com.alejandro.gametrader.api.model.EstadoConservacion
 import com.alejandro.gametrader.api.model.EstadoOferta
 import com.alejandro.gametrader.api.model.Foto
+import com.alejandro.gametrader.api.model.Mensaje
 import com.alejandro.gametrader.api.model.Modelo
 import com.alejandro.gametrader.api.model.Oferta
 import com.alejandro.gametrader.api.model.Plataforma
@@ -14,6 +17,7 @@ import com.alejandro.gametrader.api.model.TipoProducto
 import com.alejandro.gametrader.api.model.Usuario
 import com.alejandro.gametrader.api.model.ValoracionBiblioteca
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
 import java.math.BigDecimal
@@ -191,4 +195,72 @@ interface ValoracionBibliotecaRepository : JpaRepository<ValoracionBiblioteca, L
     fun mediaDe(@Param("propietarioId") propietarioId: Long): Double?
 
     fun countByPropietarioId(propietarioId: Long): Long
+}
+
+interface AmistadRepository : JpaRepository<Amistad, Long> {
+
+    // La amistad o solicitud entre dos usuarios, la haya enviado quien la haya enviado
+    @Query(
+        """
+        SELECT a FROM Amistad a
+        WHERE (a.solicitante.id = :usuario1 AND a.destinatario.id = :usuario2)
+           OR (a.solicitante.id = :usuario2 AND a.destinatario.id = :usuario1)
+        """
+    )
+    fun entre(@Param("usuario1") usuario1: Long, @Param("usuario2") usuario2: Long): Amistad?
+
+    // Mis amigos: amistades aceptadas en las que estoy, como solicitante o como destinatario
+    @Query(
+        """
+        SELECT a FROM Amistad a
+          JOIN FETCH a.solicitante
+          JOIN FETCH a.destinatario
+        WHERE a.estado = com.alejandro.gametrader.api.model.EstadoAmistad.ACEPTADA
+          AND (a.solicitante.id = :usuarioId OR a.destinatario.id = :usuarioId)
+        """
+    )
+    fun aceptadasDe(@Param("usuarioId") usuarioId: Long): List<Amistad>
+
+    // Solicitudes que me han enviado y aún no he respondido, la más reciente primero
+    @Query(
+        """
+        SELECT a FROM Amistad a
+          JOIN FETCH a.solicitante
+        WHERE a.estado = com.alejandro.gametrader.api.model.EstadoAmistad.PENDIENTE
+          AND a.destinatario.id = :usuarioId
+        ORDER BY a.fecha DESC
+        """
+    )
+    fun pendientesRecibidas(@Param("usuarioId") usuarioId: Long): List<Amistad>
+}
+
+interface ConversacionRepository : JpaRepository<Conversacion, Long> {
+    fun findByUsuario1IdAndUsuario2Id(usuario1Id: Long, usuario2Id: Long): Conversacion?
+
+    // Mis conversaciones, la del último mensaje más reciente primero
+    @Query(
+        """
+        SELECT c FROM Conversacion c
+          JOIN FETCH c.usuario1
+          JOIN FETCH c.usuario2
+        WHERE c.usuario1.id = :usuarioId OR c.usuario2.id = :usuarioId
+        ORDER BY c.fechaUltimoMensaje DESC
+        """
+    )
+    fun delUsuario(@Param("usuarioId") usuarioId: Long): List<Conversacion>
+}
+
+interface MensajeRepository : JpaRepository<Mensaje, Long> {
+    // Mensajes de una conversación posteriores a uno dado (0 = todos), en orden. La app los pide cada
+    // pocos segundos con el id del último que tiene, y así solo recibe los nuevos
+    fun findByConversacionIdAndIdGreaterThanOrderByIdAsc(conversacionId: Long, desdeId: Long): List<Mensaje>
+
+    fun findFirstByConversacionIdOrderByIdDesc(conversacionId: Long): Mensaje?
+
+    fun countByConversacionIdAndAutorIdNotAndLeidoFalse(conversacionId: Long, autorId: Long): Long
+
+    // Marca como leídos los mensajes que el otro usuario me ha enviado en esa conversación
+    @Modifying
+    @Query("UPDATE Mensaje m SET m.leido = true WHERE m.conversacion.id = :conversacionId AND m.autor.id <> :lectorId AND m.leido = false")
+    fun marcarLeidos(@Param("conversacionId") conversacionId: Long, @Param("lectorId") lectorId: Long): Int
 }

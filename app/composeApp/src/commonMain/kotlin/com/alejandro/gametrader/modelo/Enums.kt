@@ -15,3 +15,7 @@ enum class EstadoAnuncio { DISPONIBLE, RESERVADO, VENDIDO, RETIRADO }
 
 @Serializable
 enum class EstadoOferta { PENDIENTE, ACEPTADA, RECHAZADA }
+
+// Relación con otro usuario, para saber qué botón de amistad se ve en su perfil
+@Serializable
+enum class RelacionAmistad { NINGUNA, SOLICITUD_ENVIADA, SOLICITUD_RECIBIDA, AMIGOS }

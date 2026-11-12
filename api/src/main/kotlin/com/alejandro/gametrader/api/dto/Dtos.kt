@@ -4,6 +4,7 @@ import com.alejandro.gametrader.api.model.EstadoAnuncio
 import com.alejandro.gametrader.api.model.EstadoConservacion
 import com.alejandro.gametrader.api.model.EstadoOferta
 import com.alejandro.gametrader.api.model.OrigenOferta
+import com.alejandro.gametrader.api.model.RelacionAmistad
 import com.alejandro.gametrader.api.model.Rol
 import com.alejandro.gametrader.api.model.TipoProducto
 import jakarta.validation.constraints.DecimalMin
@@ -283,4 +284,49 @@ data class ValoracionResponse(
     val puntuacion: Int,
     val comentario: String?,
     val fecha: LocalDateTime,
+)
+
+// ---------- Amigos ----------
+
+// Una solicitud de amistad recibida, con quién la envía
+data class SolicitudAmistadResponse(
+    val id: Long,
+    val usuario: VendedorResponse,
+    val fecha: LocalDateTime,
+)
+
+// Qué relación tengo con otro usuario. solicitudId solo viene si hay una solicitud pendiente
+data class RelacionResponse(
+    val relacion: RelacionAmistad,
+    val solicitudId: Long?,
+)
+
+// ---------- Chat ----------
+
+data class NuevaConversacionRequest(
+    @field:NotNull(message = "El usuario es obligatorio")
+    val usuarioId: Long?,
+)
+
+data class NuevoMensajeRequest(
+    @field:NotBlank(message = "El mensaje no puede estar vacío")
+    @field:Size(max = 1000, message = "El mensaje no puede superar los 1000 caracteres")
+    val texto: String?,
+)
+
+// Una conversación en la lista: con quién es, el último mensaje y cuántos me quedan por leer
+data class ConversacionResponse(
+    val id: Long,
+    val otroUsuario: VendedorResponse,
+    val ultimoMensaje: String?,
+    val fechaUltimoMensaje: LocalDateTime,
+    val noLeidos: Long,
+)
+
+data class MensajeResponse(
+    val id: Long,
+    val autorId: Long,
+    val texto: String,
+    val fecha: LocalDateTime,
+    val leido: Boolean,
 )

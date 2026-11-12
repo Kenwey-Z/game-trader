@@ -14,3 +14,9 @@ enum class EstadoOferta { PENDIENTE, ACEPTADA, RECHAZADA }
 
 // Sobre qué se hace una oferta: un anuncio publicado o un objeto de la biblioteca de alguien
 enum class OrigenOferta { ANUNCIO, BIBLIOTECA }
+
+enum class EstadoAmistad { PENDIENTE, ACEPTADA }
+
+// Relación entre el usuario conectado y otro, para saber qué botón mostrar en su perfil.
+// No se guarda en la base de datos: se deduce de la tabla amistad
+enum class RelacionAmistad { NINGUNA, SOLICITUD_ENVIADA, SOLICITUD_RECIBIDA, AMIGOS }

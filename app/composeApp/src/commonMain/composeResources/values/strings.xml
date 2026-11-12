@@ -262,4 +262,34 @@
     <string name="solo_caja">Solo caja</string>
     <string name="solo_manual">Solo manual</string>
     <string name="sin_caja_ni_manual">Sin caja ni manual</string>
+    <!-- Chat -->
+    <string name="buzon_mensajes">Mensajes</string>
+    <string name="chat_escribe">Escribe un mensaje…</string>
+    <string name="chat_enviar">Enviar</string>
+    <string name="chat_enviar_mensaje">Enviar mensaje</string>
+    <string name="chat_sin_mensajes">Aún no hay mensajes</string>
+    <string name="chat_sin_mensajes_texto">Escribe a %1$s para preguntarle lo que quieras.</string>
+    <string name="chat_conversacion_nueva">Conversación nueva</string>
+    <string name="chat_sin_conversaciones">No tienes mensajes</string>
+    <string name="chat_sin_conversaciones_texto">Para hablar con alguien, abre uno de sus anuncios o su perfil y pulsa "Enviar mensaje".</string>
+    <plurals name="chat_no_leidos">
+        <item quantity="one">%1$d mensaje sin leer</item>
+        <item quantity="other">%1$d mensajes sin leer</item>
+    </plurals>
+
+    <!-- Amigos -->
+    <string name="amigos_titulo">Amigos</string>
+    <string name="amigos_mis_amigos">Mis amigos</string>
+    <string name="amigos_solicitudes">Solicitudes de amistad</string>
+    <string name="amigos_vacio">Aún no tienes amigos</string>
+    <string name="amigos_vacio_texto">Abre el perfil de otro usuario y pulsa "Añadir amigo".</string>
+    <string name="amigos_anadir">Añadir amigo</string>
+    <string name="amigos_solicitud_enviada">Solicitud enviada</string>
+    <string name="amigos_aceptar_solicitud">Aceptar solicitud</string>
+    <string name="amigos_son_amigos">Sois amigos</string>
+    <string name="amigos_eliminar">Dejar de ser amigos</string>
+    <string name="amigos_eliminar_pregunta">¿Dejar de ser amigos?</string>
+    <string name="amigos_cancelar_solicitud">Cancelar solicitud</string>
+    <string name="amigos_cancelar_pregunta">¿Cancelar la solicitud?</string>
+    <string name="amigos_eliminar_texto">Podrás volver a enviar una solicitud a %1$s cuando quieras.</string>
 </resources>

@@ -43,6 +43,9 @@ import org.jetbrains.compose.resources.StringResource
 @Serializable data class RutaEditarElemento(val elementoId: Long)
 @Serializable data class RutaVenderDesdeBiblioteca(val elementoId: Long)
 @Serializable data class RutaPerfilPublico(val usuarioId: Long)
+@Serializable object RutaAmigos
+// El nombre va en la ruta para ponerlo en la barra del chat sin esperar a la API
+@Serializable data class RutaChat(val usuarioId: Long, val nombre: String)
 
 // Las 5 secciones del menú flotante. El icono relleno es el de la sección activa y el de contorno el resto
 enum class Seccion(

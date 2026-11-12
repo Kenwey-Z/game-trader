@@ -196,6 +196,33 @@ Lo que cada usuario tiene en su colección, esté o no a la venta. Cualquiera pu
 - Desactivar las ofertas de biblioteca bloquea solo las nuevas. Las pendientes se pueden seguir aceptando o rechazando.
 - La valoración media se calcula con una consulta y no se guarda en ninguna columna.
 
+### Amigos
+
+Todo necesita token.
+
+| Método | Ruta | Qué hace |
+| --- | --- | --- |
+| GET | `/api/amigos` | Mis amigos, por orden alfabético |
+| GET | `/api/amigos/solicitudes` | Solicitudes de amistad que me han enviado y no he respondido |
+| GET | `/api/amigos/relacion/{usuarioId}` | Qué relación tengo con ese usuario: `NINGUNA`, `SOLICITUD_ENVIADA`, `SOLICITUD_RECIBIDA` o `AMIGOS` (con el `solicitudId` si hay una pendiente) |
+| POST | `/api/amigos/{usuarioId}` | Enviar una solicitud. Si ese usuario ya me había enviado una, se acepta la suya y pasamos a ser amigos |
+| POST | `/api/amigos/solicitudes/{id}/aceptar` | Aceptar una solicitud recibida. Solo quien la recibe |
+| DELETE | `/api/amigos/solicitudes/{id}` | Rechazar una solicitud recibida (se borra, y se puede volver a enviar) |
+| DELETE | `/api/amigos/{usuarioId}` | Dejar de ser amigos, o cancelar una solicitud que he enviado |
+
+### Chat
+
+Todo necesita token. Cada pareja de usuarios tiene una sola conversación, y solo sus dos participantes pueden leerla o escribir en ella (si no, 403).
+
+| Método | Ruta | Qué hace |
+| --- | --- | --- |
+| GET | `/api/conversaciones` | Mis conversaciones, la más reciente primero, con el último mensaje y cuántos me quedan por leer |
+| POST | `/api/conversaciones` | Abrir la conversación con un usuario (`usuarioId`). Si no existe, se crea |
+| GET | `/api/conversaciones/{id}/mensajes?desdeId=` | Mensajes posteriores a `desdeId` (0 o sin indicar: todos). Los del otro usuario quedan como leídos |
+| POST | `/api/conversaciones/{id}/mensajes` | Enviar un mensaje (`texto`, de 1 a 1000 caracteres) |
+
+La app no tiene una conexión abierta con el servidor: mientras el chat está en pantalla, pide cada pocos segundos los mensajes posteriores al último que tiene (`desdeId`). Es más sencillo que los WebSockets y suficiente para un chat entre particulares.
+
 ## Errores
 
 Todos los errores tienen el mismo formato, con un mensaje que la app puede mostrar tal cual:

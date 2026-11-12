@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.alejandro.gametrader.modelo.Anuncio
 import com.alejandro.gametrader.modelo.EstadoAnuncio
 import com.alejandro.gametrader.recursos.mi_biblioteca
+import com.alejandro.gametrader.recursos.amigos_titulo
 import com.alejandro.gametrader.recursos.mis_anuncios
 import com.alejandro.gametrader.recursos.mis_anuncios_vacio
 import com.alejandro.gametrader.recursos.precio
@@ -41,6 +42,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.CollectionsBookmark
+import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.HorizontalDivider
@@ -81,6 +83,7 @@ fun PantallaPerfil(
     alAbrirAnuncio: (Long) -> Unit,
     alEditarAnuncio: (Long) -> Unit,
     alAbrirMiBiblioteca: () -> Unit,
+    alAbrirAmigos: () -> Unit,
 ) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel { PerfilViewModel(contenedor.sesion, contenedor.usuarios, contenedor.anuncios, contenedor.bibliotecas) }
@@ -126,6 +129,7 @@ fun PantallaPerfil(
             HorizontalDivider()
         }
         item { OpcionPerfil(Icons.Outlined.CollectionsBookmark, stringResource(Res.string.mi_biblioteca), alAbrirMiBiblioteca) }
+        item { OpcionPerfil(Icons.Outlined.Group, stringResource(Res.string.amigos_titulo), alAbrirAmigos) }
         item { OpcionPerfil(Icons.Outlined.Edit, stringResource(Res.string.perfil_editar), alEditarPerfil) }
         item { OpcionPerfil(Icons.Outlined.Settings, stringResource(Res.string.perfil_ajustes), alAbrirAjustes) }
         item {
