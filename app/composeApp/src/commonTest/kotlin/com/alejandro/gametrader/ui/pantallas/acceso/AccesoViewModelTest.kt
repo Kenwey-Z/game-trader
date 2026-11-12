@@ -121,8 +121,8 @@ class AccesoViewModelTest {
 
         viewModel.cambiarNombre("Laura")
         viewModel.cambiarEmail("laura@test.com")
-        viewModel.cambiarContrasena("123456")
-        viewModel.cambiarRepetirContrasena("123456")
+        viewModel.cambiarContrasena("retro2026")
+        viewModel.cambiarRepetirContrasena("retro2026")
         viewModel.registrarse()
         esperarA { viewModel.estado.value.error != null && !viewModel.estado.value.enviando }
 

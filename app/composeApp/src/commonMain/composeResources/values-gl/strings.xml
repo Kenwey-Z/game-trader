@@ -24,10 +24,12 @@
     <!-- Erros dos campos -->
     <string name="error_obligatorio">Este campo é obrigatorio</string>
     <string name="error_email_no_valido">O email non é válido</string>
-    <string name="error_contrasena_corta">O contrasinal debe ter polo menos 6 caracteres</string>
+    <string name="error_contrasena_corta">O contrasinal debe ter polo menos 8 caracteres</string>
+    <string name="error_contrasena_debil">O contrasinal ten que levar letras e números</string>
     <string name="error_contrasenas_distintas">Os contrasinais non coinciden</string>
     <string name="error_demasiado_largo">O texto é longo de máis</string>
     <string name="error_url_no_valida">Escribe un enderezo que comece por http:// ou https://</string>
+    <string name="error_url_sin_https">Fóra da rede local, o enderezo ten que comezar por https://</string>
     <string name="error_importe_no_valido">Escribe un importe válido, con dous decimais como moito</string>
     <string name="error_importe_no_positivo">O importe debe ser maior ca 0</string>
 

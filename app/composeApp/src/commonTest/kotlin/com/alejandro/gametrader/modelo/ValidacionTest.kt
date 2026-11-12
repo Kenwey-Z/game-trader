@@ -19,8 +19,10 @@ class ValidacionTest {
     @Test
     fun `la contrasena nueva necesita al menos 6 caracteres`() {
         assertEquals(ErrorCampo.OBLIGATORIO, Validacion.contrasenaNueva(""))
-        assertEquals(ErrorCampo.CONTRASENA_CORTA, Validacion.contrasenaNueva("12345"))
-        assertNull(Validacion.contrasenaNueva("123456"))
+        assertEquals(ErrorCampo.CONTRASENA_CORTA, Validacion.contrasenaNueva("abc1234"))
+        assertEquals(ErrorCampo.CONTRASENA_DEBIL, Validacion.contrasenaNueva("12345678"))
+        assertEquals(ErrorCampo.CONTRASENA_DEBIL, Validacion.contrasenaNueva("abcdefgh"))
+        assertNull(Validacion.contrasenaNueva("retro2026"))
         assertEquals(ErrorCampo.DEMASIADO_LARGO, Validacion.contrasenaNueva("x".repeat(73)))
     }
 
@@ -43,6 +45,11 @@ class ValidacionTest {
         assertEquals(ErrorCampo.URL_NO_VALIDA, Validacion.urlServidor("servidor:8080"))
         assertEquals(ErrorCampo.URL_NO_VALIDA, Validacion.urlServidor("http://"))
         assertNull(Validacion.urlServidor("http://10.0.2.2:8080"))
+        assertNull(Validacion.urlServidor("http://192.168.1.34:8080"))
+        assertNull(Validacion.urlServidor("http://localhost:8080"))
+        assertEquals(ErrorCampo.URL_SIN_HTTPS, Validacion.urlServidor("http://gametrader.example.com"))
+        assertEquals(ErrorCampo.URL_SIN_HTTPS, Validacion.urlServidor("http://8.8.8.8:8080"))
+        assertNull(Validacion.urlServidor("https://gametrader.example.com"))
         assertNull(Validacion.urlServidor("https://gametrader.local"))
     }
 
