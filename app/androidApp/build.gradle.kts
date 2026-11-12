@@ -16,8 +16,8 @@ android {
         applicationId = "com.alejandro.gametrader"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
 
     // La firma de la versión release se lee de app/keystore.properties, que Git ignora: ni el keystore

@@ -1,4 +1,4 @@
-# Capturas de la versión 1.0
+# Capturas de la versión 1.1
 
 Pantallas principales de la app, para la memoria y para demostrar el diseño adaptable. Cada archivo se llama `<pantalla>-<idioma>-<tema>-<dispositivo>.png`.
 
@@ -10,8 +10,9 @@ Pantallas principales de la app, para la memoria y para demostrar el diseño ada
 
 | Pantalla | Qué se ve |
 | --- | --- |
-| `inicio` | Catálogo: una columna en el móvil y cuadrícula en la tablet |
-| `filtros` | Hoja de filtros: plataforma, tipo, conservación y precio |
+| `inicio` | Catálogo en cuadrícula: dos columnas en el móvil y más en la tablet |
+| `filtros` | Hoja de filtros con desplegables: plataforma, modelo, tipo, conservación y precio |
+| `filtros-plataformas` | El desplegable de plataformas, con el fabricante de cada una |
 | `detalle` | Detalle de un anuncio. En la tablet, a dos columnas |
 | `bibliotecas` | "Descubrir bibliotecas", con las mejor valoradas primero |
 | `perfil-publico` | Perfil público: valoración, biblioteca, anuncios activos y valoraciones |
@@ -20,6 +21,10 @@ Pantallas principales de la app, para la memoria y para demostrar el diseño ada
 | `buzon` | Ofertas recibidas, con su origen (anuncio o biblioteca) y su estado |
 | `perfil` | Perfil propio con "Mis anuncios" |
 | `mi-biblioteca` | Biblioteca personal |
-| `ajustes` | Tema, idioma, interruptor de la biblioteca y conexión |
+| `ajustes` | Tema, idioma, interruptor de la biblioteca y la sección "Avanzado" con la conexión |
+| `mensajes` | Pestaña "Mensajes" del Buzón: las conversaciones, con los mensajes sin leer |
+| `chat` | Una conversación del chat |
+| `amigos` | Mis amigos y las solicitudes de amistad |
+| `perfil-publico-amistad` | Perfil público de una amiga, con los botones de amistad y "Enviar mensaje" |
 
 Están hechas en el emulador, con la sesión de Laura y los datos de `database/datos_prueba.sql`. Mientras `database/fotos-demo/` no tenga fotos, los anuncios se ven con el marcador neutro: cuando las tenga, se restaura la demo (`database/restaurar-demo.ps1`) y se repiten.
