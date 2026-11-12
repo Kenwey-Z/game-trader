@@ -15,6 +15,14 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 - Sistema de amigos: enviar, aceptar y rechazar solicitudes desde el perfil público, y una pantalla "Amigos" en el perfil.
 - Chat entre usuarios: se abre desde un anuncio ("Enviar mensaje" al vendedor), desde un perfil o desde la lista de amigos. Las conversaciones están en la nueva pestaña "Mensajes" del Buzón, con los mensajes sin leer.
 
+### Reseñas, lista de deseos y juegos favoritos
+
+- Reseñas de juegos de media a 5 estrellas, con un texto opcional. Se escriben, se cambian y se borran desde "Mis reseñas", en el perfil.
+- Feed de reseñas en una nueva pestaña de Inicio, con las últimas de todos o solo de mis amigos.
+- Lista de deseos: los juegos que busco, con cuántos anuncios de cada uno hay a la venta y un botón para verlos.
+- Hasta 4 juegos favoritos destacados arriba de la biblioteca.
+- La biblioteca de cada usuario se ve en su propia pantalla. El perfil público tiene botones para su biblioteca, sus reseñas y su lista de deseos.
+
 ### Diseño
 
 - Letra Nunito, redondeada y cercana, incluida en la app.

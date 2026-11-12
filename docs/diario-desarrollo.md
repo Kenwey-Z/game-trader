@@ -434,8 +434,56 @@ Corregí tres cosas:
 
 **Decisión:** el límite de intentos es **por email y en memoria**. La alternativa descartada era guardar los intentos en la base de datos, o limitar por dirección IP. Así es sencillo y frena el ataque de verdad, que consiste en probar muchas contraseñas contra una misma cuenta. Como contrapartida, alguien podría bloquear 15 minutos la cuenta de otro a propósito; para una app entre particulares en la red local, es aceptable.
 
+En una segunda vuelta reforcé cuatro puntos más:
+
+| Problema | Solución |
+| --- | --- |
+| Al cerrar sesión, el token seguía valiendo hasta caducar | `POST /api/auth/logout` guarda la hora en `usuario.tokens_validos_desde`, y la API rechaza los tokens emitidos antes |
+| El token y la contraseña recordada se guardaban sin cifrar en el móvil | Van cifrados: en Android con una clave AES del Android Keystore, y en iOS en el llavero (Keychain). Los valores antiguos se pasan solos al almacén cifrado |
+| Se aceptaban contraseñas de 6 caracteres | Como mínimo 8, con letras y números, comprobado en la app y en la API |
+| La API solo podía ir por HTTP | HTTPS opcional con `SSL_ACTIVADO`, y la app solo deja usar `http://` con direcciones de la red local |
+
 **Limitaciones que quedan, y por qué:**
 
-- **La API usa HTTP sin cifrar.** Está pensada para la red local, donde la IP del servidor cambia de un sitio a otro y no se puede tener un certificado. Si se publicara en internet, tendría que ir detrás de un servidor con HTTPS. Está apuntado en `api/README.md`.
-- **El token se guarda sin cifrar en el móvil.** Va en la base de datos privada de la app, a la que otras apps no pueden acceder, y ya no sale en las copias de seguridad.
-- **La contraseña de "Ajustes > Avanzado" se guarda en el móvil**, porque lo pide la plantilla para rellenar el login. Se puede dejar vacía.
+- **En la red local la API sigue usando HTTP**, porque allí la IP del servidor cambia de un sitio a otro y no se puede tener un certificado de confianza. Para publicarla en internet hay que activar HTTPS (explicado en `api/README.md`).
+- **La contraseña de "Ajustes > Avanzado" se guarda en el móvil**, cifrada, porque lo pide la plantilla para rellenar el login. Se puede dejar vacía.
+
+---
+
+## Versión 1.1 · Reseñas de juegos, lista de deseos y juegos favoritos
+
+**Rama:** `feature/resenas-deseos-biblioteca`. Entra en la misma versión 1.1.0, que todavía no estaba etiquetada.
+
+### Qué se hizo
+
+- **Reseñas de juegos**, al estilo de las apps de reseñas de cine: de media a 5 estrellas (se guardan de 1 a 10) y un texto opcional. Cada usuario reseña un juego una vez y puede cambiar o borrar su reseña.
+- **Feed de reseñas:** una tercera pestaña en Inicio con las últimas 50 reseñas, de todos o solo de mis amigos. Al pulsar el autor se abre su perfil.
+- **Lista de deseos:** los juegos que busca cada usuario. Cada uno dice cuántos anuncios suyos hay a la venta, y al pulsarlo se ven esos anuncios.
+- **Juegos favoritos:** hasta 4 objetos de la biblioteca se marcan como favoritos y salen destacados arriba, en carátulas.
+- **La biblioteca en su propia pantalla.** El perfil público ya no la muestra entera: tiene tres botones, "Biblioteca", "Reseñas" y "Lista de deseos", con cuántos hay de cada uno. Las ofertas sobre la biblioteca se hacen desde esa pantalla.
+- **Base de datos:** tablas `resena` y `deseo`, y la columna `elemento_biblioteca.destacado`. Hay 14 tablas en total.
+- **Pruebas nuevas:** en la API, las reglas de las reseñas, los deseos y los favoritos (81 en total). En la app, los ViewModels de reseñas, feed, deseos y favoritos (60 en total).
+
+### Cambios respecto a lo planificado
+
+Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de deseos en la fase 12 (versión 1.4). Los adelanté porque son lo que convierte la biblioteca en algo vivo: sin ellos, la parte social de la app se quedaba en ver colecciones. Para que cupieran en la 1.1, los simplifiqué respecto al plan (el detalle está en el apartado 14 de las directrices):
+
+- Los favoritos son una marca en la biblioteca y no una tabla aparte, `juego_favorito`.
+- La lista de deseos cuenta los anuncios a la venta de cada juego, en lugar de buscar coincidencias aproximadas con precio máximo y región.
+- La foto de perfil, la biografía y los intercambios se quedan en sus fases.
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Favoritos como columna `destacado` en `elemento_biblioteca` | La tabla `juego_favorito` del plan | Un favorito tiene que estar en mi colección. Con una columna no hace falta otra tabla ni sincronizar dos listas, y el límite de 4 se comprueba con un `count` |
+| Reseñas y deseos apuntan a `producto`, igual que los anuncios | Guardar el título como texto | Así se pueden contar los anuncios del mismo juego, y el título no se repite escrito de varias formas |
+| El feed trae las 50 últimas reseñas | Paginación | Con los usuarios de la demo sobra, y no complica la app. La paginación es de la fase 10 |
+| Cambiar una reseña no deja cambiar el juego | Dejarlo editable | La reseña es de ese juego. Para otro juego, se escribe otra |
+| Las medias estrellas se eligen pulsando la mitad izquierda o derecha de cada estrella | Un control deslizante | Es lo que se hace en las apps de reseñas. Con lector de pantalla funciona como un control deslizante |
+| Los anuncios de un deseo se piden al buscador del catálogo y la app se queda con los del título exacto y que no son míos | Un endpoint nuevo | El buscador ya filtra por plataforma. Al filtrar en la app, la lista coincide con el número que da la API |
+
+### Problemas y cómo se resolvieron
+
+- **Las carátulas de los favoritos sin foto no se distinguían** del recuadro destacado, porque el hueco de la foto tiene el mismo gris. Las metí en una superficie con sombra.
+- **La app del emulador no se dejaba actualizar** porque estaba firmada con la clave de la versión release. La desinstalé del emulador y puse la de depuración.
