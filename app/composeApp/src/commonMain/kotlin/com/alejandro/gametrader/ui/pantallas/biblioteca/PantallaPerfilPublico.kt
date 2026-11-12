@@ -53,6 +53,7 @@ import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
 import com.alejandro.gametrader.ui.componentes.Estrellas
 import com.alejandro.gametrader.ui.componentes.ResumenValoracion
+import com.alejandro.gametrader.ui.pantallas.amigos.BotonesAmistad
 import com.alejandro.gametrader.ui.componentes.TarjetaAnuncio
 import com.alejandro.gametrader.ui.componentes.TarjetaElemento
 import com.alejandro.gametrader.ui.componentes.formatearFecha
@@ -66,6 +67,7 @@ fun PantallaPerfilPublico(
     usuarioId: Long,
     alVolver: () -> Unit,
     alAbrirAnuncio: (Long) -> Unit,
+    alAbrirChat: (usuarioId: Long, nombre: String) -> Unit,
 ) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel(key = "perfil-$usuarioId") {
@@ -102,6 +104,7 @@ fun PantallaPerfilPublico(
                             }
                             if (!viewModel.esMiPerfil) {
                                 Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    BotonesAmistad(usuarioId, perfil.nombre, alAbrirChat)
                                     OutlinedButton(onClick = viewModel::abrirValoracion, modifier = Modifier.fillMaxWidth()) {
                                         Text(stringResource(Res.string.boton_valorar))
                                     }

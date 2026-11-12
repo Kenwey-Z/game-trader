@@ -57,6 +57,8 @@ import com.alejandro.gametrader.recursos.aceptar_oferta_pregunta
 import com.alejandro.gametrader.recursos.boton_aceptar
 import com.alejandro.gametrader.recursos.boton_rechazar
 import com.alejandro.gametrader.recursos.buzon_enviadas
+import com.alejandro.gametrader.recursos.buzon_mensajes
+import com.alejandro.gametrader.ui.pantallas.chat.ListaConversaciones
 import com.alejandro.gametrader.recursos.buzon_recibidas
 import com.alejandro.gametrader.recursos.buzon_vacio_enviadas
 import com.alejandro.gametrader.recursos.buzon_vacio_recibidas
@@ -94,10 +96,10 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
-// Sección Buzón: pestañas "Recibidas" y "Enviadas" con el estado y el origen de cada oferta
+// Sección Buzón: los mensajes del chat y las ofertas, en las pestañas "Mensajes", "Recibidas" y "Enviadas"
 @OptIn(ExperimentalResourceApi::class)
 @Composable
-fun PantallaBuzon(alAbrirAnuncio: (Long) -> Unit) {
+fun PantallaBuzon(alAbrirAnuncio: (Long) -> Unit, alAbrirChat: (usuarioId: Long, nombre: String) -> Unit) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel { BuzonViewModel(contenedor.ofertas) }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
@@ -121,6 +123,11 @@ fun PantallaBuzon(alAbrirAnuncio: (Long) -> Unit) {
             )
             PrimaryTabRow(selectedTabIndex = estado.pestana.ordinal, containerColor = MaterialTheme.colorScheme.background) {
                 Tab(
+                    selected = estado.pestana == PestanaBuzon.MENSAJES,
+                    onClick = { viewModel.elegirPestana(PestanaBuzon.MENSAJES) },
+                    text = { Text(stringResource(Res.string.buzon_mensajes)) },
+                )
+                Tab(
                     selected = estado.pestana == PestanaBuzon.RECIBIDAS,
                     onClick = { viewModel.elegirPestana(PestanaBuzon.RECIBIDAS) },
                     text = { Text(stringResource(Res.string.buzon_recibidas)) },
@@ -133,6 +140,10 @@ fun PantallaBuzon(alAbrirAnuncio: (Long) -> Unit) {
             }
             estado.errorAccion?.let { Box(Modifier.padding(16.dp)) { Aviso(it.texto(), esError = true) } }
 
+            if (estado.pestana == PestanaBuzon.MENSAJES) {
+                ListaConversaciones(alAbrirChat)
+                return@Column
+            }
             val recibidas = estado.pestana == PestanaBuzon.RECIBIDAS
             when (val carga = if (recibidas) estado.recibidas else estado.enviadas) {
                 EstadoCarga.Cargando -> EstadoCargando()

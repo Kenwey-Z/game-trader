@@ -31,6 +31,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaAjustes
+import com.alejandro.gametrader.ui.pantallas.amigos.PantallaAmigos
+import com.alejandro.gametrader.ui.pantallas.chat.PantallaChat
 import com.alejandro.gametrader.ui.pantallas.biblioteca.PantallaElemento
 import com.alejandro.gametrader.ui.pantallas.biblioteca.PantallaMiBiblioteca
 import com.alejandro.gametrader.ui.pantallas.biblioteca.PantallaPerfilPublico
@@ -89,7 +91,12 @@ fun NavegacionPrincipal() {
             composable<RutaVender> {
                 PantallaVender(anuncioId = null, alGuardar = { id -> navegador.navigate(RutaDetalle(id)) })
             }
-            composable<RutaBuzon> { PantallaBuzon(alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) }) }
+            composable<RutaBuzon> {
+                PantallaBuzon(
+                    alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
+                    alAbrirChat = { id, nombre -> navegador.navigate(RutaChat(id, nombre)) },
+                )
+            }
             composable<RutaPerfil> {
                 PantallaPerfil(
                     alEditarPerfil = { navegador.navigate(RutaEditarPerfil) },
@@ -97,6 +104,7 @@ fun NavegacionPrincipal() {
                     alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
                     alEditarAnuncio = { navegador.navigate(RutaEditarAnuncio(it)) },
                     alAbrirMiBiblioteca = { navegador.navigate(RutaMiBiblioteca) },
+                    alAbrirAmigos = { navegador.navigate(RutaAmigos) },
                 )
             }
             composable<RutaAjustes> { PantallaAjustes(alVolver = { navegador.popBackStack() }) }
@@ -108,6 +116,7 @@ fun NavegacionPrincipal() {
                     alVolver = { navegador.popBackStack() },
                     alEditar = { navegador.navigate(RutaEditarAnuncio(it)) },
                     alAbrirVendedor = { navegador.navigate(RutaPerfilPublico(it)) },
+                    alAbrirChat = { id, nombre -> navegador.navigate(RutaChat(id, nombre)) },
                 )
             }
             composable<RutaMiBiblioteca> {
@@ -139,7 +148,19 @@ fun NavegacionPrincipal() {
                     usuarioId = entrada.toRoute<RutaPerfilPublico>().usuarioId,
                     alVolver = { navegador.popBackStack() },
                     alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
+                    alAbrirChat = { id, nombre -> navegador.navigate(RutaChat(id, nombre)) },
                 )
+            }
+            composable<RutaAmigos> {
+                PantallaAmigos(
+                    alVolver = { navegador.popBackStack() },
+                    alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
+                    alAbrirChat = { id, nombre -> navegador.navigate(RutaChat(id, nombre)) },
+                )
+            }
+            composable<RutaChat> { entrada ->
+                val ruta = entrada.toRoute<RutaChat>()
+                PantallaChat(usuarioId = ruta.usuarioId, nombre = ruta.nombre, alVolver = { navegador.popBackStack() })
             }
             composable<RutaEditarAnuncio> { entrada ->
                 val ruta = entrada.toRoute<RutaEditarAnuncio>()

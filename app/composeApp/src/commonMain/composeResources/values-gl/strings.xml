@@ -262,4 +262,34 @@
     <string name="solo_caja">Só caixa</string>
     <string name="solo_manual">Só manual</string>
     <string name="sin_caja_ni_manual">Sen caixa nin manual</string>
+    <!-- Chat -->
+    <string name="buzon_mensajes">Mensaxes</string>
+    <string name="chat_escribe">Escribe unha mensaxe…</string>
+    <string name="chat_enviar">Enviar</string>
+    <string name="chat_enviar_mensaje">Enviar mensaxe</string>
+    <string name="chat_sin_mensajes">Aínda non hai mensaxes</string>
+    <string name="chat_sin_mensajes_texto">Escríbelle a %1$s para preguntarlle o que queiras.</string>
+    <string name="chat_conversacion_nueva">Conversa nova</string>
+    <string name="chat_sin_conversaciones">Non tes mensaxes</string>
+    <string name="chat_sin_conversaciones_texto">Para falar con alguén, abre un dos seus anuncios ou o seu perfil e preme "Enviar mensaxe".</string>
+    <plurals name="chat_no_leidos">
+        <item quantity="one">%1$d mensaxe sen ler</item>
+        <item quantity="other">%1$d mensaxes sen ler</item>
+    </plurals>
+
+    <!-- Amigos -->
+    <string name="amigos_titulo">Amigos</string>
+    <string name="amigos_mis_amigos">Os meus amigos</string>
+    <string name="amigos_solicitudes">Solicitudes de amizade</string>
+    <string name="amigos_vacio">Aínda non tes amigos</string>
+    <string name="amigos_vacio_texto">Abre o perfil doutro usuario e preme "Engadir amigo".</string>
+    <string name="amigos_anadir">Engadir amigo</string>
+    <string name="amigos_solicitud_enviada">Solicitude enviada</string>
+    <string name="amigos_aceptar_solicitud">Aceptar solicitude</string>
+    <string name="amigos_son_amigos">Sodes amigos</string>
+    <string name="amigos_eliminar">Deixar de ser amigos</string>
+    <string name="amigos_eliminar_pregunta">Deixar de ser amigos?</string>
+    <string name="amigos_cancelar_solicitud">Cancelar solicitude</string>
+    <string name="amigos_cancelar_pregunta">Cancelar a solicitude?</string>
+    <string name="amigos_eliminar_texto">Poderás volver enviarlle unha solicitude a %1$s cando queiras.</string>
 </resources>

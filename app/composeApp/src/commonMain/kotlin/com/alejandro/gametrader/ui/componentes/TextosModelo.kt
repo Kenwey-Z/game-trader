@@ -62,3 +62,7 @@ fun formatearFecha(fecha: LocalDateTime): String {
     val mes = fecha.month.ordinal.plus(1).toString().padStart(2, '0')
     return "$dia/$mes/${fecha.year}"
 }
+
+// Hora en formato de 24 horas (17:05), para los mensajes del chat
+fun formatearHora(fecha: LocalDateTime): String =
+    fecha.hour.toString().padStart(2, '0') + ":" + fecha.minute.toString().padStart(2, '0')

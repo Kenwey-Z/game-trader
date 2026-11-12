@@ -71,3 +71,9 @@ data class ElementoBibliotecaPeticion(
 
 @Serializable
 data class ValoracionPeticion(val puntuacion: Int, val comentario: String?)
+
+@Serializable
+data class NuevaConversacionPeticion(val usuarioId: Long)
+
+@Serializable
+data class NuevoMensajePeticion(val texto: String)

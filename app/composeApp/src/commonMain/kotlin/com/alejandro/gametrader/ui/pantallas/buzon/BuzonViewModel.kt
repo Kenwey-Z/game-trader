@@ -18,7 +18,8 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class PestanaBuzon { RECIBIDAS, ENVIADAS }
+// El orden es el de las pestañas en pantalla
+enum class PestanaBuzon { MENSAJES, RECIBIDAS, ENVIADAS }
 
 data class BuzonUiState(
     val pestana: PestanaBuzon = PestanaBuzon.RECIBIDAS,
