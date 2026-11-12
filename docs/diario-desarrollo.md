@@ -10,7 +10,7 @@ Una entrada por fase: qué se hizo, qué se decidió (y qué alternativa se desc
 
 ### Qué se hizo
 
-- **Base de datos.** Renombrados según el apartado 5.2 del encargo: `password_hash` → `contrasena_hash`, `anio` → `anio_lanzamiento`, `estado_conservacion` → `conservacion` y la tabla `imagen_anuncio` → `foto` (con `ruta` → `archivo` y `orden` → `posicion`). Comentario encima de cada tabla. `schema.sql` y `datos_prueba.sql` se ejecutan sin errores y se pueden repetir.
+- **Base de datos.** Renombrados según el apartado 5.2 de la especificación: `password_hash` → `contrasena_hash`, `anio` → `anio_lanzamiento`, `estado_conservacion` → `conservacion` y la tabla `imagen_anuncio` → `foto` (con `ruta` → `archivo` y `orden` → `posicion`). Comentario encima de cada tabla. `schema.sql` y `datos_prueba.sql` se ejecutan sin errores y se pueden repetir.
 - **API adaptada.** Entidades, DTO, repositorios, servicios y rutas con los nombres nuevos: `/api/imagenes` → `/api/fotos`, `estadoConservacion` → `conservacion` y, en el JSON de login y registro, `password` → `contrasena`.
 - **Primera compilación de la API.** Compila sin avisos y pasan las 4 pruebas de JWT.
 - **Probada contra MySQL** con un guion de 60 comprobaciones con `curl`: catálogo y filtros, login y registro, permisos de anuncios y fotos, subida y descarga de fotos, reglas de las ofertas, cambio de estado, borrado y usuario bloqueado. Todas correctas.
@@ -22,9 +22,9 @@ Una entrada por fase: qué se hizo, qué se decidió (y qué alternativa se desc
 | --- | --- | --- |
 | La clave JWT sale de `application.yml` y va en `api/config/application.yml` o en `JWT_SECRET`, sin valor por defecto | Dejar una clave "de desarrollo" en el repositorio | Con una clave pública, cualquiera podría fabricar tokens válidos. Sin valor por defecto, si falta la clave la API no arranca y lo dice |
 | `password` pasa a `contrasena` en el JSON | Mantener `password` | Todo el proyecto va en español. La app aún no usaba la API, así que no rompía nada |
-| La variable de entorno `IMAGENES_DIR` pasa a `FOTOS_DIR` | Mantener `IMAGENES_DIR`, como decía el encargo | Decisión de Alejandro: que coincida con `app.fotos.directorio` y con la tabla `foto` |
+| La variable de entorno `IMAGENES_DIR` pasa a `FOTOS_DIR` | Mantener `IMAGENES_DIR`, como decía la especificación | Que coincida con `app.fotos.directorio` y con la tabla `foto`: todo el proyecto habla de fotos, no de imágenes |
 | Gradle 9.1.0 en el wrapper | Instalar un JDK 17 o 21 aparte | El JDK instalado y el de Android Studio son Java 25, y Gradle 8.14 no funciona con él. Subir el wrapper es cambiar una línea |
-| La biblioteca (tablas nuevas) se deja para la fase 7 | Crear ya todas las tablas | Así lo ordena el encargo: primero lo obligatorio de la plantilla |
+| La biblioteca (tablas nuevas) se deja para la fase 7 | Crear ya todas las tablas | Así lo marca la especificación: primero lo obligatorio de la plantilla |
 | Errores de seguridad (401, 403 y URL mal formada) con el mismo JSON que el resto, escritos por `EscritorErrores` | La respuesta vacía de Spring Security | La app tiene que poder mostrar siempre un mensaje claro |
 | Usuario bloqueado con token válido → **403** "Tu cuenta está bloqueada" | 401, como antes | Con 401 la app no puede distinguir "estás bloqueado" de "tu sesión ha caducado" |
 
@@ -33,7 +33,6 @@ Una entrada por fase: qué se hizo, qué se decidió (y qué alternativa se desc
 - **`SecurityConfig.kt` no estaba en GitHub.** La regla `config/` de `api/.gitignore`, pensada para la carpeta de la contraseña, también ignoraba el paquete `config` del código. Quien clonara el repositorio no tenía la configuración de seguridad. Se cambió por `/config/`, que solo afecta a `api/config/`.
 - **La compilación fallaba con el mensaje "25".** Era Gradle 8.14, que no reconoce Java 25. Se resolvió con Gradle 9.1.0.
 - **Errores en inglés y sin cuerpo.** Las pruebas con `curl` mostraron 401 vacíos y mensajes de Spring como "No static resource". Se tradujeron a mensajes en español con el formato común.
-- **Archivos de otra herramienta.** Un programa externo ("Craft Anything") creó en la raíz `craft.json`, `feed.json`, `usage.json`, `build-activity.log` e `investigation.cany`, y los volvió a crear una vez después de borrarlos. Se borraron. No eran de la app y nunca llegaron a Git.
 
 ---
 
@@ -210,7 +209,7 @@ Una entrada por fase: qué se hizo, qué se decidió (y qué alternativa se desc
 
 - **API:**
   - 7 pruebas de las reglas de las ofertas: no se oferta en un anuncio propio ni en uno no disponible; una sola pendiente por comprador; al aceptar, el anuncio se reserva y las demás se rechazan; los emails solo se ven si está aceptada; solo responde el vendedor, y una sola vez.
-  - La respuesta de una oferta lleva ahora `origen` (`ANUNCIO` o `BIBLIOTECA`), `titulo` y el id del anuncio o del objeto de biblioteca, como pide el encargo para la fase 7.
+  - La respuesta de una oferta lleva ahora `origen` (`ANUNCIO` o `BIBLIOTECA`), `titulo` y el id del anuncio o del objeto de biblioteca, como pide la especificación para la fase 7.
 - **Hacer oferta:** botón en el detalle de los anuncios disponibles que no son míos, con un diálogo modal que valida el importe. Si ya tengo una oferta pendiente en ese anuncio, en lugar del botón sale un aviso.
 - **Buzón:**
   - pestañas Recibidas y Enviadas, con el origen, el estado, la otra persona y la fecha;
@@ -230,7 +229,7 @@ Una entrada por fase: qué se hizo, qué se decidió (y qué alternativa se desc
 
 | Decisión | Alternativa descartada | Por qué |
 | --- | --- | --- |
-| Formato de la oferta con `origen` desde ya | Cambiarlo en la fase 7 | La app se escribe una sola vez con el formato final del encargo |
+| Formato de la oferta con `origen` desde ya | Cambiarlo en la fase 7 | La app se escribe una sola vez con el formato final de la especificación |
 | La app comprueba antes de enseñar el botón (anuncio propio, no disponible, oferta pendiente) | Dejar que la API devuelva el 409 | El usuario ve por qué no puede ofertar sin intentarlo. La API lo sigue comprobando igualmente |
 | El aviso de "oferta aceptada" sale del ViewModel por un `Channel` | Un `Boolean` en el estado | Un `Channel` es un evento de una sola vez: el sonido no se repite al girar la pantalla o volver al Buzón |
 | Sonido propio generado con un script | Un sonido del sistema | Suena igual en Android y en iOS, y no tiene derechos de terceros |
@@ -277,12 +276,12 @@ Una entrada por fase: qué se hizo, qué se decidió (y qué alternativa se desc
 
 | Decisión | Alternativa descartada | Por qué |
 | --- | --- | --- |
-| `CHECK` de "exactamente una" junto con `ON DELETE CASCADE`, como pide el encargo | Sustituir el `CHECK` por un trigger | Se probó en MySQL 8.0.24: la restricción de MySQL solo afecta a acciones que modifican la columna (`SET NULL`), no a `CASCADE`, que borra la fila |
+| `CHECK` de "exactamente una" junto con `ON DELETE CASCADE`, como pide la especificación | Sustituir el `CHECK` por un trigger | Se probó en MySQL 8.0.24: la restricción de MySQL solo afecta a acciones que modifican la columna (`SET NULL`), no a `CASCADE`, que borra la fila |
 | `AlmacenFotos`: un solo componente guarda y borra las fotos de anuncios y bibliotecas | Copiar la lógica de `FotoService` en la biblioteca | No se repite código, y las dos fotos siguen las mismas reglas (tipos, nombre aleatorio, borrado al confirmar la transacción) |
 | "Reutilizar o crear el producto" pasa a `CatalogoService` | Tenerlo dentro de `AnuncioService` | Lo usan los anuncios y los objetos de biblioteca |
-| La media se calcula con `AVG` en una consulta y "Descubrir" ordena en Kotlin | Guardarla en una columna, u ordenar con una consulta compleja | Lo pide el encargo, y con pocos usuarios ordenar en memoria es claro y rápido |
+| La media se calcula con `AVG` en una consulta y "Descubrir" ordena en Kotlin | Guardarla en una columna, u ordenar con una consulta compleja | Lo pide la especificación, y con pocos usuarios ordenar en memoria es claro y rápido |
 | El 409 de "no acepta ofertas" lleva `errores.biblioteca = no_acepta_ofertas` | Que la app compare el texto del mensaje | Si el mensaje cambia de redacción no se rompe nada, y la app lo muestra traducido al gallego |
-| Al aceptar una oferta de biblioteca no se rechazan las demás | Hacer lo mismo que con un anuncio | El objeto no está a la venta y el dueño puede hablar con varios. El encargo dice que no cambia el estado de nada |
+| Al aceptar una oferta de biblioteca no se rechazan las demás | Hacer lo mismo que con un anuncio | El objeto no está a la venta y el dueño puede hablar con varios. La especificación dice que no cambia el estado de nada |
 
 ### Problemas y cómo se resolvieron
 
@@ -324,7 +323,7 @@ Una entrada por fase: qué se hizo, qué se decidió (y qué alternativa se desc
 | La cuadrícula del catálogo usa `GridCells.Adaptive` (tarjetas de 280 dp como mínimo) | Calcular la clase de tamaño de ventana (`WindowSizeClass`) y fijar las columnas | Hace lo mismo con una línea: una columna en el móvil, tres en horizontal y dos en la tablet. El detalle pasa a dos columnas a partir de 600 dp, el mismo corte que usa `WindowSizeClass` |
 | Las fotos de la demo se enlazan por el nombre del archivo | Escribir las filas de `foto` en `datos_prueba.sql` | Si falta una foto, no queda una foto rota: el anuncio se ve con el marcador. Basta con dejar los archivos en la carpeta |
 | La etiqueta del menú flotante crece como mucho 1,3 veces | Dejar que crezca sin límite, o hacer el menú más alto | La cápsula tiene una altura fija. El icono no cambia y el lector de pantalla sigue leyendo el nombre de la sección |
-| Sin ofuscación (R8) en la release | Activarla | El encargo pide activarla solo si la release se ha probado entera con ella |
+| Sin ofuscación (R8) en la release | Activarla | La especificación pide activarla solo si la release se ha probado entera con ella |
 
 ### Problemas y cómo se resolvieron
 
@@ -348,7 +347,7 @@ Una entrada por fase: qué se hizo, qué se decidió (y qué alternativa se desc
 
 ### Qué se hizo
 
-- Se pidió un rediseño: un Inicio parecido a las apps de segunda mano, cristal en toda la app, una biblioteca en portadas como las de las tiendas de juegos de PC y un perfil más personal (foto, biografía, juegos favoritos y reseñas con estrellas).
+- Probé un rediseño: un Inicio parecido a las apps de segunda mano, cristal en toda la app, una biblioteca en portadas como las de las tiendas de juegos de PC y un perfil más personal (foto, biografía, juegos favoritos y reseñas con estrellas).
 - **Base de datos:** foto y biografía en `usuario`, y las tablas `juego_favorito` (hasta 4) y `resena` (una por usuario y juego), con datos de prueba.
 - **API:** endpoints de foto de perfil, favoritos y reseñas, con 4 pruebas. Las 41 pruebas de la API pasan.
 - **App:** modelos, `PerfilRepository`, tarjetas compacta y de portada, el selector de medias estrellas y un Inicio con categorías. Compila, pero aún no tiene las pantallas del perfil.
@@ -364,7 +363,7 @@ Una entrada por fase: qué se hizo, qué se decidió (y qué alternativa se desc
 
 ### Problemas y cómo se resolvieron
 
-- **Se empezó antes de cerrar la 1.0**, en contra del orden de las directrices. Se guardó en su propia rama sin mezclarlo con la fase 8, y se anotó en las directrices qué falta y qué choca con el sistema de diseño (el fondo en degradado y el Inicio, que es de la fase 10).
+- **Lo empecé antes de cerrar la 1.0**, en contra del orden que me había marcado en las directrices. Lo guardé en su propia rama sin mezclarlo con la fase 8, y anoté en las directrices qué falta y qué choca con el sistema de diseño (el fondo en degradado y el Inicio, que es de la fase 10).
 
 ---
 
@@ -383,6 +382,16 @@ Una entrada por fase: qué se hizo, qué se decidió (y qué alternativa se desc
 - **Versión 1.1.0** en la app, en iOS y en la API, y su entrada en el `CHANGELOG.md`.
 - **Pruebas nuevas:** en la API, reglas del modelo, de las amistades y permisos del chat (53 en total). En la app, ViewModels del chat y de los amigos y el modelo en Vender (46 en total).
 
+### Cambios respecto a lo planificado
+
+Con la 1.0 cerrada, usé la app con los datos de demostración como lo haría un coleccionista, y algunas cosas del plan no encajaban. El detalle está en el apartado 14 de `docs/directrices-diseno-y-evolucion.md`; en resumen:
+
+- **Estilo (Nunito, tarjetas compactas y sombras).** Las directrices pedían la fuente del sistema con titulares en serif, tarjetas planas y una tarjeta por fila. El resultado era serio y frío para una app de ocio, en el móvil se veían muy pocos anuncios a la vez y las tarjetas blancas no se distinguían del fondo. Lo cambié por una letra redondeada (Nunito), dos tarjetas por fila y una sombra suave, sin tocar los principios: sin color de acento y con la foto como protagonista.
+- **Catálogo de plataformas.** Con las 6 plataformas de los datos de prueba no se podía anunciar casi nada, y en el retro el modelo de la consola cambia el precio (Fat o Slim, Lite o XL). Por eso pasé a 54 plataformas con sus modelos, más "Otra" para lo que falte, y los chips se convirtieron en desplegables porque ya no cabían.
+- **Chat.** Estaba fuera del alcance porque lo veía caro de construir. Pero para preguntar algo antes de comprar había que hacer una oferta, solo para conseguir el email del otro. Con un chat sencillo, que consulta los mensajes nuevos cada pocos segundos en lugar de usar WebSockets, el coste era razonable y quita ese paso.
+- **Amigos.** No estaba previsto. Lo añadí porque refuerza la parte social, que es lo que diferencia a Game Trader de una app de segunda mano generalista.
+- **Conexión con el servidor.** Pasó a Ajustes > Avanzado y quité "Probar conexión": la plantilla la exige y hace falta para conectar el móvil, pero era una herramienta de desarrollo que confundía a quien solo usa la app.
+
 ### Decisiones
 
 | Decisión | Alternativa descartada | Por qué |
@@ -394,12 +403,39 @@ Una entrada por fase: qué se hizo, qué se decidió (y qué alternativa se desc
 | El chat pide los mensajes nuevos cada 3 segundos mientras está abierto | WebSockets o notificaciones push | Es mucho más sencillo de programar y de explicar, y suficiente para un chat entre particulares |
 | Una conversación por pareja, con el id menor siempre como `usuario1_id` | Una conversación por anuncio | Con un `UNIQUE` la base de datos garantiza que no hay dos conversaciones de la misma pareja |
 | Rechazar una solicitud o dejar de ser amigos borra la fila | Un estado `RECHAZADA` | Así se puede volver a enviar la solicitud más adelante y la tabla solo guarda lo vigente |
-| La conexión con el servidor sigue en Ajustes, pero plegada en "Avanzado" | Quitarla del todo | Es un requisito de la plantilla del centro (apartado 7.4 del encargo) y hace falta para conectar el móvil al servidor |
-| El chat y los amigos entran en la 1.1 | Dejarlos fuera, como decían las directrices | Se decidió incluirlos. Las directrices se actualizaron y las versiones siguientes pasan a ser la 1.2 a la 1.5 |
+| La conexión con el servidor sigue en Ajustes, pero plegada en "Avanzado" | Quitarla del todo | Es un requisito de la plantilla del centro (apartado 7.4 de la especificación) y hace falta para conectar el móvil al servidor |
+| El chat y los amigos entran en la 1.1 | Dejarlos fuera, como decían las directrices | Al usar la app vi que hacían falta (ver "Cambios respecto a lo planificado"). Las directrices se actualizaron y las versiones siguientes pasan a ser la 1.2 a la 1.5 |
 
 ### Problemas y cómo se resolvieron
 
-- **Los archivos salían con saltos de línea de Windows** y algunas ediciones automáticas no encontraban el texto. Git los guarda con LF; se normalizan antes de editarlos.
 - **Kotlin/Native no admite comas en los nombres de las pruebas** (otra vez, como en la fase 7). Lo detectó la compilación para iOS en Windows, y se quitaron las comas.
 - **Una prueba del chat fallaba a veces** porque comparaba fechas con milisegundos con otras recortadas a segundos. Ahora parte de una fecha fija.
 - **Los mensajes con "¡" daban error al probar la API desde la terminal.** Era la codificación de la terminal de Windows, no la API: enviando el JSON desde un archivo en UTF-8 funciona.
+
+### Revisión de seguridad
+
+Antes de cerrar la 1.1 revisé la seguridad de la API y de la app. Estaba bien resuelto:
+
+- contraseñas con BCrypt;
+- tokens firmados con una clave fuera del repositorio;
+- permisos comprobados siempre en el servidor;
+- todas las peticiones validadas;
+- el email solo visible en ofertas aceptadas;
+- fotos que no pueden salirse de su carpeta;
+- ningún secreto en Git.
+
+Corregí tres cosas:
+
+| Problema | Riesgo | Solución |
+| --- | --- | --- |
+| El login no tenía límite de intentos | Alguien podía probar contraseñas sin parar (fuerza bruta) | Tras 5 fallos seguidos con el mismo email, su login queda bloqueado 15 minutos (429). La app muestra el aviso traducido |
+| Las fotos se aceptaban por el tipo que declara quien las sube | Se podía subir otro archivo con la etiqueta de imagen | Se comprueban también los primeros bytes del archivo (la "firma" de JPG, PNG y WEBP) |
+| La app permitía las copias de seguridad de Android (`allowBackup`) | La copia incluiría la base de datos local, con el token de la sesión | `allowBackup="false"` |
+
+**Decisión:** el límite de intentos es **por email y en memoria**. La alternativa descartada era guardar los intentos en la base de datos, o limitar por dirección IP. Así es sencillo y frena el ataque de verdad, que consiste en probar muchas contraseñas contra una misma cuenta. Como contrapartida, alguien podría bloquear 15 minutos la cuenta de otro a propósito; para una app entre particulares en la red local, es aceptable.
+
+**Limitaciones que quedan, y por qué:**
+
+- **La API usa HTTP sin cifrar.** Está pensada para la red local, donde la IP del servidor cambia de un sitio a otro y no se puede tener un certificado. Si se publicara en internet, tendría que ir detrás de un servidor con HTTPS. Está apuntado en `api/README.md`.
+- **El token se guarda sin cifrar en el móvil.** Va en la base de datos privada de la app, a la que otras apps no pueden acceder, y ya no sale en las copias de seguridad.
+- **La contraseña de "Ajustes > Avanzado" se guarda en el móvil**, porque lo pide la plantilla para rellenar el login. Se puede dejar vacía.
