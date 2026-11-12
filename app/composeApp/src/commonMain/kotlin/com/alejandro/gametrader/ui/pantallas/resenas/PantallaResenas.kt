@@ -30,6 +30,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -91,13 +92,14 @@ val ANCHO_MINIMO_RESENA = 320.dp
 // Reseñas de un usuario, la más reciente primero. Si son las mías, puedo escribir una nueva y cambiar
 // o borrar las que ya tengo desde el menú de cada una
 @Composable
-fun PantallaResenas(usuarioId: Long, nombre: String, alVolver: () -> Unit) {
+fun PantallaResenas(usuarioId: Long, nombre: String, alVolver: () -> Unit, alAbrirComentarios: (Long) -> Unit) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel(key = "resenas-$usuarioId") {
         ResenasViewModel(usuarioId, contenedor.resenas, contenedor.anuncios, contenedor.sesion)
     }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val sonMias = viewModel.sonMias
+    LaunchedEffect(Unit) { viewModel.cargar() }
 
     Scaffold(
         topBar = {
@@ -137,6 +139,8 @@ fun PantallaResenas(usuarioId: Long, nombre: String, alVolver: () -> Unit) {
                         items(carga.datos, key = { it.id }) { resena ->
                             TarjetaResena(
                                 resena = resena,
+                                alPulsarMeGusta = { viewModel.alternarMeGusta(resena) },
+                                alAbrirComentarios = { alAbrirComentarios(resena.id) },
                                 menu = {
                                     if (sonMias) {
                                         MenuResena(

@@ -93,3 +93,9 @@ data class ResenaPeticion(
 
 @Serializable
 data class DeseoPeticion(val titulo: String, val tipo: TipoProducto, val plataformaId: Long)
+
+@Serializable
+data class MeGustaDto(val meGustas: Long, val meGustaAMi: Boolean)
+
+@Serializable
+data class ComentarioPeticion(val texto: String)

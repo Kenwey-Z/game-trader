@@ -82,6 +82,7 @@ class ResenasDeseosViewModelTest {
     fun `una resena sin juego ni estrellas no se envia`() = runTest(UnconfinedTestDispatcher()) {
         val entorno = entornoConSesion { json("[]") }
         val viewModel = ResenasViewModel(2, ResenaRepository(entorno.api), AnuncioRepository(entorno.api), entorno.sesion)
+        viewModel.cargar()
         esperarA { viewModel.estado.value.resenas is EstadoCarga.Contenido }
 
         viewModel.nuevaResena()
@@ -101,6 +102,7 @@ class ResenasDeseosViewModelTest {
             else json("[${resenaJson(1, 6, "Bien")}]")
         }
         val viewModel = ResenasViewModel(2, ResenaRepository(entorno.api), AnuncioRepository(entorno.api), entorno.sesion)
+        viewModel.cargar()
         esperarA { viewModel.estado.value.resenas is EstadoCarga.Contenido }
         assertTrue(viewModel.sonMias)
 
@@ -121,6 +123,7 @@ class ResenasDeseosViewModelTest {
             else json("[${resenaJson(1, 6, "Bien")}]")
         }
         val viewModel = ResenasViewModel(2, ResenaRepository(entorno.api), AnuncioRepository(entorno.api), entorno.sesion)
+        viewModel.cargar()
         esperarA { viewModel.estado.value.resenas is EstadoCarga.Contenido }
 
         viewModel.borrar(viewModel.lista().single())
@@ -133,6 +136,7 @@ class ResenasDeseosViewModelTest {
     fun `el feed de amigos pide solo las resenas de mis amigos`() = runTest(UnconfinedTestDispatcher()) {
         val entorno = entornoConSesion { json("[${resenaJson(1, 8, "Genial")}]") }
         val viewModel = FeedResenasViewModel(ResenaRepository(entorno.api))
+        viewModel.cargar()
         esperarA { viewModel.estado.value.resenas is EstadoCarga.Contenido }
 
         viewModel.elegirSoloAmigos(true)
@@ -173,5 +177,84 @@ class ResenasDeseosViewModelTest {
         esperarA { viewModel.resultado.value is EstadoCarga.Contenido }
 
         assertEquals(listOf(1L), (viewModel.resultado.value as EstadoCarga.Contenido).datos.map { it.id })
+    }
+
+    @Test
+    fun `el me gusta se ve al momento y se queda con el numero que da la API`() = runTest(UnconfinedTestDispatcher()) {
+        val entorno = entornoConSesion { peticion ->
+            if (peticion.method == HttpMethod.Put) json("""{"meGustas":4,"meGustaAMi":true}""")
+            else json("[${resenaJson(1, 8, "Genial")}]")
+        }
+        val viewModel = FeedResenasViewModel(ResenaRepository(entorno.api))
+        viewModel.cargar()
+        esperarA { viewModel.estado.value.resenas is EstadoCarga.Contenido }
+        val resena = (viewModel.estado.value.resenas as EstadoCarga.Contenido).datos.single()
+
+        viewModel.alternarMeGusta(resena)
+        esperarA { (viewModel.estado.value.resenas as EstadoCarga.Contenido).datos.single().meGustas == 4L }
+
+        assertTrue((viewModel.estado.value.resenas as EstadoCarga.Contenido).datos.single().meGustaAMi)
+    }
+
+    @Test
+    fun `si la API falla el me gusta vuelve a como estaba`() = runTest(UnconfinedTestDispatcher()) {
+        val entorno = entornoConSesion { peticion ->
+            if (peticion.method == HttpMethod.Put) json("""{"estado":500,"mensaje":"Error"}""", HttpStatusCode.InternalServerError)
+            else json("[${resenaJson(1, 8, "Genial")}]")
+        }
+        val viewModel = FeedResenasViewModel(ResenaRepository(entorno.api))
+        viewModel.cargar()
+        esperarA { viewModel.estado.value.resenas is EstadoCarga.Contenido }
+        val resena = (viewModel.estado.value.resenas as EstadoCarga.Contenido).datos.single()
+
+        viewModel.alternarMeGusta(resena)
+        esperarA { entorno.peticiones.any { it.method == HttpMethod.Put } }
+        esperarA { !(viewModel.estado.value.resenas as EstadoCarga.Contenido).datos.single().meGustaAMi }
+
+        assertEquals(0, (viewModel.estado.value.resenas as EstadoCarga.Contenido).datos.single().meGustas)
+    }
+
+    @Test
+    fun `un comentario vacio no se envia y uno valido se anade al final`() = runTest(UnconfinedTestDispatcher()) {
+        val entorno = entornoConSesion { peticion ->
+            val ruta = peticion.url.encodedPath
+            when {
+                peticion.method == HttpMethod.Post && ruta == "/api/resenas/1/comentarios" -> json(
+                    """{"id":9,"autor":{"id":2,"nombre":"Laura Pérez"},"texto":"Muy de acuerdo","fecha":"2026-11-12T10:00:00"}""",
+                    HttpStatusCode.Created,
+                )
+                ruta == "/api/resenas/1/comentarios" -> json("[]")
+                else -> json(resenaJson(1, 8, "Genial"))
+            }
+        }
+        val viewModel = ComentariosViewModel(1, ResenaRepository(entorno.api), entorno.sesion)
+        esperarA { viewModel.estado.value.datos is EstadoCarga.Contenido }
+
+        viewModel.enviar()
+        assertEquals(ErrorCampo.OBLIGATORIO, viewModel.estado.value.errorTexto)
+
+        viewModel.cambiarTexto("Muy de acuerdo")
+        viewModel.enviar()
+        esperarA { (viewModel.estado.value.datos as EstadoCarga.Contenido).datos.comentarios.isNotEmpty() }
+
+        val datos = (viewModel.estado.value.datos as EstadoCarga.Contenido).datos
+        assertEquals("Muy de acuerdo", datos.comentarios.single().texto)
+        assertEquals(1, datos.resena.numeroComentarios)
+        assertEquals("", viewModel.estado.value.texto)
+    }
+
+    @Test
+    fun `en mi resena puedo borrar los comentarios de otros`() = runTest(UnconfinedTestDispatcher()) {
+        val entorno = entornoConSesion { peticion ->
+            if (peticion.url.encodedPath == "/api/resenas/1/comentarios") {
+                json("""[{"id":9,"autor":{"id":3,"nombre":"Marcos"},"texto":"Hola","fecha":"2026-11-12T10:00:00"}]""")
+            } else {
+                json(resenaJson(1, 8, "Genial"))
+            }
+        }
+        val viewModel = ComentariosViewModel(1, ResenaRepository(entorno.api), entorno.sesion)
+        esperarA { viewModel.estado.value.datos is EstadoCarga.Contenido }
+
+        assertTrue(viewModel.puedeBorrar((viewModel.estado.value.datos as EstadoCarga.Contenido).datos.comentarios.single()))
     }
 }

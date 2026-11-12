@@ -22,6 +22,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -46,13 +47,14 @@ import com.alejandro.gametrader.ui.pantallas.resenas.FeedResenasViewModel
 import org.jetbrains.compose.resources.stringResource
 
 // Pestaña "Reseñas" de Inicio: el feed con las últimas reseñas de todos o solo de mis amigos. Pulsar el
-// nombre del autor abre su perfil, y desde ahí todas sus reseñas
+// nombre del autor abre su perfil; el corazón da "me gusta" y el bocadillo abre los comentarios
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FeedResenas(alAbrirPerfil: (Long) -> Unit, pestanas: @Composable () -> Unit) {
+fun FeedResenas(alAbrirPerfil: (Long) -> Unit, alAbrirComentarios: (Long) -> Unit, pestanas: @Composable () -> Unit) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel { FeedResenasViewModel(contenedor.resenas) }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { viewModel.cargar() }
     val margenSuperior = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
     PullToRefreshBox(isRefreshing = estado.refrescando, onRefresh = viewModel::refrescar, modifier = Modifier.fillMaxSize()) {
@@ -93,7 +95,12 @@ fun FeedResenas(alAbrirPerfil: (Long) -> Unit, pestanas: @Composable () -> Unit)
                     }
                 } else {
                     items(carga.datos, key = { it.id }) { resena ->
-                        TarjetaResena(resena, alPulsarAutor = { alAbrirPerfil(resena.autor.id) })
+                        TarjetaResena(
+                            resena = resena,
+                            alPulsarAutor = { alAbrirPerfil(resena.autor.id) },
+                            alPulsarMeGusta = { viewModel.alternarMeGusta(resena) },
+                            alAbrirComentarios = { alAbrirComentarios(resena.id) },
+                        )
                     }
                 }
             }

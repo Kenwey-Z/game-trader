@@ -45,6 +45,7 @@ import com.alejandro.gametrader.ui.pantallas.favoritos.PantallaFavoritos
 import com.alejandro.gametrader.ui.pantallas.inicio.PantallaInicio
 import com.alejandro.gametrader.ui.pantallas.perfil.PantallaEditarPerfil
 import com.alejandro.gametrader.ui.pantallas.perfil.PantallaPerfil
+import com.alejandro.gametrader.ui.pantallas.resenas.PantallaComentarios
 import com.alejandro.gametrader.ui.pantallas.resenas.PantallaResenas
 import com.alejandro.gametrader.ui.pantallas.vender.PantallaVender
 import dev.chrisbanes.haze.hazeSource
@@ -89,6 +90,7 @@ fun NavegacionPrincipal() {
                 PantallaInicio(
                     alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
                     alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
+                    alAbrirComentarios = { navegador.navigate(RutaComentarios(it)) },
                 )
             }
             composable<RutaFavoritos> { PantallaFavoritos(alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) }) }
@@ -166,7 +168,19 @@ fun NavegacionPrincipal() {
             }
             composable<RutaResenas> { entrada ->
                 val ruta = entrada.toRoute<RutaResenas>()
-                PantallaResenas(ruta.usuarioId, ruta.nombre, alVolver = { navegador.popBackStack() })
+                PantallaResenas(
+                    usuarioId = ruta.usuarioId,
+                    nombre = ruta.nombre,
+                    alVolver = { navegador.popBackStack() },
+                    alAbrirComentarios = { navegador.navigate(RutaComentarios(it)) },
+                )
+            }
+            composable<RutaComentarios> { entrada ->
+                PantallaComentarios(
+                    resenaId = entrada.toRoute<RutaComentarios>().resenaId,
+                    alVolver = { navegador.popBackStack() },
+                    alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
+                )
             }
             composable<RutaDeseos> { entrada ->
                 val ruta = entrada.toRoute<RutaDeseos>()

@@ -29,6 +29,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -55,6 +57,8 @@ import com.alejandro.gametrader.recursos.filtros
 import com.alejandro.gametrader.recursos.filtros_con_cantidad
 import com.alejandro.gametrader.recursos.inicio_buscar
 import com.alejandro.gametrader.recursos.limpiar_filtros
+import com.alejandro.gametrader.recursos.pestana_anuncios
+import com.alejandro.gametrader.recursos.pestana_resenas
 import com.alejandro.gametrader.ui.componentes.coloresBuscador
 import com.alejandro.gametrader.ui.componentes.sombraBuscador
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
@@ -69,8 +73,34 @@ import org.jetbrains.compose.resources.stringResource
 // o en una tablet, todas las que quepan. Así la cuadrícula ocupa siempre toda la pantalla
 val ANCHO_MINIMO_TARJETA = 160.dp
 
-// Las tarjetas de "Descubrir bibliotecas" son una fila con el dueño y sus datos: necesitan más ancho
-val ANCHO_MINIMO_TARJETA_BIBLIOTECA = 300.dp
+enum class PestanaInicio { ANUNCIOS, RESENAS }
+
+// Sección Inicio, con dos pestañas: el catálogo de anuncios y el feed de reseñas
+@Composable
+fun PantallaInicio(alAbrirAnuncio: (Long) -> Unit, alAbrirPerfil: (Long) -> Unit, alAbrirComentarios: (Long) -> Unit) {
+    var pestana by rememberSaveable { mutableStateOf(PestanaInicio.ANUNCIOS) }
+    val pestanas: @Composable () -> Unit = { SelectorPestanas(pestana) { pestana = it } }
+    when (pestana) {
+        PestanaInicio.ANUNCIOS -> CatalogoAnuncios(alAbrirAnuncio, pestanas)
+        PestanaInicio.RESENAS -> FeedResenas(alAbrirPerfil, alAbrirComentarios, pestanas)
+    }
+}
+
+@Composable
+private fun SelectorPestanas(actual: PestanaInicio, alElegir: (PestanaInicio) -> Unit) {
+    PrimaryTabRow(selectedTabIndex = actual.ordinal, containerColor = MaterialTheme.colorScheme.background) {
+        Tab(
+            selected = actual == PestanaInicio.ANUNCIOS,
+            onClick = { alElegir(PestanaInicio.ANUNCIOS) },
+            text = { Text(stringResource(Res.string.pestana_anuncios)) },
+        )
+        Tab(
+            selected = actual == PestanaInicio.RESENAS,
+            onClick = { alElegir(PestanaInicio.RESENAS) },
+            text = { Text(stringResource(Res.string.pestana_resenas)) },
+        )
+    }
+}
 
 // Pestaña "Anuncios" de Inicio: el catálogo con su buscador, sus filtros y pull-to-refresh.
 // Las pestañas de Inicio van en la cabecera, para que se desplacen con la lista

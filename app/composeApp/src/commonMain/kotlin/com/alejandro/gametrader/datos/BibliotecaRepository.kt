@@ -9,7 +9,7 @@ import com.alejandro.gametrader.modelo.ElementoBiblioteca
 import com.alejandro.gametrader.modelo.PerfilPublico
 import com.alejandro.gametrader.modelo.Valoracion
 
-// Biblioteca personal: la mía, las de otros usuarios con su perfil y sus valoraciones, y descubrir bibliotecas
+// Biblioteca personal: la mía y las de otros usuarios, con su perfil y sus valoraciones
 class BibliotecaRepository(private val api: ClienteApi) {
 
     suspend fun miBiblioteca(): List<ElementoBiblioteca> = api.get("/api/usuarios/me/biblioteca")
@@ -39,9 +39,6 @@ class BibliotecaRepository(private val api: ClienteApi) {
     // Crea mi valoración de esa biblioteca o la cambia si ya la había valorado
     suspend fun valorar(usuarioId: Long, puntuacion: Int, comentario: String?): Valoracion =
         api.put("/api/usuarios/$usuarioId/valoraciones", ValoracionPeticion(puntuacion, comentario?.trim()?.ifBlank { null }))
-
-    suspend fun descubrir(texto: String, plataformaId: Long?): List<PerfilPublico> =
-        api.get("/api/bibliotecas", mapOf("texto" to texto.trim().ifBlank { null }, "plataformaId" to plataformaId))
 
     // Anuncios activos (disponibles y reservados) de un usuario, para su perfil público
     suspend fun anunciosDe(usuarioId: Long): List<Anuncio> = api.get("/api/anuncios", mapOf("vendedorId" to usuarioId))
