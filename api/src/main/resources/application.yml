@@ -5,6 +5,12 @@ server:
   port: ${PUERTO:8080}
   # Todas las interfaces de red, no solo localhost, para que el móvil encuentre la API en la red local
   address: 0.0.0.0
+  # Las respuestas JSON de más de 1 KB van comprimidas con gzip: por la wifi ocupan unas cinco veces menos.
+  # La app las descomprime sola (OkHttp en Android y el sistema en iOS)
+  compression:
+    enabled: true
+    mime-types: application/json
+    min-response-size: 1KB
   # HTTPS opcional: en la red local la API va por HTTP; para publicarla en internet se activa con un
   # certificado en formato PKCS12 (por ejemplo, el de Let's Encrypt convertido) y sus variables
   ssl:
