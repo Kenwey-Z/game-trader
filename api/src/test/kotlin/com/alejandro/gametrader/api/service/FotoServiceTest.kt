@@ -31,7 +31,7 @@ class FotoServiceTest {
     private val fotoRepository = mock(FotoRepository::class.java)
     private lateinit var servicio: FotoService
 
-    private val jpg = MockMultipartFile("archivo", "foto.jpg", "image/jpeg", byteArrayOf(1, 2, 3))
+    private val jpg = MockMultipartFile("archivo", "foto.jpg", "image/jpeg", CABECERA_JPG)
 
     @BeforeTest
     fun preparar() {

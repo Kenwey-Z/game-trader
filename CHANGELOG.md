@@ -28,6 +28,12 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 - El campo de comentario al valorar una biblioteca tiene su propio texto.
 - Con la letra del sistema muy grande, la etiqueta del menú flotante y los botones del Buzón ya no se cortan.
 
+### Seguridad
+
+- Tras 5 contraseñas incorrectas seguidas para el mismo email, su login queda bloqueado 15 minutos.
+- Las fotos se comprueban por su contenido, no solo por el tipo que declara quien las sube.
+- La app ya no se incluye en las copias de seguridad de Android, que guardarían la sesión.
+
 ## [1.0.0] · 2026-11-11
 
 Primera versión completa: app para Android (y preparada para iOS), API REST y base de datos.

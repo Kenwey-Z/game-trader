@@ -37,6 +37,7 @@
     <string name="error_inesperado">Ha ocurrido un error inesperado.</string>
     <string name="error_credenciales">Email o contraseña incorrectos</string>
     <string name="error_cuenta_bloqueada">Tu cuenta está bloqueada. Contacta con el administrador.</string>
+    <string name="error_demasiados_intentos">Demasiados intentos fallidos. Espera 15 minutos y vuelve a intentarlo.</string>
     <string name="error_email_repetido">Ya existe una cuenta con ese email</string>
     <string name="aviso_sesion_caducada">Tu sesión ha caducado. Vuelve a iniciar sesión.</string>
 

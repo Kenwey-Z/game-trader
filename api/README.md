@@ -223,6 +223,27 @@ Todo necesita token. Cada pareja de usuarios tiene una sola conversación, y sol
 
 La app no tiene una conexión abierta con el servidor: mientras el chat está en pantalla, pide cada pocos segundos los mensajes posteriores al último que tiene (`desdeId`). Es más sencillo que los WebSockets y suficiente para un chat entre particulares.
 
+## Seguridad
+
+- **Contraseñas** guardadas solo como hash BCrypt. El login responde lo mismo si falla el email o la contraseña, para no revelar qué cuentas existen.
+- **Límite de intentos:** tras 5 contraseñas incorrectas seguidas para el mismo email, su login queda bloqueado 15 minutos (429). Frena los ataques de fuerza bruta. Los contadores están en memoria y empiezan de cero al reiniciar la API.
+- **Tokens JWT** firmados con la clave de `JWT_SECRET` (mínimo 32 caracteres), que caducan a las 72 horas. Un usuario bloqueado pierde el acceso al momento, aunque su token siga siendo válido.
+- **Permisos en el servidor:** cada servicio comprueba que el usuario puede hacer lo que pide (sus anuncios, sus ofertas, sus conversaciones...). La app nunca es la que decide.
+- **Fotos:** solo JPG, PNG o WEBP de hasta 5 MB. Además del tipo declarado se comprueban los primeros bytes del archivo, se guardan con un nombre aleatorio y no se puede leer nada fuera de la carpeta de fotos.
+- **Datos privados:** el email de otro usuario solo se ve en una oferta aceptada, y los mensajes del chat solo los ven sus dos participantes.
+- **Sin secretos en el repositorio:** contraseñas y claves solo en `api/config/` (ignorada por Git) o en variables de entorno.
+
+Al montar el servidor conviene además:
+
+- **Usar un usuario de MySQL propio** para la API, con permisos solo sobre `game_trader`, en lugar de `root`:
+
+  ```sql
+  CREATE USER 'gametrader'@'localhost' IDENTIFIED BY 'una-contraseña-larga';
+  GRANT SELECT, INSERT, UPDATE, DELETE ON game_trader.* TO 'gametrader'@'localhost';
+  ```
+
+- **No abrir el puerto 8080 a internet.** La API habla HTTP sin cifrar, pensada para la red local. Si algún día se publica en internet, tiene que ir detrás de un servidor con HTTPS (por ejemplo, Nginx con un certificado de Let's Encrypt).
+
 ## Errores
 
 Todos los errores tienen el mismo formato, con un mensaje que la app puede mostrar tal cual:
@@ -243,6 +264,7 @@ Todos los errores tienen el mismo formato, con un mensaje que la app puede mostr
 | 404 | El anuncio, la oferta o la foto no existen |
 | 409 | Conflicto con el estado actual, por ejemplo ofertar en un anuncio reservado |
 | 413 | La foto supera los 5 MB |
+| 429 | Demasiados intentos de login fallidos con ese email: hay que esperar 15 minutos |
 
 ## Ejemplos con curl
 

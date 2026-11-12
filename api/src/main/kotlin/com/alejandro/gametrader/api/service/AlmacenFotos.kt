@@ -48,6 +48,11 @@ class AlmacenFotos(@Value("\${app.fotos.directorio}") directorio: String) {
         }
         val extension = extensiones[archivo.contentType]
             ?: throw ApiException.peticionIncorrecta("Solo se admiten fotos JPG, PNG o WEBP")
+        // El tipo lo declara quien sube el archivo, así que también se comprueba que el contenido lo sea
+        val cabecera = archivo.inputStream.use { it.readNBytes(12) }
+        if (!esImagenDeTipo(cabecera, extension)) {
+            throw ApiException.peticionIncorrecta("Solo se admiten fotos JPG, PNG o WEBP")
+        }
 
         // Nombre aleatorio: evita choques entre archivos y que alguien adivine rutas
         val nombreArchivo = "${UUID.randomUUID()}.$extension"
@@ -107,5 +112,18 @@ class AlmacenFotos(@Value("\${app.fotos.directorio}") directorio: String) {
                 log.warn("No se pudo borrar la foto {}", nombreArchivo, e)
             }
         }
+    }
+}
+
+// Comprueba la "firma" de los primeros bytes de un archivo: todas las imágenes JPG, PNG y WEBP
+// empiezan por unos bytes fijos, así que un archivo de otro tipo con la extensión cambiada no pasa
+internal fun esImagenDeTipo(cabecera: ByteArray, extension: String): Boolean {
+    fun empiezaPor(vararg bytes: Int) = cabecera.size >= bytes.size && bytes.indices.all { cabecera[it] == bytes[it].toByte() }
+    return when (extension) {
+        "jpg" -> empiezaPor(0xFF, 0xD8, 0xFF)
+        "png" -> empiezaPor(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
+        "webp" -> empiezaPor(0x52, 0x49, 0x46, 0x46) && cabecera.size >= 12 &&
+            String(cabecera, 8, 4, Charsets.US_ASCII) == "WEBP"
+        else -> false
     }
 }
