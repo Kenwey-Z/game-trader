@@ -524,3 +524,38 @@ Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de 
 - **Dos pruebas fallaban de vez en cuando** después de leer el JSON en otro hilo: una respuesta llegaba cuando la prueba ya había terminado. Ahora el hilo de lectura se puede elegir, y en las pruebas se lee en el mismo.
 - **Se había subido al repositorio un archivo temporal del compilador de Kotlin** (`api/.kotlin/`). Lo quité y añadí la carpeta al `.gitignore`.
 - **El registro de SQL no salía** con `LOGGING_LEVEL_ORG_HIBERNATE_SQL`: Spring pasa el nombre a minúsculas y el logger se llama `org.hibernate.SQL`. Se mide con `SPRING_JPA_SHOW_SQL=true`.
+
+---
+
+## Versión 1.2 · App de gestión de escritorio y guía para mover el servidor
+
+**Ramas:** `feature/app-gestion` y `feature/guia-mover-servidor`. La 1.1.0 quedó cerrada antes, con su etiqueta `v1.1.0`.
+
+### Qué se hizo
+
+- **App de gestión de escritorio** (`admin/`), con Java Swing, JDBC y JasperReports, como pedía el anteproyecto. Solo entran los administradores. Tiene tres pestañas:
+  - **Usuarios:** buscar, ver cuántos anuncios tiene cada uno y bloquear o desbloquear;
+  - **Anuncios:** buscar, filtrar por estado y borrar, con sus fotos;
+  - **Informes:** tres PDF (usuarios registrados, anuncios por plataforma y ventas), en castellano o en gallego.
+- **Scripts para mover el servidor:** `exportar-datos.ps1` guarda la base de datos y las fotos en un `.zip`, e `importar-datos.ps1` lo restaura en otro ordenador. Los probé de ida y vuelta: un comentario con tildes y una foto de prueba volvieron tal cual.
+- **Guía para mover el servidor** (`docs/guia-mover-servidor.md` y en Word): qué hay que llevarse, qué instalar en el ordenador nuevo, el firewall y cómo conectar los móviles.
+- **Pruebas de la app de gestión:** 9 pruebas. Comprueban la regla de acceso, la configuración, que las tres plantillas compilan y que el gallego tiene todos los textos. Además la probé contra la base de datos de verdad: login, listas, bloquear, borrar y los tres informes.
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| La app de gestión entra como versión 1.2, antes que las fases nuevas | Dejarla para el final | Es parte del anteproyecto, y lo obligatorio va antes que lo nuevo |
+| JDBC con `PreparedStatement` y un DAO por tabla | Hibernate, o que la app de gestión use la API | Es lo que pide el anteproyecto para esta parte, y con `PreparedStatement` el buscador no puede alterar el SQL |
+| La contraseña se comprueba con jBCrypt, igual que la API | Pedir el login a la API | La app de gestión no depende de que la API esté encendida, y el hash es el mismo |
+| Cada plantilla `.jrxml` lleva su propia consulta | Pasarle los datos desde Java | La plantilla se entiende sola y Java solo la rellena con una conexión |
+| JasperReports 6.21 | JasperReports 7 | El formato `.jrxml` de la 6 es el que se explica en todos los tutoriales, y la 6.21 ya genera los PDF con OpenPDF |
+| Las consultas en un `SwingWorker` | Hacerlas en el hilo de la interfaz | Mientras MySQL responde, la ventana no se congela |
+| Copia con `mysqldump --result-file` y fotos en un `.zip` | Copiar a mano la carpeta de datos de MySQL | Funciona entre versiones de MySQL, con la API encendida y sin parar el servicio |
+
+### Problemas y cómo se resolvieron
+
+- **Al copiar la base de datos desde PowerShell, `mysqldump ... > copia.sql` estropea las tildes**, porque el `>` de PowerShell guarda en UTF-16. El script usa `--result-file`, y quité ese comando del manual de mantenimiento.
+- **En PowerShell, `--result-file=(Join-Path ...)` no se une en un solo argumento.** Se arregló guardando la ruta antes en una variable.
+- **En el informe de usuarios, "Santiago de Compostela" se cortaba.** Esas celdas crecen ahora hacia abajo cuando el texto no cabe.
+- **En la tabla de anuncios, los precios salían como "45.00".** Ahora salen con coma decimal y el símbolo del euro.

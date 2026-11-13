@@ -189,7 +189,7 @@ El catálogo de la API pasa a devolver resultados **por páginas** (`pagina`, `t
 
 ---
 
-## 8. Fase 11 · Ficha retro, precio orientativo y bajadas de precio (versión 1.3)
+## 8. Fase 11 · Ficha retro, precio orientativo y bajadas de precio (versión 1.4)
 
 **Rama:** `feature/fase-11-ficha-retro-precios`. Son las tres mejoras más baratas y las que mejor explican por qué Game Trader es distinta.
 
@@ -230,7 +230,7 @@ En `anuncio` y en `elemento_biblioteca`, tres datos nuevos que en el mercado ret
 
 ---
 
-## 9. Fase 12 · Lista de deseos e intercambios (versión 1.4)
+## 9. Fase 12 · Lista de deseos e intercambios (versión 1.5)
 
 > **Nota:** la lista de deseos básica (sin coincidencias aproximadas, precio máximo ni región) se adelantó a la versión 1.1. Ver el apartado 14.
 
@@ -271,7 +271,7 @@ Por orden de prioridad, y cada uno solo si los anteriores están terminados y pr
 
 ---
 
-## 11. Fase 14 · Perfil de coleccionista (versión 1.5)
+## 11. Fase 14 · Perfil de coleccionista (versión 1.6)
 
 > **Nota:** las reseñas con medias estrellas y los 4 juegos favoritos se adelantaron a la versión 1.1, más sencillos que aquí: los favoritos son una marca en la biblioteca (`elemento_biblioteca.destacado`) en lugar de la tabla `juego_favorito`. De esta fase queda la foto y la biografía del perfil. Ver el apartado 14.
 
@@ -320,14 +320,15 @@ Ideas con mucho potencial, pero grandes. **Solo se documentan**: antes de empeza
 | --- | --- | --- |
 | 1 | Cerrar la 1.0 (apartado 9 de `docs/version-1.0.md`), fusionarla con `main` y etiquetar `v1.0.0` (hecho) | 1.0.0 |
 | 2 | Versión 1.1: catálogo completo de plataformas con sus modelos, filtros desplegables, estilo redondeado con la letra Nunito, amigos, chat, reseñas con feed, lista de deseos y juegos favoritos (hecho) | 1.1.0 |
-| 3 | Revisar que toda la app cumple los apartados 1 a 5 de este documento y corregir lo que no (rama `feature/ajustes-diseno`) | — |
-| 4 | Fase 9: servidor portátil con Docker | — |
-| 5 | Fase 10: nuevo Inicio, ubicación y recomendaciones | 1.2.0 |
-| 6 | Fase 11: ficha retro, precio orientativo y bajadas de precio | 1.3.0 |
-| 7 | Fase 12: coincidencias de la lista de deseos e intercambios (la lista básica ya está en la 1.1) | 1.4.0 |
-| 8 | Fase 14: foto y biografía del perfil (las reseñas y los favoritos ya están en la 1.1) | 1.5.0 |
-| 9 | Fase 13: extras pequeños, solo si sobra tiempo | — |
-| 10 | Hoja de ruta 2.0: solo si se pide expresamente | 2.0.0 |
+| 3 | App de gestión de escritorio (Java Swing, JDBC y JasperReports), que pedía el anteproyecto, y scripts y guía para mover el servidor a otro ordenador (hecho) | 1.2.0 |
+| 4 | Revisar que toda la app cumple los apartados 1 a 5 de este documento y corregir lo que no (rama `feature/ajustes-diseno`) | — |
+| 5 | Fase 9: servidor portátil con Docker (mientras tanto, los scripts de la 1.2 ya permiten moverlo) | — |
+| 6 | Fase 10: nuevo Inicio, ubicación y recomendaciones | 1.3.0 |
+| 7 | Fase 11: ficha retro, precio orientativo y bajadas de precio | 1.4.0 |
+| 8 | Fase 12: coincidencias de la lista de deseos e intercambios (la lista básica ya está en la 1.1) | 1.5.0 |
+| 9 | Fase 14: foto y biografía del perfil (las reseñas y los favoritos ya están en la 1.1) | 1.6.0 |
+| 10 | Fase 13: extras pequeños, solo si sobra tiempo | — |
+| 11 | Hoja de ruta 2.0: solo si se pide expresamente | 2.0.0 |
 
 Al cerrar cada versión: se actualiza el número en la app, en iOS y en la API, se añade al `CHANGELOG.md`, se fusiona con `main` y se etiqueta (`v1.1.0`, `v1.2.0`...). **Cada versión tiene que quedar estable y entregable por sí sola**: si el tiempo se acaba a mitad de camino, se entrega la última versión cerrada.
 
@@ -355,5 +356,11 @@ Al cerrar la 1.0 y usar la app con los datos de demostración, vi que algunas co
 | **Actualizaciones** | Instalar cada APK a mano | La app se actualiza sola con lo que hay en `main`: una acción de GitHub publica el APK y la API se lo pasa al móvil | Así cualquier mejora llega a los móviles de prueba sin cables ni pasos manuales, y el repositorio sigue siendo privado |
 | **R8** | Desactivado en la 1.0 | Activado en la release | El APK ocupa un tercio y la app va más rápida; ya se ha probado entera con él |
 | **Numeración de versiones** | Fase 10 como versión 1.1 | La 1.1 son estos cambios, y las fases siguientes pasan a ser las versiones 1.2 a 1.5 | Cada versión tiene que quedar cerrada y entregable por sí sola, así que la 1.1 recoge lo que ya está hecho y probado |
+
+## 15. Versión 1.2: la app de gestión de escritorio
+
+El anteproyecto incluía una **app de gestión de escritorio** para el administrador (Java Swing, JDBC y JasperReports), y en la 1.1 seguía sin hacer. La añadí como versión 1.2, antes de las fases nuevas, porque es parte de lo obligatorio: según el alcance, lo nuevo solo se añade cuando lo obligatorio está terminado. Por eso las fases 10 a 14 pasan a ser las versiones 1.3 a 1.6.
+
+En la misma versión añadí dos scripts para llevar la base de datos y las fotos de un ordenador a otro en un solo `.zip`, con una guía paso a paso. Cubren lo más urgente de la fase 9 (mover el servidor) sin necesitar Docker, que sigue planificado.
 
 Lo demás del documento (los principios de diseño, el color sin acento, la foto como protagonista, la accesibilidad y las fases siguientes) se mantiene.
