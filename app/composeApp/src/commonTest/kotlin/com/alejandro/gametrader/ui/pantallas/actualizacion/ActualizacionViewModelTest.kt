@@ -23,7 +23,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 // Pruebas de las actualizaciones: solo se ofrece una versión más nueva que la instalada, buscando a mano se
-// avisa de que la app está al día, y al actualizar se descarga el APK y se abre el instalador
+// avisa de que la app está al día, y al actualizar se descarga el APK, se abre el instalador y el aviso sigue abierto
 @OptIn(ExperimentalCoroutinesApi::class)
 class ActualizacionViewModelTest {
 
@@ -79,6 +79,7 @@ class ActualizacionViewModelTest {
 
         assertTrue(apk.contentEquals(instalado))
         esperarA { !viewModel.estado.value.descargando }
-        assertNull(viewModel.estado.value.disponible)
+        // El aviso sigue abierto, por si Android ha pedido antes el permiso para instalar
+        assertEquals(105, viewModel.estado.value.disponible?.versionCode)
     }
 }

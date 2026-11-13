@@ -362,7 +362,7 @@
 
     <!-- Actualizacións da app -->
     <string name="actualizacion_titulo">Actualización</string>
-    <string name="actualizacion_disponible">Hai unha versión nova de Game Trader: %1$s.</string>
+    <string name="actualizacion_disponible">Hai unha versión nova: %1$s.</string>
     <string name="actualizacion_explicacion">Descárgase e instálase enriba da que tes. Non perdes nada: a túa sesión e os teus favoritos mantéñense.</string>
     <string name="actualizacion_descargando">Descargando… %1$s</string>
     <string name="actualizacion_al_dia">Xa tes a última versión.</string>

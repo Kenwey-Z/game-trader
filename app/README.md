@@ -84,7 +84,7 @@ La app Android se actualiza sola con lo que haya en `main`:
 
 1. Al subir a `main` un cambio de la app, la acción de GitHub `.github/workflows/apk.yml` compila el APK firmado y lo publica como versión del repositorio. Su `versionCode` es 100 más el número de la ejecución, así que siempre crece.
 2. Al abrir la app (con la sesión iniciada) se le pregunta a la API si hay una versión más nueva que la instalada. También se puede buscar a mano en **Ajustes > Actualizaciones**.
-3. Si la hay, sale un diálogo con sus novedades. Al pulsar **Actualizar** se descarga el APK a través de la API, con una barra de progreso, y se abre el instalador de Android. La primera vez Android pide permiso para instalar apps desde Game Trader.
+3. Si la hay, sale un diálogo con sus novedades. Al pulsar **Actualizar** se descarga el APK a través de la API, con una barra de progreso, y se abre el instalador de Android. La primera vez Android pide permiso para instalar apps desde Game Trader; al volver, el aviso sigue abierto para pulsar otra vez **Actualizar**. Como la app no viene de Google Play, puede salir un aviso de Google Play Protect: se pulsa **Instalar sin analizar** (o **Analizar app**).
 
 **Lo que hay que configurar una vez:**
 
