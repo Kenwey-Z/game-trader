@@ -1,0 +1,112 @@
+package com.alejandro.gametrader.admin.datos;
+
+import com.alejandro.gametrader.admin.modelo.Usuario;
+import org.mindrot.jbcrypt.BCrypt;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Acceso a la tabla usuario: el login del administrador, la lista de usuarios y bloquearlos o desbloquearlos.
+ * Todas las consultas usan PreparedStatement, así que lo que se escribe en el buscador no puede alterar el SQL.
+ */
+public class UsuarioDAO {
+
+    private final ConexionBD conexion;
+
+    public UsuarioDAO(ConexionBD conexion) {
+        this.conexion = conexion;
+    }
+
+    /** El administrador con ese email y contraseña. Vacío si no existe, la contraseña no vale, no es ADMIN o está bloqueado. */
+    public Optional<Usuario> iniciarSesion(String email, String contrasena) throws SQLException {
+        String sql = """
+                SELECT id, nombre, email, ciudad, rol, bloqueado, fecha_registro, contrasena_hash, 0 AS anuncios
+                FROM usuario WHERE email = ?
+                """;
+        try (Connection c = conexion.abrir(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, email.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return Optional.empty();
+                Usuario usuario = leer(rs);
+                boolean puede = puedeEntrar(rs.getString("contrasena_hash"), usuario.rol(), usuario.bloqueado(), contrasena);
+                return puede ? Optional.of(usuario) : Optional.empty();
+            }
+        }
+    }
+
+    /**
+     * Regla de acceso a la app de gestión: contraseña correcta (comparada con su hash BCrypt, igual que hace la
+     * API), rol ADMIN y cuenta sin bloquear. Separada de la consulta para poder probarla sin base de datos.
+     */
+    static boolean puedeEntrar(String hash, String rol, boolean bloqueado, String contrasena) {
+        if (!Usuario.ROL_ADMIN.equals(rol) || bloqueado || contrasena == null || contrasena.isEmpty()) return false;
+        try {
+            return BCrypt.checkpw(contrasena, hash);
+        } catch (IllegalArgumentException e) {
+            // Un hash con un formato que no es BCrypt no puede coincidir con ninguna contraseña
+            return false;
+        }
+    }
+
+    /** Usuarios cuyo nombre, email o ciudad contienen el texto (todos si está vacío), los más nuevos primero. */
+    public List<Usuario> listar(String texto) throws SQLException {
+        String sql = """
+                SELECT u.id, u.nombre, u.email, u.ciudad, u.rol, u.bloqueado, u.fecha_registro,
+                       (SELECT COUNT(*) FROM anuncio a WHERE a.vendedor_id = u.id) AS anuncios
+                FROM usuario u
+                WHERE ? = '' OR u.nombre LIKE ? OR u.email LIKE ? OR u.ciudad LIKE ?
+                ORDER BY u.fecha_registro DESC, u.id DESC
+                """;
+        String filtro = texto == null ? "" : texto.trim();
+        String patron = "%" + filtro + "%";
+        try (Connection c = conexion.abrir(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, filtro);
+            ps.setString(2, patron);
+            ps.setString(3, patron);
+            ps.setString(4, patron);
+            List<Usuario> usuarios = new ArrayList<>();
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) usuarios.add(leer(rs));
+            }
+            return usuarios;
+        }
+    }
+
+    /**
+     * Bloquea o desbloquea a un usuario. A los administradores no se les puede bloquear desde aquí. Al bloquear,
+     * además, se invalidan sus tokens: la API ya lo echaría en la siguiente petición, pero así es inmediato.
+     */
+    public void cambiarBloqueo(long id, boolean bloquear) throws SQLException {
+        String sql = """
+                UPDATE usuario
+                SET bloqueado = ?, tokens_validos_desde = IF(?, NOW(), tokens_validos_desde)
+                WHERE id = ? AND rol <> 'ADMIN'
+                """;
+        try (Connection c = conexion.abrir(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setBoolean(1, bloquear);
+            ps.setBoolean(2, bloquear);
+            ps.setLong(3, id);
+            if (ps.executeUpdate() == 0) throw new SQLException("El usuario " + id + " no existe o es administrador");
+        }
+    }
+
+    private static Usuario leer(ResultSet rs) throws SQLException {
+        Timestamp registro = rs.getTimestamp("fecha_registro");
+        return new Usuario(
+                rs.getLong("id"),
+                rs.getString("nombre"),
+                rs.getString("email"),
+                rs.getString("ciudad"),
+                rs.getString("rol"),
+                rs.getBoolean("bloqueado"),
+                rs.getInt("anuncios"),
+                registro == null ? null : registro.toLocalDateTime());
+    }
+}
