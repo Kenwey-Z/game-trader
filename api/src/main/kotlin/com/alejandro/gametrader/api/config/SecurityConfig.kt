@@ -2,6 +2,7 @@ package com.alejandro.gametrader.api.config
 
 import com.alejandro.gametrader.api.exception.EscritorErrores
 import com.alejandro.gametrader.api.security.JwtAuthFilter
+import jakarta.servlet.DispatcherType
 import org.springframework.boot.web.servlet.FilterRegistrationBean
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -35,6 +36,9 @@ class SecurityConfig(
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .authorizeHttpRequests {
                 it
+                    // Las descargas que se envían por partes (el APK de las actualizaciones) terminan en una segunda
+                    // pasada interna asíncrona de la misma petición. Los permisos ya se comprobaron en la primera
+                    .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                     // Mis datos necesitan token. Va antes que las rutas públicas de usuarios, porque
                     // "/api/usuarios/{id}" también encajaría con "/api/usuarios/me"
                     .requestMatchers("/api/usuarios/me", "/api/usuarios/me/**").authenticated()

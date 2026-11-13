@@ -57,8 +57,9 @@ class ActualizacionViewModel(
             _estado.update { it.copy(descargando = true, progreso = 0f, error = null) }
             try {
                 val apk = actualizaciones.descargar { progreso -> _estado.update { it.copy(progreso = progreso) } }
+                // El aviso no se cierra: si Android pide antes el permiso para instalar, al volver a la app el
+                // usuario puede pulsar otra vez "Actualizar". Cuando la versión nueva se instala, la app se reinicia
                 instalar(apk)
-                _estado.update { it.copy(disponible = null) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

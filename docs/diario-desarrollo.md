@@ -559,3 +559,8 @@ Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de 
 - **En PowerShell, `--result-file=(Join-Path ...)` no se une en un solo argumento.** Se arregló guardando la ruta antes en una variable.
 - **En el informe de usuarios, "Santiago de Compostela" se cortaba.** Esas celdas crecen ahora hacia abajo cuando el texto no cabe.
 - **En la tabla de anuncios, los precios salían como "45.00".** Ahora salen con coma decimal y el símbolo del euro.
+- **La primera prueba real de las actualizaciones, con GitHub de verdad, sacó tres fallos** que las pruebas automáticas no veían, porque en ellas GitHub es simulado:
+  - **El token de GitHub no veía las versiones publicadas**, porque al crearlo no se le dio el permiso *Contents: Read-only*. GitHub respondía 403, y ahora el manual lo explica paso a paso.
+  - **La descarga del APK daba 401.** Al enviar el archivo por partes, Spring hace una segunda pasada interna asíncrona de la misma petición, y Spring Security volvía a pedir el token. Ahora esa pasada no se comprueba otra vez, porque los permisos ya se miraron en la primera.
+  - **GitHub devolvía la ficha del archivo en vez del archivo**, porque la petición llevaba dos cabeceras `Accept`: `header()` añade y `setHeader()` sustituye. Además, ahora la conexión con GitHub se abre antes de empezar a responder, para que un fallo llegue al móvil como un error normal y no como un APK cortado.
+  - Con eso arreglado, la actualización funcionó entera en el emulador, de la `versionCode` 2 a la 101, sin perder la sesión. Pero si Android pedía antes el permiso para instalar, al volver a la app el aviso ya no estaba. Ahora el aviso se queda abierto hasta que la app se actualiza.
