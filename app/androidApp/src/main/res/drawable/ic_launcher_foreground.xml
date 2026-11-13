@@ -1,30 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Logo de Game Trader: un mando negro con "GT" en letras de píxeles, una cruceta y dos botones en blanco.
-     Todo cabe en la zona segura del icono adaptable (un círculo de 66 dp en el centro del lienzo de 108) -->
+<!-- Logo de Game Trader: silueta de mando en negro con "GT" en letras geométricas de trazo fino en blanco.
+     Al 80 % y centrado, dentro de la zona segura del icono adaptable (un círculo de 66 dp en el lienzo de 108) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Al 80 % y centrado, para que el mando respire dentro de la forma del icono -->
     <group
         android:pivotX="54"
         android:pivotY="54"
         android:scaleX="0.8"
         android:scaleY="0.8">
-    <!-- El mando: el cuerpo y dos empuñaduras ovaladas inclinadas 25 grados hacia fuera -->
-    <path
-        android:fillColor="#121212"
-        android:pathData="M36,38H72A12,12 0 0 1 84,50A12,12 0 0 1 72,62H36A12,12 0 0 1 24,50A12,12 0 0 1 36,38Z
-            M25.843,58.196A9,13 25 1 1 42.157,65.804A9,13 25 1 1 25.843,58.196Z
-            M65.843,65.804A9,13 -25 1 1 82.157,58.196A9,13 -25 1 1 65.843,65.804Z" />
-    <!-- "GT" en píxeles de 2,6, la cruceta y los botones -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M43.6,43.5H51.4V46.1H43.6Z M41,46.1H43.6V53.9H41Z M46.2,48.7H48.8V51.3H46.2Z
-            M48.8,48.7H51.4V53.9H48.8Z M43.6,53.9H51.4V56.5H43.6Z
-            M54,43.5H67V46.1H54Z M59.2,46.1H61.8V56.5H59.2Z
-            M30,48.5H38V51.5H30Z M32.5,46H35.5V54H32.5Z
-            M71.5,52A2,2 0 1 1 75.5,52A2,2 0 1 1 71.5,52Z M76.5,48A2,2 0 1 1 80.5,48A2,2 0 1 1 76.5,48Z" />
+        <!-- Silueta del mando, simétrica respecto al centro -->
+        <path
+            android:fillColor="#121212"
+            android:pathData="M54,38H40C33,38 27,40 25.5,47C24,54 22.5,64 24,70C25.5,76 31,77 34,73C36.5,69.5 39,64.5 43,64H65C69,64.5 71.5,69.5 74,73C77,77 82.5,76 84,70C85.5,64 84,54 82.5,47C81,40 75,38 68,38Z" />
+        <!-- "GT": la G es un arco de 315 grados con su barra hacia dentro, y la T dos líneas -->
+        <path
+            android:pathData="M51.49,46.76A6,6 0 1 0 53.25,51H49.25M56.75,45H66.75M61.75,45V57"
+            android:strokeColor="#FFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="3" />
     </group>
 </vector>
