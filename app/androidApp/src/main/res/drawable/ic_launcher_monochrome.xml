@@ -1,26 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Logo en un solo color, para los iconos temáticos de Android 13. Las letras, la cruceta y los botones se
-     dibujan en sentido contrario al mando, así que quedan calados (huecos) en vez de tapados -->
+<!-- Logo en un solo color, para los iconos temáticos de Android 13: el contorno del mando y "GT" en líneas -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Al 80 % y centrado, para que el mando respire dentro de la forma del icono -->
     <group
         android:pivotX="54"
         android:pivotY="54"
         android:scaleX="0.8"
         android:scaleY="0.8">
-    <path
-        android:fillColor="#000000"
-        android:pathData="M36,38H72A12,12 0 0 1 84,50A12,12 0 0 1 72,62H36A12,12 0 0 1 24,50A12,12 0 0 1 36,38Z
-            M25.843,58.196A9,13 25 1 1 42.157,65.804A9,13 25 1 1 25.843,58.196Z
-            M65.843,65.804A9,13 -25 1 1 82.157,58.196A9,13 -25 1 1 65.843,65.804Z
-            M43.6,43.5V46.1H51.4V43.5Z M41,46.1V53.9H43.6V46.1Z M46.2,48.7V51.3H48.8V48.7Z
-            M48.8,48.7V53.9H51.4V48.7Z M43.6,53.9V56.5H51.4V53.9Z
-            M54,43.5V46.1H67V43.5Z M59.2,46.1V56.5H61.8V46.1Z
-            M30,48.5V51.5H38V48.5Z M32.5,46V54H35.5V46Z
-            M71.5,52A2,2 0 1 0 75.5,52A2,2 0 1 0 71.5,52Z M76.5,48A2,2 0 1 0 80.5,48A2,2 0 1 0 76.5,48Z" />
+        <path
+            android:pathData="M54,38H40C33,38 27,40 25.5,47C24,54 22.5,64 24,70C25.5,76 31,77 34,73C36.5,69.5 39,64.5 43,64H65C69,64.5 71.5,69.5 74,73C77,77 82.5,76 84,70C85.5,64 84,54 82.5,47C81,40 75,38 68,38Z"
+            android:strokeColor="#000000"
+            android:strokeLineJoin="round"
+            android:strokeWidth="2.5" />
+        <path
+            android:pathData="M51.49,46.76A6,6 0 1 0 53.25,51H49.25M56.75,45H66.75M61.75,45V57"
+            android:strokeColor="#000000"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="3" />
     </group>
 </vector>
