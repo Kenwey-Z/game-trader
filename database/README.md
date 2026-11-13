@@ -10,6 +10,8 @@ Base de datos MySQL de Game Trader. La usan la API (`api/`) y la app de gestión
 | `plataformas.sql` | Catálogo de plataformas (unas 50 consolas y ordenadores, más "Otra") y de sus modelos (Fat, Slim, Lite...). Se ejecuta después de `schema.sql` |
 | `datos_prueba.sql` | Rellena la base de datos con usuarios, plataformas, productos, anuncios, bibliotecas, valoraciones y ofertas de prueba. Se ejecuta después de `schema.sql` |
 | `restaurar-demo.ps1` | Deja la base de datos **y las fotos** en el estado inicial de la demo, en un solo paso |
+| `exportar-datos.ps1` | Guarda en un solo `.zip` la base de datos entera y las fotos: para hacer una copia de seguridad o llevar el servidor a otro ordenador |
+| `importar-datos.ps1` | Restaura en este ordenador un `.zip` hecho con `exportar-datos.ps1`. Sustituye la base de datos y las fotos, así que pide confirmación |
 | `fotos-demo/` | Fotos de la demo, con un nombre que dice a qué anuncio u objeto pertenecen (ver su `README.md`) |
 
 ## Puesta en marcha
@@ -91,3 +93,12 @@ Todos tienen la contraseña `1234`.
 - Al borrar un anuncio, MySQL borra también sus fotos y sus ofertas (`ON DELETE CASCADE`). Lo mismo con las ofertas de un objeto de biblioteca.
 - Un usuario con anuncios no se puede borrar, porque las claves foráneas lo impiden: se bloquea con `bloqueado`.
 - Juego de caracteres `utf8mb4`, para que se guarden bien las tildes, la ñ y cualquier otro carácter.
+
+## Copias de seguridad y cambiar de ordenador
+
+```powershell
+powershell -ExecutionPolicy Bypass -File database\exportar-datos.ps1
+powershell -ExecutionPolicy Bypass -File database\importar-datos.ps1 -Archivo copia-gametrader-AAAAMMDD-HHMM.zip
+```
+
+El primero deja en la carpeta actual un `copia-gametrader-AAAAMMDD-HHMM.zip` con la base de datos (hecha con `mysqldump` en `utf8mb4`) y las fotos. El segundo lo restaura. Los dos admiten `-FotosDir`, `-Mysql` y `-Puerto` si algo no está en su sitio de siempre. Todos los pasos para mover el servidor están en [`docs/guia-mover-servidor.md`](../docs/guia-mover-servidor.md).
