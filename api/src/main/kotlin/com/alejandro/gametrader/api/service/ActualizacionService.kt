@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
-import java.io.OutputStream
+import java.io.InputStream
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -63,17 +63,23 @@ class ActualizacionService(
         return enMemoria
     }
 
-    // Copia el APK de GitHub a [salida] sin guardarlo entero en memoria
-    fun descargarApk(version: VersionApp, salida: OutputStream) {
+    // Abre la descarga del APK en GitHub y devuelve el flujo de bytes, para irlo pasando al móvil sin guardarlo
+    // entero en memoria. Se abre antes de empezar a responder: así, si GitHub falla, el móvil recibe un error
+    // normal en vez de un APK cortado. Quien lo llama tiene que cerrar el flujo
+    fun abrirDescarga(version: VersionApp): InputStream {
+        // setHeader sustituye el Accept de JSON: con los dos, GitHub devuelve la ficha del archivo y no el archivo
         val peticion = peticionGitHub("https://api.github.com/repos/$repositorio/releases/assets/${version.idArchivo}")
-            .header("Accept", "application/octet-stream")
+            .setHeader("Accept", "application/octet-stream")
         val redireccion = enviar(peticion, HttpResponse.BodyHandlers.discarding())
         val destino = redireccion.headers().firstValue("location").orElseThrow {
             ApiException(HttpStatus.BAD_GATEWAY, "No se ha podido descargar la actualización")
         }
         val archivo = enviar(HttpRequest.newBuilder(URI(destino)).timeout(Duration.ofMinutes(5)), HttpResponse.BodyHandlers.ofInputStream())
-        if (archivo.statusCode() != 200) throw ApiException(HttpStatus.BAD_GATEWAY, "No se ha podido descargar la actualización")
-        archivo.body().use { it.transferTo(salida) }
+        if (archivo.statusCode() != 200) {
+            archivo.body().close()
+            throw ApiException(HttpStatus.BAD_GATEWAY, "No se ha podido descargar la actualización")
+        }
+        return archivo.body()
     }
 
     // Lee la respuesta de GitHub. Si la versión no tiene un APK o su etiqueta no es "apk-<número>", se ignora
