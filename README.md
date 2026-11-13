@@ -58,5 +58,6 @@ App de gestión (escritorio) ─────────────────
 | [`docs/especificacion-proyecto.md`](docs/especificacion-proyecto.md) | Especificación del proyecto: qué es y cómo se construye cada parte |
 | [`docs/directrices-diseno-y-evolucion.md`](docs/directrices-diseno-y-evolucion.md) | Sistema de diseño y lo que viene después de la 1.0 |
 | [`docs/guia-mover-servidor.md`](docs/guia-mover-servidor.md) | Cómo llevar el servidor (base de datos, fotos y API) a otro ordenador sin perder nada |
+| [`docs/guion-defensa.md`](docs/guion-defensa.md) | Guion de la defensa: preparación, orden de la demo con cada usuario y preguntas probables del tribunal |
 | `docs/memoria.docx`, `docs/manual-usuario.docx`, `docs/manual-mantenimiento.docx` | La memoria del proyecto y los manuales, en Word |
 | [`docs/capturas/`](docs/capturas/README.md) | Capturas de las pantallas principales |
