@@ -2,7 +2,7 @@
 
 App de compraventa de consolas, videojuegos y accesorios retro entre particulares, para Android e iOS. Además de comprar y vender, cada usuario tiene una **biblioteca personal** con su colección, que otros pueden ver, valorar y sobre la que pueden hacer ofertas.
 
-Proyecto de fin de ciclo de Desarrollo de Aplicaciones Multiplataforma (DAM) de Alejandro López Domínguez. Versión **1.1.0**.
+Proyecto de fin de ciclo de Desarrollo de Aplicaciones Multiplataforma (DAM) de Alejandro López Domínguez. Versión **1.2.0**: la app móvil y la API están en la 1.1.0, y la 1.2.0 añade la app de gestión de escritorio.
 
 ## Estructura del repositorio
 
@@ -11,7 +11,7 @@ Proyecto de fin de ciclo de Desarrollo de Aplicaciones Multiplataforma (DAM) de 
 | [`app/`](app/README.md) | App móvil para Android e iOS | Kotlin Multiplatform, Compose Multiplatform, Ktor, Room, Coil |
 | [`api/`](api/README.md) | API REST que usa la app | Spring Boot 3.5 con Kotlin, Spring Data JPA, Spring Security con JWT |
 | [`database/`](database/README.md) | Base de datos, datos de prueba y fotos de la demo | MySQL 8 |
-| `admin/` | App de gestión de escritorio (todavía no está en el repositorio) | Java Swing, JDBC, JasperReports |
+| [`admin/`](admin/README.md) | App de gestión de escritorio para el administrador: usuarios, anuncios e informes en PDF | Java Swing, JDBC, JasperReports |
 | `docs/` | Diario de desarrollo, documentos del proyecto y capturas | — |
 
 La app móvil nunca habla con MySQL: todo pasa por la API.
@@ -46,6 +46,8 @@ App de gestión (escritorio) ─────────────────
 
 4. **Entra** con un usuario de prueba, por ejemplo `laura@test.com` con la contraseña `1234`.
 
+5. **App de gestión (opcional).** Copia `admin/config.ejemplo.properties` como `admin/config.properties`, pon la contraseña de MySQL y, desde la carpeta `admin`, ejecuta `./gradlew run`. Se entra con `admin@gametrader.com` y la contraseña `1234` (ver [`admin/README.md`](admin/README.md)).
+
 ## Documentación
 
 | Documento | Qué cuenta |
@@ -55,4 +57,6 @@ App de gestión (escritorio) ─────────────────
 | [`docs/version-1.0.md`](docs/version-1.0.md) | Qué tiene que cumplir la 1.0 y el guion de pruebas de la demo |
 | [`docs/especificacion-proyecto.md`](docs/especificacion-proyecto.md) | Especificación del proyecto: qué es y cómo se construye cada parte |
 | [`docs/directrices-diseno-y-evolucion.md`](docs/directrices-diseno-y-evolucion.md) | Sistema de diseño y lo que viene después de la 1.0 |
+| [`docs/guia-mover-servidor.md`](docs/guia-mover-servidor.md) | Cómo llevar el servidor (base de datos, fotos y API) a otro ordenador sin perder nada |
+| `docs/memoria.docx`, `docs/manual-usuario.docx`, `docs/manual-mantenimiento.docx` | La memoria del proyecto y los manuales, en Word |
 | [`docs/capturas/`](docs/capturas/README.md) | Capturas de las pantallas principales |

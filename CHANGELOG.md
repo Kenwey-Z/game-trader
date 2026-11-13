@@ -2,6 +2,21 @@
 
 Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Git.
 
+## [1.2.0] · 2026-11-13
+
+### App de gestión de escritorio
+
+- Nueva app para el administrador, hecha con Java Swing y conectada por JDBC a la misma base de datos que la API. Solo entran los usuarios con rol de administrador.
+- **Usuarios:** buscarlos, ver cuántos anuncios tienen y bloquearlos o desbloquearlos. Al bloquear a alguien, pierde el acceso al momento.
+- **Anuncios:** buscarlos, filtrarlos por estado y borrarlos con sus fotos y sus ofertas.
+- **Informes en PDF** con JasperReports: usuarios registrados, anuncios por plataforma y ventas.
+- En castellano y en gallego, igual que la app móvil.
+
+### Servidor
+
+- Scripts para guardar en un solo `.zip` la base de datos y las fotos (`exportar-datos.ps1`) y para restaurarlo en otro ordenador (`importar-datos.ps1`).
+- Guía paso a paso para mover el servidor a otro ordenador (`docs/guia-mover-servidor.md`).
+
 ## [1.1.0] · 2026-11-13
 
 ### Catálogo y anuncios
