@@ -239,6 +239,13 @@
     <string name="oferta_biblioteca_explicacion">Este obxecto non está á venda, pero podes ofrecerlle un prezo ao seu dono. A oferta chegaralle polo chat.</string>
     <string name="pestana_anuncios">Anuncios</string>
     <string name="ajustes_biblioteca">Biblioteca</string>
+    <string name="ajustes_cuenta">Conta</string>
+    <string name="cambiar_contrasena">Cambiar o contrasinal</string>
+    <string name="cambiar_contrasena_explicacion">Ao cambialo pecharase a sesión nos teus outros dispositivos. Neste seguirás conectado.</string>
+    <string name="campo_contrasena_actual">Contrasinal actual</string>
+    <string name="campo_contrasena_nueva">Contrasinal novo</string>
+    <string name="contrasena_cambiada">Contrasinal cambiado.</string>
+    <string name="error_contrasena_actual">O contrasinal actual non é correcto</string>
     <string name="ajustes_aceptar_ofertas">Aceptar ofertas sobre a miña biblioteca</string>
     <string name="ajustes_aceptar_ofertas_explicacion">Se o desactivas, ninguén poderá facerche ofertas novas sobre a túa biblioteca. As pendentes podes seguir respondéndoas.</string>
 

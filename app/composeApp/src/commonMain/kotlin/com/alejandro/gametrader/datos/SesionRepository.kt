@@ -3,6 +3,7 @@ package com.alejandro.gametrader.datos
 import kotlinx.coroutines.CancellationException
 import com.alejandro.gametrader.datos.local.FavoritoDao
 import com.alejandro.gametrader.datos.remoto.AuthDto
+import com.alejandro.gametrader.datos.remoto.CambioContrasenaPeticion
 import com.alejandro.gametrader.datos.remoto.ClienteApi
 import com.alejandro.gametrader.datos.remoto.LoginPeticion
 import com.alejandro.gametrader.datos.remoto.MotivoCierreSesion
@@ -53,6 +54,13 @@ class SesionRepository(
             "/api/auth/registro",
             RegistroPeticion(nombre.trim(), email.trim(), contrasena, ciudad?.trim()?.ifBlank { null }),
         )
+        guardar(respuesta)
+    }
+
+    // Cambia la contraseña. La API invalida los tokens anteriores y devuelve uno nuevo, que se guarda para
+    // seguir con la sesión iniciada en este móvil
+    suspend fun cambiarContrasena(actual: String, nueva: String) {
+        val respuesta: AuthDto = api.put("/api/auth/contrasena", CambioContrasenaPeticion(actual, nueva))
         guardar(respuesta)
     }
 

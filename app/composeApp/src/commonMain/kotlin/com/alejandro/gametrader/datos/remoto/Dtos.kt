@@ -19,6 +19,9 @@ data class ErrorDto(
 data class LoginPeticion(val email: String, val contrasena: String)
 
 @Serializable
+data class CambioContrasenaPeticion(val contrasenaActual: String, val contrasenaNueva: String)
+
+@Serializable
 data class RegistroPeticion(
     val nombre: String,
     val email: String,

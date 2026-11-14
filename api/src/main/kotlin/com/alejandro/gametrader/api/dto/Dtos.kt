@@ -65,6 +65,18 @@ data class LoginRequest(
     val contrasena: String?,
 )
 
+// Cambio de contraseña desde Ajustes: la actual, para comprobar que es el dueño de la cuenta, y la nueva,
+// con las mismas reglas que en el registro
+data class CambioContrasenaRequest(
+    @field:NotBlank(message = "Escribe tu contraseña actual")
+    val contrasenaActual: String?,
+
+    @field:NotBlank(message = "La contraseña es obligatoria")
+    @field:Size(min = 8, max = 72, message = "La contraseña debe tener entre 8 y 72 caracteres")
+    @field:Pattern(regexp = "^(?=.*\\p{L})(?=.*\\d).*$", message = "La contraseña tiene que llevar letras y números")
+    val contrasenaNueva: String?,
+)
+
 data class PerfilRequest(
     @field:NotBlank(message = "El nombre es obligatorio")
     @field:Size(max = 100, message = "El nombre no puede superar los 100 caracteres")

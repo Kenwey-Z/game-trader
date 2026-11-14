@@ -131,6 +131,7 @@ El JSON va en `camelCase` y las fechas en ISO 8601. Las rutas marcadas como púb
 | POST | `/api/auth/registro` | Pública | Crea una cuenta (`nombre`, `email`, `contrasena`, `ciudad`) y devuelve token y usuario |
 | POST | `/api/auth/login` | Pública | Inicia sesión (`email`, `contrasena`) y devuelve token y usuario |
 | POST | `/api/auth/logout` | Token | Cierra la sesión en el servidor: el token deja de valer aunque no haya caducado |
+| PUT | `/api/auth/contrasena` | Token | Cambia la contraseña (`contrasenaActual`, `contrasenaNueva`, con las reglas del registro). Los tokens anteriores dejan de valer y devuelve uno nuevo. Si la actual no es correcta, 400; los fallos cuentan para el bloqueo de 15 minutos, igual que en el login |
 | GET | `/api/usuarios/me` | Token | Datos del usuario conectado |
 | PUT | `/api/usuarios/me` | Token | Edita nombre y ciudad, y `aceptaOfertasBiblioteca` (opcional): el interruptor para recibir o no ofertas sobre la biblioteca |
 | GET | `/api/usuarios/me/anuncios` | Token | Mis anuncios, en todos sus estados |

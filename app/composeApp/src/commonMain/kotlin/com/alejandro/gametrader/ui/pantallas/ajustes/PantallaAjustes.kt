@@ -57,6 +57,8 @@ import com.alejandro.gametrader.recursos.buscar_actualizaciones
 import com.alejandro.gametrader.recursos.ajustes_biblioteca
 import com.alejandro.gametrader.recursos.ajustes_conexion
 import com.alejandro.gametrader.recursos.ajustes_conexion_explicacion
+import com.alejandro.gametrader.recursos.ajustes_cuenta
+import com.alejandro.gametrader.recursos.cambiar_contrasena
 import com.alejandro.gametrader.recursos.ajustes_guardados
 import com.alejandro.gametrader.recursos.ajustes_idioma
 import com.alejandro.gametrader.recursos.ajustes_tema
@@ -85,7 +87,11 @@ import org.jetbrains.compose.resources.stringResource
 // Pantalla de ajustes: apariencia y conexión con el servidor. Se puede abrir también sin sesión,
 // desde el login, para configurar la dirección del servidor antes de entrar
 @Composable
-fun PantallaAjustes(alVolver: () -> Unit, alBuscarActualizaciones: (() -> Unit)? = null) {
+fun PantallaAjustes(
+    alVolver: () -> Unit,
+    alBuscarActualizaciones: (() -> Unit)? = null,
+    alCambiarContrasena: (() -> Unit)? = null,
+) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel { AjustesViewModel(contenedor.preferencias, contenedor.sesion, contenedor.usuarios) }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
@@ -113,6 +119,13 @@ fun PantallaAjustes(alVolver: () -> Unit, alBuscarActualizaciones: (() -> Unit)?
                 OpcionRadio(Res.string.idioma_sistema, estado.idioma == Idioma.SISTEMA) { viewModel.cambiarIdioma(Idioma.SISTEMA) }
                 OpcionRadio(Res.string.idioma_castellano, estado.idioma == Idioma.CASTELLANO) { viewModel.cambiarIdioma(Idioma.CASTELLANO) }
                 OpcionRadio(Res.string.idioma_gallego, estado.idioma == Idioma.GALLEGO) { viewModel.cambiarIdioma(Idioma.GALLEGO) }
+            }
+
+            // La cuenta solo se ve con la sesión iniciada
+            alCambiarContrasena?.let { abrir ->
+                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                TituloSeccion(Res.string.ajustes_cuenta)
+                OutlinedButton(onClick = abrir) { Text(stringResource(Res.string.cambiar_contrasena)) }
             }
 
             // El interruptor de la biblioteca solo se ve con la sesión iniciada

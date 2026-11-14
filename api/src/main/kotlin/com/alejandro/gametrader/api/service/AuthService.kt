@@ -1,6 +1,7 @@
 package com.alejandro.gametrader.api.service
 
 import com.alejandro.gametrader.api.dto.AuthResponse
+import com.alejandro.gametrader.api.dto.CambioContrasenaRequest
 import com.alejandro.gametrader.api.dto.LoginRequest
 import com.alejandro.gametrader.api.dto.RegistroRequest
 import com.alejandro.gametrader.api.dto.toResponse
@@ -64,6 +65,28 @@ class AuthService(
         if (usuario.bloqueado) {
             throw ApiException.prohibido("Tu cuenta está bloqueada. Contacta con el administrador")
         }
+        return AuthResponse(jwtService.generarToken(usuario), usuario.toResponse())
+    }
+
+    // Cambia la contraseña si la actual es correcta. Los tokens anteriores dejan de valer (se cierra la sesión
+    // en los demás móviles) y se devuelve uno nuevo para seguir conectado en este. Los fallos cuentan para
+    // el bloqueo por intentos, igual que en el login, para que no se pueda adivinar la contraseña desde aquí
+    @Transactional
+    fun cambiarContrasena(usuarioId: Long, peticion: CambioContrasenaRequest): AuthResponse {
+        val usuario = usuarioRepository.findById(usuarioId)
+            .orElseThrow { ApiException.noEncontrado("El usuario no existe") }
+        limiteIntentos.comprobar(usuario.email)
+        if (!passwordEncoder.matches(peticion.contrasenaActual!!, usuario.contrasenaHash)) {
+            limiteIntentos.registrarFallo(usuario.email)
+            throw ApiException(
+                HttpStatus.BAD_REQUEST,
+                "La contraseña actual no es correcta",
+                mapOf("contrasenaActual" to "La contraseña actual no es correcta"),
+            )
+        }
+        limiteIntentos.registrarAcierto(usuario.email)
+        usuario.contrasenaHash = passwordEncoder.encode(peticion.contrasenaNueva!!)
+        usuario.tokensValidosDesde = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS)
         return AuthResponse(jwtService.generarToken(usuario), usuario.toResponse())
     }
 

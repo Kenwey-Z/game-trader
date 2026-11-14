@@ -605,3 +605,18 @@ Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de 
 | --- | --- | --- |
 | ngrok con el dominio fijo gratuito | Abrir un puerto del router o alquilar un servidor | No hay que tocar el router, da HTTPS sin configurar certificados y la dirección no cambia |
 | La dirección va escrita en el código | Pasarla al compilar con una propiedad de Gradle | Es una sola línea, fácil de encontrar y de explicar, y se puede cambiar en Ajustes > Avanzado |
+
+---
+
+## Cambiar la contraseña
+
+**Rama:** `feature/cambiar-contrasena`.
+
+- **API:** `PUT /api/auth/contrasena`, con la contraseña actual y la nueva. La nueva sigue las reglas del registro. Al cambiarla se guarda la hora en `tokens_validos_desde`, igual que al cerrar sesión, y se devuelve un token nuevo. Los fallos con la actual cuentan para el bloqueo por intentos, para que nadie con un token robado pueda adivinar la contraseña desde aquí.
+- **App:** un botón **Cambiar contraseña** en **Ajustes > Cuenta**, que abre una pantalla con la actual y la nueva dos veces. El token nuevo se guarda, así que en este móvil se sigue conectado.
+- **Pruebas:** 3 en la API (cambio correcto, tokens anteriores revocados y actual incorrecta) y 3 en la app.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Al cambiarla se cierran las demás sesiones | Dejar los tokens antiguos vivos | Si alguien cambia la contraseña porque cree que se la han robado, el ladrón tiene que perder el acceso |
+| La API devuelve un token nuevo | Obligar a volver a iniciar sesión | El usuario que la cambia no tiene por qué salir de la app |
