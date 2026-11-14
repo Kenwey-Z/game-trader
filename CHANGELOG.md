@@ -8,6 +8,8 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 
 - Cada usuario puede poner una foto de perfil en **Perfil > Editar perfil**, desde la galería o la cámara, y quitarla. Se ve en el perfil, en los anuncios, en el chat y en la lista de amigos; quien no tiene foto sigue mostrando la inicial de su nombre.
 - En mi perfil se ven ahora las valoraciones de mi biblioteca con sus comentarios, igual que en el perfil público, y junto a cada valoración la foto de quien la hizo.
+- Al tocar una valoración se abre el perfil de quien la hizo.
+- Al tocar la foto de perfil de cualquier usuario se abre a pantalla completa, y se puede ampliar pellizcando o tocando dos veces.
 
 ### Cuenta
 

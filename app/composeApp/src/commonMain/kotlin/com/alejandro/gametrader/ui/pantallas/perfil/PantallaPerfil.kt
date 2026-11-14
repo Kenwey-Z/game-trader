@@ -96,6 +96,7 @@ fun PantallaPerfil(
     alAbrirAmigos: () -> Unit,
     alAbrirResenas: (usuarioId: Long, nombre: String) -> Unit,
     alAbrirDeseos: (usuarioId: Long, nombre: String) -> Unit,
+    alAbrirPerfil: (usuarioId: Long) -> Unit,
 ) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel { PerfilViewModel(contenedor.sesion, contenedor.usuarios, contenedor.anuncios, contenedor.bibliotecas) }
@@ -224,7 +225,7 @@ fun PantallaPerfil(
                 )
             }
         } else {
-            items(misValoraciones, key = { "valoracion-${it.id}" }) { FilaValoracion(it) }
+            items(misValoraciones, key = { "valoracion-${it.id}" }) { FilaValoracion(it, alAbrirPerfil) }
         }
     }
 

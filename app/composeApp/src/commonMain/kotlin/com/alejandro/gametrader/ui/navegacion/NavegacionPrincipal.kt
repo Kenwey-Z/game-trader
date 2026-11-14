@@ -125,6 +125,7 @@ fun NavegacionPrincipal() {
                     alAbrirAmigos = { navegador.navigate(RutaAmigos) },
                     alAbrirResenas = { id, nombre -> navegador.navigate(RutaResenas(id, nombre)) },
                     alAbrirDeseos = { id, nombre -> navegador.navigate(RutaDeseos(id, nombre)) },
+                    alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
                 )
             }
             composable<RutaAjustes> {
@@ -179,6 +180,7 @@ fun NavegacionPrincipal() {
                     alAbrirBiblioteca = { id, nombre -> navegador.navigate(RutaBibliotecaUsuario(id, nombre)) },
                     alAbrirResenas = { id, nombre -> navegador.navigate(RutaResenas(id, nombre)) },
                     alAbrirDeseos = { id, nombre -> navegador.navigate(RutaDeseos(id, nombre)) },
+                    alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
                 )
             }
             composable<RutaBibliotecaUsuario> { entrada ->

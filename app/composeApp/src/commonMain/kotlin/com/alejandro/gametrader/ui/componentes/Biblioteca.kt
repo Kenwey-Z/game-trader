@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.componentes
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -221,10 +222,13 @@ fun DialogoValoracion(
 }
 
 // Una valoración de una biblioteca: estrellas, quién y cuándo, y su comentario si lo tiene.
-// Se usa en el perfil público y en mi perfil
+// Se usa en el perfil público y en mi perfil. Al tocarla se abre el perfil de quien la hizo
 @Composable
-fun FilaValoracion(valoracion: Valoracion) {
-    Column(Modifier.padding(horizontal = 20.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+fun FilaValoracion(valoracion: Valoracion, alAbrirPerfil: (Long) -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().clickable { alAbrirPerfil(valoracion.autor.id) }.padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Avatar(valoracion.autor.nombre, valoracion.autor.fotoUrl, Modifier.size(28.dp))
             Estrellas(valoracion.puntuacion.toDouble(), tamano = 16.dp)
