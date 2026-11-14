@@ -665,3 +665,20 @@ Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de 
 ### Problemas y cómo se resolvieron
 
 - **WorkManager no deja forzar un trabajo periódico antes de su hora** con `cmd jobscheduler run`: lo vuelve a programar. Para probarlo hubo que esperar a la siguiente comprobación con la app en segundo plano.
+
+---
+
+## Favoritos al día y avisos de precio
+
+**Rama:** `feature/favoritos-al-dia`.
+
+- **El fallo:** los favoritos se ponían al día con la API solo al crear su ViewModel, que sigue vivo mientras la app está abierta; al volver a la pestaña no se actualizaban. Además no guardaban el estado del anuncio, así que uno vendido seguía pareciendo disponible. Ahora se actualizan cada vez que se abre la pestaña, y guardan el estado.
+- **Precio de antes:** si el precio cambia, se guarda el anterior en `precioAnterior` y la tarjeta enseña "Bajó de 50,00 € a 40,00 €" (o "Subió...").
+- **Avisos:** la misma comprobación de cada 15 minutos de Android pone al día los favoritos y avisa de cada cambio de precio.
+- **Base de datos local, versión 2:** dos columnas nuevas en `favorito`. Room hace la migración solo (`AutoMigration`), a partir de los esquemas que exporta en `composeApp/schemas`, y nadie pierde sus favoritos al actualizar la app.
+- **Pruebas:** 3 del repositorio de favoritos (bajada de precio, sin cambios y anuncio borrado).
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Los favoritos siguen en el móvil y es el móvil el que mira los precios | Guardar los favoritos en el servidor y avisar desde allí | Los favoritos ya eran locales (se ven sin conexión), y así no hace falta tocar la API ni la base de datos del servidor |
+| `AutoMigration` de Room | Borrar la base de datos local al cambiar de versión | Solo se añaden columnas con valor por defecto, que es justo el caso que Room migra solo, y no se pierde nada |

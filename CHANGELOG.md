@@ -4,6 +4,12 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 
 ## [Sin publicar]
 
+### Favoritos al día
+
+- Los favoritos se actualizan cada vez que se abre su pestaña: precio, estado (reservado, vendido...) y foto. Antes solo se actualizaban la primera vez.
+- Si un favorito cambia de precio, su tarjeta dice de cuánto a cuánto: "Bajó de 50,00 € a 40,00 €".
+- En Android, el móvil avisa con una notificación cuando un favorito baja o sube de precio.
+
 ### Contraofertas y notificaciones
 
 - **Contraofertas:** el vendedor puede responder a una oferta con otro precio, desde el chat o el Buzón. El comprador la acepta o la rechaza, y si la acepta, ese es el precio acordado.

@@ -1,5 +1,7 @@
 package com.alejandro.gametrader.datos.local
 
+import androidx.room.AutoMigration
+import androidx.room.ColumnInfo
 import androidx.room.ConstructedBy
 import androidx.room.Dao
 import androidx.room.Database
@@ -18,7 +20,9 @@ data class Preferencia(
     val valor: String,
 )
 
-// Un anuncio guardado en favoritos. Se guardan sus datos básicos para mostrar la lista sin conexión
+// Un anuncio guardado en favoritos. Se guardan sus datos básicos para mostrar la lista sin conexión, y se
+// actualizan con la API: si el precio cambia, en precioAnterior queda el de antes para enseñar cuánto ha bajado
+// o subido. estado es el del anuncio (DISPONIBLE, RESERVADO...), como texto igual que conservacion
 @Entity(tableName = "favorito")
 data class Favorito(
     @PrimaryKey val anuncioId: Long,
@@ -30,6 +34,9 @@ data class Favorito(
     val incluyeManual: Boolean,
     val rutaFoto: String?,
     val fechaGuardado: Long,
+    @ColumnInfo(defaultValue = "DISPONIBLE")
+    val estado: String = "DISPONIBLE",
+    val precioAnterior: Double? = null,
 )
 
 @Dao
@@ -60,7 +67,13 @@ interface FavoritoDao {
 }
 
 // Base de datos SQLite de la app, gestionada con Room. Es la misma en Android y en iOS
-@Database(entities = [Preferencia::class, Favorito::class], version = 1)
+// Versión 2: el favorito guarda también el estado y el precio anterior. Room pasa de la 1 a la 2 solo (AutoMigration),
+// añadiendo las dos columnas sin borrar los favoritos que ya hubiera
+@Database(
+    entities = [Preferencia::class, Favorito::class],
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 @ConstructedBy(ConstructorBaseDatosLocal::class)
 abstract class BaseDatosLocal : RoomDatabase() {
     abstract fun preferenciaDao(): PreferenciaDao

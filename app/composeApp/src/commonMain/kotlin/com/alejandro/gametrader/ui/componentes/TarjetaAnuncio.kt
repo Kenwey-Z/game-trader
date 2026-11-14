@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import com.alejandro.gametrader.modelo.EstadoAnuncio
 import com.alejandro.gametrader.modelo.EstadoConservacion
 import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.favorito_bajo
+import com.alejandro.gametrader.recursos.favorito_subio
 import com.alejandro.gametrader.recursos.favorito_anadir
 import com.alejandro.gametrader.recursos.favorito_quitar
 import com.alejandro.gametrader.recursos.precio
@@ -54,6 +56,8 @@ fun TarjetaAnuncio(
     estado: EstadoAnuncio = EstadoAnuncio.DISPONIBLE,
     esFavorito: Boolean? = null,
     alPulsarFavorito: () -> Unit = {},
+    // En favoritos: el precio de antes si ha cambiado, para enseñar de cuánto a cuánto ha bajado o subido
+    precioAnterior: Double? = null,
 ) {
     Card(
         onClick = alPulsar,
@@ -83,6 +87,20 @@ fun TarjetaAnuncio(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.ExtraBold,
             )
+            if (precioAnterior != null && precioAnterior != precio) {
+                val bajo = precio < precioAnterior
+                Text(
+                    text = stringResource(
+                        if (bajo) Res.string.favorito_bajo else Res.string.favorito_subio,
+                        formatearImporte(precioAnterior),
+                        formatearImporte(precio),
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    // Una bajada es buena noticia para quien lo tiene en favoritos: se resalta
+                    color = if (bajo) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = if (bajo) FontWeight.Bold else FontWeight.Normal,
+                )
+            }
             Text(
                 text = titulo,
                 style = MaterialTheme.typography.bodyMedium,

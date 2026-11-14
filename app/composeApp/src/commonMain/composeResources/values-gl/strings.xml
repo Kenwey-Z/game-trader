@@ -292,6 +292,11 @@
     <string name="chat_oferta_rechazada">Oferta de %1$s rexeitada</string>
     <string name="chat_contraoferta">Contraoferta</string>
     <string name="chat_contraoferta_de">Contraoferta de %1$s</string>
+    <string name="favorito_bajo">Baixou de %1$s € a %2$s €</string>
+    <string name="favorito_subio">Subiu de %1$s € a %2$s €</string>
+    <string name="aviso_favorito_bajo">Baixou de prezo: %1$s</string>
+    <string name="aviso_favorito_subio">Subiu de prezo: %1$s</string>
+    <string name="aviso_favorito_texto">De %1$s € a %2$s €</string>
     <string name="aviso_canal">Avisos</string>
     <string name="aviso_mensajes">Tes mensaxes novas</string>
     <string name="aviso_ofertas">Fixéronche unha oferta</string>
