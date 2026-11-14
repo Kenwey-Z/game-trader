@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
-import com.alejandro.gametrader.modelo.Valoracion
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.anuncios_activos
 import com.alejandro.gametrader.recursos.biblioteca_de
@@ -50,10 +49,9 @@ import com.alejandro.gametrader.ui.componentes.DialogoValoracion
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
-import com.alejandro.gametrader.ui.componentes.Estrellas
+import com.alejandro.gametrader.ui.componentes.FilaValoracion
 import com.alejandro.gametrader.ui.componentes.ResumenValoracion
 import com.alejandro.gametrader.ui.componentes.TarjetaAnuncio
-import com.alejandro.gametrader.ui.componentes.formatearFecha
 import com.alejandro.gametrader.ui.pantallas.amigos.BotonesAmistad
 import com.alejandro.gametrader.ui.componentes.Avatar
 import com.alejandro.gametrader.ui.pantallas.perfil.OpcionPerfil
@@ -187,21 +185,6 @@ fun PantallaPerfilPublico(
     }
 }
 
-@Composable
-private fun FilaValoracion(valoracion: Valoracion) {
-    Column(Modifier.padding(horizontal = 20.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Estrellas(valoracion.puntuacion.toDouble(), tamano = 16.dp)
-            Text(
-                valoracion.autor.nombre + " · " + formatearFecha(valoracion.fecha),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        valoracion.comentario?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-        HorizontalDivider(Modifier.padding(top = 8.dp))
-    }
-}
 
 @Composable
 private fun TituloSeccion(texto: String) {

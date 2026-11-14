@@ -11,6 +11,7 @@ import com.alejandro.gametrader.modelo.Anuncio
 import com.alejandro.gametrader.modelo.EstadoAnuncio
 import com.alejandro.gametrader.modelo.PerfilPublico
 import com.alejandro.gametrader.modelo.Usuario
+import com.alejandro.gametrader.modelo.Valoracion
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.Mensaje
 import com.alejandro.gametrader.ui.componentes.aMensaje
@@ -24,7 +25,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-// Perfil del usuario conectado y sus anuncios. Los datos del usuario se ven al momento (copia local)
+// Perfil del usuario conectado, sus anuncios y las valoraciones de su biblioteca. Los datos del usuario se ven al momento (copia local)
 // y se actualizan con la API
 class PerfilViewModel(
     private val sesion: SesionRepository,
@@ -40,6 +41,10 @@ class PerfilViewModel(
     // Mi perfil público, para enseñar la valoración media de mi biblioteca
     private val _miPerfilPublico = MutableStateFlow<PerfilPublico?>(null)
     val miPerfilPublico: StateFlow<PerfilPublico?> = _miPerfilPublico.asStateFlow()
+
+    // Valoraciones que otros han dejado en mi biblioteca, con sus comentarios. Si fallan, la lista se queda vacía
+    private val _misValoraciones = MutableStateFlow<List<Valoracion>>(emptyList())
+    val misValoraciones: StateFlow<List<Valoracion>> = _misValoraciones.asStateFlow()
 
     private val _misAnuncios = MutableStateFlow<EstadoCarga<List<Anuncio>>>(EstadoCarga.Cargando)
     val misAnuncios: StateFlow<EstadoCarga<List<Anuncio>>> = _misAnuncios.asStateFlow()
@@ -62,7 +67,10 @@ class PerfilViewModel(
         viewModelScope.launch {
             if (_misAnuncios.value !is EstadoCarga.Contenido) _misAnuncios.value = EstadoCarga.Cargando
             _misAnuncios.value = cargarEstado { anuncios.misAnuncios() }
-            usuario.value?.let { yo -> runCatching { bibliotecas.perfil(yo.id) }.onSuccess { _miPerfilPublico.value = it } }
+            usuario.value?.let { yo ->
+                runCatching { bibliotecas.perfil(yo.id) }.onSuccess { _miPerfilPublico.value = it }
+                runCatching { bibliotecas.valoraciones(yo.id) }.onSuccess { _misValoraciones.value = it }
+            }
         }
     }
 
