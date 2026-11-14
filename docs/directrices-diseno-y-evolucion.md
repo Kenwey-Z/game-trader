@@ -254,7 +254,7 @@ En `anuncio` y en `elemento_biblioteca`, tres datos nuevos que en el mercado ret
 - En `oferta`, columna `elemento_ofrecido_id`: un objeto **de la biblioteca de quien hace la oferta** que ofrece a cambio. El `CHECK` del importe pasa a "importe mayor que 0 **o** hay un objeto ofrecido" (se puede ofrecer solo el objeto, o objeto más dinero).
 - La API rechaza un intercambio si el anuncio no acepta cambios o si el objeto no es de quien hace la oferta.
 - **Diálogo de oferta:** si el anuncio acepta cambios, permite elegir un objeto de mi biblioteca, además del importe. En el Buzón se ve como "*Super Mario 64* + 10 €".
-- **Al aceptar:** funciona igual que una oferta normal (anuncio reservado y emails compartidos). El intercambio físico se acuerda fuera de la app, y la app sugiere a cada uno actualizar su biblioteca con un botón "Quitar de mi biblioteca".
+- **Al aceptar:** funciona igual que una oferta normal (anuncio reservado y aviso en el chat). El intercambio físico se acuerda por el chat, y la app sugiere a cada uno actualizar su biblioteca con un botón "Quitar de mi biblioteca".
 
 **Terminado cuando:** un usuario añade un deseo, otro publica un anuncio que coincide y el primero lo ve en sus coincidencias con el contador; también aparecen los objetos de biblioteca que coinciden; y se puede ofrecer un objeto de la biblioteca a cambio de un anuncio que acepta cambios, aceptarlo y verlo bien en el Buzón de los dos.
 

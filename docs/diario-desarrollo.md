@@ -564,3 +564,30 @@ Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de 
   - **La descarga del APK daba 401.** Al enviar el archivo por partes, Spring hace una segunda pasada interna asíncrona de la misma petición, y Spring Security volvía a pedir el token. Ahora esa pasada no se comprueba otra vez, porque los permisos ya se miraron en la primera.
   - **GitHub devolvía la ficha del archivo en vez del archivo**, porque la petición llevaba dos cabeceras `Accept`: `header()` añade y `setHeader()` sustituye. Además, ahora la conexión con GitHub se abre antes de empezar a responder, para que un fallo llegue al móvil como un error normal y no como un APK cortado.
   - Con eso arreglado, la actualización funcionó entera en el emulador, de la `versionCode` 2 a la 101, sin perder la sesión. Pero si Android pedía antes el permiso para instalar, al volver a la app el aviso ya no estaba. Ahora el aviso se queda abierto hasta que la app se actualiza.
+
+---
+
+## Ofertas en el chat y sin emails
+
+**Rama:** `feature/ofertas-en-chat`.
+
+### Qué se hizo
+
+- **Ya no se comparte el email de nadie.** Antes, al aceptar una oferta, cada uno veía el email del otro. Ahora la API no lo envía nunca (solo el propio, en el perfil).
+- **Las ofertas pasan por el chat, como en Vinted.** Al hacer, aceptar o rechazar una oferta, la API añade un mensaje de ese tipo (`OFERTA`, `OFERTA_ACEPTADA` u `OFERTA_RECHAZADA`) en la conversación entre comprador y vendedor, y la crea si no existía. También avisa a los compradores cuyas ofertas se rechazan solas al aceptar otra.
+- **En la app,** la oferta se ve como una tarjeta (producto, importe, precio del anuncio y estado), y si me la han hecho a mí y está pendiente, tiene los botones de aceptar y rechazar. Las respuestas salen como un aviso en el centro. En el Buzón, el email se cambia por "Ir al chat".
+- **Datos de prueba:** las 11 ofertas tienen sus mensajes en tres conversaciones, en orden y con las últimas sin leer.
+- **Pruebas:** 4 nuevas en la API (los avisos llegan al chat con el autor correcto, y al aceptar se avisa también de las rechazadas) y 3 en la app (la tarjeta, aceptar desde el chat y que una tarjeta antigua se actualice al llegar la respuesta). Probado también en el emulador.
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Los avisos de oferta son mensajes con un `tipo` y la oferta enlazada | Mezclar en la app la lista de ofertas con la de mensajes | Una sola lista ordenada por id, y el sondeo cada 3 segundos trae también las respuestas sin hacer nada más |
+| El mensaje lleva la oferta con su estado actual | Copiar el estado en el mensaje | Así la tarjeta siempre sabe si se puede responder; si llega una respuesta nueva, la app actualiza las tarjetas anteriores de esa oferta |
+| En `texto` se guarda el importe | Dejarlo vacío | Si se borra el anuncio, la oferta se borra con él (`ON DELETE SET NULL` en el mensaje) y el chat sigue pudiendo mostrar "Oferta de 40,00 €" |
+| El Buzón se mantiene, con un botón al chat | Quitar las pestañas de ofertas | Es la forma rápida de ver todas las ofertas juntas, y aceptar sigue funcionando igual desde los dos sitios |
+
+### Problemas y cómo se resolvieron
+
+- **En las pruebas, `eq()` de Mockito devuelve null en Kotlin**, y el parámetro no admite null. Se añadió `igual()`, que hace lo mismo que `cualquiera()` pero devolviendo el valor.
