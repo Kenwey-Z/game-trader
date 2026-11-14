@@ -135,6 +135,8 @@ El JSON va en `camelCase` y las fechas en ISO 8601. Las rutas marcadas como púb
 | GET | `/api/usuarios/me` | Token | Datos del usuario conectado |
 | PUT | `/api/usuarios/me` | Token | Edita nombre y ciudad, y `aceptaOfertasBiblioteca` (opcional): el interruptor para recibir o no ofertas sobre la biblioteca |
 | GET | `/api/usuarios/me/anuncios` | Token | Mis anuncios, en todos sus estados |
+| POST / DELETE | `/api/usuarios/me/foto` | Token | Subir mi foto de perfil (multipart, campo `archivo`, JPG, PNG o WEBP), que sustituye a la anterior, o quitarla. Devuelve mis datos con `fotoUrl` |
+| GET | `/api/usuarios/{id}/foto` | Pública | La foto de perfil de un usuario. Todos los datos de usuario que da la API (vendedor, autor, amigos, chat...) traen su `fotoUrl`, o null si no tiene. La URL lleva el nombre del archivo, así que cambia al cambiar de foto |
 
 ### Catálogo y anuncios
 

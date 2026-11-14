@@ -60,6 +60,7 @@
 
     <!-- Perfil -->
     <string name="perfil_editar">Editar perfil</string>
+    <string name="foto_perfil">Foto de perfil</string>
     <string name="perfil_ajustes">Ajustes</string>
     <string name="perfil_cerrar_sesion">Cerrar sesión</string>
     <string name="perfil_sin_ciudad">Sin ciudad</string>

@@ -620,3 +620,19 @@ Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de 
 | --- | --- | --- |
 | Al cambiarla se cierran las demás sesiones | Dejar los tokens antiguos vivos | Si alguien cambia la contraseña porque cree que se la han robado, el ladrón tiene que perder el acceso |
 | La API devuelve un token nuevo | Obligar a volver a iniciar sesión | El usuario que la cambia no tiene por qué salir de la app |
+
+---
+
+## Foto de perfil
+
+**Rama:** `feature/foto-perfil`.
+
+- **Base de datos:** columna `foto` en `usuario`, con el nombre del archivo, igual que la foto de los objetos de la biblioteca. En la base de datos real se añadió con un `ALTER TABLE`, sin tocar los datos.
+- **API:** `POST` y `DELETE /api/usuarios/me/foto`, y `GET /api/usuarios/{id}/foto`, que es pública como el resto del perfil. La foto pasa por las mismas comprobaciones que las demás (tipo y primeros bytes del archivo). Todos los datos de usuario que se ven desde fuera salen ahora de un solo sitio, `Usuario.aResumen()`, y traen `fotoUrl`.
+- **App:** un componente `Avatar` que enseña la foto o, si no hay, la inicial, y que sustituye a la inicial en el perfil, el perfil público, el detalle del anuncio, el chat y los amigos. En **Editar perfil** se elige de la galería o de la cámara y se sube al momento.
+- **Pruebas:** 4 en la API y 3 en la app. Probado también a través de ngrok y en el emulador.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| El nombre del archivo va en la URL de la foto (`?v=...`) | Una URL fija por usuario | El móvil guarda las fotos en caché; si la URL no cambiara, seguiría enseñando la foto antigua |
+| La foto se guarda en cuanto se elige | Esperar a pulsar "Guardar" | Es lo que espera quien cambia una foto, y no depende de que el nombre o la ciudad sean válidos |

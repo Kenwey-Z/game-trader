@@ -37,6 +37,8 @@ data class Vendedor(
     val id: Long,
     val nombre: String,
     val ciudad: String? = null,
+    // Relativa (/api/usuarios/3/foto?v=...), o null si no tiene foto de perfil
+    val fotoUrl: String? = null,
 )
 
 // La url es relativa (/api/fotos/3): el repositorio le pone delante la dirección del servidor
