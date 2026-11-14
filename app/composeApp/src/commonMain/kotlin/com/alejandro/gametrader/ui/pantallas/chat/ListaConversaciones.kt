@@ -48,7 +48,7 @@ import com.alejandro.gametrader.ui.componentes.EstadoVacio
 import com.alejandro.gametrader.ui.componentes.formatearFecha
 import com.alejandro.gametrader.ui.componentes.formatearImporte
 import com.alejandro.gametrader.ui.navegacion.espacioInferiorMenu
-import com.alejandro.gametrader.ui.pantallas.perfil.Inicial
+import com.alejandro.gametrader.ui.componentes.Avatar
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -95,7 +95,7 @@ private fun FilaConversacion(conversacion: Conversacion, alPulsar: () -> Unit) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Inicial(conversacion.otroUsuario.nombre)
+            Avatar(conversacion.otroUsuario.nombre, conversacion.otroUsuario.fotoUrl)
             Column(Modifier.weight(1f)) {
                 Text(conversacion.otroUsuario.nombre, style = MaterialTheme.typography.titleMedium)
                 Text(

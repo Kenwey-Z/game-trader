@@ -57,7 +57,7 @@ import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
 import com.alejandro.gametrader.ui.componentes.EstadoVacio
 import com.alejandro.gametrader.ui.componentes.texto
-import com.alejandro.gametrader.ui.pantallas.perfil.Inicial
+import com.alejandro.gametrader.ui.componentes.Avatar
 import org.jetbrains.compose.resources.stringResource
 
 // Ancho mínimo de cada tarjeta de amigo: una columna en el móvil y varias en horizontal o en tablet
@@ -175,7 +175,7 @@ private fun TarjetaUsuario(
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Inicial(usuario.nombre)
+                Avatar(usuario.nombre, usuario.fotoUrl)
                 Column(Modifier.weight(1f)) {
                     Text(usuario.nombre, style = MaterialTheme.typography.titleMedium)
                     usuario.ciudad?.let {

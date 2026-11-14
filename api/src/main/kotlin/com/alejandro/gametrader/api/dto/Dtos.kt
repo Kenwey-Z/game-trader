@@ -94,6 +94,7 @@ data class UsuarioResponse(
     val nombre: String,
     val email: String,
     val ciudad: String?,
+    val fotoUrl: String?,
     val rol: Rol,
     val fechaRegistro: LocalDateTime,
     val aceptaOfertasBiblioteca: Boolean,
@@ -167,6 +168,8 @@ data class VendedorResponse(
     val id: Long,
     val nombre: String,
     val ciudad: String?,
+    // Null si no tiene foto de perfil
+    val fotoUrl: String?,
 )
 
 // La URL es relativa (/api/fotos/3): la app le pone delante la dirección del servidor
@@ -271,6 +274,7 @@ data class PerfilPublicoResponse(
     val id: Long,
     val nombre: String,
     val ciudad: String?,
+    val fotoUrl: String?,
     val objetosBiblioteca: Long,
     // Null si nadie ha valorado todavía la biblioteca
     val valoracionMedia: Double?,

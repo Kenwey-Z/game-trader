@@ -55,7 +55,7 @@ import com.alejandro.gametrader.ui.componentes.ResumenValoracion
 import com.alejandro.gametrader.ui.componentes.TarjetaAnuncio
 import com.alejandro.gametrader.ui.componentes.formatearFecha
 import com.alejandro.gametrader.ui.pantallas.amigos.BotonesAmistad
-import com.alejandro.gametrader.ui.pantallas.perfil.Inicial
+import com.alejandro.gametrader.ui.componentes.Avatar
 import com.alejandro.gametrader.ui.pantallas.perfil.OpcionPerfil
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -97,7 +97,7 @@ fun PantallaPerfilPublico(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                             ) {
-                                Inicial(perfil.nombre)
+                                Avatar(perfil.nombre, perfil.fotoUrl)
                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(perfil.nombre, style = MaterialTheme.typography.headlineMedium)
                                     perfil.ciudad?.let {

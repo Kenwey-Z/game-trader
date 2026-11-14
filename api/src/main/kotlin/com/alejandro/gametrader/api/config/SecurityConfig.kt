@@ -42,7 +42,7 @@ class SecurityConfig(
                     // Mis datos necesitan token. Va antes que las rutas públicas de usuarios, porque
                     // "/api/usuarios/{id}" también encajaría con "/api/usuarios/me"
                     .requestMatchers("/api/usuarios/me", "/api/usuarios/me/**").authenticated()
-                    // Público: registro, login, catálogo, fotos, versión, perfiles y bibliotecas
+                    // Público: registro, login, catálogo, fotos (también las de perfil), versión, perfiles y bibliotecas
                     .requestMatchers(HttpMethod.POST, "/api/auth/registro", "/api/auth/login").permitAll()
                     .requestMatchers(
                         HttpMethod.GET,
@@ -57,6 +57,7 @@ class SecurityConfig(
                         "/api/usuarios/{id}/valoraciones",
                         "/api/usuarios/{id}/resenas",
                         "/api/usuarios/{id}/deseos",
+                        "/api/usuarios/{id}/foto",
                         "/api/resenas/{id}",
                         "/api/resenas/{id}/comentarios",
                         "/api/biblioteca/{id}/foto",

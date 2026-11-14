@@ -11,6 +11,7 @@ data class Usuario(
     val nombre: String,
     val email: String,
     val ciudad: String? = null,
+    val fotoUrl: String? = null,
     val rol: Rol = Rol.USUARIO,
     val aceptaOfertasBiblioteca: Boolean = true,
 )

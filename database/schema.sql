@@ -11,6 +11,8 @@ CREATE TABLE usuario (
     email            VARCHAR(150) NOT NULL UNIQUE,
     contrasena_hash  VARCHAR(255) NOT NULL,
     ciudad           VARCHAR(100),
+    -- Foto de perfil (opcional): el nombre del archivo en la carpeta de fotos de la API
+    foto             VARCHAR(255),
     rol              ENUM('USUARIO', 'ADMIN') NOT NULL DEFAULT 'USUARIO',
     bloqueado        BOOLEAN NOT NULL DEFAULT FALSE,
     -- Al cerrar sesión se guarda la hora: los tokens emitidos antes dejan de valer

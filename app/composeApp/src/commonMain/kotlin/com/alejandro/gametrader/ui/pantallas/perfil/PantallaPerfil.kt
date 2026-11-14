@@ -32,6 +32,7 @@ import com.alejandro.gametrader.recursos.amigos_titulo
 import com.alejandro.gametrader.recursos.mis_anuncios
 import com.alejandro.gametrader.recursos.mis_anuncios_vacio
 import com.alejandro.gametrader.recursos.precio
+import com.alejandro.gametrader.ui.componentes.Avatar
 import com.alejandro.gametrader.ui.componentes.Aviso
 import com.alejandro.gametrader.ui.componentes.BloqueCargando
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
@@ -41,7 +42,6 @@ import com.alejandro.gametrader.ui.componentes.MenuAccionesAnuncio
 import com.alejandro.gametrader.ui.componentes.ResumenValoracion
 import com.alejandro.gametrader.ui.componentes.formatearImporte
 import com.alejandro.gametrader.ui.componentes.texto
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Logout
@@ -117,7 +117,7 @@ fun PantallaPerfil(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Inicial(datos.nombre)
+                    Avatar(datos.nombre, datos.fotoUrl)
                     Column(Modifier.weight(1f)) {
                         Text(datos.nombre, style = MaterialTheme.typography.headlineMedium)
                         Text(
@@ -216,19 +216,6 @@ fun PantallaPerfil(
     }
 }
 
-// Círculo con la inicial del nombre, en lugar de una foto de perfil
-@Composable
-fun Inicial(nombre: String, modifier: Modifier = Modifier) {
-    Box(
-        modifier
-            .size(64.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(nombre.trim().take(1).uppercase(), style = MaterialTheme.typography.headlineMedium)
-    }
-}
 
 // Fila de una opción del perfil, con su icono y una flecha. El detalle (por ejemplo, cuántas reseñas hay)
 // se ve a la derecha, antes de la flecha

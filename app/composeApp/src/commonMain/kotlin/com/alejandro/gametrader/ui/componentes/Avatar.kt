@@ -1,0 +1,44 @@
+package com.alejandro.gametrader.ui.componentes
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
+import coil3.compose.SubcomposeAsyncImage
+import com.alejandro.gametrader.LocalContenedor
+
+// Foto de perfil redonda. Si el usuario no tiene foto, o mientras se descarga, se ve la inicial de su nombre.
+// El tamaño por defecto es 64 dp; se cambia con Modifier.size()
+@Composable
+fun Avatar(nombre: String, fotoUrl: String?, modifier: Modifier = Modifier) {
+    val forma = modifier.size(64.dp).clip(CircleShape)
+    if (fotoUrl == null) {
+        Inicial(nombre, forma)
+        return
+    }
+    SubcomposeAsyncImage(
+        model = LocalContenedor.current.api.urlCompleta(fotoUrl),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = forma,
+        loading = { Inicial(nombre, Modifier.fillMaxSize()) },
+        error = { Inicial(nombre, Modifier.fillMaxSize()) },
+    )
+}
+
+// Círculo con la inicial del nombre, para quien no tiene foto
+@Composable
+private fun Inicial(nombre: String, modifier: Modifier) {
+    Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
+        Text(nombre.trim().take(1).uppercase(), style = MaterialTheme.typography.headlineMedium)
+    }
+}

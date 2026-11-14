@@ -33,6 +33,7 @@ data class PerfilPublico(
     val id: Long,
     val nombre: String,
     val ciudad: String? = null,
+    val fotoUrl: String? = null,
     val objetosBiblioteca: Long,
     // Null si nadie ha valorado todavía su biblioteca
     val valoracionMedia: Double? = null,

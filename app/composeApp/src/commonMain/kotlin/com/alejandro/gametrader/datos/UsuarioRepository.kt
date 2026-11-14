@@ -23,6 +23,18 @@ class UsuarioRepository(
         return usuario
     }
 
+    // La foto se prepara antes en JPEG, igual que las de los anuncios. Sustituye a la que hubiera
+    suspend fun subirFoto(bytes: ByteArray): Usuario {
+        val usuario: Usuario = api.subirArchivo("/api/usuarios/me/foto", bytes, "foto.jpg", "image/jpeg")
+        preferencias.guardarUsuario(usuario)
+        return usuario
+    }
+
+    suspend fun quitarFoto(): Usuario {
+        api.delete("/api/usuarios/me/foto")
+        return miPerfil()
+    }
+
     suspend fun actualizarPerfil(nombre: String, ciudad: String?): Usuario {
         val usuario: Usuario = api.put("/api/usuarios/me", PerfilPeticion(nombre.trim(), ciudad?.trim()?.ifBlank { null }))
         preferencias.guardarUsuario(usuario)

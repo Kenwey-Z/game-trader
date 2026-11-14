@@ -84,7 +84,7 @@ import com.alejandro.gametrader.ui.componentes.formatearFecha
 import com.alejandro.gametrader.ui.componentes.formatearImporte
 import com.alejandro.gametrader.ui.componentes.texto
 import com.alejandro.gametrader.ui.componentes.textoCajaManual
-import com.alejandro.gametrader.ui.pantallas.perfil.Inicial
+import com.alejandro.gametrader.ui.componentes.Avatar
 import org.jetbrains.compose.resources.stringResource
 
 // A partir de este ancho, el detalle se muestra en dos columnas: fotos a la izquierda y datos a la derecha
@@ -287,7 +287,7 @@ private fun FilaVendedor(anuncio: Anuncio, alAbrirVendedor: ((Long) -> Unit)?) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Inicial(vendedor.nombre, Modifier.size(48.dp))
+        Avatar(vendedor.nombre, vendedor.fotoUrl, Modifier.size(48.dp))
         Column(Modifier.weight(1f)) {
             Text(vendedor.nombre, style = MaterialTheme.typography.titleMedium)
             vendedor.ciudad?.let {

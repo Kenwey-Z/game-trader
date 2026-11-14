@@ -4,6 +4,10 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 
 ## [Sin publicar]
 
+### Foto de perfil
+
+- Cada usuario puede poner una foto de perfil en **Perfil > Editar perfil**, desde la galería o la cámara, y quitarla. Se ve en el perfil, en los anuncios, en el chat y en la lista de amigos; quien no tiene foto sigue mostrando la inicial de su nombre.
+
 ### Cuenta
 
 - Se puede cambiar la contraseña en **Ajustes > Cuenta**. Al cambiarla, se cierra la sesión en los demás dispositivos.
