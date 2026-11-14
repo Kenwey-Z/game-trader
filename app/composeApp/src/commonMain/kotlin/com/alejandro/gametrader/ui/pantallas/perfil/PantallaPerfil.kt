@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.height
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.text.style.TextOverflow
 import com.alejandro.gametrader.modelo.Anuncio
 import com.alejandro.gametrader.modelo.EstadoAnuncio
@@ -69,6 +68,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
@@ -109,7 +110,7 @@ fun PantallaPerfil(
     val avisos by contenedor.notificaciones.actuales.collectAsStateWithLifecycle()
 
     // Cada vez que se vuelve al perfil se recargan mis anuncios, por si se ha publicado o editado alguno
-    LaunchedEffect(Unit) { viewModel.cargarAnuncios() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.cargarAnuncios() }
     var confirmarCierre by rememberSaveable { mutableStateOf(false) }
 
     val margenSuperior = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()

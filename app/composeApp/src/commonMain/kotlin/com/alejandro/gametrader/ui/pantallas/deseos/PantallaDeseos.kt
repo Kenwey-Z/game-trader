@@ -33,7 +33,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -45,6 +44,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
@@ -103,7 +104,7 @@ fun PantallaDeseos(
     }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val esMiLista = viewModel.esMiLista
-    LaunchedEffect(Unit) { viewModel.cargar() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.cargar() }
     val titulo = if (esMiLista) stringResource(Res.string.mi_lista_deseos) else stringResource(Res.string.deseos_de, nombre)
 
     Scaffold(

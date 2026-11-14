@@ -35,6 +35,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
@@ -71,6 +73,7 @@ import com.alejandro.gametrader.ui.componentes.ELEVACION_TARJETA
 import com.alejandro.gametrader.ui.componentes.Aviso
 import com.alejandro.gametrader.ui.componentes.DialogoOferta
 import com.alejandro.gametrader.ui.componentes.TextoConContador
+import com.alejandro.gametrader.ui.componentes.ZonaRecargable
 import com.alejandro.gametrader.ui.componentes.DialogoConfirmacion
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
@@ -94,7 +97,9 @@ fun PantallaBuzon(alAbrirAnuncio: (Long) -> Unit, alAbrirChat: (usuarioId: Long,
     val estado by viewModel.estado.collectAsStateWithLifecycle()
 
     // Cada vez que se abre el Buzón se recargan las ofertas
-    LaunchedEffect(Unit) { viewModel.cargar() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.cargar() }
+    // Y en cuanto llega una oferta o una contraoferta nueva, sin tener que salir y volver
+    LaunchedEffect(avisos.ofertasPorResponder, avisos.contraofertas) { viewModel.cargar() }
     // Al aceptar una oferta suena el sonido de la app
     LaunchedEffect(Unit) {
         viewModel.ofertaAceptada.collect { reproducirSonido(Res.readBytes("files/oferta_aceptada.wav")) }
@@ -133,6 +138,7 @@ fun PantallaBuzon(alAbrirAnuncio: (Long) -> Unit, alAbrirChat: (usuarioId: Long,
                 return@Column
             }
             val recibidas = estado.pestana == PestanaBuzon.RECIBIDAS
+            ZonaRecargable(alRecargar = viewModel::recargar) {
             when (val carga = if (recibidas) estado.recibidas else estado.enviadas) {
                 EstadoCarga.Cargando -> EstadoCargando()
                 is EstadoCarga.Error -> EstadoError(carga.mensaje, viewModel::reintentar)
@@ -163,6 +169,7 @@ fun PantallaBuzon(alAbrirAnuncio: (Long) -> Unit, alAbrirChat: (usuarioId: Long,
                         }
                     }
                 }
+            }
             }
         }
     }

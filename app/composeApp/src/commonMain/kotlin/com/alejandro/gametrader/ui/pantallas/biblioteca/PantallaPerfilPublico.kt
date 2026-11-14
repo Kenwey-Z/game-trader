@@ -23,11 +23,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
@@ -76,7 +77,7 @@ fun PantallaPerfilPublico(
         PerfilPublicoViewModel(usuarioId, contenedor.bibliotecas, contenedor.sesion)
     }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { viewModel.cargar() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.cargar() }
 
     Scaffold(topBar = { BarraSecundaria(stringResource(Res.string.perfil_publico), alVolver) }) { margenes ->
         Box(Modifier.fillMaxSize().padding(margenes)) {

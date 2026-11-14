@@ -24,6 +24,11 @@ class FavoritosViewModel(
         viewModelScope.launch { runCatching { favoritos.sincronizar() } }
     }
 
+    // Deslizar para recargar: igual, pero espera a que termine
+    suspend fun recargar() {
+        runCatching { favoritos.sincronizar() }
+    }
+
     fun quitar(anuncioId: Long) {
         viewModelScope.launch { favoritos.quitar(anuncioId) }
     }

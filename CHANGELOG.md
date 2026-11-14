@@ -4,6 +4,12 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 
 ## [Sin publicar]
 
+### Datos al día y reseñas desde el feed
+
+- Las pantallas se recargan solas al volver a ellas y al volver a la app. El Buzón y los mensajes, además, en cuanto llega una oferta o un mensaje nuevo.
+- Deslizar hacia abajo para recargar también en el Buzón, los mensajes y los favoritos.
+- Botón "Reseñar un juego" en Inicio > Reseñas, para escribir una reseña sin ir a "Mis reseñas".
+
 ### Favoritos al día
 
 - Los favoritos se actualizan cada vez que se abre su pestaña: precio, estado (reservado, vendido...) y foto. Antes solo se actualizaban la primera vez.
