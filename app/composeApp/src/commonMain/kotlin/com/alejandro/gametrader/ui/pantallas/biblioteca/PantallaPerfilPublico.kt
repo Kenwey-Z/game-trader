@@ -69,6 +69,7 @@ fun PantallaPerfilPublico(
     alAbrirBiblioteca: (usuarioId: Long, nombre: String) -> Unit,
     alAbrirResenas: (usuarioId: Long, nombre: String) -> Unit,
     alAbrirDeseos: (usuarioId: Long, nombre: String) -> Unit,
+    alAbrirPerfil: (usuarioId: Long) -> Unit,
 ) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel(key = "perfil-$usuarioId") {
@@ -165,7 +166,7 @@ fun PantallaPerfilPublico(
                         if (datos.valoraciones.isEmpty()) {
                             item { TextoVacio(stringResource(Res.string.sin_valoraciones)) }
                         }
-                        items(datos.valoraciones, key = { it.id }) { valoracion -> FilaValoracion(valoracion) }
+                        items(datos.valoraciones, key = { it.id }) { valoracion -> FilaValoracion(valoracion, alAbrirPerfil) }
                     }
                 }
             }
