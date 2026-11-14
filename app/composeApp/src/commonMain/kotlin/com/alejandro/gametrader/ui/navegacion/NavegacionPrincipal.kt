@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -33,7 +34,10 @@ import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.datos.versionInstalada
 import com.alejandro.gametrader.ui.pantallas.actualizacion.ActualizacionViewModel
 import com.alejandro.gametrader.ui.pantallas.actualizacion.DialogoActualizacion
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaAjustes
 import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaCambiarContrasena
@@ -56,8 +60,12 @@ import com.alejandro.gametrader.ui.pantallas.resenas.PantallaResenas
 import com.alejandro.gametrader.ui.pantallas.vender.PantallaVender
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
+import kotlinx.coroutines.delay
 
 private const val OPACIDAD_FRANJA_ESTADO = 0.92f
+
+// Cada cuánto se piden las notificaciones mientras la app está delante
+private const val INTERVALO_NOTIFICACIONES_MS = 15_000L
 
 // Navegación con la sesión iniciada: las 5 secciones del menú flotante y las pantallas secundarias
 @Composable
@@ -85,6 +93,22 @@ fun NavegacionPrincipal() {
     val estadoActualizacion by actualizacion.estado.collectAsStateWithLifecycle()
     val hayActualizaciones = remember { versionInstalada() != null }
     LaunchedEffect(Unit) { if (hayActualizaciones) actualizacion.buscar() }
+
+    // Notificaciones dentro de la app: los números del menú y de las pestañas se piden cada pocos segundos
+    // mientras la app está delante, y también al cambiar de pantalla (por ejemplo, al salir de un chat ya leído)
+    val avisos by contenedor.notificaciones.actuales.collectAsStateWithLifecycle()
+    val cicloDeVida = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(cicloDeVida) {
+        cicloDeVida.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                contenedor.notificaciones.actualizar()
+                delay(INTERVALO_NOTIFICACIONES_MS)
+            }
+        }
+    }
+    LaunchedEffect(destino) { contenedor.notificaciones.actualizar() }
+    // Al cerrar sesión, los números no pasan a la siguiente cuenta
+    DisposableEffect(Unit) { onDispose { contenedor.notificaciones.limpiar() } }
 
     Box(
         Modifier
@@ -260,6 +284,7 @@ fun NavegacionPrincipal() {
                 seccionActual = seccionActual,
                 estadoHaze = estadoHaze,
                 encogido = encogimiento.encogido,
+                contadores = mapOf(Seccion.BUZON to avisos.buzon, Seccion.PERFIL to avisos.solicitudesAmistad),
                 alPulsar = { seccion -> navegador.irASeccion(seccion) },
             )
         }

@@ -65,7 +65,7 @@ class OfertaServiceTest {
     @Test
     fun `cada comprador puede tener una sola oferta pendiente por anuncio`() {
         existe()
-        `when`(ofertaRepository.existsByAnuncioIdAndCompradorIdAndEstado(10, MARCOS.id!!, EstadoOferta.PENDIENTE)).thenReturn(true)
+        `when`(ofertaRepository.existsByAnuncioIdAndCompradorIdAndEstadoIn(10, MARCOS.id!!, listOf(EstadoOferta.PENDIENTE, EstadoOferta.CONTRAOFERTA))).thenReturn(true)
         val error = assertFailsWith<ApiException> { servicio.crear(MARCOS.id!!, 10, treinta) }
         assertEquals(HttpStatus.CONFLICT, error.estado)
     }
@@ -75,7 +75,7 @@ class OfertaServiceTest {
         existe()
         val respuesta = servicio.crear(MARCOS.id!!, 10, treinta)
         assertEquals(EstadoOferta.PENDIENTE, respuesta.estado)
-        verify(chatService).avisarOferta(cualquiera(), igual(TipoMensaje.OFERTA))
+        verify(chatService).avisarOferta(cualquiera(), igual(TipoMensaje.OFERTA), igual(MARCOS))
     }
 
     @Test
@@ -84,7 +84,7 @@ class OfertaServiceTest {
         val aceptada = Oferta(anuncio = anuncio, comprador = MARCOS, importe = BigDecimal("30"), id = 1)
         val otra = Oferta(anuncio = anuncio, comprador = ADMIN, importe = BigDecimal("25"), id = 2)
         `when`(ofertaRepository.findById(1)).thenReturn(Optional.of(aceptada))
-        `when`(ofertaRepository.findByAnuncioIdAndEstado(10, EstadoOferta.PENDIENTE)).thenReturn(listOf(aceptada, otra))
+        `when`(ofertaRepository.findByAnuncioIdAndEstadoIn(10, listOf(EstadoOferta.PENDIENTE, EstadoOferta.CONTRAOFERTA))).thenReturn(listOf(aceptada, otra))
 
         val respuesta = servicio.aceptar(LAURA.id!!, 1)
 
@@ -92,8 +92,8 @@ class OfertaServiceTest {
         assertEquals(EstadoAnuncio.RESERVADO, anuncio.estado)
         assertEquals(EstadoOferta.RECHAZADA, otra.estado)
         assertEquals(EstadoOferta.ACEPTADA, respuesta.estado)
-        verify(chatService).avisarOferta(aceptada, TipoMensaje.OFERTA_ACEPTADA)
-        verify(chatService).avisarOferta(otra, TipoMensaje.OFERTA_RECHAZADA)
+        verify(chatService).avisarOferta(aceptada, TipoMensaje.OFERTA_ACEPTADA, LAURA)
+        verify(chatService).avisarOferta(otra, TipoMensaje.OFERTA_RECHAZADA, LAURA)
     }
 
     @Test
@@ -156,7 +156,7 @@ class OfertaServiceTest {
         val respuesta = servicio.aceptar(dueno.id!!, 5)
 
         assertEquals(EstadoOferta.ACEPTADA, respuesta.estado)
-        org.mockito.Mockito.verify(ofertaRepository, org.mockito.Mockito.never()).findByAnuncioIdAndEstado(org.mockito.ArgumentMatchers.anyLong(), cualquiera())
+        org.mockito.Mockito.verify(ofertaRepository, org.mockito.Mockito.never()).findByAnuncioIdAndEstadoIn(org.mockito.ArgumentMatchers.anyLong(), cualquiera())
     }
 
     @Test
@@ -166,5 +166,55 @@ class OfertaServiceTest {
         `when`(ofertaRepository.findById(6)).thenReturn(Optional.of(oferta))
 
         assertEquals(EstadoOferta.RECHAZADA, servicio.rechazar(dueno.id!!, 6).estado)
+    }
+
+    // ---------- Contraofertas ----------
+
+    private fun pendienteDeMarcos(importe: String = "30") =
+        Oferta(anuncio = existe(), comprador = MARCOS, importe = BigDecimal(importe), id = 1).also {
+            `when`(ofertaRepository.findById(1)).thenReturn(Optional.of(it))
+        }
+
+    @Test
+    fun `el vendedor puede contraofertar y le toca responder al comprador`() {
+        val oferta = pendienteDeMarcos()
+
+        val respuesta = servicio.contraofertar(LAURA.id!!, 1, OfertaRequest(BigDecimal("36.00")))
+
+        assertEquals(EstadoOferta.CONTRAOFERTA, respuesta.estado)
+        assertEquals(BigDecimal("36.00"), respuesta.contraoferta)
+        verify(chatService).avisarOferta(oferta, TipoMensaje.CONTRAOFERTA, LAURA)
+        // Ahora el vendedor ya no puede aceptarla: es el turno del comprador
+        assertEquals(HttpStatus.FORBIDDEN, assertFailsWith<ApiException> { servicio.aceptar(LAURA.id!!, 1) }.estado)
+    }
+
+    @Test
+    fun `solo el vendedor puede contraofertar, y con un precio distinto`() {
+        pendienteDeMarcos()
+
+        assertEquals(HttpStatus.FORBIDDEN, assertFailsWith<ApiException> { servicio.contraofertar(MARCOS.id!!, 1, OfertaRequest(BigDecimal("36"))) }.estado)
+        assertEquals(HttpStatus.BAD_REQUEST, assertFailsWith<ApiException> { servicio.contraofertar(LAURA.id!!, 1, OfertaRequest(BigDecimal("30.00"))) }.estado)
+    }
+
+    @Test
+    fun `si el comprador acepta la contraoferta, el anuncio se reserva y el aviso lo escribe el comprador`() {
+        val oferta = pendienteDeMarcos()
+        servicio.contraofertar(LAURA.id!!, 1, OfertaRequest(BigDecimal("36.00")))
+        `when`(ofertaRepository.findByAnuncioIdAndEstadoIn(10, listOf(EstadoOferta.PENDIENTE, EstadoOferta.CONTRAOFERTA))).thenReturn(listOf(oferta))
+
+        val respuesta = servicio.aceptar(MARCOS.id!!, 1)
+
+        assertEquals(EstadoOferta.ACEPTADA, respuesta.estado)
+        assertEquals(EstadoAnuncio.RESERVADO, oferta.anuncio!!.estado)
+        verify(chatService).avisarOferta(oferta, TipoMensaje.OFERTA_ACEPTADA, MARCOS)
+    }
+
+    @Test
+    fun `el comprador puede rechazar la contraoferta`() {
+        val oferta = pendienteDeMarcos()
+        servicio.contraofertar(LAURA.id!!, 1, OfertaRequest(BigDecimal("36.00")))
+
+        assertEquals(EstadoOferta.RECHAZADA, servicio.rechazar(MARCOS.id!!, 1).estado)
+        verify(chatService).avisarOferta(oferta, TipoMensaje.OFERTA_RECHAZADA, MARCOS)
     }
 }

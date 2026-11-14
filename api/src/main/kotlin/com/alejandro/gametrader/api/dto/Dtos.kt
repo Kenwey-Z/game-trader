@@ -219,6 +219,8 @@ data class OfertaResponse(
     val precioAnuncio: BigDecimal?,
     val estadoAnuncio: EstadoAnuncio?,
     val importe: BigDecimal,
+    // Precio que propone el vendedor, si ha contraofertado
+    val contraoferta: BigDecimal?,
     val estado: EstadoOferta,
     val fecha: LocalDateTime,
     val comprador: VendedorResponse,
@@ -447,4 +449,17 @@ data class ActualizacionResponse(
     val notas: String?,
     // Tamaño del APK en bytes, para la barra de progreso de la descarga
     val tamano: Long,
+)
+
+// ---------- Notificaciones ----------
+
+// Lo que tengo pendiente: la app lo enseña como números en el menú y en las pestañas, y el móvil avisa
+// cuando alguno sube
+data class NotificacionesResponse(
+    val mensajesNoLeidos: Long,
+    // Ofertas que me han hecho y tengo que responder
+    val ofertasPorResponder: Long,
+    // Contraofertas que me ha hecho un vendedor y tengo que responder
+    val contraofertas: Long,
+    val solicitudesAmistad: Long,
 )

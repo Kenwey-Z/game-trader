@@ -120,7 +120,10 @@ CREATE TABLE oferta (
     elemento_biblioteca_id  BIGINT,
     comprador_id            BIGINT NOT NULL,
     importe                 DECIMAL(8,2) NOT NULL CHECK (importe > 0),
-    estado                  ENUM('PENDIENTE', 'ACEPTADA', 'RECHAZADA') NOT NULL DEFAULT 'PENDIENTE',
+    -- Precio que propone el vendedor en lugar del ofrecido. Mientras el comprador no responde, la oferta
+    -- está en CONTRAOFERTA; si la acepta, este es el precio acordado
+    contraoferta            DECIMAL(8,2) CHECK (contraoferta > 0),
+    estado                  ENUM('PENDIENTE', 'CONTRAOFERTA', 'ACEPTADA', 'RECHAZADA') NOT NULL DEFAULT 'PENDIENTE',
     fecha                   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CHECK ((anuncio_id IS NULL) <> (elemento_biblioteca_id IS NULL)),
     FOREIGN KEY (anuncio_id) REFERENCES anuncio(id) ON DELETE CASCADE,
@@ -156,13 +159,13 @@ CREATE TABLE conversacion (
 );
 
 -- Mensajes de cada conversación. leido indica si el destinatario ya lo ha visto.
--- Las ofertas también se gestionan en el chat: al hacer, aceptar o rechazar una oferta se añade un mensaje
--- de ese tipo con la oferta enlazada (en texto se guarda el importe). Así nadie necesita el email del otro
+-- Las ofertas también se gestionan en el chat: al hacer, contraofertar, aceptar o rechazar una oferta se añade
+-- un mensaje de ese tipo con la oferta enlazada (en texto se guarda el importe de ese paso). Así nadie necesita el email del otro
 CREATE TABLE mensaje (
     id               BIGINT AUTO_INCREMENT PRIMARY KEY,
     conversacion_id  BIGINT NOT NULL,
     autor_id         BIGINT NOT NULL,
-    tipo             ENUM('TEXTO', 'OFERTA', 'OFERTA_ACEPTADA', 'OFERTA_RECHAZADA') NOT NULL DEFAULT 'TEXTO',
+    tipo             ENUM('TEXTO', 'OFERTA', 'CONTRAOFERTA', 'OFERTA_ACEPTADA', 'OFERTA_RECHAZADA') NOT NULL DEFAULT 'TEXTO',
     oferta_id        BIGINT,
     texto            VARCHAR(1000) NOT NULL,
     fecha            DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

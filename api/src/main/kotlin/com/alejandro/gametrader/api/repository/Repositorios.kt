@@ -9,6 +9,7 @@ import com.alejandro.gametrader.api.model.MeGustaResena
 import com.alejandro.gametrader.api.model.ElementoBiblioteca
 import com.alejandro.gametrader.api.model.EstadoAnuncio
 import com.alejandro.gametrader.api.model.EstadoConservacion
+import com.alejandro.gametrader.api.model.EstadoAmistad
 import com.alejandro.gametrader.api.model.EstadoOferta
 import com.alejandro.gametrader.api.model.Foto
 import com.alejandro.gametrader.api.model.Mensaje
@@ -144,11 +145,26 @@ interface OfertaRepository : JpaRepository<Oferta, Long> {
     )
     fun findRecibidas(@Param("vendedorId") vendedorId: Long): List<Oferta>
 
-    fun existsByAnuncioIdAndCompradorIdAndEstado(anuncioId: Long, compradorId: Long, estado: EstadoOferta): Boolean
+    // Ofertas abiertas (pendientes o con contraoferta): un comprador solo puede tener una por anuncio u objeto
+    fun existsByAnuncioIdAndCompradorIdAndEstadoIn(anuncioId: Long, compradorId: Long, estados: Collection<EstadoOferta>): Boolean
 
-    fun existsByElementoBibliotecaIdAndCompradorIdAndEstado(elementoId: Long, compradorId: Long, estado: EstadoOferta): Boolean
+    fun existsByElementoBibliotecaIdAndCompradorIdAndEstadoIn(elementoId: Long, compradorId: Long, estados: Collection<EstadoOferta>): Boolean
 
-    fun findByAnuncioIdAndEstado(anuncioId: Long, estado: EstadoOferta): List<Oferta>
+    fun findByAnuncioIdAndEstadoIn(anuncioId: Long, estados: Collection<EstadoOferta>): List<Oferta>
+
+    // Para las notificaciones: ofertas que esperan mi respuesta como vendedor, y contraofertas que me han hecho
+    @Query(
+        """
+        SELECT COUNT(o) FROM Oferta o
+          LEFT JOIN o.anuncio a
+          LEFT JOIN o.elementoBiblioteca e
+        WHERE o.estado = com.alejandro.gametrader.api.model.EstadoOferta.PENDIENTE
+          AND (a.vendedor.id = :vendedorId OR e.usuario.id = :vendedorId)
+        """
+    )
+    fun contarPorResponder(@Param("vendedorId") vendedorId: Long): Long
+
+    fun countByCompradorIdAndEstado(compradorId: Long, estado: EstadoOferta): Long
 }
 
 interface ElementoBibliotecaRepository : JpaRepository<ElementoBiblioteca, Long> {
@@ -227,6 +243,8 @@ interface AmistadRepository : JpaRepository<Amistad, Long> {
         """
     )
     fun pendientesRecibidas(@Param("usuarioId") usuarioId: Long): List<Amistad>
+
+    fun countByDestinatarioIdAndEstado(destinatarioId: Long, estado: EstadoAmistad): Long
 }
 
 interface ConversacionRepository : JpaRepository<Conversacion, Long> {
@@ -253,6 +271,16 @@ interface MensajeRepository : JpaRepository<Mensaje, Long> {
     fun findFirstByConversacionIdOrderByIdDesc(conversacionId: Long): Mensaje?
 
     fun countByConversacionIdAndAutorIdNotAndLeidoFalse(conversacionId: Long, autorId: Long): Long
+
+    // Mensajes sin leer que me han enviado, en todas mis conversaciones
+    @Query(
+        """
+        SELECT COUNT(m) FROM Mensaje m
+        WHERE (m.conversacion.usuario1.id = :usuarioId OR m.conversacion.usuario2.id = :usuarioId)
+          AND m.autor.id <> :usuarioId AND m.leido = false
+        """
+    )
+    fun contarNoLeidos(@Param("usuarioId") usuarioId: Long): Long
 
     // Marca como leídos los mensajes que el otro usuario me ha enviado en esa conversación
     @Modifying

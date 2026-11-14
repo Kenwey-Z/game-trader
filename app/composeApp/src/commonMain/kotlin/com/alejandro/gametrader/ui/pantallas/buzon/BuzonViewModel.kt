@@ -2,8 +2,11 @@ package com.alejandro.gametrader.ui.pantallas.buzon
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.alejandro.gametrader.datos.NotificacionRepository
 import com.alejandro.gametrader.datos.OfertaRepository
 import com.alejandro.gametrader.modelo.Oferta
+import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.error_contraoferta_igual
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.Mensaje
 import com.alejandro.gametrader.ui.componentes.aMensaje
@@ -25,13 +28,20 @@ data class BuzonUiState(
     val pestana: PestanaBuzon = PestanaBuzon.RECIBIDAS,
     val recibidas: EstadoCarga<List<Oferta>> = EstadoCarga.Cargando,
     val enviadas: EstadoCarga<List<Oferta>> = EstadoCarga.Cargando,
-    // Id de la oferta que se está aceptando o rechazando, para desactivar sus botones mientras tanto
+    // Id de la oferta que se está respondiendo, para desactivar sus botones mientras tanto
     val respondiendo: Long? = null,
     val errorAccion: Mensaje? = null,
+    // Oferta a la que el vendedor está escribiendo una contraoferta (diálogo abierto), y su error
+    val contraofertando: Oferta? = null,
+    val errorContraoferta: Mensaje? = null,
 )
 
-// Buzón: ofertas recibidas en mis anuncios (y en mi biblioteca) y ofertas que he enviado
-class BuzonViewModel(private val ofertas: OfertaRepository) : ViewModel() {
+// Buzón: ofertas recibidas en mis anuncios (y en mi biblioteca) y ofertas que he enviado. Las respondo yo
+// cuando me toca: como vendedor a una oferta pendiente, y como comprador a una contraoferta
+class BuzonViewModel(
+    private val ofertas: OfertaRepository,
+    private val notificaciones: NotificacionRepository,
+) : ViewModel() {
 
     private val _estado = MutableStateFlow(BuzonUiState())
     val estado: StateFlow<BuzonUiState> = _estado.asStateFlow()
@@ -59,18 +69,35 @@ class BuzonViewModel(private val ofertas: OfertaRepository) : ViewModel() {
         cargar()
     }
 
-    // Al aceptar, la API reserva el anuncio y rechaza las demás pendientes: se recargan las recibidas
+    // Al aceptar en un anuncio, la API también lo reserva y rechaza las demás: por eso se recarga todo
     fun aceptar(oferta: Oferta) = responder(oferta) {
         ofertas.aceptar(oferta.id)
         _ofertaAceptada.trySend(Unit)
-        _estado.update { it.copy(recibidas = cargarEstado { ofertas.recibidas() }) }
     }
 
-    fun rechazar(oferta: Oferta) = responder(oferta) {
-        val rechazada = ofertas.rechazar(oferta.id)
-        _estado.update { estado ->
-            val lista = (estado.recibidas as? EstadoCarga.Contenido)?.datos ?: return@update estado
-            estado.copy(recibidas = EstadoCarga.Contenido(lista.map { if (it.id == rechazada.id) rechazada else it }))
+    fun rechazar(oferta: Oferta) = responder(oferta) { ofertas.rechazar(oferta.id) }
+
+    fun abrirContraoferta(oferta: Oferta) = _estado.update { it.copy(contraofertando = oferta, errorContraoferta = null) }
+
+    fun cerrarContraoferta() = _estado.update { it.copy(contraofertando = null, errorContraoferta = null) }
+
+    // El diálogo se queda abierto si falla, con el error dentro. 400: el precio es igual al de la oferta
+    fun contraofertar(importe: Double) {
+        val oferta = _estado.value.contraofertando ?: return
+        if (_estado.value.respondiendo != null) return
+        viewModelScope.launch {
+            _estado.update { it.copy(respondiendo = oferta.id, errorContraoferta = null) }
+            try {
+                ofertas.contraofertar(oferta.id, importe)
+                _estado.update { it.copy(contraofertando = null) }
+                recargarTodo()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _estado.update { it.copy(errorContraoferta = e.aMensaje(mapOf(400 to Res.string.error_contraoferta_igual))) }
+            } finally {
+                _estado.update { it.copy(respondiendo = null) }
+            }
         }
     }
 
@@ -80,6 +107,7 @@ class BuzonViewModel(private val ofertas: OfertaRepository) : ViewModel() {
             _estado.update { it.copy(respondiendo = oferta.id, errorAccion = null) }
             try {
                 accion()
+                recargarTodo()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -88,5 +116,11 @@ class BuzonViewModel(private val ofertas: OfertaRepository) : ViewModel() {
                 _estado.update { it.copy(respondiendo = null) }
             }
         }
+    }
+
+    // Tras responder cambian las dos listas y los números de las notificaciones
+    private suspend fun recargarTodo() {
+        _estado.update { it.copy(recibidas = cargarEstado { ofertas.recibidas() }, enviadas = cargarEstado { ofertas.enviadas() }) }
+        notificaciones.actualizar()
     }
 }

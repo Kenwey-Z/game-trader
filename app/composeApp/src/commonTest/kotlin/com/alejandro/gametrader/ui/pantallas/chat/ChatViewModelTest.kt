@@ -191,4 +191,32 @@ class ChatViewModelTest {
 
         assertEquals(EstadoOferta.RECHAZADA, viewModel.mensajes().first().oferta?.estado)
     }
+
+    @Test
+    fun `al contraofertar desde el chat la tarjeta deja de estar pendiente y llega la contraoferta`() = runTest(UnconfinedTestDispatcher()) {
+        var contraofertada = false
+        val entorno = EntornoPrueba(backgroundScope) { peticion ->
+            val ruta = peticion.url.encodedPath
+            when {
+                ruta == "/api/conversaciones" -> json(conversacion)
+                ruta.endsWith("/contraofertar") -> {
+                    contraofertada = true
+                    json(ofertaJson("CONTRAOFERTA"))
+                }
+                peticion.url.parameters["desdeId"] == "1" ->
+                    json(if (contraofertada) "[${avisoJson(2, 2, "CONTRAOFERTA", "CONTRAOFERTA")}]" else "[]")
+                else -> json("[${avisoJson(1, 3, "OFERTA", "PENDIENTE")}]")
+            }
+        }
+        val viewModel = ChatViewModel(3, ChatRepository(entorno.api), OfertaRepository(entorno.api), entorno.sesion)
+        esperarA { viewModel.mensajes().isNotEmpty() }
+
+        viewModel.abrirContraoferta(viewModel.mensajes().first().oferta!!)
+        viewModel.contraofertar(25.0)
+        esperarA { viewModel.mensajes().size == 2 }
+
+        assertEquals(TipoMensaje.CONTRAOFERTA, viewModel.mensajes().last().tipo)
+        assertEquals(EstadoOferta.CONTRAOFERTA, viewModel.mensajes().first().oferta?.estado)
+        assertEquals(null, viewModel.estado.value.contraofertando)
+    }
 }

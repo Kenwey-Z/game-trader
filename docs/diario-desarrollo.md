@@ -639,3 +639,29 @@ Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de 
 - **Valoraciones en mi perfil:** hasta ahora, en mi perfil solo se veía la media de las valoraciones de mi biblioteca; los comentarios solo salían en el perfil público. Ahora mi perfil los enseña también, con la misma fila (`FilaValoracion`, que pasó a los componentes compartidos) y la foto de quien valora.
 - **Emulador:** actualizado a Android 17 (API 37), que es para el que se compila la app. Al cambiar de versión de Android hubo que borrar los datos del emulador.
 - **Del comentario al perfil y fotos con zoom:** cada valoración lleva al perfil de quien la hizo. Al tocar una foto de perfil se abre `VisorFoto`, a pantalla completa, con zoom al pellizcar o con doble toque. El zoom se hace con `detectTransformGestures` y `graphicsLayer`, sin librerías nuevas. En la prueba en el emulador se vio que, al ampliar una foto clara, la X blanca de cerrar desaparecía; ahora lleva un fondo oscuro semitransparente.
+
+---
+
+## Contraofertas y notificaciones
+
+**Rama:** `feature/contraofertas-y-notificaciones`.
+
+### Qué se hizo
+
+- **Contraofertas.** Nuevo estado `CONTRAOFERTA` en las ofertas, con el precio en la columna `contraoferta`, y un tipo de mensaje del mismo nombre en el chat. Aceptar y rechazar los usa ahora "quien tenga que responder" (`Oferta.quienResponde`): el vendedor si está pendiente, y el comprador si hay contraoferta. El aviso del chat lo escribe quien da el paso, y en el texto va el importe de ese paso.
+- **Notificaciones dentro de la app.** `GET /api/notificaciones` devuelve cuatro números con cuatro consultas `COUNT`. La app los pide cada 15 segundos mientras está delante y al cambiar de pantalla, y los enseña con un punto (`Contador`, un `Badge` de Material 3) en el menú, las pestañas del Buzón y "Amigos".
+- **Avisos del móvil en Android.** `AvisosWorker`, con WorkManager, pide los mismos números cada 15 minutos y, si alguno ha subido, publica una notificación del sistema. Los últimos números se guardan en el móvil para avisar solo de lo nuevo, y con la app delante no se avisa.
+- **Pruebas:** 4 en la API (contraofertar, quién puede, aceptar y rechazar la contraoferta) y 4 en la app. Probado en el emulador con dos cuentas: el punto en el menú y en las pestañas, la tarjeta de contraoferta en el chat y aceptarla desde ahí.
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Una sola ronda: el vendedor contraoferta y el comprador acepta o rechaza | Regateo sin fin, con contraofertas de los dos | Es lo que hace Vinted y se explica en una frase. Si el comprador quiere otro precio, puede hacer una oferta nueva |
+| Los mismos endpoints de aceptar y rechazar para los dos | Endpoints aparte para el comprador | La regla de quién responde está en un solo sitio, y la app no tiene que saber a cuál llamar |
+| Avisos con WorkManager cada 15 minutos | Notificaciones push con Firebase | Firebase obliga a crear un proyecto de Google, configurar claves en el servidor y en la app, y en iOS un certificado de Apple. Para este proyecto, 15 minutos de retraso es aceptable. Queda como mejora |
+| Los avisos del móvil solo en Android | Hacerlos también en iOS | En iOS las tareas en segundo plano las decide el sistema y no se pueden probar sin un iPhone; las notificaciones dentro de la app sí funcionan en los dos |
+
+### Problemas y cómo se resolvieron
+
+- **WorkManager no deja forzar un trabajo periódico antes de su hora** con `cmd jobscheduler run`: lo vuelve a programar. Para probarlo hubo que esperar a la siguiente comprobación con la app en segundo plano.

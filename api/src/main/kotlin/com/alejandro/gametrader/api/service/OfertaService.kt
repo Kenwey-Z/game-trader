@@ -8,6 +8,7 @@ import com.alejandro.gametrader.api.model.EstadoAnuncio
 import com.alejandro.gametrader.api.model.EstadoOferta
 import com.alejandro.gametrader.api.model.Oferta
 import com.alejandro.gametrader.api.model.TipoMensaje
+import com.alejandro.gametrader.api.model.quienResponde
 import com.alejandro.gametrader.api.model.vendedor
 import com.alejandro.gametrader.api.repository.AnuncioRepository
 import com.alejandro.gametrader.api.repository.ElementoBibliotecaRepository
@@ -17,9 +18,12 @@ import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
-// Reglas de las ofertas, sobre anuncios y sobre objetos de bibliotecas: quién puede ofertar,
-// una pendiente por comprador, y qué pasa al aceptar. Cada paso queda avisado en el chat entre comprador y
-// vendedor, que es donde se ponen de acuerdo (nunca se comparten los emails)
+// Ofertas abiertas: esperando al vendedor (PENDIENTE) o al comprador (CONTRAOFERTA)
+private val ABIERTAS = listOf(EstadoOferta.PENDIENTE, EstadoOferta.CONTRAOFERTA)
+
+// Reglas de las ofertas, sobre anuncios y sobre objetos de bibliotecas: quién puede ofertar, una abierta por
+// comprador, la contraoferta del vendedor y qué pasa al aceptar. Cada paso queda avisado en el chat entre
+// comprador y vendedor, que es donde se ponen de acuerdo (nunca se comparten los emails)
 @Service
 class OfertaService(
     private val ofertaRepository: OfertaRepository,
@@ -40,7 +44,7 @@ class OfertaService(
         if (anuncio.estado != EstadoAnuncio.DISPONIBLE) {
             throw ApiException.conflicto("Este anuncio ya no admite ofertas")
         }
-        if (ofertaRepository.existsByAnuncioIdAndCompradorIdAndEstado(anuncioId, usuarioId, EstadoOferta.PENDIENTE)) {
+        if (ofertaRepository.existsByAnuncioIdAndCompradorIdAndEstadoIn(anuncioId, usuarioId, ABIERTAS)) {
             throw ApiException.conflicto("Ya tienes una oferta pendiente en este anuncio")
         }
         val oferta = Oferta(anuncio = anuncio, comprador = comprador(usuarioId), importe = peticion.importe!!)
@@ -64,7 +68,7 @@ class OfertaService(
                 mapOf("biblioteca" to "no_acepta_ofertas"),
             )
         }
-        if (ofertaRepository.existsByElementoBibliotecaIdAndCompradorIdAndEstado(elementoId, usuarioId, EstadoOferta.PENDIENTE)) {
+        if (ofertaRepository.existsByElementoBibliotecaIdAndCompradorIdAndEstadoIn(elementoId, usuarioId, ABIERTAS)) {
             throw ApiException.conflicto("Ya tienes una oferta pendiente sobre este objeto")
         }
         val oferta = Oferta(elementoBiblioteca = elemento, comprador = comprador(usuarioId), importe = peticion.importe!!)
@@ -79,46 +83,69 @@ class OfertaService(
     fun recibidas(usuarioId: Long): List<OfertaResponse> =
         ofertaRepository.findRecibidas(usuarioId).map { it.toResponse() }
 
-    // En un anuncio, al aceptar una oferta el anuncio pasa a reservado y el resto de ofertas pendientes
-    // se rechazan (y a esos compradores les llega el aviso). En una biblioteca no cambia el estado de nada
+    // El vendedor propone otro precio en vez de aceptar o rechazar. Ahora le toca responder al comprador
+    @Transactional
+    fun contraofertar(usuarioId: Long, ofertaId: Long, peticion: OfertaRequest): OfertaResponse {
+        val oferta = ofertaPorResponder(usuarioId, ofertaId)
+        if (oferta.estado != EstadoOferta.PENDIENTE) {
+            throw ApiException.conflicto("Solo se puede contraofertar una oferta pendiente")
+        }
+        if (oferta.anuncio?.let { it.estado != EstadoAnuncio.DISPONIBLE } == true) {
+            throw ApiException.conflicto("El anuncio ya está reservado o vendido")
+        }
+        val importe = peticion.importe!!
+        if (importe.compareTo(oferta.importe) == 0) {
+            throw ApiException.peticionIncorrecta("La contraoferta tiene que ser distinta de la oferta")
+        }
+        oferta.contraoferta = importe
+        oferta.estado = EstadoOferta.CONTRAOFERTA
+        chatService.avisarOferta(oferta, TipoMensaje.CONTRAOFERTA, oferta.vendedor)
+        return oferta.toResponse()
+    }
+
+    // Acepta quien tiene que responder: el vendedor una oferta pendiente, o el comprador la contraoferta (y
+    // entonces el precio acordado es el de la contraoferta). En un anuncio, el anuncio pasa a reservado y el
+    // resto de ofertas abiertas se rechazan (y a esos compradores les llega el aviso). En una biblioteca no
+    // cambia el estado de nada
     @Transactional
     fun aceptar(usuarioId: Long, ofertaId: Long): OfertaResponse {
-        val oferta = ofertaPendienteDelVendedor(usuarioId, ofertaId)
+        val oferta = ofertaPorResponder(usuarioId, ofertaId)
         val anuncio = oferta.anuncio
         if (anuncio != null) {
             if (anuncio.estado != EstadoAnuncio.DISPONIBLE) {
                 throw ApiException.conflicto("El anuncio ya está reservado o vendido")
             }
             anuncio.estado = EstadoAnuncio.RESERVADO
-            ofertaRepository.findByAnuncioIdAndEstado(anuncio.id!!, EstadoOferta.PENDIENTE)
+            ofertaRepository.findByAnuncioIdAndEstadoIn(anuncio.id!!, ABIERTAS)
                 .filter { it.id != oferta.id }
                 .forEach {
                     it.estado = EstadoOferta.RECHAZADA
-                    chatService.avisarOferta(it, TipoMensaje.OFERTA_RECHAZADA)
+                    chatService.avisarOferta(it, TipoMensaje.OFERTA_RECHAZADA, anuncio.vendedor)
                 }
         }
+        val quien = oferta.quienResponde!!
         oferta.estado = EstadoOferta.ACEPTADA
-        chatService.avisarOferta(oferta, TipoMensaje.OFERTA_ACEPTADA)
+        chatService.avisarOferta(oferta, TipoMensaje.OFERTA_ACEPTADA, quien)
         return oferta.toResponse()
     }
 
     @Transactional
     fun rechazar(usuarioId: Long, ofertaId: Long): OfertaResponse {
-        val oferta = ofertaPendienteDelVendedor(usuarioId, ofertaId)
+        val oferta = ofertaPorResponder(usuarioId, ofertaId)
+        val quien = oferta.quienResponde!!
         oferta.estado = EstadoOferta.RECHAZADA
-        chatService.avisarOferta(oferta, TipoMensaje.OFERTA_RECHAZADA)
+        chatService.avisarOferta(oferta, TipoMensaje.OFERTA_RECHAZADA, quien)
         return oferta.toResponse()
     }
 
-    // Las ofertas pendientes se pueden responder aunque el dueño haya desactivado después las de biblioteca
-    private fun ofertaPendienteDelVendedor(usuarioId: Long, ofertaId: Long): Oferta {
+    // Solo puede responder a quien le toca. Las ofertas abiertas se pueden responder aunque el dueño haya
+    // desactivado después las de biblioteca
+    private fun ofertaPorResponder(usuarioId: Long, ofertaId: Long): Oferta {
         val oferta = ofertaRepository.findById(ofertaId)
             .orElseThrow { ApiException.noEncontrado("La oferta no existe") }
-        if (oferta.vendedor.id != usuarioId) {
-            throw ApiException.prohibido("Solo el vendedor puede responder a esta oferta")
-        }
-        if (oferta.estado != EstadoOferta.PENDIENTE) {
-            throw ApiException.conflicto("Esta oferta ya fue respondida")
+        val quien = oferta.quienResponde ?: throw ApiException.conflicto("Esta oferta ya fue respondida")
+        if (quien.id != usuarioId) {
+            throw ApiException.prohibido("No te toca responder a esta oferta")
         }
         return oferta
     }
@@ -126,7 +153,7 @@ class OfertaService(
     // Guarda la oferta nueva y se la manda al vendedor por el chat
     private fun publicar(oferta: Oferta): OfertaResponse {
         val guardada = ofertaRepository.save(oferta)
-        chatService.avisarOferta(guardada, TipoMensaje.OFERTA)
+        chatService.avisarOferta(guardada, TipoMensaje.OFERTA, guardada.comprador)
         return guardada.toResponse()
     }
 

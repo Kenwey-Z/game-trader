@@ -4,7 +4,7 @@ import com.alejandro.gametrader.datos.remoto.ClienteApi
 import com.alejandro.gametrader.datos.remoto.OfertaPeticion
 import com.alejandro.gametrader.modelo.Oferta
 
-// Ofertas: hacerlas sobre un anuncio, ver las enviadas y las recibidas, y aceptarlas o rechazarlas
+// Ofertas: hacerlas, ver las enviadas y las recibidas, y responderlas (aceptar, rechazar o contraofertar)
 class OfertaRepository(private val api: ClienteApi) {
 
     suspend fun ofertarEnAnuncio(anuncioId: Long, importe: Double): Oferta =
@@ -20,4 +20,7 @@ class OfertaRepository(private val api: ClienteApi) {
     suspend fun aceptar(id: Long): Oferta = api.post("/api/ofertas/$id/aceptar")
 
     suspend fun rechazar(id: Long): Oferta = api.post("/api/ofertas/$id/rechazar")
+
+    // Solo el vendedor, sobre una oferta pendiente: propone otro precio y le toca responder al comprador
+    suspend fun contraofertar(id: Long, importe: Double): Oferta = api.post("/api/ofertas/$id/contraofertar", OfertaPeticion(importe))
 }

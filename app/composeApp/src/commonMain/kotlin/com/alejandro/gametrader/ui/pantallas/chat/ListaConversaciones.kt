@@ -34,6 +34,7 @@ import com.alejandro.gametrader.modelo.TipoMensaje
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.chat_conversacion_nueva
 import com.alejandro.gametrader.recursos.chat_no_leidos
+import com.alejandro.gametrader.recursos.chat_contraoferta_de
 import com.alejandro.gametrader.recursos.chat_oferta_aceptada
 import com.alejandro.gametrader.recursos.chat_oferta_de
 import com.alejandro.gametrader.recursos.chat_oferta_rechazada
@@ -122,7 +123,7 @@ private fun FilaConversacion(conversacion: Conversacion, alPulsar: () -> Unit) {
     }
 }
 
-// Texto bajo el nombre: el último mensaje o, si es un aviso de oferta, "Oferta de 40,00 €" (aceptada, rechazada...)
+// Texto bajo el nombre: el último mensaje o, si es un aviso de oferta, "Oferta de 40,00 €" (aceptada, rechazada, contraoferta...)
 @Composable
 private fun vistaPrevia(conversacion: Conversacion): String {
     val ultimo = conversacion.ultimoMensaje ?: return stringResource(Res.string.chat_conversacion_nueva)
@@ -132,6 +133,7 @@ private fun vistaPrevia(conversacion: Conversacion): String {
     return when (tipo) {
         TipoMensaje.OFERTA_ACEPTADA -> stringResource(Res.string.chat_oferta_aceptada, importe)
         TipoMensaje.OFERTA_RECHAZADA -> stringResource(Res.string.chat_oferta_rechazada, importe)
+        TipoMensaje.CONTRAOFERTA -> stringResource(Res.string.chat_contraoferta_de, importe)
         else -> stringResource(Res.string.chat_oferta_de, importe)
     }
 }

@@ -87,6 +87,7 @@ fun Oferta.toResponse(): OfertaResponse {
         precioAnuncio = anuncio?.precio,
         estadoAnuncio = anuncio?.estado,
         importe = importe,
+        contraoferta = contraoferta,
         estado = estado,
         fecha = fecha,
         comprador = comprador.aResumen(),
