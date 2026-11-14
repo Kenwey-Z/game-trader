@@ -207,10 +207,10 @@ Con el cambio de nombres de la base de datos, en la API **`imagenes` pasa a `fot
   - No se puede ofertar en un anuncio propio ni en uno que no esté disponible.
   - Cada comprador puede tener una sola oferta pendiente por anuncio.
   - Al aceptar una: la oferta pasa a aceptada, el anuncio a reservado y el resto de ofertas pendientes de ese anuncio a rechazadas.
-  - El email de comprador y vendedor solo se incluye en la respuesta si la oferta está aceptada.
+  - Las respuestas no incluyen nunca el email de comprador ni de vendedor. Cada oferta hecha, aceptada o rechazada se añade como mensaje (tipo `OFERTA`, `OFERTA_ACEPTADA` u `OFERTA_RECHAZADA`) en la conversación entre los dos.
 - Biblioteca:
   - Solo el dueño añade, edita o quita objetos de su biblioteca.
-  - Las ofertas sobre un objeto de biblioteca siguen las mismas reglas que las de anuncio, con dos diferencias. Si el dueño tiene desactivadas las ofertas de biblioteca, se rechazan con 409 y el mensaje "Este usuario no acepta ofertas sobre su biblioteca". Y aceptarla no cambia el estado de nada: solo se comparten los emails para que se pongan de acuerdo.
+  - Las ofertas sobre un objeto de biblioteca siguen las mismas reglas que las de anuncio, con dos diferencias. Si el dueño tiene desactivadas las ofertas de biblioteca, se rechazan con 409 y el mensaje "Este usuario no acepta ofertas sobre su biblioteca". Y aceptarla no cambia el estado de nada: solo se avisa por el chat para que se pongan de acuerdo.
   - Desactivar las ofertas de biblioteca bloquea solo las nuevas. Las pendientes se pueden seguir aceptando o rechazando.
   - Un usuario no puede valorar su propia biblioteca. La valoración media se calcula con una consulta y no se guarda en ninguna columna.
 - Errores siempre con el mismo formato JSON y mensajes en español que la app pueda mostrar tal cual: `{"estado": 400, "mensaje": "...", "errores": {"campo": "..."}}`. Códigos: 400 datos no válidos, 401 sin token o login incorrecto, 403 sin permiso o cuenta bloqueada, 404 no existe, 409 conflicto de estado, 413 foto demasiado grande.
@@ -286,7 +286,7 @@ Menú flotante inferior con efecto cristal (apartado 7.5) con **5 secciones: Ini
 | **Detalle de anuncio** | Fotos deslizables, datos completos, vendedor y ciudad, botón de favorito y botón "Hacer oferta", que abre un diálogo con el importe. Si el anuncio es mío: editar, cambiar el estado y borrar con confirmación |
 | **Favoritos** | Anuncios guardados en local con Room. Se pueden quitar |
 | **Vender** | Formulario para publicar o editar: título (con sugerencias de `/api/productos`), tipo, plataforma, precio, conservación, caja, manual, descripción y hasta 5 fotos de la galería o la cámara. Valida antes de enviar |
-| **Buzón** | Dos pestañas: ofertas recibidas (con aceptar y rechazar) y ofertas enviadas. Cada oferta indica si es sobre un anuncio o sobre un objeto de biblioteca. Si una oferta está aceptada, muestra el email del otro usuario. Suena un sonido cuando se acepta una oferta |
+| **Buzón** | Tres pestañas: mensajes, ofertas recibidas (con aceptar y rechazar) y ofertas enviadas. Cada oferta indica si es sobre un anuncio o sobre un objeto de biblioteca, y tiene un botón para ir al chat con la otra persona. En el chat, las ofertas se ven como tarjetas y el vendedor las puede aceptar o rechazar desde ahí. No se muestra nunca el email de nadie. Suena un sonido cuando se acepta una oferta |
 | **Perfil** | Mis datos, editar perfil, mis anuncios con su estado, **mi biblioteca**, mi valoración media, acceso a ajustes y cerrar sesión |
 | **Mi biblioteca** | Cuadrícula con los objetos de mi colección. Añadir, editar y quitar objetos, con una foto cada uno. Desde un objeto, botón "Poner a la venta", que abre Vender con los datos ya rellenados |
 | **Perfil público** | Se abre al tocar el vendedor de un anuncio o una biblioteca. Muestra nombre, ciudad, valoración media con estrellas, su biblioteca, sus anuncios activos, las valoraciones recibidas y el botón "Valorar biblioteca". En cada objeto de la biblioteca, "Hacer oferta" si el dueño las acepta; si no, un aviso de que no acepta ofertas |

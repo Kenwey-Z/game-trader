@@ -2,6 +2,8 @@ package com.alejandro.gametrader.api.model
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
 import jakarta.persistence.FetchType
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
@@ -37,7 +39,8 @@ class Conversacion(
     fun otroUsuario(usuarioId: Long): Usuario = if (usuario1.id == usuarioId) usuario2 else usuario1
 }
 
-// Un mensaje de una conversación. leido pasa a true cuando el otro usuario abre la conversación
+// Un mensaje de una conversación. leido pasa a true cuando el otro usuario abre la conversación.
+// Si es un aviso de oferta, lleva la oferta enlazada y en texto el importe
 @Entity
 @Table(name = "mensaje")
 class Mensaje(
@@ -48,6 +51,15 @@ class Mensaje(
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "autor_id", nullable = false)
     var autor: Usuario,
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    var tipo: TipoMensaje = TipoMensaje.TEXTO,
+
+    // Null en los mensajes de texto, o si la oferta se borró (por ejemplo, al borrar su anuncio)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "oferta_id")
+    var oferta: Oferta? = null,
 
     @Column(nullable = false, length = 1000)
     var texto: String,

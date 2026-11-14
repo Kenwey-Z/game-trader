@@ -7,15 +7,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class OrigenOferta { ANUNCIO, BIBLIOTECA }
 
-// Comprador o vendedor de una oferta. El email solo llega cuando la oferta está aceptada
-@Serializable
-data class Contacto(
-    val id: Long,
-    val nombre: String,
-    val email: String? = null,
-)
-
-// Una oferta del Buzón, enviada o recibida
+// Una oferta del Buzón, enviada o recibida. Comprador y vendedor van sin email: hablan por el chat
 @Serializable
 data class Oferta(
     val id: Long,
@@ -28,6 +20,6 @@ data class Oferta(
     val importe: Double,
     val estado: EstadoOferta,
     val fecha: LocalDateTime,
-    val comprador: Contacto,
-    val vendedor: Contacto,
+    val comprador: Vendedor,
+    val vendedor: Vendedor,
 )

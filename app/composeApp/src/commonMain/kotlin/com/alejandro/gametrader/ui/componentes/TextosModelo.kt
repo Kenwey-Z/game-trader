@@ -2,6 +2,7 @@ package com.alejandro.gametrader.ui.componentes
 
 import com.alejandro.gametrader.modelo.EstadoAnuncio
 import com.alejandro.gametrader.modelo.EstadoConservacion
+import com.alejandro.gametrader.modelo.EstadoOferta
 import com.alejandro.gametrader.modelo.TipoProducto
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.caja_y_manual
@@ -18,6 +19,9 @@ import com.alejandro.gametrader.recursos.estado_disponible
 import com.alejandro.gametrader.recursos.estado_reservado
 import com.alejandro.gametrader.recursos.estado_retirado
 import com.alejandro.gametrader.recursos.estado_vendido
+import com.alejandro.gametrader.recursos.oferta_aceptada
+import com.alejandro.gametrader.recursos.oferta_pendiente
+import com.alejandro.gametrader.recursos.oferta_rechazada
 import com.alejandro.gametrader.recursos.tipo_accesorio
 import com.alejandro.gametrader.recursos.tipo_consola
 import com.alejandro.gametrader.recursos.tipo_juego
@@ -54,6 +58,12 @@ fun EstadoAnuncio.texto(): StringResource = when (this) {
     EstadoAnuncio.RESERVADO -> Res.string.estado_reservado
     EstadoAnuncio.VENDIDO -> Res.string.estado_vendido
     EstadoAnuncio.RETIRADO -> Res.string.estado_retirado
+}
+
+fun EstadoOferta.texto(): StringResource = when (this) {
+    EstadoOferta.PENDIENTE -> Res.string.oferta_pendiente
+    EstadoOferta.ACEPTADA -> Res.string.oferta_aceptada
+    EstadoOferta.RECHAZADA -> Res.string.oferta_rechazada
 }
 
 // Fecha en formato día/mes/año, como se escribe en España y en Galicia

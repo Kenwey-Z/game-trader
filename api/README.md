@@ -179,7 +179,7 @@ Cada oferta indica su `origen` (`ANUNCIO` o `BIBLIOTECA`), su `titulo` y el `anu
 - No se puede ofertar en un anuncio propio ni en uno que no esté disponible.
 - Cada comprador puede tener una sola oferta pendiente por anuncio.
 - Al aceptar una oferta, el anuncio pasa a `RESERVADO` y el resto de ofertas pendientes de ese anuncio se rechazan.
-- Cuando una oferta está aceptada, la respuesta incluye el email del comprador y del vendedor para que puedan ponerse de acuerdo. Los pagos quedan fuera del proyecto.
+- Las ofertas nunca incluyen el email de nadie: comprador y vendedor se ponen de acuerdo por el chat. Cada oferta hecha, aceptada o rechazada (también las rechazadas automáticamente al aceptar otra) se añade como mensaje en su conversación. Los pagos quedan fuera del proyecto.
 
 ### Biblioteca personal
 
@@ -199,7 +199,7 @@ Lo que cada usuario tiene en su colección, esté o no a la venta. Cualquiera pu
 
 **Reglas de la biblioteca:**
 
-- Las ofertas sobre un objeto siguen las mismas reglas que las de anuncio, con dos diferencias. Si el dueño tiene desactivadas las ofertas de biblioteca, se rechazan con 409, el mensaje "Este usuario no acepta ofertas sobre su biblioteca" y `errores.biblioteca = "no_acepta_ofertas"`. Y aceptarla no cambia el estado de nada: solo se comparten los emails.
+- Las ofertas sobre un objeto siguen las mismas reglas que las de anuncio, con dos diferencias. Si el dueño tiene desactivadas las ofertas de biblioteca, se rechazan con 409, el mensaje "Este usuario no acepta ofertas sobre su biblioteca" y `errores.biblioteca = "no_acepta_ofertas"`. Y aceptarla no cambia el estado de nada: solo se avisa por el chat.
 - Desactivar las ofertas de biblioteca bloquea solo las nuevas. Las pendientes se pueden seguir aceptando o rechazando.
 - La valoración media se calcula con una consulta y no se guarda en ninguna columna.
 
@@ -258,6 +258,8 @@ Todo necesita token. Cada pareja de usuarios tiene una sola conversación, y sol
 | GET | `/api/conversaciones/{id}/mensajes?desdeId=` | Mensajes posteriores a `desdeId` (0 o sin indicar: todos). Los del otro usuario quedan como leídos |
 | POST | `/api/conversaciones/{id}/mensajes` | Enviar un mensaje (`texto`, de 1 a 1000 caracteres) |
 
+Cada mensaje tiene un `tipo`: `TEXTO` (lo escribe un usuario) u `OFERTA`, `OFERTA_ACEPTADA` y `OFERTA_RECHAZADA` (los añade la API al hacer, aceptar o rechazar una oferta). Los avisos de oferta llevan en `oferta` la oferta con su estado actual, y la app la muestra como una tarjeta con los botones de aceptar y rechazar para el vendedor. En `texto` va el importe, por si la oferta se borra junto con su anuncio. En la lista de conversaciones, `tipoUltimoMensaje` indica si el último mensaje es un aviso de oferta.
+
 La app no tiene una conexión abierta con el servidor: mientras el chat está en pantalla, pide cada pocos segundos los mensajes posteriores al último que tiene (`desdeId`). Es más sencillo que los WebSockets y suficiente para un chat entre particulares.
 
 ## Seguridad
@@ -267,7 +269,7 @@ La app no tiene una conexión abierta con el servidor: mientras el chat está en
 - **Tokens JWT** firmados con la clave de `JWT_SECRET` (mínimo 32 caracteres), que caducan a las 72 horas. Al cerrar sesión (`POST /api/auth/logout`) se guarda la hora en `usuario.tokens_validos_desde`, y los tokens emitidos antes dejan de valer: si alguien hubiera copiado uno, ya no le sirve. Un usuario bloqueado pierde el acceso al momento.
 - **Permisos en el servidor:** cada servicio comprueba que el usuario puede hacer lo que pide (sus anuncios, sus ofertas, sus conversaciones...). La app nunca es la que decide.
 - **Fotos:** solo JPG, PNG o WEBP de hasta 5 MB. Además del tipo declarado se comprueban los primeros bytes del archivo, se guardan con un nombre aleatorio y no se puede leer nada fuera de la carpeta de fotos.
-- **Datos privados:** el email de otro usuario solo se ve en una oferta aceptada, y los mensajes del chat solo los ven sus dos participantes.
+- **Datos privados:** la API nunca envía el email de otro usuario (solo el propio, en el perfil), y los mensajes del chat solo los ven sus dos participantes.
 - **Sin secretos en el repositorio:** contraseñas y claves solo en `api/config/` (ignorada por Git) o en variables de entorno.
 - **En el móvil**, el token y la contraseña de la conexión no se guardan en la base de datos de la app, sino cifrados: en Android con una clave del Android Keystore y en iOS en el llavero (Keychain). La app tampoco se incluye en las copias de seguridad de Android.
 

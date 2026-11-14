@@ -7,6 +7,7 @@ import com.alejandro.gametrader.api.exception.ApiException
 import com.alejandro.gametrader.api.model.EstadoAnuncio
 import com.alejandro.gametrader.api.model.EstadoOferta
 import com.alejandro.gametrader.api.model.Oferta
+import com.alejandro.gametrader.api.model.TipoMensaje
 import com.alejandro.gametrader.api.model.vendedor
 import com.alejandro.gametrader.api.repository.AnuncioRepository
 import com.alejandro.gametrader.api.repository.ElementoBibliotecaRepository
@@ -17,13 +18,15 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
 // Reglas de las ofertas, sobre anuncios y sobre objetos de bibliotecas: quién puede ofertar,
-// una pendiente por comprador, y qué pasa al aceptar
+// una pendiente por comprador, y qué pasa al aceptar. Cada paso queda avisado en el chat entre comprador y
+// vendedor, que es donde se ponen de acuerdo (nunca se comparten los emails)
 @Service
 class OfertaService(
     private val ofertaRepository: OfertaRepository,
     private val anuncioRepository: AnuncioRepository,
     private val elementoRepository: ElementoBibliotecaRepository,
     private val usuarioRepository: UsuarioRepository,
+    private val chatService: ChatService,
 ) {
 
     @Transactional
@@ -41,7 +44,7 @@ class OfertaService(
             throw ApiException.conflicto("Ya tienes una oferta pendiente en este anuncio")
         }
         val oferta = Oferta(anuncio = anuncio, comprador = comprador(usuarioId), importe = peticion.importe!!)
-        return ofertaRepository.save(oferta).toResponse()
+        return publicar(oferta)
     }
 
     // Igual que en un anuncio, pero si el dueño tiene desactivadas las ofertas de biblioteca se rechaza
@@ -65,7 +68,7 @@ class OfertaService(
             throw ApiException.conflicto("Ya tienes una oferta pendiente sobre este objeto")
         }
         val oferta = Oferta(elementoBiblioteca = elemento, comprador = comprador(usuarioId), importe = peticion.importe!!)
-        return ofertaRepository.save(oferta).toResponse()
+        return publicar(oferta)
     }
 
     @Transactional(readOnly = true)
@@ -77,7 +80,7 @@ class OfertaService(
         ofertaRepository.findRecibidas(usuarioId).map { it.toResponse() }
 
     // En un anuncio, al aceptar una oferta el anuncio pasa a reservado y el resto de ofertas pendientes
-    // se rechazan. En una biblioteca no cambia el estado de nada: solo se comparten los emails
+    // se rechazan (y a esos compradores les llega el aviso). En una biblioteca no cambia el estado de nada
     @Transactional
     fun aceptar(usuarioId: Long, ofertaId: Long): OfertaResponse {
         val oferta = ofertaPendienteDelVendedor(usuarioId, ofertaId)
@@ -89,9 +92,13 @@ class OfertaService(
             anuncio.estado = EstadoAnuncio.RESERVADO
             ofertaRepository.findByAnuncioIdAndEstado(anuncio.id!!, EstadoOferta.PENDIENTE)
                 .filter { it.id != oferta.id }
-                .forEach { it.estado = EstadoOferta.RECHAZADA }
+                .forEach {
+                    it.estado = EstadoOferta.RECHAZADA
+                    chatService.avisarOferta(it, TipoMensaje.OFERTA_RECHAZADA)
+                }
         }
         oferta.estado = EstadoOferta.ACEPTADA
+        chatService.avisarOferta(oferta, TipoMensaje.OFERTA_ACEPTADA)
         return oferta.toResponse()
     }
 
@@ -99,6 +106,7 @@ class OfertaService(
     fun rechazar(usuarioId: Long, ofertaId: Long): OfertaResponse {
         val oferta = ofertaPendienteDelVendedor(usuarioId, ofertaId)
         oferta.estado = EstadoOferta.RECHAZADA
+        chatService.avisarOferta(oferta, TipoMensaje.OFERTA_RECHAZADA)
         return oferta.toResponse()
     }
 
@@ -113,6 +121,13 @@ class OfertaService(
             throw ApiException.conflicto("Esta oferta ya fue respondida")
         }
         return oferta
+    }
+
+    // Guarda la oferta nueva y se la manda al vendedor por el chat
+    private fun publicar(oferta: Oferta): OfertaResponse {
+        val guardada = ofertaRepository.save(oferta)
+        chatService.avisarOferta(guardada, TipoMensaje.OFERTA)
+        return guardada.toResponse()
     }
 
     private fun comprador(usuarioId: Long) =

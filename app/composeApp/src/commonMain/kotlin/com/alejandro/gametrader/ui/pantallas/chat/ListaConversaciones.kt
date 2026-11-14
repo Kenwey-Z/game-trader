@@ -30,9 +30,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.modelo.Conversacion
+import com.alejandro.gametrader.modelo.TipoMensaje
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.chat_conversacion_nueva
 import com.alejandro.gametrader.recursos.chat_no_leidos
+import com.alejandro.gametrader.recursos.chat_oferta_aceptada
+import com.alejandro.gametrader.recursos.chat_oferta_de
+import com.alejandro.gametrader.recursos.chat_oferta_rechazada
+import com.alejandro.gametrader.recursos.precio
 import com.alejandro.gametrader.recursos.chat_sin_conversaciones
 import com.alejandro.gametrader.recursos.chat_sin_conversaciones_texto
 import com.alejandro.gametrader.ui.componentes.ELEVACION_TARJETA
@@ -41,6 +46,7 @@ import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
 import com.alejandro.gametrader.ui.componentes.EstadoVacio
 import com.alejandro.gametrader.ui.componentes.formatearFecha
+import com.alejandro.gametrader.ui.componentes.formatearImporte
 import com.alejandro.gametrader.ui.navegacion.espacioInferiorMenu
 import com.alejandro.gametrader.ui.pantallas.perfil.Inicial
 import org.jetbrains.compose.resources.pluralStringResource
@@ -93,7 +99,7 @@ private fun FilaConversacion(conversacion: Conversacion, alPulsar: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(conversacion.otroUsuario.nombre, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    conversacion.ultimoMensaje ?: stringResource(Res.string.chat_conversacion_nueva),
+                    vistaPrevia(conversacion),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = if (hayNoLeidos) FontWeight.Bold else FontWeight.Normal,
                     color = if (hayNoLeidos) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -113,5 +119,19 @@ private fun FilaConversacion(conversacion: Conversacion, alPulsar: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+// Texto bajo el nombre: el último mensaje o, si es un aviso de oferta, "Oferta de 40,00 €" (aceptada, rechazada...)
+@Composable
+private fun vistaPrevia(conversacion: Conversacion): String {
+    val ultimo = conversacion.ultimoMensaje ?: return stringResource(Res.string.chat_conversacion_nueva)
+    val tipo = conversacion.tipoUltimoMensaje ?: TipoMensaje.TEXTO
+    if (tipo == TipoMensaje.TEXTO) return ultimo
+    val importe = stringResource(Res.string.precio, formatearImporte(ultimo.toDoubleOrNull() ?: 0.0))
+    return when (tipo) {
+        TipoMensaje.OFERTA_ACEPTADA -> stringResource(Res.string.chat_oferta_aceptada, importe)
+        TipoMensaje.OFERTA_RECHAZADA -> stringResource(Res.string.chat_oferta_rechazada, importe)
+        else -> stringResource(Res.string.chat_oferta_de, importe)
     }
 }

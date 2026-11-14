@@ -153,16 +153,21 @@ CREATE TABLE conversacion (
     FOREIGN KEY (usuario2_id) REFERENCES usuario(id)
 );
 
--- Mensajes de cada conversación. leido indica si el destinatario ya lo ha visto
+-- Mensajes de cada conversación. leido indica si el destinatario ya lo ha visto.
+-- Las ofertas también se gestionan en el chat: al hacer, aceptar o rechazar una oferta se añade un mensaje
+-- de ese tipo con la oferta enlazada (en texto se guarda el importe). Así nadie necesita el email del otro
 CREATE TABLE mensaje (
     id               BIGINT AUTO_INCREMENT PRIMARY KEY,
     conversacion_id  BIGINT NOT NULL,
     autor_id         BIGINT NOT NULL,
+    tipo             ENUM('TEXTO', 'OFERTA', 'OFERTA_ACEPTADA', 'OFERTA_RECHAZADA') NOT NULL DEFAULT 'TEXTO',
+    oferta_id        BIGINT,
     texto            VARCHAR(1000) NOT NULL,
     fecha            DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     leido            BOOLEAN NOT NULL DEFAULT FALSE,
     FOREIGN KEY (conversacion_id) REFERENCES conversacion(id) ON DELETE CASCADE,
-    FOREIGN KEY (autor_id) REFERENCES usuario(id)
+    FOREIGN KEY (autor_id) REFERENCES usuario(id),
+    FOREIGN KEY (oferta_id) REFERENCES oferta(id) ON DELETE SET NULL
 );
 
 -- Reseñas de juegos: cada usuario puntúa un juego una sola vez (puede cambiar su reseña).

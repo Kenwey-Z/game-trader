@@ -8,12 +8,14 @@ import com.alejandro.gametrader.api.model.EstadoConservacion
 import com.alejandro.gametrader.api.model.EstadoOferta
 import com.alejandro.gametrader.api.model.Oferta
 import com.alejandro.gametrader.api.model.OrigenOferta
+import com.alejandro.gametrader.api.model.TipoMensaje
 import com.alejandro.gametrader.api.model.Usuario
 import com.alejandro.gametrader.api.repository.AnuncioRepository
 import com.alejandro.gametrader.api.repository.ElementoBibliotecaRepository
 import com.alejandro.gametrader.api.repository.OfertaRepository
 import com.alejandro.gametrader.api.repository.UsuarioRepository
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.springframework.http.HttpStatus
 import java.math.BigDecimal
@@ -31,7 +33,8 @@ class OfertaServiceTest {
     private val anuncioRepository = mock(AnuncioRepository::class.java)
     private val elementoRepository = mock(ElementoBibliotecaRepository::class.java)
     private val usuarioRepository = mock(UsuarioRepository::class.java)
-    private val servicio = OfertaService(ofertaRepository, anuncioRepository, elementoRepository, usuarioRepository)
+    private val chatService = mock(ChatService::class.java)
+    private val servicio = OfertaService(ofertaRepository, anuncioRepository, elementoRepository, usuarioRepository, chatService)
 
     private val treinta = OfertaRequest(BigDecimal("30.00"))
 
@@ -68,16 +71,15 @@ class OfertaServiceTest {
     }
 
     @Test
-    fun `una oferta pendiente no ensena los emails`() {
+    fun `al hacer una oferta le llega al vendedor por el chat`() {
         existe()
         val respuesta = servicio.crear(MARCOS.id!!, 10, treinta)
         assertEquals(EstadoOferta.PENDIENTE, respuesta.estado)
-        assertNull(respuesta.comprador.email)
-        assertNull(respuesta.vendedor.email)
+        verify(chatService).avisarOferta(cualquiera(), igual(TipoMensaje.OFERTA))
     }
 
     @Test
-    fun `al aceptar, el anuncio se reserva, las demas pendientes se rechazan y se ven los emails`() {
+    fun `al aceptar, el anuncio se reserva, las demas pendientes se rechazan y todo se avisa por el chat`() {
         val anuncio = existe()
         val aceptada = Oferta(anuncio = anuncio, comprador = MARCOS, importe = BigDecimal("30"), id = 1)
         val otra = Oferta(anuncio = anuncio, comprador = ADMIN, importe = BigDecimal("25"), id = 2)
@@ -89,8 +91,9 @@ class OfertaServiceTest {
         assertEquals(EstadoOferta.ACEPTADA, aceptada.estado)
         assertEquals(EstadoAnuncio.RESERVADO, anuncio.estado)
         assertEquals(EstadoOferta.RECHAZADA, otra.estado)
-        assertEquals("marcos@test.com", respuesta.comprador.email)
-        assertEquals("laura@test.com", respuesta.vendedor.email)
+        assertEquals(EstadoOferta.ACEPTADA, respuesta.estado)
+        verify(chatService).avisarOferta(aceptada, TipoMensaje.OFERTA_ACEPTADA)
+        verify(chatService).avisarOferta(otra, TipoMensaje.OFERTA_RECHAZADA)
     }
 
     @Test
@@ -144,7 +147,7 @@ class OfertaServiceTest {
     }
 
     @Test
-    fun `aceptar una oferta de biblioteca no cambia nada mas y comparte los emails`() {
+    fun `aceptar una oferta de biblioteca no cambia nada mas`() {
         val dueno = Usuario(nombre = "Laura", email = "laura@test.com", contrasenaHash = "x", id = 2)
         val elemento = objetoDe(dueno)
         val oferta = Oferta(elementoBiblioteca = elemento, comprador = MARCOS, importe = BigDecimal("30"), id = 5)
@@ -153,7 +156,6 @@ class OfertaServiceTest {
         val respuesta = servicio.aceptar(dueno.id!!, 5)
 
         assertEquals(EstadoOferta.ACEPTADA, respuesta.estado)
-        assertEquals("marcos@test.com", respuesta.comprador.email)
         org.mockito.Mockito.verify(ofertaRepository, org.mockito.Mockito.never()).findByAnuncioIdAndEstado(org.mockito.ArgumentMatchers.anyLong(), cualquiera())
     }
 

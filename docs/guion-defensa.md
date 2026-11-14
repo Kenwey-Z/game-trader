@@ -66,7 +66,7 @@ Cada paso dice qué hacer, qué tiene que salir y qué contar mientras tanto.
 1. Con Laura, en el anuncio de Marcos: **Enviar mensaje** y escribir "¿Funciona bien?". *Contar:* el chat pide cada 3 segundos solo los mensajes nuevos; es más sencillo que WebSockets y suficiente para esto.
 2. Con Marcos (emulador o segundo móvil): **Buzón > Mensajes** y contestar. A Laura le aparece sin recargar.
 3. Con Laura: **Hacer oferta** de 50 €.
-4. Con Marcos: **Buzón > Recibidas > Aceptar**. Suena el aviso, el anuncio pasa a reservado y cada uno ve el email del otro. *Contar:* en una sola transacción, la API reserva el anuncio y rechaza las demás ofertas pendientes que hubiera en él.
+4. Con Marcos: en el chat con Laura aparece la oferta como una tarjeta. **Aceptar** desde ahí. Suena el aviso, el anuncio pasa a reservado y a Laura le llega "Oferta de 50,00 € aceptada". *Contar:* como en Vinted, todo se habla por el chat y nadie ve el email del otro. En una sola transacción, la API reserva el anuncio, rechaza las demás ofertas pendientes y deja los avisos en el chat.
 
 > Si solo hay un dispositivo: hacer la oferta con Laura, cerrar sesión y aceptarla con Marcos. El chat se enseña con las conversaciones que ya hay en los datos de prueba.
 
@@ -119,6 +119,7 @@ Solo si está todo configurado y probado antes. Enseñar **Ajustes > Buscar actu
 | ¿Y la app de gestión sí se conecta a MySQL? | Es de escritorio, la usa solo el administrador en un equipo de confianza y lo pide el anteproyecto. Aun así usa `PreparedStatement` y comprueba el rol de administrador |
 | ¿Cómo funciona el login? | La contraseña se guarda con BCrypt. Al entrar, la API devuelve un JWT firmado que la app envía en cada petición. Al cerrar sesión se guarda la hora, y los tokens anteriores dejan de valer |
 | ¿Qué pasa si alguien prueba contraseñas sin parar? | A los 5 fallos seguidos, ese email queda bloqueado 15 minutos (429), y los fallos quedan en el log |
+| ¿Por qué las ofertas van por el chat y no se ve el email? | Por privacidad, como en Vinted: el email es un dato personal y no hace falta para cerrar un trato. Al hacer, aceptar o rechazar una oferta, la API añade un mensaje de ese tipo en la conversación, y la app lo pinta como una tarjeta con su estado actual |
 | ¿Cómo evitas que alguien suba un archivo que no es una foto? | Además del tipo que declara quien la sube, la API mira los primeros bytes del archivo (la firma de JPG, PNG o WEBP) |
 | ¿Dónde se guarda el token en el móvil? | Cifrado: en Android con una clave del Android Keystore y en iOS en el llavero (Keychain). Las copias de seguridad de la app están desactivadas |
 | ¿Qué arquitectura tiene la app? | Capas: pantalla → ViewModel → repositorio → API. Las dependencias se crean en un contenedor hecho a mano, sin frameworks, porque el proyecto es pequeño |

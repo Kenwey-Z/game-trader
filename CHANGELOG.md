@@ -2,6 +2,14 @@
 
 Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Git.
 
+## [Sin publicar]
+
+### Ofertas en el chat
+
+- Las ofertas se gestionan en el chat, como en Vinted: al hacer una oferta le llega al vendedor como una tarjeta en la conversación, y la puede aceptar o rechazar desde ahí. La respuesta también aparece en el chat.
+- Ya no se muestra nunca el email de otro usuario. En el Buzón, cada oferta tiene un botón "Ir al chat" en lugar del email.
+- En la lista de conversaciones, los avisos se leen como "Oferta de 50,00 €", "Oferta de 50,00 € aceptada"...
+
 ## [1.2.0] · 2026-11-13
 
 ### App de gestión de escritorio
