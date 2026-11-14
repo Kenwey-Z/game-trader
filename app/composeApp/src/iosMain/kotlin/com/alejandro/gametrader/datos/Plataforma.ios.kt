@@ -12,8 +12,6 @@ import platform.Foundation.NSUserDomainMask
 
 actual fun crearMotorHttp(): HttpClientEngine = Darwin.create()
 
-actual val URL_SERVIDOR_POR_DEFECTO: String = "http://localhost:8080"
-
 // En iOS la base de datos se guarda en la carpeta de documentos de la app
 @OptIn(ExperimentalForeignApi::class)
 actual fun constructorBaseDatos(): RoomDatabase.Builder<BaseDatosLocal> {

@@ -15,8 +15,6 @@ object ContextoAndroid {
 
 actual fun crearMotorHttp(): HttpClientEngine = OkHttp.create()
 
-actual val URL_SERVIDOR_POR_DEFECTO: String = "http://10.0.2.2:8080"
-
 actual fun constructorBaseDatos(): RoomDatabase.Builder<BaseDatosLocal> {
     val contexto = ContextoAndroid.aplicacion
     return Room.databaseBuilder<BaseDatosLocal>(
