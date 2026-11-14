@@ -33,11 +33,11 @@ class BuzonViewModelTest {
     @AfterTest
     fun limpiar() = Dispatchers.resetMain()
 
-    private fun ofertaJson(id: Long, estado: String, origen: String = "ANUNCIO", emails: Boolean = false) = """
+    private fun ofertaJson(id: Long, estado: String, origen: String = "ANUNCIO") = """
         {"id":$id,"origen":"$origen","anuncioId":5,"titulo":"Sonic the Hedgehog 2","precioAnuncio":25.0,
          "estadoAnuncio":"DISPONIBLE","importe":22.0,"estado":"$estado","fecha":"2026-11-10T20:50:00",
-         "comprador":{"id":3,"nombre":"Marcos","email":${if (emails) "\"marcos@test.com\"" else "null"}},
-         "vendedor":{"id":2,"nombre":"Laura","email":${if (emails) "\"laura@test.com\"" else "null"}}}
+         "comprador":{"id":3,"nombre":"Marcos","ciudad":"Santiago de Compostela"},
+         "vendedor":{"id":2,"nombre":"Laura","ciudad":"A Coruña"}}
     """.trimIndent()
 
     // API falsa con dos recibidas pendientes y una enviada; responde a aceptar y rechazar
@@ -48,11 +48,11 @@ class BuzonViewModelTest {
             when {
                 ruta.endsWith("/aceptar") -> {
                     aceptada = true
-                    json(ofertaJson(1, "ACEPTADA", emails = true))
+                    json(ofertaJson(1, "ACEPTADA"))
                 }
                 ruta.endsWith("/rechazar") -> json(ofertaJson(2, "RECHAZADA"))
                 ruta == "/api/ofertas/recibidas" -> json(
-                    if (aceptada) "[${ofertaJson(1, "ACEPTADA", emails = true)},${ofertaJson(2, "RECHAZADA")}]"
+                    if (aceptada) "[${ofertaJson(1, "ACEPTADA")},${ofertaJson(2, "RECHAZADA")}]"
                     else "[${ofertaJson(1, "PENDIENTE")},${ofertaJson(2, "PENDIENTE")}]",
                 )
                 else -> json("[${ofertaJson(9, "PENDIENTE", origen = "BIBLIOTECA")}]")
@@ -75,7 +75,7 @@ class BuzonViewModelTest {
     }
 
     @Test
-    fun `al aceptar suena el aviso y se recargan las recibidas con el email del comprador`() = runTest(UnconfinedTestDispatcher()) {
+    fun `al aceptar suena el aviso y se recargan las recibidas`() = runTest(UnconfinedTestDispatcher()) {
         val (entorno, viewModel) = crear()
         viewModel.cargar()
         esperarA { viewModel.estado.value.recibidas is EstadoCarga.Contenido }
@@ -87,7 +87,6 @@ class BuzonViewModelTest {
 
         esperarA { haSonado }
         esperarA { viewModel.recibidas().first().estado == EstadoOferta.ACEPTADA }
-        assertEquals("marcos@test.com", viewModel.recibidas().first().comprador.email)
         assertEquals(EstadoOferta.RECHAZADA, viewModel.recibidas()[1].estado)
         assertEquals(1, entorno.peticiones.count { it.method == HttpMethod.Post && it.url.encodedPath == "/api/ofertas/1/aceptar" })
     }

@@ -172,10 +172,10 @@
     <!-- Ofertas -->
     <string name="boton_hacer_oferta">Hacer oferta</string>
     <string name="oferta_titulo">Hacer una oferta</string>
-    <string name="oferta_explicacion">El vendedor pide %1$s €. Si acepta tu oferta, los dos veréis el email del otro para poneros de acuerdo.</string>
+    <string name="oferta_explicacion">El vendedor pide %1$s €. Tu oferta le llegará por el chat, y allí os pondréis de acuerdo.</string>
     <string name="campo_importe">Importe</string>
     <string name="boton_enviar_oferta">Enviar oferta</string>
-    <string name="oferta_enviada">Oferta enviada. La verás en el Buzón.</string>
+    <string name="oferta_enviada">Oferta enviada. La verás en el chat con el vendedor.</string>
     <string name="oferta_pendiente_aviso">Ya tienes una oferta pendiente en este anuncio.</string>
     <string name="error_oferta_propia">No puedes hacer una oferta a tu propio anuncio.</string>
     <string name="error_oferta_no_disponible">Este anuncio ya no admite ofertas.</string>
@@ -196,10 +196,7 @@
     <string name="aceptar_oferta_pregunta">¿Aceptar esta oferta?</string>
     <string name="aceptar_oferta_explicacion">El anuncio quedará reservado y se rechazarán las demás ofertas pendientes.</string>
     <string name="rechazar_oferta_pregunta">¿Rechazar esta oferta?</string>
-    <string name="contacto_titulo">Contacto de %1$s</string>
-    <string name="copiar_email">Copiar email</string>
-    <string name="escribir_email">Escribir</string>
-    <string name="email_copiado">Email copiado</string>
+    <string name="buzon_ir_al_chat">Ir al chat</string>
 
     <!-- Biblioteca personal -->
     <string name="mi_biblioteca">Mi biblioteca</string>
@@ -239,7 +236,7 @@
     <string name="boton_enviar">Enviar</string>
     <string name="no_acepta_ofertas">No acepta ofertas sobre su biblioteca.</string>
     <string name="error_no_acepta_ofertas">Este usuario no acepta ofertas sobre su biblioteca.</string>
-    <string name="oferta_biblioteca_explicacion">Este objeto no está a la venta, pero puedes ofrecerle un precio a su dueño. Si acepta, los dos veréis el email del otro.</string>
+    <string name="oferta_biblioteca_explicacion">Este objeto no está a la venta, pero puedes ofrecerle un precio a su dueño. La oferta le llegará por el chat.</string>
     <string name="pestana_anuncios">Anuncios</string>
     <string name="ajustes_biblioteca">Biblioteca</string>
     <string name="ajustes_aceptar_ofertas">Aceptar ofertas sobre mi biblioteca</string>
@@ -272,6 +269,11 @@
     <string name="chat_conversacion_nueva">Conversación nueva</string>
     <string name="chat_sin_conversaciones">No tienes mensajes</string>
     <string name="chat_sin_conversaciones_texto">Para hablar con alguien, abre uno de sus anuncios o su perfil y pulsa "Enviar mensaje".</string>
+    <string name="chat_oferta">Oferta</string>
+    <string name="chat_oferta_de">Oferta de %1$s</string>
+    <string name="chat_oferta_aceptada">Oferta de %1$s aceptada</string>
+    <string name="chat_oferta_rechazada">Oferta de %1$s rechazada</string>
+    <string name="chat_precio_pedido">Precio del anuncio: %1$s €</string>
     <plurals name="chat_no_leidos">
         <item quantity="one">%1$d mensaje sin leer</item>
         <item quantity="other">%1$d mensajes sin leer</item>

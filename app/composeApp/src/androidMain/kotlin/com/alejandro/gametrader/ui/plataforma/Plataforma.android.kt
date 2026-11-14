@@ -1,8 +1,6 @@
 package com.alejandro.gametrader.ui.plataforma
 
-import android.content.ClipData
 import android.media.MediaPlayer
-import androidx.compose.ui.platform.ClipEntry
 import com.alejandro.gametrader.datos.ContextoAndroid
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -20,5 +18,3 @@ actual suspend fun reproducirSonido(bytes: ByteArray) {
         start()
     }
 }
-
-actual fun textoParaPortapapeles(texto: String): ClipEntry = ClipEntry(ClipData.newPlainText(texto, texto))

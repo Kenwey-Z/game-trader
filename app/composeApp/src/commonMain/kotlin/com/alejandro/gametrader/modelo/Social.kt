@@ -27,15 +27,21 @@ data class Conversacion(
     val id: Long,
     val otroUsuario: Vendedor,
     val ultimoMensaje: String? = null,
+    // Si el último mensaje es un aviso de oferta, en ultimoMensaje viene el importe
+    val tipoUltimoMensaje: TipoMensaje? = null,
     val fechaUltimoMensaje: LocalDateTime,
     val noLeidos: Long = 0,
 )
 
+// Un mensaje del chat. Los avisos de oferta llevan la oferta con su estado actual; oferta es null si es un
+// texto o si la oferta se borró (en texto queda el importe)
 @Serializable
 data class MensajeChat(
     val id: Long,
     val autorId: Long,
+    val tipo: TipoMensaje = TipoMensaje.TEXTO,
     val texto: String,
     val fecha: LocalDateTime,
     val leido: Boolean = false,
+    val oferta: Oferta? = null,
 )
