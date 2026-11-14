@@ -172,8 +172,10 @@ Cada anuncio trae sus fotos en el campo `fotos`, ordenadas por `posicion` y con 
 | POST | `/api/anuncios/{id}/ofertas` | Token | Hace una oferta (`{"importe": 40.00}`) |
 | GET | `/api/ofertas/enviadas` | Token | Ofertas que he hecho |
 | GET | `/api/ofertas/recibidas` | Token | Ofertas recibidas en mis anuncios |
-| POST | `/api/ofertas/{id}/aceptar` | Vendedor | Acepta la oferta |
-| POST | `/api/ofertas/{id}/rechazar` | Vendedor | Rechaza la oferta |
+| POST | `/api/ofertas/{id}/aceptar` | Quien tenga que responder | Acepta la oferta: el vendedor si está `PENDIENTE`, o el comprador si está en `CONTRAOFERTA` (entonces el precio acordado es el de la contraoferta) |
+| POST | `/api/ofertas/{id}/rechazar` | Quien tenga que responder | Rechaza la oferta o la contraoferta, con la misma regla |
+| POST | `/api/ofertas/{id}/contraofertar` | Vendedor | Propone otro precio (`importe`, distinto del ofrecido) a una oferta `PENDIENTE`. La oferta pasa a `CONTRAOFERTA`, guarda el precio en `contraoferta` y le toca responder al comprador |
+| GET | `/api/notificaciones` | Token | Lo que tengo pendiente: `mensajesNoLeidos`, `ofertasPorResponder`, `contraofertas` y `solicitudesAmistad`. La app lo pide cada 15 segundos para los números del menú, y en Android cada 15 minutos en segundo plano para avisar con notificaciones |
 
 Cada oferta indica su `origen` (`ANUNCIO` o `BIBLIOTECA`), su `titulo` y el `anuncioId` o el `elementoBibliotecaId`, según corresponda. `precioAnuncio` y `estadoAnuncio` solo vienen en las ofertas de anuncio.
 
@@ -261,7 +263,7 @@ Todo necesita token. Cada pareja de usuarios tiene una sola conversación, y sol
 | GET | `/api/conversaciones/{id}/mensajes?desdeId=` | Mensajes posteriores a `desdeId` (0 o sin indicar: todos). Los del otro usuario quedan como leídos |
 | POST | `/api/conversaciones/{id}/mensajes` | Enviar un mensaje (`texto`, de 1 a 1000 caracteres) |
 
-Cada mensaje tiene un `tipo`: `TEXTO` (lo escribe un usuario) u `OFERTA`, `OFERTA_ACEPTADA` y `OFERTA_RECHAZADA` (los añade la API al hacer, aceptar o rechazar una oferta). Los avisos de oferta llevan en `oferta` la oferta con su estado actual, y la app la muestra como una tarjeta con los botones de aceptar y rechazar para el vendedor. En `texto` va el importe, por si la oferta se borra junto con su anuncio. En la lista de conversaciones, `tipoUltimoMensaje` indica si el último mensaje es un aviso de oferta.
+Cada mensaje tiene un `tipo`: `TEXTO` (lo escribe un usuario) u `OFERTA`, `CONTRAOFERTA`, `OFERTA_ACEPTADA` y `OFERTA_RECHAZADA` (los añade la API al hacer, aceptar o rechazar una oferta). Los avisos de oferta llevan en `oferta` la oferta con su estado actual, y la app la muestra como una tarjeta con los botones de aceptar y rechazar para el vendedor. En `texto` va el importe, por si la oferta se borra junto con su anuncio. En la lista de conversaciones, `tipoUltimoMensaje` indica si el último mensaje es un aviso de oferta.
 
 La app no tiene una conexión abierta con el servidor: mientras el chat está en pantalla, pide cada pocos segundos los mensajes posteriores al último que tiene (`desdeId`). Es más sencillo que los WebSockets y suficiente para un chat entre particulares.
 

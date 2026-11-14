@@ -4,6 +4,12 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 
 ## [Sin publicar]
 
+### Contraofertas y notificaciones
+
+- **Contraofertas:** el vendedor puede responder a una oferta con otro precio, desde el chat o el Buzón. El comprador la acepta o la rechaza, y si la acepta, ese es el precio acordado.
+- **Notificaciones dentro de la app:** un punto con el número de cosas pendientes en el menú de abajo (Buzón y Perfil), en las pestañas del Buzón (mensajes sin leer, ofertas por responder y contraofertas) y en "Amigos" (solicitudes).
+- **Avisos del móvil (Android):** cada 15 minutos la app mira si hay mensajes, ofertas, contraofertas o solicitudes de amistad nuevas, y avisa con una notificación del sistema. La primera vez pide permiso para enviar notificaciones.
+
 ### Foto de perfil
 
 - Cada usuario puede poner una foto de perfil en **Perfil > Editar perfil**, desde la galería o la cámara, y quitarla. Se ve en el perfil, en los anuncios, en el chat y en la lista de amigos; quien no tiene foto sigue mostrando la inicial de su nombre.
