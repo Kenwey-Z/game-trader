@@ -33,6 +33,7 @@ import com.alejandro.gametrader.recursos.mis_anuncios
 import com.alejandro.gametrader.recursos.mis_anuncios_vacio
 import com.alejandro.gametrader.recursos.precio
 import com.alejandro.gametrader.ui.componentes.Avatar
+import com.alejandro.gametrader.ui.componentes.FilaValoracion
 import com.alejandro.gametrader.ui.componentes.Aviso
 import com.alejandro.gametrader.ui.componentes.BloqueCargando
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
@@ -76,6 +77,8 @@ import com.alejandro.gametrader.recursos.perfil_cerrar_sesion
 import com.alejandro.gametrader.recursos.perfil_cerrar_sesion_explicacion
 import com.alejandro.gametrader.recursos.perfil_cerrar_sesion_pregunta
 import com.alejandro.gametrader.recursos.perfil_editar
+import com.alejandro.gametrader.recursos.sin_valoraciones
+import com.alejandro.gametrader.recursos.valoraciones
 import com.alejandro.gametrader.recursos.perfil_sin_ciudad
 import com.alejandro.gametrader.ui.componentes.DialogoConfirmacion
 import com.alejandro.gametrader.ui.navegacion.espacioInferiorMenu
@@ -100,6 +103,7 @@ fun PantallaPerfil(
     val misAnuncios by viewModel.misAnuncios.collectAsStateWithLifecycle()
     val errorAccion by viewModel.errorAccion.collectAsStateWithLifecycle()
     val miPerfilPublico by viewModel.miPerfilPublico.collectAsStateWithLifecycle()
+    val misValoraciones by viewModel.misValoraciones.collectAsStateWithLifecycle()
 
     // Cada vez que se vuelve al perfil se recargan mis anuncios, por si se ha publicado o editado alguno
     LaunchedEffect(Unit) { viewModel.cargarAnuncios() }
@@ -199,6 +203,28 @@ fun PantallaPerfil(
                     )
                 }
             }
+        }
+
+        // Lo que opinan los demás de mi biblioteca, con sus comentarios (lo mismo que ven en mi perfil público)
+        item {
+            HorizontalDivider(Modifier.padding(top = 16.dp))
+            Text(
+                stringResource(Res.string.valoraciones),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 8.dp),
+            )
+        }
+        if (misValoraciones.isEmpty()) {
+            item {
+                Text(
+                    stringResource(Res.string.sin_valoraciones),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                )
+            }
+        } else {
+            items(misValoraciones, key = { "valoracion-${it.id}" }) { FilaValoracion(it) }
         }
     }
 

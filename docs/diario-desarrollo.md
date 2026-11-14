@@ -636,3 +636,5 @@ Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de 
 | --- | --- | --- |
 | El nombre del archivo va en la URL de la foto (`?v=...`) | Una URL fija por usuario | El móvil guarda las fotos en caché; si la URL no cambiara, seguiría enseñando la foto antigua |
 | La foto se guarda en cuanto se elige | Esperar a pulsar "Guardar" | Es lo que espera quien cambia una foto, y no depende de que el nombre o la ciudad sean válidos |
+- **Valoraciones en mi perfil:** hasta ahora, en mi perfil solo se veía la media de las valoraciones de mi biblioteca; los comentarios solo salían en el perfil público. Ahora mi perfil los enseña también, con la misma fila (`FilaValoracion`, que pasó a los componentes compartidos) y la foto de quien valora.
+- **Emulador:** actualizado a Android 17 (API 37), que es para el que se compila la app. Al cambiar de versión de Android hubo que borrar los datos del emulador.

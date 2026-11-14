@@ -21,6 +21,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -40,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.alejandro.gametrader.modelo.ElementoBiblioteca
+import com.alejandro.gametrader.modelo.Valoracion
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.boton_enviar
 import com.alejandro.gametrader.recursos.campo_comentario_valoracion
@@ -216,4 +218,23 @@ fun DialogoValoracion(
             TextButton(onClick = alCancelar, enabled = !enviando) { Text(stringResource(Res.string.cancelar)) }
         },
     )
+}
+
+// Una valoración de una biblioteca: estrellas, quién y cuándo, y su comentario si lo tiene.
+// Se usa en el perfil público y en mi perfil
+@Composable
+fun FilaValoracion(valoracion: Valoracion) {
+    Column(Modifier.padding(horizontal = 20.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Avatar(valoracion.autor.nombre, valoracion.autor.fotoUrl, Modifier.size(28.dp))
+            Estrellas(valoracion.puntuacion.toDouble(), tamano = 16.dp)
+            Text(
+                valoracion.autor.nombre + " · " + formatearFecha(valoracion.fecha),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        valoracion.comentario?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        HorizontalDivider(Modifier.padding(top = 8.dp))
+    }
 }
