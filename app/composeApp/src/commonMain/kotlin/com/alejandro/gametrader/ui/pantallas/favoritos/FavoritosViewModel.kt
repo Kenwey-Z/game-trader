@@ -7,7 +7,6 @@ import com.alejandro.gametrader.datos.FavoritoRepository
 import com.alejandro.gametrader.datos.local.Favorito
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -19,12 +18,15 @@ class FavoritosViewModel(
 
     val lista: StateFlow<List<Favorito>?> = favoritos.favoritos.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    init {
-        // Al abrir la sección se comprueba si algún favorito ya no existe en la API. Si no hay conexión,
-        // no pasa nada: la lista guardada en el móvil se sigue viendo
-        viewModelScope.launch {
-            runCatching { favoritos.sincronizar(favoritos.favoritos.first()) }
-        }
+    // La pantalla lo llama cada vez que se abre: pone al día precios y estados, y quita los anuncios borrados.
+    // Si no hay conexión, no pasa nada: la lista guardada en el móvil se sigue viendo
+    fun actualizar() {
+        viewModelScope.launch { runCatching { favoritos.sincronizar() } }
+    }
+
+    // Deslizar para recargar: igual, pero espera a que termine
+    suspend fun recargar() {
+        runCatching { favoritos.sincronizar() }
     }
 
     fun quitar(anuncioId: Long) {

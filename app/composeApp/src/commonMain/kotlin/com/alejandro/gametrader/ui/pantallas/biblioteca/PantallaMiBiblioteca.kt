@@ -27,7 +27,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -36,6 +35,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
@@ -82,7 +83,7 @@ fun PantallaMiBiblioteca(
     val viewModel = viewModel { MiBibliotecaViewModel(contenedor.bibliotecas) }
     val elementos by viewModel.elementos.collectAsStateWithLifecycle()
     val errorAccion by viewModel.errorAccion.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { viewModel.cargar() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.cargar() }
 
     Scaffold(
         topBar = { BarraSecundaria(stringResource(Res.string.mi_biblioteca), alVolver) },

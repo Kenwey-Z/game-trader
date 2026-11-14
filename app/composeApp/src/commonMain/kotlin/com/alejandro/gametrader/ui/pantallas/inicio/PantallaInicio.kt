@@ -44,6 +44,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
@@ -113,6 +115,8 @@ fun CatalogoAnuncios(alAbrirAnuncio: (Long) -> Unit, pestanas: @Composable () ->
     val favoritos by viewModel.idsFavoritos.collectAsStateWithLifecycle()
     var mostrarFiltros by rememberSaveable { mutableStateOf(false) }
     val estadoLista = rememberLazyGridState()
+    // Al volver a Inicio o a la app, los anuncios se ponen al día sin que se note
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.actualizar() }
 
     val margenSuperior = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 

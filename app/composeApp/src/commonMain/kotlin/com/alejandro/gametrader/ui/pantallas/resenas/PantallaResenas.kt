@@ -30,7 +30,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -40,6 +39,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
@@ -99,7 +100,7 @@ fun PantallaResenas(usuarioId: Long, nombre: String, alVolver: () -> Unit, alAbr
     }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val sonMias = viewModel.sonMias
-    LaunchedEffect(Unit) { viewModel.cargar() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.cargar() }
 
     Scaffold(
         topBar = {
@@ -202,7 +203,7 @@ private fun MenuResena(alCambiar: () -> Unit, alBorrar: () -> Unit) {
 // Formulario de una reseña: el juego (título y plataforma), las estrellas y el texto. Si se está
 // cambiando una reseña, el juego se enseña pero no se puede cambiar
 @Composable
-private fun DialogoResena(formulario: FormularioResena, plataformas: List<Plataforma>, viewModel: ResenasViewModel) {
+internal fun DialogoResena(formulario: FormularioResena, plataformas: List<Plataforma>, viewModel: ResenasViewModel) {
     val nueva = formulario.id == null
     AlertDialog(
         onDismissRequest = viewModel::cerrarFormulario,

@@ -90,7 +90,7 @@ class BuzonViewModel(
             try {
                 ofertas.contraofertar(oferta.id, importe)
                 _estado.update { it.copy(contraofertando = null) }
-                recargarTodo()
+                recargar()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -107,7 +107,7 @@ class BuzonViewModel(
             _estado.update { it.copy(respondiendo = oferta.id, errorAccion = null) }
             try {
                 accion()
-                recargarTodo()
+                recargar()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -118,8 +118,9 @@ class BuzonViewModel(
         }
     }
 
-    // Tras responder cambian las dos listas y los números de las notificaciones
-    private suspend fun recargarTodo() {
+    // Recarga las dos listas y los números de las notificaciones y espera a que lleguen: se usa tras responder
+    // y al deslizar hacia abajo para recargar
+    suspend fun recargar() {
         _estado.update { it.copy(recibidas = cargarEstado { ofertas.recibidas() }, enviadas = cargarEstado { ofertas.enviadas() }) }
         notificaciones.actualizar()
     }

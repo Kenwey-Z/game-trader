@@ -101,13 +101,22 @@ class CatalogoViewModel(
         cargar()
     }
 
+    // Al volver a Inicio o a la app: recarga sin el aviso de carga, solo si ya estaban cargados y no hay otra
+    // carga en marcha. Si falla (sin conexión), se siguen viendo los anuncios de antes
+    fun actualizar() {
+        if (_estado.value.anuncios is EstadoCarga.Contenido && carga?.isActive != true) cargar(mostrarCargando = false)
+    }
+
     // Si ya hay una carga en marcha (por ejemplo, de un filtro anterior), se cancela
     private fun cargar(mostrarCargando: Boolean = true) {
         carga?.cancel()
         carga = viewModelScope.launch {
             if (mostrarCargando) _estado.update { it.copy(anuncios = EstadoCarga.Cargando) }
             val resultado = cargarEstado { anuncios.catalogo(_estado.value.filtros) }
-            _estado.update { it.copy(anuncios = resultado, refrescando = false) }
+            _estado.update {
+                val conservar = resultado is EstadoCarga.Error && !mostrarCargando && it.anuncios is EstadoCarga.Contenido
+                it.copy(anuncios = if (conservar) it.anuncios else resultado, refrescando = false)
+            }
         }
     }
 

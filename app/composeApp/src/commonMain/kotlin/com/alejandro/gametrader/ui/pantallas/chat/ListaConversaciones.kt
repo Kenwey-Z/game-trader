@@ -26,6 +26,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
@@ -48,6 +50,7 @@ import com.alejandro.gametrader.ui.componentes.EstadoError
 import com.alejandro.gametrader.ui.componentes.EstadoVacio
 import com.alejandro.gametrader.ui.componentes.formatearFecha
 import com.alejandro.gametrader.ui.componentes.formatearImporte
+import com.alejandro.gametrader.ui.componentes.ZonaRecargable
 import com.alejandro.gametrader.ui.navegacion.espacioInferiorMenu
 import com.alejandro.gametrader.ui.componentes.Avatar
 import org.jetbrains.compose.resources.pluralStringResource
@@ -59,7 +62,12 @@ fun ListaConversaciones(alAbrirChat: (usuarioId: Long, nombre: String) -> Unit) 
     val contenedor = LocalContenedor.current
     val viewModel = viewModel { ConversacionesViewModel(contenedor.chat) }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { viewModel.cargar() }
+    val avisos by contenedor.notificaciones.actuales.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.cargar() }
+    // Y en cuanto llega un mensaje nuevo, para que suba su conversación y se vea el número
+    LaunchedEffect(avisos.mensajesNoLeidos) { viewModel.cargar() }
+
+    ZonaRecargable(alRecargar = viewModel::recargar) {
 
     when (val carga = estado) {
         EstadoCarga.Cargando -> EstadoCargando()
@@ -81,6 +89,7 @@ fun ListaConversaciones(alAbrirChat: (usuarioId: Long, nombre: String) -> Unit) 
                 }
             }
         }
+    }
     }
 }
 

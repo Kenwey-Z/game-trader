@@ -15,6 +15,8 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.RateReview
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -24,13 +26,20 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
+import com.alejandro.gametrader.datos.EstadoSesion
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.app_name
+import com.alejandro.gametrader.recursos.boton_resenar
 import com.alejandro.gametrader.recursos.feed_amigos
 import com.alejandro.gametrader.recursos.feed_todos
 import com.alejandro.gametrader.recursos.feed_vacio
@@ -43,18 +52,28 @@ import com.alejandro.gametrader.ui.componentes.EstadoVacio
 import com.alejandro.gametrader.ui.componentes.TarjetaResena
 import com.alejandro.gametrader.ui.navegacion.espacioInferiorMenu
 import com.alejandro.gametrader.ui.pantallas.resenas.ANCHO_MINIMO_RESENA
+import com.alejandro.gametrader.ui.pantallas.resenas.DialogoResena
 import com.alejandro.gametrader.ui.pantallas.resenas.FeedResenasViewModel
+import com.alejandro.gametrader.ui.pantallas.resenas.ResenasViewModel
 import org.jetbrains.compose.resources.stringResource
 
 // Pestaña "Reseñas" de Inicio: el feed con las últimas reseñas de todos o solo de mis amigos. Pulsar el
-// nombre del autor abre su perfil; el corazón da "me gusta" y el bocadillo abre los comentarios
+// nombre del autor abre su perfil; el corazón da "me gusta" y el bocadillo abre los comentarios.
+// Con el botón "Reseñar" escribo una reseña sin salir del feed
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FeedResenas(alAbrirPerfil: (Long) -> Unit, alAbrirComentarios: (Long) -> Unit, pestanas: @Composable () -> Unit) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel { FeedResenasViewModel(contenedor.resenas) }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { viewModel.cargar() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.cargar() }
+
+    // Mis reseñas, para escribir una nueva desde aquí con el mismo formulario que en "Mis reseñas". Cuando se
+    // guarda, el feed se recarga para que salga arriba
+    val miId = (contenedor.sesion.estado.collectAsStateWithLifecycle().value as? EstadoSesion.Iniciada)?.usuario?.id ?: return
+    val misResenas = viewModel(key = "resenas-$miId") { ResenasViewModel(miId, contenedor.resenas, contenedor.anuncios, contenedor.sesion) }
+    val estadoMias by misResenas.estado.collectAsStateWithLifecycle()
+    LaunchedEffect(estadoMias.resenas) { if (estadoMias.resenas is EstadoCarga.Contenido) viewModel.cargar() }
     val margenSuperior = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
     PullToRefreshBox(isRefreshing = estado.refrescando, onRefresh = viewModel::refrescar, modifier = Modifier.fillMaxSize()) {
@@ -105,5 +124,21 @@ fun FeedResenas(alAbrirPerfil: (Long) -> Unit, alAbrirComentarios: (Long) -> Uni
                 }
             }
         }
+
+        // Encima del menú flotante, abajo a la derecha
+        val textoResenar = stringResource(Res.string.boton_resenar)
+        ExtendedFloatingActionButton(
+            onClick = misResenas::nuevaResena,
+            icon = { Icon(Icons.Outlined.RateReview, contentDescription = null) },
+            text = { Text(textoResenar) },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 16.dp, bottom = espacioInferiorMenu())
+                .semantics { contentDescription = textoResenar },
+        )
+    }
+
+    estadoMias.formulario?.let { formulario ->
+        DialogoResena(formulario = formulario, plataformas = estadoMias.plataformas, viewModel = misResenas)
     }
 }

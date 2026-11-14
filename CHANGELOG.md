@@ -4,6 +4,18 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 
 ## [Sin publicar]
 
+### Datos al día y reseñas desde el feed
+
+- Las pantallas se recargan solas al volver a ellas y al volver a la app. El Buzón y los mensajes, además, en cuanto llega una oferta o un mensaje nuevo.
+- Deslizar hacia abajo para recargar también en el Buzón, los mensajes y los favoritos.
+- Botón "Reseñar un juego" en Inicio > Reseñas, para escribir una reseña sin ir a "Mis reseñas".
+
+### Favoritos al día
+
+- Los favoritos se actualizan cada vez que se abre su pestaña: precio, estado (reservado, vendido...) y foto. Antes solo se actualizaban la primera vez.
+- Si un favorito cambia de precio, su tarjeta dice de cuánto a cuánto: "Bajó de 50,00 € a 40,00 €".
+- En Android, el móvil avisa con una notificación cuando un favorito baja o sube de precio.
+
 ### Contraofertas y notificaciones
 
 - **Contraofertas:** el vendedor puede responder a una oferta con otro precio, desde el chat o el Buzón. El comprador la acepta o la rechaza, y si la acepta, ese es el precio acordado.

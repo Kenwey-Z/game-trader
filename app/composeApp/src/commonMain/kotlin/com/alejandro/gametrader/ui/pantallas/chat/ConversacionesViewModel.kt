@@ -25,4 +25,10 @@ class ConversacionesViewModel(private val chat: ChatRepository) : ViewModel() {
             _estado.value = cargarEstado { chat.conversaciones() }
         }
     }
+
+    // Deslizar para recargar: espera a que lleguen, sin quitar de la pantalla las que ya se ven
+    suspend fun recargar() {
+        val cargadas = cargarEstado { chat.conversaciones() }
+        if (cargadas is EstadoCarga.Contenido || _estado.value !is EstadoCarga.Contenido) _estado.value = cargadas
+    }
 }

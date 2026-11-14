@@ -43,6 +43,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
@@ -110,7 +112,7 @@ fun PantallaDetalle(
     val borrado by viewModel.borrado.collectAsStateWithLifecycle()
     val oferta by viewModel.oferta.collectAsStateWithLifecycle()
     LaunchedEffect(borrado) { if (borrado) alVolver() }
-    LaunchedEffect(Unit) { viewModel.cargar() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.cargar() }
 
     val anuncioCargado = (estado as? EstadoCarga.Contenido)?.datos
     if (oferta.dialogoAbierto && anuncioCargado != null) {
