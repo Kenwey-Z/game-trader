@@ -13,13 +13,14 @@ enum class TipoProducto { CONSOLA, JUEGO, ACCESORIO }
 @Serializable
 enum class EstadoAnuncio { DISPONIBLE, RESERVADO, VENDIDO, RETIRADO }
 
+// CONTRAOFERTA: el vendedor ha propuesto otro precio y le toca responder al comprador
 @Serializable
-enum class EstadoOferta { PENDIENTE, ACEPTADA, RECHAZADA }
+enum class EstadoOferta { PENDIENTE, CONTRAOFERTA, ACEPTADA, RECHAZADA }
 
 // Relación con otro usuario, para saber qué botón de amistad se ve en su perfil
 @Serializable
 enum class RelacionAmistad { NINGUNA, SOLICITUD_ENVIADA, SOLICITUD_RECIBIDA, AMIGOS }
 
-// Qué es cada mensaje del chat: un texto o un aviso de oferta (hecha, aceptada o rechazada)
+// Qué es cada mensaje del chat: un texto o un aviso de oferta (hecha, contraofertada, aceptada o rechazada)
 @Serializable
-enum class TipoMensaje { TEXTO, OFERTA, OFERTA_ACEPTADA, OFERTA_RECHAZADA }
+enum class TipoMensaje { TEXTO, OFERTA, CONTRAOFERTA, OFERTA_ACEPTADA, OFERTA_RECHAZADA }

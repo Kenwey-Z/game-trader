@@ -9,6 +9,8 @@ import com.alejandro.gametrader.datos.SesionRepository
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.modelo.MensajeChat
 import com.alejandro.gametrader.modelo.Oferta
+import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.error_contraoferta_igual
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.Mensaje
 import com.alejandro.gametrader.ui.componentes.aMensaje
@@ -38,6 +40,9 @@ data class ChatUiState(
     // Id de la oferta que se está aceptando o rechazando desde el chat, para desactivar sus botones
     val respondiendo: Long? = null,
     val errorOferta: Mensaje? = null,
+    // Oferta a la que estoy escribiendo una contraoferta (diálogo abierto), y su error
+    val contraofertando: Oferta? = null,
+    val errorContraoferta: Mensaje? = null,
 )
 
 // Conversación con otro usuario. Al abrirse pide a la API la conversación (o la crea) y sus mensajes;
@@ -139,6 +144,33 @@ class ChatViewModel(
     }
 
     fun rechazar(oferta: Oferta) = responder(oferta) { ofertas.rechazar(oferta.id) }
+
+    fun abrirContraoferta(oferta: Oferta) = _estado.update { it.copy(contraofertando = oferta, errorContraoferta = null) }
+
+    fun cerrarContraoferta() = _estado.update { it.copy(contraofertando = null, errorContraoferta = null) }
+
+    // Si falla, el diálogo se queda abierto con el error dentro. 400: el precio es igual al de la oferta
+    fun contraofertar(importe: Double) {
+        val oferta = _estado.value.contraofertando ?: return
+        if (_estado.value.respondiendo != null) return
+        viewModelScope.launch {
+            _estado.update { it.copy(respondiendo = oferta.id, errorContraoferta = null) }
+            try {
+                val actualizada = ofertas.contraofertar(oferta.id, importe)
+                _estado.update { estado ->
+                    val lista = (estado.mensajes as? EstadoCarga.Contenido)?.datos.orEmpty()
+                    estado.copy(contraofertando = null, mensajes = EstadoCarga.Contenido(conOfertasAlDia(lista, listOf(actualizada))))
+                }
+                traerNuevos()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _estado.update { it.copy(errorContraoferta = e.aMensaje(mapOf(400 to Res.string.error_contraoferta_igual))) }
+            } finally {
+                _estado.update { it.copy(respondiendo = null) }
+            }
+        }
+    }
 
     private fun responder(oferta: Oferta, accion: suspend () -> Oferta) {
         if (_estado.value.respondiendo != null) return

@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -63,6 +64,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
+import com.alejandro.gametrader.ui.componentes.Contador
 import org.jetbrains.compose.resources.stringResource
 
 // ---------- Parámetros del efecto cristal: se pueden ajustar aquí sin tocar la lógica ----------
@@ -105,6 +107,8 @@ fun MenuFlotante(
     seccionActual: Seccion?,
     estadoHaze: HazeState,
     encogido: Boolean,
+    // Número de cosas pendientes en cada sección (por ejemplo, mensajes sin leer en el Buzón)
+    contadores: Map<Seccion, Long>,
     alPulsar: (Seccion) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -173,6 +177,7 @@ fun MenuFlotante(
                         seccion = seccion,
                         activo = seccion == seccionActual,
                         mostrarEtiqueta = !encogido,
+                        contador = contadores[seccion] ?: 0,
                         alPulsar = { alPulsar(seccion) },
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
@@ -188,6 +193,7 @@ private fun BotonSeccion(
     seccion: Seccion,
     activo: Boolean,
     mostrarEtiqueta: Boolean,
+    contador: Long,
     alPulsar: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -217,13 +223,16 @@ private fun BotonSeccion(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(
-            imageVector = if (activo) seccion.iconoActivo else seccion.iconoInactivo,
-            // Si la etiqueta no se ve, el lector de pantalla lee el nombre de la sección en el icono
-            contentDescription = if (etiquetaVisible) null else titulo,
-            tint = colorContenido,
-            modifier = Modifier.size(24.dp),
-        )
+        // El punto con el número va pegado a la esquina del icono
+        BadgedBox(badge = { Contador(contador) }) {
+            Icon(
+                imageVector = if (activo) seccion.iconoActivo else seccion.iconoInactivo,
+                // Si la etiqueta no se ve, el lector de pantalla lee el nombre de la sección en el icono
+                contentDescription = if (etiquetaVisible) null else titulo,
+                tint = colorContenido,
+                modifier = Modifier.size(24.dp),
+            )
+        }
         AnimatedVisibility(
             visible = etiquetaVisible,
             enter = fadeIn() + expandVertically(),

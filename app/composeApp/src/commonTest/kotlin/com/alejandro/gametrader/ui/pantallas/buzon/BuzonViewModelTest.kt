@@ -1,12 +1,16 @@
 package com.alejandro.gametrader.ui.pantallas.buzon
 
 import com.alejandro.gametrader.EntornoPrueba
+import com.alejandro.gametrader.datos.NotificacionRepository
 import com.alejandro.gametrader.datos.OfertaRepository
 import com.alejandro.gametrader.esperarA
 import com.alejandro.gametrader.json
 import com.alejandro.gametrader.modelo.EstadoOferta
 import com.alejandro.gametrader.modelo.OrigenOferta
+import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.error_contraoferta_igual
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
+import com.alejandro.gametrader.ui.componentes.Mensaje
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +26,8 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 // Pruebas del Buzón: carga de las dos pestañas, aceptar (con sonido y recarga) y rechazar
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -40,9 +46,12 @@ class BuzonViewModelTest {
          "vendedor":{"id":2,"nombre":"Laura","ciudad":"A Coruña"}}
     """.trimIndent()
 
-    // API falsa con dos recibidas pendientes y una enviada; responde a aceptar y rechazar
+    // API falsa con dos recibidas pendientes y una enviada; responde a aceptar, rechazar y contraofertar, y a las
+    // notificaciones (con una oferta por responder mientras queden pendientes)
     private fun TestScope.crear(): Pair<EntornoPrueba, BuzonViewModel> {
         var aceptada = false
+        var rechazada = false
+        var contraofertada = false
         val entorno = EntornoPrueba(backgroundScope) { peticion ->
             val ruta = peticion.url.encodedPath
             when {
@@ -50,15 +59,27 @@ class BuzonViewModelTest {
                     aceptada = true
                     json(ofertaJson(1, "ACEPTADA"))
                 }
-                ruta.endsWith("/rechazar") -> json(ofertaJson(2, "RECHAZADA"))
+                ruta.endsWith("/rechazar") -> {
+                    rechazada = true
+                    json(ofertaJson(2, "RECHAZADA"))
+                }
+                ruta.endsWith("/contraofertar") -> {
+                    contraofertada = true
+                    json(ofertaJson(1, "CONTRAOFERTA"))
+                }
+                ruta == "/api/notificaciones" -> json("""{"ofertasPorResponder":${if (aceptada) 0 else 1}}""")
                 ruta == "/api/ofertas/recibidas" -> json(
-                    if (aceptada) "[${ofertaJson(1, "ACEPTADA")},${ofertaJson(2, "RECHAZADA")}]"
-                    else "[${ofertaJson(1, "PENDIENTE")},${ofertaJson(2, "PENDIENTE")}]",
+                    when {
+                        aceptada -> "[${ofertaJson(1, "ACEPTADA")},${ofertaJson(2, "RECHAZADA")}]"
+                        contraofertada -> "[${ofertaJson(1, "CONTRAOFERTA")},${ofertaJson(2, "PENDIENTE")}]"
+                        rechazada -> "[${ofertaJson(1, "PENDIENTE")},${ofertaJson(2, "RECHAZADA")}]"
+                        else -> "[${ofertaJson(1, "PENDIENTE")},${ofertaJson(2, "PENDIENTE")}]"
+                    },
                 )
                 else -> json("[${ofertaJson(9, "PENDIENTE", origen = "BIBLIOTECA")}]")
             }
         }
-        return entorno to BuzonViewModel(OfertaRepository(entorno.api))
+        return entorno to BuzonViewModel(OfertaRepository(entorno.api), NotificacionRepository(entorno.api))
     }
 
     private fun BuzonViewModel.recibidas() = (estado.value.recibidas as EstadoCarga.Contenido).datos
@@ -109,7 +130,7 @@ class BuzonViewModelTest {
             if (peticion.url.encodedPath.endsWith("/aceptar")) json("""{"estado":409,"mensaje":"Esta oferta ya fue respondida"}""", HttpStatusCode.Conflict)
             else json("[${ofertaJson(1, "PENDIENTE")}]")
         }
-        val viewModel = BuzonViewModel(OfertaRepository(entorno.api))
+        val viewModel = BuzonViewModel(OfertaRepository(entorno.api), NotificacionRepository(entorno.api))
         viewModel.cargar()
         esperarA { viewModel.estado.value.recibidas is EstadoCarga.Contenido }
 
@@ -117,5 +138,51 @@ class BuzonViewModelTest {
         esperarA { viewModel.estado.value.errorAccion != null && viewModel.estado.value.respondiendo == null }
 
         assertNotNull(viewModel.estado.value.errorAccion)
+    }
+
+    @Test
+    fun `al contraofertar se cierra el dialogo y la oferta queda en contraoferta`() = runTest(UnconfinedTestDispatcher()) {
+        val (entorno, viewModel) = crear()
+        viewModel.cargar()
+        esperarA { viewModel.estado.value.recibidas is EstadoCarga.Contenido }
+
+        viewModel.abrirContraoferta(viewModel.recibidas().first())
+        viewModel.contraofertar(25.0)
+        esperarA { viewModel.recibidas().first().estado == EstadoOferta.CONTRAOFERTA }
+
+        assertNull(viewModel.estado.value.contraofertando)
+        assertTrue(entorno.peticiones.any { it.method == HttpMethod.Post && it.url.encodedPath == "/api/ofertas/1/contraofertar" })
+    }
+
+    @Test
+    fun `si la contraoferta es igual a la oferta se dice dentro del dialogo`() = runTest(UnconfinedTestDispatcher()) {
+        val entorno = EntornoPrueba(backgroundScope) { peticion ->
+            if (peticion.url.encodedPath.endsWith("/contraofertar")) json("""{"estado":400,"mensaje":"Igual"}""", HttpStatusCode.BadRequest)
+            else json("[${ofertaJson(1, "PENDIENTE")}]")
+        }
+        val viewModel = BuzonViewModel(OfertaRepository(entorno.api), NotificacionRepository(entorno.api))
+        viewModel.cargar()
+        esperarA { viewModel.estado.value.recibidas is EstadoCarga.Contenido }
+
+        viewModel.abrirContraoferta(viewModel.recibidas().first())
+        viewModel.contraofertar(22.0)
+        esperarA { viewModel.estado.value.errorContraoferta != null && viewModel.estado.value.respondiendo == null }
+
+        assertEquals(Mensaje.DeRecursos(Res.string.error_contraoferta_igual), viewModel.estado.value.errorContraoferta)
+        assertNotNull(viewModel.estado.value.contraofertando)
+    }
+
+    @Test
+    fun `al responder se actualizan los numeros de las notificaciones`() = runTest(UnconfinedTestDispatcher()) {
+        val (entorno, _) = crear()
+        val notificaciones = NotificacionRepository(entorno.api)
+        val conAvisos = BuzonViewModel(OfertaRepository(entorno.api), notificaciones)
+        conAvisos.cargar()
+        esperarA { conAvisos.estado.value.recibidas is EstadoCarga.Contenido }
+        notificaciones.actualizar()
+        assertEquals(1, notificaciones.actuales.value.ofertasPorResponder)
+
+        conAvisos.aceptar(conAvisos.recibidas().first())
+        esperarA { notificaciones.actuales.value.ofertasPorResponder == 0L }
     }
 }

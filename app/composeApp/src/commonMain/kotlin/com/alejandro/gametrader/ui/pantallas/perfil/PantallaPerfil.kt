@@ -33,6 +33,7 @@ import com.alejandro.gametrader.recursos.mis_anuncios
 import com.alejandro.gametrader.recursos.mis_anuncios_vacio
 import com.alejandro.gametrader.recursos.precio
 import com.alejandro.gametrader.ui.componentes.Avatar
+import com.alejandro.gametrader.ui.componentes.Contador
 import com.alejandro.gametrader.ui.componentes.FilaValoracion
 import com.alejandro.gametrader.ui.componentes.Aviso
 import com.alejandro.gametrader.ui.componentes.BloqueCargando
@@ -105,6 +106,7 @@ fun PantallaPerfil(
     val errorAccion by viewModel.errorAccion.collectAsStateWithLifecycle()
     val miPerfilPublico by viewModel.miPerfilPublico.collectAsStateWithLifecycle()
     val misValoraciones by viewModel.misValoraciones.collectAsStateWithLifecycle()
+    val avisos by contenedor.notificaciones.actuales.collectAsStateWithLifecycle()
 
     // Cada vez que se vuelve al perfil se recargan mis anuncios, por si se ha publicado o editado alguno
     LaunchedEffect(Unit) { viewModel.cargarAnuncios() }
@@ -162,7 +164,9 @@ fun PantallaPerfil(
                 }
             }
         }
-        item { OpcionPerfil(Icons.Outlined.Group, stringResource(Res.string.amigos_titulo), alPulsar = alAbrirAmigos) }
+        item {
+            OpcionPerfil(Icons.Outlined.Group, stringResource(Res.string.amigos_titulo), contador = avisos.solicitudesAmistad, alPulsar = alAbrirAmigos)
+        }
         item { OpcionPerfil(Icons.Outlined.Edit, stringResource(Res.string.perfil_editar), alPulsar = alEditarPerfil) }
         item { OpcionPerfil(Icons.Outlined.Settings, stringResource(Res.string.perfil_ajustes), alPulsar = alAbrirAjustes) }
         item {
@@ -245,15 +249,16 @@ fun PantallaPerfil(
 
 
 // Fila de una opción del perfil, con su icono y una flecha. El detalle (por ejemplo, cuántas reseñas hay)
-// se ve a la derecha, antes de la flecha
+// se ve a la derecha, antes de la flecha, igual que el punto con lo pendiente (por ejemplo, solicitudes de amistad)
 @Composable
-fun OpcionPerfil(icono: ImageVector, texto: String, detalle: String? = null, alPulsar: () -> Unit) {
+fun OpcionPerfil(icono: ImageVector, texto: String, detalle: String? = null, contador: Long = 0, alPulsar: () -> Unit) {
     ListItem(
         headlineContent = { Text(texto) },
         leadingContent = { Icon(icono, contentDescription = null) },
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 detalle?.let { Text(it, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                Contador(contador)
                 Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null)
             }
         },

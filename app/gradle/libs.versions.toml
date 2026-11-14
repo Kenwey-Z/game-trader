@@ -8,6 +8,7 @@ composeMaterial3 = "1.9.0"
 composeIconos = "1.7.3"
 androidxActivity = "1.13.0"
 androidxCore = "1.17.0"
+workManager = "2.12.0"
 navegacion = "2.10.0"
 lifecycle = "2.11.0"
 haze = "2.1.0"
@@ -34,6 +35,7 @@ compose-material3 = { module = "org.jetbrains.compose.material3:material3", vers
 compose-iconos = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "composeIconos" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidxActivity" }
 androidx-core = { module = "androidx.core:core-ktx", version.ref = "androidxCore" }
+workmanager = { module = "androidx.work:work-runtime-ktx", version.ref = "workManager" }
 navegacion-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navegacion" }
 lifecycle-viewmodel-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 lifecycle-runtime-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }

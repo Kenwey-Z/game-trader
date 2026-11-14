@@ -1,0 +1,142 @@
+package com.alejandro.gametrader.avisos
+
+import android.app.ActivityManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import com.alejandro.gametrader.ContenedorApp
+import com.alejandro.gametrader.compartido.R
+import com.alejandro.gametrader.modelo.Notificaciones
+import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.aviso_abrir
+import com.alejandro.gametrader.recursos.aviso_canal
+import com.alejandro.gametrader.recursos.aviso_contraofertas
+import com.alejandro.gametrader.recursos.aviso_mensajes
+import com.alejandro.gametrader.recursos.aviso_ofertas
+import com.alejandro.gametrader.recursos.aviso_solicitudes
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+import java.util.concurrent.TimeUnit
+
+// Cada cuánto se comprueba si hay algo nuevo. Android no deja programar trabajos periódicos más a menudo
+private const val MINUTOS_ENTRE_COMPROBACIONES = 15L
+private const val NOMBRE_TRABAJO = "avisos"
+private const val CANAL = "avisos"
+private const val ARCHIVO_ULTIMOS = "avisos"
+
+// Avisos fuera de la app (notificaciones del sistema) cuando hay mensajes, ofertas, contraofertas o solicitudes
+// de amistad nuevas. Sin servidor de notificaciones push: cada 15 minutos se pregunta a la API cuántas cosas
+// hay pendientes y, si alguna ha subido desde la última vez, se avisa
+object AvisosAndroid {
+
+    // El contenedor de la app, para usar la sesión y la API. Lo guarda la Application al arrancar
+    internal lateinit var contenedor: ContenedorApp
+
+    fun programar(contexto: Context, contenedor: ContenedorApp) {
+        this.contenedor = contenedor
+        val trabajo = PeriodicWorkRequestBuilder<AvisosWorker>(MINUTOS_ENTRE_COMPROBACIONES, TimeUnit.MINUTES)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .build()
+        // KEEP: si ya estaba programado (por ejemplo, al volver a abrir la app), se deja como estaba
+        WorkManager.getInstance(contexto).enqueueUniquePeriodicWork(NOMBRE_TRABAJO, ExistingPeriodicWorkPolicy.KEEP, trabajo)
+    }
+}
+
+// La comprobación en sí. Si algo falla (sin sesión, sin conexión), no avisa y lo vuelve a intentar en la siguiente
+class AvisosWorker(contexto: Context, parametros: WorkerParameters) : CoroutineWorker(contexto, parametros) {
+
+    override suspend fun doWork(): Result {
+        val contenedor = AvisosAndroid.contenedor
+        val sesion = contenedor.preferencias.preferencias.first { it != null }
+        if (sesion?.token == null) return Result.success()
+
+        val actuales = try {
+            contenedor.notificaciones.consultar()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return Result.success()
+        }
+        val anteriores = leerUltimos()
+        guardarUltimos(actuales)
+
+        // Con la app delante ya se ven los números en el menú: no hace falta avisar
+        if (appDelante()) return Result.success()
+        avisarSiSube(1, actuales.mensajesNoLeidos, anteriores.mensajesNoLeidos, Res.string.aviso_mensajes)
+        avisarSiSube(2, actuales.ofertasPorResponder, anteriores.ofertasPorResponder, Res.string.aviso_ofertas)
+        avisarSiSube(3, actuales.contraofertas, anteriores.contraofertas, Res.string.aviso_contraofertas)
+        avisarSiSube(4, actuales.solicitudesAmistad, anteriores.solicitudesAmistad, Res.string.aviso_solicitudes)
+        return Result.success()
+    }
+
+    // Cada tipo tiene su propio id: un aviso nuevo del mismo tipo sustituye al anterior en vez de acumularse.
+    // Al tocarlo se abre la app
+    private suspend fun avisarSiSube(id: Int, actual: Long, anterior: Long, titulo: StringResource) {
+        if (actual <= anterior) return
+        val gestor = NotificationManagerCompat.from(applicationContext)
+        // Sin el permiso de notificaciones (Android 13 o más) no se puede avisar
+        if (!gestor.areNotificationsEnabled()) return
+        crearCanal()
+        val abrirApp = applicationContext.packageManager.getLaunchIntentForPackage(applicationContext.packageName)
+        val alTocar = PendingIntent.getActivity(applicationContext, id, abrirApp, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val aviso = NotificationCompat.Builder(applicationContext, CANAL)
+            .setSmallIcon(R.drawable.ic_aviso)
+            .setContentTitle(getString(titulo))
+            .setContentText(getString(Res.string.aviso_abrir))
+            .setNumber(actual.toInt())
+            .setContentIntent(alTocar)
+            .setAutoCancel(true)
+            .build()
+        try {
+            gestor.notify(id, aviso)
+        } catch (_: SecurityException) {
+            // El usuario ha quitado el permiso justo ahora: simplemente no se avisa
+        }
+    }
+
+    // Los canales existen desde Android 8; antes, el aviso se muestra sin canal
+    private suspend fun crearCanal() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val canal = NotificationChannel(CANAL, getString(Res.string.aviso_canal), NotificationManager.IMPORTANCE_DEFAULT)
+        applicationContext.getSystemService(NotificationManager::class.java).createNotificationChannel(canal)
+    }
+
+    private fun appDelante(): Boolean {
+        val proceso = ActivityManager.RunningAppProcessInfo()
+        ActivityManager.getMyMemoryState(proceso)
+        return proceso.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+    }
+
+    // Los últimos números vistos se guardan en el móvil, para avisar solo de lo que sea nuevo
+    private fun leerUltimos(): Notificaciones {
+        val datos = applicationContext.getSharedPreferences(ARCHIVO_ULTIMOS, Context.MODE_PRIVATE)
+        return Notificaciones(
+            mensajesNoLeidos = datos.getLong("mensajes", 0),
+            ofertasPorResponder = datos.getLong("ofertas", 0),
+            contraofertas = datos.getLong("contraofertas", 0),
+            solicitudesAmistad = datos.getLong("solicitudes", 0),
+        )
+    }
+
+    private fun guardarUltimos(actuales: Notificaciones) {
+        applicationContext.getSharedPreferences(ARCHIVO_ULTIMOS, Context.MODE_PRIVATE).edit()
+            .putLong("mensajes", actuales.mensajesNoLeidos)
+            .putLong("ofertas", actuales.ofertasPorResponder)
+            .putLong("contraofertas", actuales.contraofertas)
+            .putLong("solicitudes", actuales.solicitudesAmistad)
+            .apply()
+    }
+}

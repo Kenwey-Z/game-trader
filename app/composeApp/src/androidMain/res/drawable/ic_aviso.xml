@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icono de las notificaciones: el contorno del mando y "GT" del logo, en blanco (Android solo usa la forma) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="68"
+    android:viewportHeight="68">
+    <group
+        android:translateX="-20"
+        android:translateY="-23.5">
+        <path
+            android:pathData="M54,38H40C33,38 27,40 25.5,47C24,54 22.5,64 24,70C25.5,76 31,77 34,73C36.5,69.5 39,64.5 43,64H65C69,64.5 71.5,69.5 74,73C77,77 82.5,76 84,70C85.5,64 84,54 82.5,47C81,40 75,38 68,38Z"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineJoin="round"
+            android:strokeWidth="3.5" />
+        <path
+            android:pathData="M51.49,46.76A6,6 0 1 0 53.25,51H49.25M56.75,45H66.75M61.75,45V57"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="3.5" />
+    </group>
+</vector>

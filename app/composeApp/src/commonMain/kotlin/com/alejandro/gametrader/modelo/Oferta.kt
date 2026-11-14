@@ -18,8 +18,17 @@ data class Oferta(
     val precioAnuncio: Double? = null,
     val estadoAnuncio: EstadoAnuncio? = null,
     val importe: Double,
+    // Precio que propone el vendedor, si ha contraofertado
+    val contraoferta: Double? = null,
     val estado: EstadoOferta,
     val fecha: LocalDateTime,
     val comprador: Vendedor,
     val vendedor: Vendedor,
 )
+
+// Si me toca responder a esta oferta: como vendedor a una pendiente, o como comprador a una contraoferta
+fun Oferta.meTocaResponder(miId: Long?): Boolean = when (estado) {
+    EstadoOferta.PENDIENTE -> vendedor.id == miId
+    EstadoOferta.CONTRAOFERTA -> comprador.id == miId
+    else -> false
+}

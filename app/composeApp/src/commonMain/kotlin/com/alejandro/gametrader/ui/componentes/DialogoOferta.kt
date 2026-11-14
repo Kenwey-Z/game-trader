@@ -25,8 +25,8 @@ import com.alejandro.gametrader.recursos.campo_importe
 import com.alejandro.gametrader.recursos.oferta_titulo
 import org.jetbrains.compose.resources.stringResource
 
-// Diálogo modal para hacer una oferta: un campo con el importe, que se valida antes de enviar.
-// El error de la API, si lo hay, lo muestra quien lo usa en [error]
+// Diálogo modal para hacer una oferta (o una contraoferta): un campo con el importe, que se valida antes de
+// enviar. El error de la API, si lo hay, lo muestra quien lo usa en [error]
 @Composable
 fun DialogoOferta(
     explicacion: String,
@@ -34,6 +34,8 @@ fun DialogoOferta(
     error: Mensaje?,
     alEnviar: (Double) -> Unit,
     alCancelar: () -> Unit,
+    titulo: String = stringResource(Res.string.oferta_titulo),
+    textoEnviar: String = stringResource(Res.string.boton_enviar_oferta),
 ) {
     var importe by rememberSaveable { mutableStateOf("") }
     var errorImporte by rememberSaveable { mutableStateOf<ErrorCampo?>(null) }
@@ -45,7 +47,7 @@ fun DialogoOferta(
 
     AlertDialog(
         onDismissRequest = { if (!enviando) alCancelar() },
-        title = { Text(stringResource(Res.string.oferta_titulo)) },
+        title = { Text(titulo) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(explicacion)
@@ -67,7 +69,7 @@ fun DialogoOferta(
         confirmButton = {
             TextButton(onClick = enviar, enabled = !enviando) {
                 if (enviando) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                else Text(stringResource(Res.string.boton_enviar_oferta))
+                else Text(textoEnviar)
             }
         },
         dismissButton = {

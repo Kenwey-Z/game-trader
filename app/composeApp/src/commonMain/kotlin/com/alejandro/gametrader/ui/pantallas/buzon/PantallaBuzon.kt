@@ -45,6 +45,12 @@ import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.aceptar_oferta_explicacion
 import com.alejandro.gametrader.recursos.aceptar_oferta_pregunta
 import com.alejandro.gametrader.recursos.boton_aceptar
+import com.alejandro.gametrader.recursos.aceptar_contraoferta_explicacion
+import com.alejandro.gametrader.recursos.boton_contraofertar
+import com.alejandro.gametrader.recursos.boton_enviar_contraoferta
+import com.alejandro.gametrader.recursos.contraoferta_explicacion
+import com.alejandro.gametrader.recursos.contraoferta_importe
+import com.alejandro.gametrader.recursos.contraoferta_titulo
 import com.alejandro.gametrader.recursos.boton_rechazar
 import com.alejandro.gametrader.recursos.buzon_enviadas
 import com.alejandro.gametrader.recursos.buzon_ir_al_chat
@@ -63,6 +69,8 @@ import com.alejandro.gametrader.recursos.precio
 import com.alejandro.gametrader.recursos.rechazar_oferta_pregunta
 import com.alejandro.gametrader.ui.componentes.ELEVACION_TARJETA
 import com.alejandro.gametrader.ui.componentes.Aviso
+import com.alejandro.gametrader.ui.componentes.DialogoOferta
+import com.alejandro.gametrader.ui.componentes.TextoConContador
 import com.alejandro.gametrader.ui.componentes.DialogoConfirmacion
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
@@ -81,7 +89,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun PantallaBuzon(alAbrirAnuncio: (Long) -> Unit, alAbrirChat: (usuarioId: Long, nombre: String) -> Unit) {
     val contenedor = LocalContenedor.current
-    val viewModel = viewModel { BuzonViewModel(contenedor.ofertas) }
+    val viewModel = viewModel { BuzonViewModel(contenedor.ofertas, contenedor.notificaciones) }
+    val avisos by contenedor.notificaciones.actuales.collectAsStateWithLifecycle()
     val estado by viewModel.estado.collectAsStateWithLifecycle()
 
     // Cada vez que se abre el Buzón se recargan las ofertas
@@ -104,17 +113,17 @@ fun PantallaBuzon(alAbrirAnuncio: (Long) -> Unit, alAbrirChat: (usuarioId: Long,
                 Tab(
                     selected = estado.pestana == PestanaBuzon.MENSAJES,
                     onClick = { viewModel.elegirPestana(PestanaBuzon.MENSAJES) },
-                    text = { Text(stringResource(Res.string.buzon_mensajes)) },
+                    text = { TextoConContador(stringResource(Res.string.buzon_mensajes), avisos.mensajesNoLeidos) },
                 )
                 Tab(
                     selected = estado.pestana == PestanaBuzon.RECIBIDAS,
                     onClick = { viewModel.elegirPestana(PestanaBuzon.RECIBIDAS) },
-                    text = { Text(stringResource(Res.string.buzon_recibidas)) },
+                    text = { TextoConContador(stringResource(Res.string.buzon_recibidas), avisos.ofertasPorResponder) },
                 )
                 Tab(
                     selected = estado.pestana == PestanaBuzon.ENVIADAS,
                     onClick = { viewModel.elegirPestana(PestanaBuzon.ENVIADAS) },
-                    text = { Text(stringResource(Res.string.buzon_enviadas)) },
+                    text = { TextoConContador(stringResource(Res.string.buzon_enviadas), avisos.contraofertas) },
                 )
             }
             estado.errorAccion?.let { Box(Modifier.padding(16.dp)) { Aviso(it.texto(), esError = true) } }
@@ -147,6 +156,7 @@ fun PantallaBuzon(alAbrirAnuncio: (Long) -> Unit, alAbrirChat: (usuarioId: Long,
                                 respondiendo = estado.respondiendo == oferta.id,
                                 alAceptar = { viewModel.aceptar(oferta) },
                                 alRechazar = { viewModel.rechazar(oferta) },
+                                alContraofertar = { viewModel.abrirContraoferta(oferta) },
                                 alAbrir = oferta.anuncioId?.let { id -> { alAbrirAnuncio(id) } },
                                 alAbrirChat = { (if (recibidas) oferta.comprador else oferta.vendedor).let { alAbrirChat(it.id, it.nombre) } },
                             )
@@ -156,10 +166,23 @@ fun PantallaBuzon(alAbrirAnuncio: (Long) -> Unit, alAbrirChat: (usuarioId: Long,
             }
         }
     }
+
+    estado.contraofertando?.let { oferta ->
+        DialogoOferta(
+            explicacion = stringResource(Res.string.contraoferta_explicacion, formatearImporte(oferta.importe)),
+            enviando = estado.respondiendo != null,
+            error = estado.errorContraoferta,
+            alEnviar = viewModel::contraofertar,
+            alCancelar = viewModel::cerrarContraoferta,
+            titulo = stringResource(Res.string.contraoferta_titulo),
+            textoEnviar = stringResource(Res.string.boton_enviar_contraoferta),
+        )
+    }
 }
 
-// Una oferta: sobre qué es, el importe, su estado y la otra persona. Si es una recibida pendiente,
-// se puede aceptar o rechazar (con confirmación). Para hablar con la otra persona, "Ir al chat"
+// Una oferta: sobre qué es, el importe, la contraoferta si la hay, su estado y la otra persona. Si me toca
+// responder (una recibida pendiente, o una enviada con contraoferta), se puede aceptar o rechazar con
+// confirmación; a una recibida pendiente también se le puede contraofertar. Para hablar, "Ir al chat"
 @Composable
 private fun TarjetaOferta(
     oferta: Oferta,
@@ -167,6 +190,7 @@ private fun TarjetaOferta(
     respondiendo: Boolean,
     alAceptar: () -> Unit,
     alRechazar: () -> Unit,
+    alContraofertar: () -> Unit,
     alAbrir: (() -> Unit)?,
     alAbrirChat: () -> Unit,
     modifier: Modifier = Modifier,
@@ -190,6 +214,9 @@ private fun TarjetaOferta(
             }
             Text(oferta.titulo, style = MaterialTheme.typography.titleLarge)
             Text(stringResource(Res.string.precio, formatearImporte(oferta.importe)), style = MaterialTheme.typography.headlineSmall)
+            oferta.contraoferta?.let {
+                Text(stringResource(Res.string.contraoferta_importe, formatearImporte(it)), style = MaterialTheme.typography.titleMedium)
+            }
             Text(
                 stringResource(if (recibida) Res.string.oferta_de else Res.string.oferta_para, otro.nombre) +
                     " · " + formatearFecha(oferta.fecha),
@@ -197,13 +224,20 @@ private fun TarjetaOferta(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            if (recibida && oferta.estado == EstadoOferta.PENDIENTE) {
+            // En recibidas soy el vendedor, y en enviadas el comprador
+            val meToca = if (recibida) oferta.estado == EstadoOferta.PENDIENTE else oferta.estado == EstadoOferta.CONTRAOFERTA
+            if (meToca) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
                     OutlinedButton(onClick = { confirmar = EstadoOferta.RECHAZADA }, enabled = !respondiendo, modifier = Modifier.weight(1f)) {
                         Text(stringResource(Res.string.boton_rechazar))
                     }
                     Button(onClick = { confirmar = EstadoOferta.ACEPTADA }, enabled = !respondiendo, modifier = Modifier.weight(1f)) {
                         Text(stringResource(Res.string.boton_aceptar))
+                    }
+                }
+                if (recibida) {
+                    OutlinedButton(onClick = alContraofertar, enabled = !respondiendo, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(Res.string.boton_contraofertar))
                     }
                 }
             }
@@ -224,7 +258,9 @@ private fun TarjetaOferta(
     when (confirmar) {
         EstadoOferta.ACEPTADA -> DialogoConfirmacion(
             titulo = stringResource(Res.string.aceptar_oferta_pregunta),
-            texto = stringResource(Res.string.aceptar_oferta_explicacion),
+            // El comprador acepta el precio de la contraoferta; el vendedor, lo que pasará con el anuncio
+            texto = oferta.contraoferta?.takeIf { !recibida }?.let { stringResource(Res.string.aceptar_contraoferta_explicacion, formatearImporte(it)) }
+                ?: stringResource(Res.string.aceptar_oferta_explicacion),
             textoConfirmar = stringResource(Res.string.boton_aceptar),
             alConfirmar = {
                 confirmar = null
