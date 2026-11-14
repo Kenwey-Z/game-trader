@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.api.service
 
+import com.alejandro.gametrader.api.dto.aResumen
 import com.alejandro.gametrader.api.dto.MeGustaResponse
 import com.alejandro.gametrader.api.dto.ResenaRequest
 import com.alejandro.gametrader.api.dto.ResenaResponse

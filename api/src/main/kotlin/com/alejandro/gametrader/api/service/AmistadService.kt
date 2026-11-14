@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.api.service
 
+import com.alejandro.gametrader.api.dto.aResumen
 import com.alejandro.gametrader.api.dto.RelacionResponse
 import com.alejandro.gametrader.api.dto.SolicitudAmistadResponse
 import com.alejandro.gametrader.api.dto.VendedorResponse
@@ -97,6 +98,3 @@ class AmistadService(
         return solicitud
     }
 }
-
-// Los datos públicos de un usuario que se ven en las listas: id, nombre y ciudad
-fun Usuario.aResumen() = VendedorResponse(id!!, nombre, ciudad)

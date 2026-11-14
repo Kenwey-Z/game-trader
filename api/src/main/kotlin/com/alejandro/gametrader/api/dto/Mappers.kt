@@ -15,11 +15,19 @@ import com.alejandro.gametrader.api.model.vendedor
 // Conversión de entidades a DTO. Se llaman siempre dentro de una transacción,
 // porque las relaciones se cargan bajo demanda (LAZY).
 
+// Lo que ven los demás de un usuario: nombre, ciudad y foto, nunca el email
+fun Usuario.aResumen() = VendedorResponse(id!!, nombre, ciudad, fotoUrl())
+
+// La foto de perfil se descarga por el id del usuario. El nombre del archivo va en la URL para que, al cambiar
+// de foto, la URL cambie y el móvil no siga enseñando la antigua que tenía guardada
+fun Usuario.fotoUrl(): String? = foto?.let { "/api/usuarios/${id!!}/foto?v=${it.substringBefore('.')}" }
+
 fun Usuario.toResponse() = UsuarioResponse(
     id = id!!,
     nombre = nombre,
     email = email,
     ciudad = ciudad,
+    fotoUrl = fotoUrl(),
     rol = rol,
     fechaRegistro = fechaRegistro,
     aceptaOfertasBiblioteca = aceptaOfertasBiblioteca,
@@ -63,7 +71,7 @@ fun Anuncio.toResponse() = AnuncioResponse(
     estado = estado,
     fechaPublicacion = fechaPublicacion,
     fechaVenta = fechaVenta,
-    vendedor = VendedorResponse(vendedor.id!!, vendedor.nombre, vendedor.ciudad),
+    vendedor = vendedor.aResumen(),
     fotos = fotos.sortedBy { it.posicion }.map { it.toResponse() },
 )
 
@@ -81,8 +89,8 @@ fun Oferta.toResponse(): OfertaResponse {
         importe = importe,
         estado = estado,
         fecha = fecha,
-        comprador = VendedorResponse(comprador.id!!, comprador.nombre, comprador.ciudad),
-        vendedor = VendedorResponse(vendedor.id!!, vendedor.nombre, vendedor.ciudad),
+        comprador = comprador.aResumen(),
+        vendedor = vendedor.aResumen(),
     )
 }
 
@@ -99,14 +107,14 @@ fun ElementoBiblioteca.toResponse() = ElementoBibliotecaResponse(
     comentario = comentario,
     fotoUrl = foto?.let { "/api/biblioteca/${id!!}/foto" },
     fechaAlta = fechaAlta,
-    propietario = VendedorResponse(usuario.id!!, usuario.nombre, usuario.ciudad),
+    propietario = usuario.aResumen(),
     propietarioAceptaOfertas = usuario.aceptaOfertasBiblioteca,
     destacado = destacado,
 )
 
 fun ValoracionBiblioteca.toResponse() = ValoracionResponse(
     id = id!!,
-    autor = VendedorResponse(autor.id!!, autor.nombre, autor.ciudad),
+    autor = autor.aResumen(),
     puntuacion = puntuacion,
     comentario = comentario,
     fecha = fecha,

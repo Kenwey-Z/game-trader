@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.api.service
 
+import com.alejandro.gametrader.api.dto.fotoUrl
 import com.alejandro.gametrader.api.dto.ElementoBibliotecaRequest
 import com.alejandro.gametrader.api.dto.ElementoBibliotecaResponse
 import com.alejandro.gametrader.api.dto.PerfilPublicoResponse
@@ -106,6 +107,7 @@ class BibliotecaService(
         id = id!!,
         nombre = nombre,
         ciudad = ciudad,
+        fotoUrl = fotoUrl(),
         objetosBiblioteca = elementoRepository.countByUsuarioId(id!!),
         valoracionMedia = valoracionRepository.mediaDe(id!!),
         numeroValoraciones = valoracionRepository.countByPropietarioId(id!!),

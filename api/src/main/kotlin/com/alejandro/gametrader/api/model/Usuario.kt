@@ -26,6 +26,9 @@ class Usuario(
     @Column(length = 100)
     var ciudad: String? = null,
 
+    // Foto de perfil: nombre del archivo en la carpeta de fotos, o null si no tiene
+    var foto: String? = null,
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     var rol: Rol = Rol.USUARIO,
