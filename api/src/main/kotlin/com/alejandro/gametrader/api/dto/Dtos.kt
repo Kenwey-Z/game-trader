@@ -6,6 +6,7 @@ import com.alejandro.gametrader.api.model.EstadoOferta
 import com.alejandro.gametrader.api.model.OrigenOferta
 import com.alejandro.gametrader.api.model.RelacionAmistad
 import com.alejandro.gametrader.api.model.Rol
+import com.alejandro.gametrader.api.model.TipoMensaje
 import com.alejandro.gametrader.api.model.TipoProducto
 import jakarta.validation.constraints.DecimalMin
 import jakarta.validation.constraints.Digits
@@ -192,13 +193,6 @@ data class OfertaRequest(
     val importe: BigDecimal?,
 )
 
-// El email solo se envía cuando la oferta está aceptada, para que comprador y vendedor puedan contactar
-data class ContactoResponse(
-    val id: Long,
-    val nombre: String,
-    val email: String?,
-)
-
 // Oferta del Buzón. Según su origen, lleva el id del anuncio o el del objeto de la biblioteca;
 // el precio y el estado solo existen si es sobre un anuncio
 data class OfertaResponse(
@@ -212,8 +206,8 @@ data class OfertaResponse(
     val importe: BigDecimal,
     val estado: EstadoOferta,
     val fecha: LocalDateTime,
-    val comprador: ContactoResponse,
-    val vendedor: ContactoResponse,
+    val comprador: VendedorResponse,
+    val vendedor: VendedorResponse,
 )
 
 // ---------- Biblioteca personal ----------
@@ -325,6 +319,8 @@ data class ConversacionResponse(
     val id: Long,
     val otroUsuario: VendedorResponse,
     val ultimoMensaje: String?,
+    // Para que la app ponga "Oferta de 40 €" en vez del importe a secas. Null si no hay mensajes
+    val tipoUltimoMensaje: TipoMensaje?,
     val fechaUltimoMensaje: LocalDateTime,
     val noLeidos: Long,
 )
@@ -332,9 +328,12 @@ data class ConversacionResponse(
 data class MensajeResponse(
     val id: Long,
     val autorId: Long,
+    val tipo: TipoMensaje,
     val texto: String,
     val fecha: LocalDateTime,
     val leido: Boolean,
+    // La oferta de los avisos de oferta, con su estado actual (para saber si aún se puede responder)
+    val oferta: OfertaResponse?,
 )
 
 // ---------- Biblioteca: juegos favoritos ----------

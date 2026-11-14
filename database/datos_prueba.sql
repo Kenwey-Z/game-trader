@@ -67,7 +67,7 @@ UPDATE anuncio a JOIN producto p ON p.id = a.producto_id
   WHERE (a.id, m.nombre) IN ((3, 'Original'), (6, 'Original'), (12, 'Original (Fat)'), (15, 'Model 1'), (18, 'Slim'), (19, 'Lite'));
 
 INSERT INTO oferta (anuncio_id, comprador_id, importe, estado, fecha) VALUES
-(1, 3, 40.00, 'PENDIENTE', '2026-11-05 13:10:00'),
+(1, 3, 40.00, 'PENDIENTE', '2026-11-05 13:25:00'),
 (1, 4, 35.00, 'RECHAZADA', '2026-11-04 21:00:00'),
 (4, 2, 32.00, 'ACEPTADA', '2026-11-06 10:45:00'),
 (7, 3, 100.00, 'PENDIENTE', '2026-11-07 19:20:00'),
@@ -107,14 +107,45 @@ INSERT INTO amistad (solicitante_id, destinatario_id, estado, fecha) VALUES
 (2, 3, 'ACEPTADA', '2026-10-02 18:00:00'),
 (4, 2, 'PENDIENTE', '2026-11-09 20:15:00');
 
--- Una conversación entre Marcos y Laura sobre el Zelda, con el último mensaje sin leer por Laura
+-- Conversaciones del chat. Las ofertas de la tabla oferta aparecen aquí como mensajes de tipo OFERTA
+-- (los escribe el comprador) y OFERTA_ACEPTADA u OFERTA_RECHAZADA (los escribe el vendedor), con su oferta
+-- enlazada. Los ids de oferta son los del orden en que se insertaron arriba (del 1 al 11)
 INSERT INTO conversacion (id, usuario1_id, usuario2_id, fecha_ultimo_mensaje) VALUES
-(1, 2, 3, '2026-11-05 13:25:00');
+(1, 2, 3, '2026-11-10 12:00:00'),
+(2, 2, 4, '2026-11-09 10:30:00'),
+(3, 3, 4, '2026-11-07 19:20:00');
 
-INSERT INTO mensaje (conversacion_id, autor_id, texto, fecha, leido) VALUES
-(1, 3, 'Hola, Laura. ¿El Ocarina of Time funciona bien? ¿Guarda las partidas?', '2026-11-05 13:05:00', TRUE),
-(1, 2, '¡Hola! Sí, lo probé la semana pasada y guarda sin problema.', '2026-11-05 13:12:00', TRUE),
-(1, 3, 'Genial. Te acabo de hacer una oferta de 40 €.', '2026-11-05 13:25:00', FALSE);
+-- Laura y Marcos: el Crash que Marcos no consiguió, el Zelda, el Final Fantasy VII que Laura le compra a
+-- Marcos y la última oferta de Laura por la PlayStation, todavía sin leer por Marcos
+INSERT INTO mensaje (conversacion_id, autor_id, tipo, oferta_id, texto, fecha, leido) VALUES
+(1, 3, 'OFERTA', 9, '15.00', '2026-11-03 22:10:00', TRUE),
+(1, 2, 'OFERTA_RECHAZADA', 9, '15.00', '2026-11-04 18:00:00', TRUE),
+(1, 3, 'TEXTO', NULL, 'Hola, Laura. ¿El Ocarina of Time funciona bien? ¿Guarda las partidas?', '2026-11-05 13:05:00', TRUE),
+(1, 2, 'TEXTO', NULL, '¡Hola! Sí, lo probé la semana pasada y guarda sin problema.', '2026-11-05 13:12:00', TRUE),
+(1, 3, 'TEXTO', NULL, 'Genial. Te hago una oferta.', '2026-11-05 13:24:00', TRUE),
+(1, 3, 'OFERTA', 1, '40.00', '2026-11-05 13:25:00', TRUE),
+(1, 2, 'OFERTA', 3, '32.00', '2026-11-06 10:45:00', TRUE),
+(1, 3, 'OFERTA_ACEPTADA', 3, '32.00', '2026-11-06 12:00:00', TRUE),
+(1, 3, 'TEXTO', NULL, '¡Hecho! ¿Te lo envío por correo o quedamos en Santiago?', '2026-11-06 12:01:00', TRUE),
+(1, 2, 'TEXTO', NULL, 'Quedamos el sábado por la mañana, si te va bien.', '2026-11-06 12:30:00', TRUE),
+(1, 2, 'OFERTA', 7, '50.00', '2026-11-10 12:00:00', FALSE);
+
+-- Laura y Sara: varias compras entre ellas; la última oferta de Laura, sin leer por Sara
+INSERT INTO mensaje (conversacion_id, autor_id, tipo, oferta_id, texto, fecha, leido) VALUES
+(2, 2, 'OFERTA', 10, '28.00', '2026-10-29 21:00:00', TRUE),
+(2, 4, 'OFERTA_ACEPTADA', 10, '28.00', '2026-10-30 10:00:00', TRUE),
+(2, 4, 'OFERTA', 5, '15.00', '2026-11-02 18:00:00', TRUE),
+(2, 2, 'OFERTA_ACEPTADA', 5, '15.00', '2026-11-02 19:00:00', TRUE),
+(2, 4, 'OFERTA', 8, '18.00', '2026-11-04 17:00:00', TRUE),
+(2, 2, 'OFERTA_ACEPTADA', 8, '18.00', '2026-11-04 18:00:00', TRUE),
+(2, 4, 'OFERTA', 2, '35.00', '2026-11-04 21:00:00', TRUE),
+(2, 2, 'OFERTA_RECHAZADA', 2, '35.00', '2026-11-05 09:00:00', TRUE),
+(2, 4, 'OFERTA', 11, '90.00', '2026-11-08 18:00:00', TRUE),
+(2, 2, 'OFERTA', 6, '35.00', '2026-11-09 10:30:00', FALSE);
+
+-- Marcos y Sara: la oferta de Marcos por el Pokémon Oro, sin leer por Sara
+INSERT INTO mensaje (conversacion_id, autor_id, tipo, oferta_id, texto, fecha, leido) VALUES
+(3, 3, 'OFERTA', 4, '100.00', '2026-11-07 19:20:00', FALSE);
 
 -- Juegos favoritos: objetos destacados en las bibliotecas
 UPDATE elemento_biblioteca SET destacado = TRUE WHERE id IN (2, 3, 5, 6);

@@ -3,7 +3,6 @@ package com.alejandro.gametrader.api.dto
 import com.alejandro.gametrader.api.model.Anuncio
 import com.alejandro.gametrader.api.model.ElementoBiblioteca
 import com.alejandro.gametrader.api.model.ValoracionBiblioteca
-import com.alejandro.gametrader.api.model.EstadoOferta
 import com.alejandro.gametrader.api.model.Foto
 import com.alejandro.gametrader.api.model.Oferta
 import com.alejandro.gametrader.api.model.OrigenOferta
@@ -68,9 +67,8 @@ fun Anuncio.toResponse() = AnuncioResponse(
     fotos = fotos.sortedBy { it.posicion }.map { it.toResponse() },
 )
 
-// El email de comprador y vendedor solo se incluye si la oferta está aceptada
+// Comprador y vendedor van sin email: si quieren ponerse de acuerdo, se escriben por el chat
 fun Oferta.toResponse(): OfertaResponse {
-    val aceptada = estado == EstadoOferta.ACEPTADA
     val vendedor = this.vendedor
     return OfertaResponse(
         id = id!!,
@@ -83,8 +81,8 @@ fun Oferta.toResponse(): OfertaResponse {
         importe = importe,
         estado = estado,
         fecha = fecha,
-        comprador = ContactoResponse(comprador.id!!, comprador.nombre, if (aceptada) comprador.email else null),
-        vendedor = ContactoResponse(vendedor.id!!, vendedor.nombre, if (aceptada) vendedor.email else null),
+        comprador = VendedorResponse(comprador.id!!, comprador.nombre, comprador.ciudad),
+        vendedor = VendedorResponse(vendedor.id!!, vendedor.nombre, vendedor.ciudad),
     )
 }
 

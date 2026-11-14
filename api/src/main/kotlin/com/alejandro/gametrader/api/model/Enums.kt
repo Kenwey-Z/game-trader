@@ -20,3 +20,6 @@ enum class EstadoAmistad { PENDIENTE, ACEPTADA }
 // Relación entre el usuario conectado y otro, para saber qué botón mostrar en su perfil.
 // No se guarda en la base de datos: se deduce de la tabla amistad
 enum class RelacionAmistad { NINGUNA, SOLICITUD_ENVIADA, SOLICITUD_RECIBIDA, AMIGOS }
+
+// Qué es cada mensaje del chat: un texto escrito por el usuario o un aviso de una oferta (hecha, aceptada o rechazada)
+enum class TipoMensaje { TEXTO, OFERTA, OFERTA_ACEPTADA, OFERTA_RECHAZADA }
