@@ -9,9 +9,10 @@ import io.ktor.client.engine.HttpClientEngine
 // Motor HTTP de Ktor: OkHttp en Android y el de Apple (Darwin) en iOS
 expect fun crearMotorHttp(): HttpClientEngine
 
-// Dirección del servidor por defecto: desde el emulador de Android el ordenador es 10.0.2.2,
-// y desde el simulador de iOS es localhost
-expect val URL_SERVIDOR_POR_DEFECTO: String
+// Dirección del servidor por defecto: la API publicada en internet con ngrok, que es la misma en Android
+// y en iOS y funciona desde cualquier red. Se puede cambiar en Ajustes > Avanzado (por ejemplo, para usar
+// http://10.0.2.2:8080 desde el emulador con la API del propio ordenador)
+const val URL_SERVIDOR_POR_DEFECTO = "https://unhearing-dexterous-skating.ngrok-free.dev"
 
 // Dónde se crea el archivo de la base de datos local, que es distinto en cada sistema
 expect fun constructorBaseDatos(): RoomDatabase.Builder<BaseDatosLocal>

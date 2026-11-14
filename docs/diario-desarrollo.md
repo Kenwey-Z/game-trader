@@ -591,3 +591,17 @@ Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de 
 ### Problemas y cómo se resolvieron
 
 - **En las pruebas, `eq()` de Mockito devuelve null en Kotlin**, y el parámetro no admite null. Se añadió `igual()`, que hace lo mismo que `cualquiera()` pero devolviendo el valor.
+
+---
+
+## La app sale a internet con ngrok
+
+**Rama:** `feature/servidor-ngrok`.
+
+- **La dirección por defecto de la app es ahora la de ngrok** (`https://...ngrok-free.dev`), igual en Android y en iOS, así que pasó de `expect`/`actual` a una constante en `commonMain`. Así se puede pasar el APK a otras personas y funciona en cualquier red, sin tocar los ajustes.
+- **Base de datos para usarla de verdad:** sin los datos de prueba, solo con el administrador y una cuenta real. `datos_prueba.sql` sigue en el repositorio para la demo y la defensa.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| ngrok con el dominio fijo gratuito | Abrir un puerto del router o alquilar un servidor | No hay que tocar el router, da HTTPS sin configurar certificados y la dirección no cambia |
+| La dirección va escrita en el código | Pasarla al compilar con una propiedad de Gradle | Es una sola línea, fácil de encontrar y de explicar, y se puede cambiar en Ajustes > Avanzado |

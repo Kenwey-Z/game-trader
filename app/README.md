@@ -43,7 +43,7 @@ Desde la terminal, en la carpeta `app`:
 ./gradlew build                      # compila todo y pasa las pruebas
 ```
 
-La app necesita la API en marcha (ver [`api/README.md`](../api/README.md)). Desde el emulador, el ordenador es `http://10.0.2.2:8080`.
+La app necesita la API en marcha (ver [`api/README.md`](../api/README.md)). Por defecto se conecta a la API publicada con ngrok (`URL_SERVIDOR_POR_DEFECTO`, en `datos/Plataforma.kt`), que funciona desde cualquier red: en el ordenador del servidor tienen que estar abiertos la API y `ngrok http 8080`. Para usar la API del propio ordenador sin ngrok, cámbialo en **Ajustes > Avanzado**: desde el emulador, el ordenador es `http://10.0.2.2:8080`.
 
 ### APK firmado (versión release)
 
@@ -118,6 +118,6 @@ iOS solo se puede compilar en macOS. En Windows, Gradle se salta los destinos de
    - Con un Apple ID gratuito la app caduca a los 7 días: se vuelve a instalar desde Xcode.
 6. **Versión Release:** **Product > Scheme > Edit Scheme > Run > Build Configuration: Release** y ejecuta de nuevo.
 
-En el simulador de iOS, el ordenador es `http://localhost:8080`. En un iPhone real, usa la IP del ordenador en la red local (por ejemplo `http://192.168.1.20:8080`). La primera vez, iOS pide permiso para usar la red local.
+Por defecto, igual que en Android, usa la API publicada con ngrok. Para usar la API del ordenador sin ngrok: en el simulador de iOS, el ordenador es `http://localhost:8080`; en un iPhone real, usa la IP del ordenador en la red local (por ejemplo `http://192.168.1.20:8080`). La primera vez, iOS pide permiso para usar la red local.
 
 **Ya está preparado en el proyecto:** conexiones HTTP a la red local (`NSAllowsLocalNetworking`), los textos de los permisos de red local, fotos y cámara, castellano y gallego como idiomas, y la versión 1.1.0.

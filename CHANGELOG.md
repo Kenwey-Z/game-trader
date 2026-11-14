@@ -4,6 +4,10 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 
 ## [Sin publicar]
 
+### Servidor en internet
+
+- La app se conecta por defecto a la API publicada con ngrok, así que funciona desde cualquier red sin configurar nada.
+
 ### Ofertas en el chat
 
 - Las ofertas se gestionan en el chat, como en Vinted: al hacer una oferta le llega al vendedor como una tarjeta en la conversación, y la puede aceptar o rechazar desde ahí. La respuesta también aparece en el chat.
