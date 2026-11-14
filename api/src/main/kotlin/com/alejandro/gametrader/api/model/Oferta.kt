@@ -34,6 +34,10 @@ class Oferta(
     @Column(nullable = false, precision = 8, scale = 2)
     var importe: BigDecimal,
 
+    // Precio que propone el vendedor en su contraoferta, o null si no ha contraofertado
+    @Column(precision = 8, scale = 2)
+    var contraoferta: BigDecimal? = null,
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     var estado: EstadoOferta = EstadoOferta.PENDIENTE,
@@ -51,3 +55,13 @@ val Oferta.vendedor: Usuario get() = anuncio?.vendedor ?: elementoBiblioteca!!.u
 
 // Título de lo que se oferta, para el Buzón
 val Oferta.titulo: String get() = anuncio?.producto?.titulo ?: elementoBiblioteca!!.producto.titulo
+
+// Quién tiene que responder ahora: el vendedor a una oferta pendiente, y el comprador a una contraoferta
+val Oferta.quienResponde: Usuario? get() = when (estado) {
+    EstadoOferta.PENDIENTE -> vendedor
+    EstadoOferta.CONTRAOFERTA -> comprador
+    else -> null
+}
+
+// Precio del último paso: el de la contraoferta si la hay, y si no, el ofrecido
+val Oferta.importeActual: BigDecimal get() = contraoferta ?: importe

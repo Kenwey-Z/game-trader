@@ -10,6 +10,7 @@ import com.alejandro.gametrader.api.model.Mensaje
 import com.alejandro.gametrader.api.model.Oferta
 import com.alejandro.gametrader.api.model.TipoMensaje
 import com.alejandro.gametrader.api.model.Usuario
+import com.alejandro.gametrader.api.model.importeActual
 import com.alejandro.gametrader.api.model.vendedor
 import com.alejandro.gametrader.api.repository.ConversacionRepository
 import com.alejandro.gametrader.api.repository.MensajeRepository
@@ -56,12 +57,13 @@ class ChatService(
         return guardar(conversacion, usuarioRepository.getReferenceById(usuarioId), texto.trim()).aRespuesta()
     }
 
-    // Deja en el chat entre comprador y vendedor el aviso de una oferta: el comprador la hace, y el vendedor
-    // la acepta o la rechaza. Se llama desde OfertaService, dentro de su misma transacción
-    fun avisarOferta(oferta: Oferta, tipo: TipoMensaje) {
-        val autor: Usuario = if (tipo == TipoMensaje.OFERTA) oferta.comprador else oferta.vendedor
+    // Deja en el chat entre comprador y vendedor el aviso de un paso de la oferta, escrito por quien lo da: el
+    // comprador la hace, el vendedor contraoferta, y quien tenga que responder la acepta o la rechaza. En el texto
+    // va el importe de ese paso. Se llama desde OfertaService, dentro de su misma transacción
+    fun avisarOferta(oferta: Oferta, tipo: TipoMensaje, autor: Usuario) {
+        val importe = if (tipo == TipoMensaje.OFERTA) oferta.importe else oferta.importeActual
         val conversacion = conversacionEntre(oferta.comprador.id!!, oferta.vendedor.id!!)
-        guardar(conversacion, autor, oferta.importe.toPlainString(), tipo, oferta)
+        guardar(conversacion, autor, importe.toPlainString(), tipo, oferta)
     }
 
     // La conversación de la pareja, o una nueva si todavía no habían hablado. El de id menor siempre es

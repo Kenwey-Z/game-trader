@@ -97,7 +97,7 @@ class ChatServiceTest {
         `when`(conversacionRepository.findByUsuario1IdAndUsuario2Id(LAURA.id!!, MARCOS.id!!)).thenReturn(conversacion)
         val oferta = Oferta(anuncio = anuncioDeLaura(), comprador = MARCOS, importe = BigDecimal("30.00"), id = 7)
 
-        servicio.avisarOferta(oferta, TipoMensaje.OFERTA)
+        servicio.avisarOferta(oferta, TipoMensaje.OFERTA, MARCOS)
 
         val guardado = ArgumentCaptor.forClass(Mensaje::class.java)
         verify(mensajeRepository).save(guardado.capture())
@@ -115,7 +115,7 @@ class ChatServiceTest {
         `when`(conversacionRepository.save(cualquiera<Conversacion>())).thenAnswer { it.arguments[0] }
         val oferta = Oferta(anuncio = anuncioDeLaura(), comprador = MARCOS, importe = BigDecimal("30.00"), id = 7)
 
-        servicio.avisarOferta(oferta, TipoMensaje.OFERTA_ACEPTADA)
+        servicio.avisarOferta(oferta, TipoMensaje.OFERTA_ACEPTADA, LAURA)
 
         val guardado = ArgumentCaptor.forClass(Mensaje::class.java)
         verify(mensajeRepository).save(guardado.capture())
