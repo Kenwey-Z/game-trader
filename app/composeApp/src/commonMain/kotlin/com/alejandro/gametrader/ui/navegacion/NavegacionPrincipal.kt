@@ -36,6 +36,7 @@ import com.alejandro.gametrader.ui.pantallas.actualizacion.DialogoActualizacion
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaAjustes
+import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaCambiarContrasena
 import com.alejandro.gametrader.ui.pantallas.amigos.PantallaAmigos
 import com.alejandro.gametrader.ui.pantallas.chat.PantallaChat
 import com.alejandro.gametrader.ui.pantallas.biblioteca.PantallaBibliotecaUsuario
@@ -130,9 +131,11 @@ fun NavegacionPrincipal() {
                 PantallaAjustes(
                     alVolver = { navegador.popBackStack() },
                     alBuscarActualizaciones = if (hayActualizaciones) ({ actualizacion.buscar(aMano = true) }) else null,
+                    alCambiarContrasena = { navegador.navigate(RutaCambiarContrasena) },
                 )
             }
             composable<RutaEditarPerfil> { PantallaEditarPerfil(alVolver = { navegador.popBackStack() }) }
+            composable<RutaCambiarContrasena> { PantallaCambiarContrasena(alVolver = { navegador.popBackStack() }) }
             composable<RutaDetalle> { entrada ->
                 val ruta = entrada.toRoute<RutaDetalle>()
                 PantallaDetalle(

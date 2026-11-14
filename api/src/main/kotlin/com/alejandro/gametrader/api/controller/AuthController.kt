@@ -1,6 +1,7 @@
 package com.alejandro.gametrader.api.controller
 
 import com.alejandro.gametrader.api.dto.AuthResponse
+import com.alejandro.gametrader.api.dto.CambioContrasenaRequest
 import com.alejandro.gametrader.api.dto.LoginRequest
 import com.alejandro.gametrader.api.dto.RegistroRequest
 import com.alejandro.gametrader.api.security.UsuarioAutenticado
@@ -9,12 +10,13 @@ import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
-// Registro, inicio y cierre de sesión. Registro e inicio son las dos únicas rutas que devuelven un token
+// Registro, inicio y cierre de sesión, y cambio de contraseña. Son las únicas rutas que devuelven un token
 @RestController
 @RequestMapping("/api/auth")
 class AuthController(private val authService: AuthService) {
@@ -25,6 +27,13 @@ class AuthController(private val authService: AuthService) {
 
     @PostMapping("/login")
     fun login(@Valid @RequestBody peticion: LoginRequest): AuthResponse = authService.login(peticion)
+
+    // Cambia la contraseña del usuario del token y devuelve un token nuevo. Necesita token
+    @PutMapping("/contrasena")
+    fun cambiarContrasena(
+        @AuthenticationPrincipal usuario: UsuarioAutenticado,
+        @Valid @RequestBody peticion: CambioContrasenaRequest,
+    ): AuthResponse = authService.cambiarContrasena(usuario.id, peticion)
 
     // Cierra la sesión en el servidor: el token deja de valer aunque no haya caducado. Necesita token
     @PostMapping("/logout")

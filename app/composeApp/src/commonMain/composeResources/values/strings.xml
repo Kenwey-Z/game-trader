@@ -239,6 +239,13 @@
     <string name="oferta_biblioteca_explicacion">Este objeto no está a la venta, pero puedes ofrecerle un precio a su dueño. La oferta le llegará por el chat.</string>
     <string name="pestana_anuncios">Anuncios</string>
     <string name="ajustes_biblioteca">Biblioteca</string>
+    <string name="ajustes_cuenta">Cuenta</string>
+    <string name="cambiar_contrasena">Cambiar contraseña</string>
+    <string name="cambiar_contrasena_explicacion">Al cambiarla se cerrará la sesión en tus otros dispositivos. En este seguirás conectado.</string>
+    <string name="campo_contrasena_actual">Contraseña actual</string>
+    <string name="campo_contrasena_nueva">Contraseña nueva</string>
+    <string name="contrasena_cambiada">Contraseña cambiada.</string>
+    <string name="error_contrasena_actual">La contraseña actual no es correcta</string>
     <string name="ajustes_aceptar_ofertas">Aceptar ofertas sobre mi biblioteca</string>
     <string name="ajustes_aceptar_ofertas_explicacion">Si lo desactivas, nadie podrá hacerte ofertas nuevas sobre tu biblioteca. Las pendientes las puedes seguir respondiendo.</string>
 

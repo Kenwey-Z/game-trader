@@ -36,6 +36,7 @@ import org.jetbrains.compose.resources.StringResource
 // Pantallas secundarias: ocupan toda la vista y no muestran el menú flotante
 @Serializable object RutaAjustes
 @Serializable object RutaEditarPerfil
+@Serializable object RutaCambiarContrasena
 @Serializable data class RutaDetalle(val anuncioId: Long)
 @Serializable data class RutaEditarAnuncio(val anuncioId: Long)
 @Serializable object RutaMiBiblioteca

@@ -4,6 +4,10 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 
 ## [Sin publicar]
 
+### Cuenta
+
+- Se puede cambiar la contraseña en **Ajustes > Cuenta**. Al cambiarla, se cierra la sesión en los demás dispositivos.
+
 ### Servidor en internet
 
 - La app se conecta por defecto a la API publicada con ngrok, así que funciona desde cualquier red sin configurar nada.
