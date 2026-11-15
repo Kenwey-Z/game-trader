@@ -1,4 +1,3 @@
-import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // Código compartido de la app: pantallas, ViewModels, datos y modelo, para Android, iOS y el ordenador (Windows)
@@ -112,30 +111,63 @@ compose.resources {
     packageOfResClass = "com.alejandro.gametrader.recursos"
 }
 
-// Versión de escritorio: "run" la abre en una ventana y "packageExe" crea el instalador de Windows (necesita WiX).
-// El instalador lleva su propio Java, así que no hace falta tenerlo instalado
+// Versión de la app de escritorio (la misma que la del móvil)
+val versionEscritorio = "1.3.0"
+
+// Versión de escritorio: "run" la abre en una ventana y "createDistributable" la prepara con su propio Java, así que
+// no hace falta tenerlo instalado. El instalador lo crea la tarea instaladorWindows, más abajo
 compose.desktop {
     application {
         mainClass = "com.alejandro.gametrader.MainKt"
         nativeDistributions {
-            targetFormats(TargetFormat.Exe)
             packageName = "Game Trader"
-            packageVersion = "1.3.0"
-            description = "Compraventa de consolas, videojuegos y accesorios retro"
+            packageVersion = versionEscritorio
             vendor = "Game Trader"
-            // Todos los módulos de Java: el instalador pesa algo más, pero no falta ninguno que usen las librerías
+            // Todos los módulos de Java: pesa algo más, pero no falta ninguno que usen las librerías
             includeAllModules = true
             windows {
                 iconFile.set(project.file("escritorio/icono.ico"))
-                // Acceso directo en el escritorio y en el menú Inicio, y se instala sin pedir permisos de administrador
-                shortcut = true
-                menu = true
-                menuGroup = "Game Trader"
-                perUserInstall = true
-                dirChooser = true
-                // Mismo identificador en todas las versiones: así una nueva sustituye a la anterior al instalarla
-                upgradeUuid = "6f1c2b2e-3a4d-4c7e-9f0a-8b5d1e2c3f40"
             }
         }
     }
+}
+
+// Instalador de Windows (build/instalador/Game Trader-<versión>.exe), creado con jpackage a partir de la app que
+// prepara createDistributable y con el WiX que descarga el plugin de Compose. No se usa packageExe porque hace falta
+// una plantilla de WiX propia (escritorio/wix/main.wxs) para que, al elegir una carpeta, se instale dentro de una
+// subcarpeta GameTrader, y el plugin no deja pasársela. Se instala para el usuario, sin permisos de administrador,
+// con accesos directos en el escritorio y en el menú Inicio
+val instaladorWindows by tasks.registering(Exec::class) {
+    description = "Crea el instalador de Windows de la versión de escritorio"
+    group = "compose desktop"
+    dependsOn("createDistributable", ":unzipWix")
+    val app = layout.buildDirectory.dir("compose/binaries/main/app/Game Trader").get().asFile
+    val salida = layout.buildDirectory.dir("instalador").get().asFile
+    val wix = rootProject.layout.buildDirectory.dir("wix311").get().asFile
+    doFirst {
+        // jpackage no sobrescribe un instalador anterior
+        salida.deleteRecursively()
+        environment("PATH", wix.absolutePath + File.pathSeparator + System.getenv("PATH"))
+    }
+    commandLine(
+        File(System.getProperty("java.home"), "bin/jpackage").path,
+        "--type", "exe",
+        "--app-image", app.path,
+        "--name", "Game Trader",
+        "--app-version", versionEscritorio,
+        "--vendor", "Game Trader",
+        "--description", "Compraventa de consolas, videojuegos y accesorios retro",
+        "--icon", file("escritorio/icono.ico").path,
+        "--resource-dir", file("escritorio/wix").path,
+        // Carpeta que se propone: %LOCALAPPDATA%\GameTrader
+        "--install-dir", "GameTrader",
+        "--win-dir-chooser",
+        "--win-per-user-install",
+        "--win-shortcut",
+        "--win-menu",
+        "--win-menu-group", "Game Trader",
+        // Mismo identificador en todas las versiones: así una nueva sustituye a la anterior al instalarla
+        "--win-upgrade-uuid", "6f1c2b2e-3a4d-4c7e-9f0a-8b5d1e2c3f40",
+        "--dest", salida.path,
+    )
 }
