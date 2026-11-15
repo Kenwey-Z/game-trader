@@ -6,6 +6,7 @@ App de escritorio para el **administrador**, hecha con **Java Swing**. Es un pan
 | --- | --- |
 | **Servidor** | Piloto verde o rojo según responda la API (`/api/version`, cada 5 segundos), botones para **arrancarla y pararla** (con el `.jar` o con Docker Compose) y las últimas líneas de su **log** |
 | **Tickets** | Los **reportes** de los usuarios, con filtros por estado, tipo y texto. Se ven la descripción y las fotos, se cambia el estado con una **nota interna** y hay acciones rápidas: **bloquear** al usuario (el reportado o el vendedor) y **retirar** el anuncio. Al cerrar un reporte, se crea el aviso para su autor |
+| **Desbloqueos** | Las **peticiones de desbloqueo** de los usuarios bloqueados, las pendientes primero. Se lee su mensaje y se **desbloquea** al usuario (la petición queda aceptada) o se **rechaza** con una respuesta opcional, que el usuario ve en la app al intentar entrar. Desbloquear desde Usuarios también da por aceptada su petición pendiente |
 | **Administración** | Las pestañas de siempre. **Usuarios:** buscar por nombre, @usuario, email o ciudad y **bloquearlos o desbloquearlos**. **Anuncios:** buscar, filtrar por estado y **borrar**. **Informes:** usuarios registrados, anuncios por plataforma y ventas en PDF |
 
 Solo pueden entrar los usuarios con rol `ADMIN`. En los datos de prueba: `admin@gametrader.com`, contraseña `1234`.

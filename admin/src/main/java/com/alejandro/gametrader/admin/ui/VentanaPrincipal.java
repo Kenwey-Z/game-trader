@@ -22,8 +22,8 @@ import java.awt.Dimension;
 import java.awt.Font;
 
 /**
- * Panel único del administrador: un menú lateral con botones grandes para cada sección (Servidor, Tickets y
- * Administración) y, a la derecha, la sección elegida. Administración tiene las pestañas de siempre: usuarios,
+ * Panel único del administrador: un menú lateral con botones grandes para cada sección (Servidor, Tickets,
+ * Desbloqueos y Administración) y, a la derecha, la sección elegida. Administración tiene las pestañas de siempre: usuarios,
  * anuncios e informes.
  */
 public class VentanaPrincipal extends JFrame {
@@ -56,6 +56,7 @@ public class VentanaPrincipal extends JFrame {
 
         anadirSeccion("servidor", "menu.servidor", new PanelServidor(conexion.configuracion()));
         anadirSeccion("tickets", "menu.tickets", new PanelTickets(conexion));
+        anadirSeccion("desbloqueos", "menu.desbloqueos", new PanelDesbloqueos(conexion));
         anadirSeccion("administracion", "menu.administracion", administracion);
 
         menu.add(Box.createVerticalGlue());

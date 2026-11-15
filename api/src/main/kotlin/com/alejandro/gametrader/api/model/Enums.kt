@@ -56,3 +56,6 @@ enum class TipoReporte(val categorias: Set<CategoriaReporte>) {
 
 // Abierto al crearlo; el administrador lo pasa a en revisión y lo cierra como resuelto o descartado
 enum class EstadoReporte { ABIERTO, EN_REVISION, RESUELTO, DESCARTADO }
+
+// Estado de una petición de desbloqueo: pendiente hasta que el administrador la acepta (y desbloquea) o la rechaza
+enum class EstadoPeticion { PENDIENTE, ACEPTADA, RECHAZADA }

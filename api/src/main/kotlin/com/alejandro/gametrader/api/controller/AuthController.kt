@@ -5,6 +5,7 @@ import com.alejandro.gametrader.api.dto.CambioContrasenaRequest
 import com.alejandro.gametrader.api.dto.CambioEmailRequest
 import com.alejandro.gametrader.api.dto.ConfirmarCambioEmailRequest
 import com.alejandro.gametrader.api.dto.ConfirmarEmailRequest
+import com.alejandro.gametrader.api.dto.DesbloqueoRequest
 import com.alejandro.gametrader.api.dto.LoginRequest
 import com.alejandro.gametrader.api.dto.ReenviarCodigoRequest
 import com.alejandro.gametrader.api.dto.RegistroRequest
@@ -65,6 +66,11 @@ class AuthController(private val authService: AuthService) {
         @AuthenticationPrincipal usuario: UsuarioAutenticado,
         @Valid @RequestBody peticion: ConfirmarCambioEmailRequest,
     ): UsuarioResponse = authService.confirmarCambioEmail(usuario.id, peticion)
+
+    // Un usuario bloqueado pide el desbloqueo con su email y su contraseña (no puede tener token). Pública
+    @PostMapping("/desbloqueo")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun pedirDesbloqueo(@Valid @RequestBody peticion: DesbloqueoRequest) = authService.pedirDesbloqueo(peticion)
 
     // Cierra la sesión en el servidor: el token deja de valer aunque no haya caducado. Necesita token
     @PostMapping("/logout")

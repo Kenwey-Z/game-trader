@@ -6,6 +6,7 @@ import com.alejandro.gametrader.api.dto.ReenviarCodigoRequest
 import com.alejandro.gametrader.api.dto.RegistroRequest
 import com.alejandro.gametrader.api.exception.ApiException
 import com.alejandro.gametrader.api.model.Usuario
+import com.alejandro.gametrader.api.repository.PeticionDesbloqueoRepository
 import com.alejandro.gametrader.api.repository.UsuarioRepository
 import com.alejandro.gametrader.api.security.JwtService
 import com.alejandro.gametrader.api.security.LimiteIntentosLogin
@@ -35,8 +36,9 @@ class ConfirmacionEmailTest {
     private val usuarioRepository = mock(UsuarioRepository::class.java)
     private val codificador = BCryptPasswordEncoder(4)
     private val correo = mock(CorreoService::class.java)
+    private val peticiones = mock(PeticionDesbloqueoRepository::class.java)
     private val servicio = AuthService(
-        usuarioRepository, codificador, JwtService("una-clave-de-pruebas-con-al-menos-32-caracteres", 72), LimiteIntentosLogin(), correo,
+        usuarioRepository, codificador, JwtService("una-clave-de-pruebas-con-al-menos-32-caracteres", 72), LimiteIntentosLogin(), correo, peticiones,
     )
 
     // Usuario sin confirmar con el código 123456, que caduca dentro de 10 minutos

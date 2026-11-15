@@ -40,6 +40,15 @@
     <string name="error_inesperado">Ha ocurrido un error inesperado.</string>
     <string name="error_credenciales">Email o contraseña incorrectos</string>
     <string name="error_cuenta_bloqueada">Tu cuenta está bloqueada. Contacta con el administrador.</string>
+    <string name="bloqueo_titulo">Tu cuenta está bloqueada</string>
+    <string name="bloqueo_explicacion">El equipo de Game Trader ha bloqueado tu cuenta. Si crees que es un error, pide que la revisemos.</string>
+    <string name="bloqueo_pendiente">Ya has pedido el desbloqueo. Te contestaremos lo antes posible: vuelve a intentar entrar más tarde.</string>
+    <string name="bloqueo_rechazada">Revisamos tu petición y la cuenta sigue bloqueada.</string>
+    <string name="bloqueo_respuesta">Respuesta del equipo: «%1$s»</string>
+    <string name="boton_pedir_desbloqueo">Pedir el desbloqueo</string>
+    <string name="desbloqueo_explicacion">Cuéntanos por qué deberíamos desbloquear tu cuenta. Lo revisará el equipo de Game Trader.</string>
+    <string name="campo_mensaje_desbloqueo">Mensaje</string>
+    <string name="error_desbloqueo_espera">Ya pediste el desbloqueo hace poco. Puedes volver a pedirlo mañana.</string>
     <string name="confirmar_titulo">Confirma tu email</string>
     <string name="confirmar_explicacion">Te hemos enviado un código de 6 cifras a %1$s. Si no lo ves, mira en la carpeta de spam.</string>
     <string name="campo_codigo">Código</string>

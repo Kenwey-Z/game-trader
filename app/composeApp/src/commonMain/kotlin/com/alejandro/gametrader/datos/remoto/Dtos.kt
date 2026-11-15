@@ -141,3 +141,7 @@ data class ReportePeticion(
     val asunto: String,
     val descripcion: String? = null,
 )
+
+// Petición de desbloqueo: sin sesión, así que la cuenta se demuestra con el email y la contraseña
+@Serializable
+data class DesbloqueoPeticion(val email: String, val contrasena: String, val mensaje: String)

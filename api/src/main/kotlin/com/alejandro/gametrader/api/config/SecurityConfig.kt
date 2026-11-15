@@ -49,6 +49,7 @@ class SecurityConfig(
                         "/api/auth/login",
                         "/api/auth/confirmar",
                         "/api/auth/reenviar-codigo",
+                        "/api/auth/desbloqueo",
                     ).permitAll()
                     .requestMatchers(
                         HttpMethod.GET,

@@ -108,6 +108,22 @@ class CorreoService(
         ).joinToString("\n"),
     )
 
+    // Aviso al buzón de soporte de que un usuario bloqueado pide el desbloqueo. Se responde en el panel
+    fun avisarPeticionDesbloqueo(id: Long, usuario: String, mensaje: String) = enviar(
+        soporte,
+        "Petición de desbloqueo $id: $usuario",
+        listOf(
+            "Un usuario bloqueado pide que le desbloqueen la cuenta.",
+            "",
+            "Número: $id",
+            "Usuario: $usuario",
+            "",
+            mensaje,
+            "",
+            "Se responde en el panel de escritorio, en Desbloqueos.",
+        ).joinToString("\n"),
+    )
+
     private fun enviar(destinatario: String, asunto: String, texto: String) {
         val correo = SimpleMailMessage().apply {
             from = "Game Trader <$remitente>"

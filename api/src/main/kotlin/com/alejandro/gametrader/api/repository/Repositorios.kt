@@ -16,6 +16,7 @@ import com.alejandro.gametrader.api.model.Foto
 import com.alejandro.gametrader.api.model.Mensaje
 import com.alejandro.gametrader.api.model.Modelo
 import com.alejandro.gametrader.api.model.Oferta
+import com.alejandro.gametrader.api.model.PeticionDesbloqueo
 import com.alejandro.gametrader.api.model.Plataforma
 import com.alejandro.gametrader.api.model.Producto
 import com.alejandro.gametrader.api.model.Reporte
@@ -428,4 +429,9 @@ interface ReporteRepository : JpaRepository<Reporte, Long> {
 
     // Cuántos ha enviado un usuario desde una hora (para el límite diario)
     fun countByAutorIdAndFechaAfter(autorId: Long, desde: LocalDateTime): Long
+}
+
+interface PeticionDesbloqueoRepository : JpaRepository<PeticionDesbloqueo, Long> {
+    // La última petición de un usuario, para saber si tiene una pendiente o cómo acabó
+    fun findFirstByUsuarioIdOrderByFechaDescIdDesc(usuarioId: Long): PeticionDesbloqueo?
 }

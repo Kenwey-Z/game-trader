@@ -30,3 +30,7 @@ enum class TipoMensaje { TEXTO, OFERTA, CONTRAOFERTA, OFERTA_ACEPTADA, OFERTA_RE
 // mío que el administrador ha cerrado
 @Serializable
 enum class TipoAviso { RESERVA_CANCELADA, DESEO_EN_VENTA, REPORTE_RESUELTO, REPORTE_DESCARTADO }
+
+// Cómo va la petición de desbloqueo de una cuenta bloqueada (igual que en la API)
+@Serializable
+enum class EstadoPeticion { PENDIENTE, ACEPTADA, RECHAZADA }

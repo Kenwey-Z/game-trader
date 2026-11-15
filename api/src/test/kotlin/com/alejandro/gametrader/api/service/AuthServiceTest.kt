@@ -3,6 +3,7 @@ package com.alejandro.gametrader.api.service
 import com.alejandro.gametrader.api.dto.CambioContrasenaRequest
 import com.alejandro.gametrader.api.exception.ApiException
 import com.alejandro.gametrader.api.model.Usuario
+import com.alejandro.gametrader.api.repository.PeticionDesbloqueoRepository
 import com.alejandro.gametrader.api.repository.UsuarioRepository
 import com.alejandro.gametrader.api.security.JwtService
 import com.alejandro.gametrader.api.security.LimiteIntentosLogin
@@ -29,7 +30,8 @@ class AuthServiceTest {
     private val codificador = BCryptPasswordEncoder(4)
     private val jwt = JwtService("una-clave-de-pruebas-con-al-menos-32-caracteres", 72)
     private val correo = mock(CorreoService::class.java)
-    private val servicio = AuthService(usuarioRepository, codificador, jwt, LimiteIntentosLogin(), correo)
+    private val peticiones = mock(PeticionDesbloqueoRepository::class.java)
+    private val servicio = AuthService(usuarioRepository, codificador, jwt, LimiteIntentosLogin(), correo, peticiones)
 
     private val usuario = Usuario(nombre = "Laura", nombreUsuario = "laura", email = "laura@test.com", contrasenaHash = codificador.encode("antigua123"), id = 2)
 
