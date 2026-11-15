@@ -31,7 +31,7 @@ class ChatServiceTest {
     private val usuarioRepository = mock(UsuarioRepository::class.java)
     private val servicio = ChatService(conversacionRepository, mensajeRepository, usuarioRepository)
 
-    private val sara = Usuario(nombre = "Sara", email = "sara@test.com", contrasenaHash = "x", id = 4)
+    private val sara = Usuario(nombre = "Sara", nombreUsuario = "sara", email = "sara@test.com", contrasenaHash = "x", id = 4)
     private val conversacion = Conversacion(usuario1 = LAURA, usuario2 = MARCOS, id = 1)
 
     @Test

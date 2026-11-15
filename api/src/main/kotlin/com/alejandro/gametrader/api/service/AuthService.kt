@@ -49,14 +49,20 @@ class AuthService(
     @Transactional
     fun registrar(peticion: RegistroRequest): RegistroResponse {
         val email = peticion.email!!.trim().lowercase()
+        // La app sabe cuál de los dos está repetido por el campo de "errores", para ponerlo debajo de su campo
         if (usuarioRepository.existsByEmailIgnoreCase(email)) {
-            throw ApiException.conflicto("Ya existe una cuenta con ese email")
+            throw ApiException(HttpStatus.CONFLICT, "Ya existe una cuenta con ese email", mapOf("email" to "repetido"))
+        }
+        val nombreUsuario = peticion.nombreUsuario!!.trim().lowercase()
+        if (usuarioRepository.existsByNombreUsuarioIgnoreCase(nombreUsuario)) {
+            throw ApiException(HttpStatus.CONFLICT, "Ese nombre de usuario ya está cogido", mapOf("nombreUsuario" to "ocupado"))
         }
 
         // La contraseña nunca se guarda: solo su hash BCrypt
         val usuario = usuarioRepository.save(
             Usuario(
                 nombre = peticion.nombre!!.trim(),
+                nombreUsuario = nombreUsuario,
                 email = email,
                 contrasenaHash = passwordEncoder.encode(peticion.contrasena!!),
                 ciudad = peticion.ciudad?.trim()?.ifBlank { null },

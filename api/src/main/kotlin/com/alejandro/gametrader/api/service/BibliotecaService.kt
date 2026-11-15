@@ -106,6 +106,7 @@ class BibliotecaService(
     private fun Usuario.aPerfilPublico() = PerfilPublicoResponse(
         id = id!!,
         nombre = nombre,
+        nombreUsuario = nombreUsuario,
         ciudad = ciudad,
         fotoUrl = fotoUrl(),
         objetosBiblioteca = elementoRepository.countByUsuarioId(id!!),

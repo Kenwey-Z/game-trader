@@ -17,6 +17,10 @@ class Usuario(
     @Column(nullable = false, length = 100)
     var nombre: String,
 
+    // @usuario: único y sin distinguir mayúsculas (lo garantiza la base de datos). Se guarda en minúsculas
+    @Column(name = "nombre_usuario", nullable = false, unique = true, length = 30)
+    var nombreUsuario: String,
+
     @Column(nullable = false, unique = true, length = 150)
     var email: String,
 

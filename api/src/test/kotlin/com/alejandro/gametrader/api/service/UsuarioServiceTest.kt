@@ -28,7 +28,7 @@ class UsuarioServiceTest {
 
     private val usuarioRepository = mock(UsuarioRepository::class.java)
     private lateinit var servicio: UsuarioService
-    private val usuario = Usuario(nombre = "Laura", email = "laura@test.com", contrasenaHash = "x", id = 2)
+    private val usuario = Usuario(nombre = "Laura", nombreUsuario = "laura", email = "laura@test.com", contrasenaHash = "x", id = 2)
     private val jpg = MockMultipartFile("archivo", "foto.jpg", "image/jpeg", CABECERA_JPG)
 
     @BeforeTest

@@ -31,7 +31,7 @@ class AuthServiceTest {
     private val correo = mock(CorreoService::class.java)
     private val servicio = AuthService(usuarioRepository, codificador, jwt, LimiteIntentosLogin(), correo)
 
-    private val usuario = Usuario(nombre = "Laura", email = "laura@test.com", contrasenaHash = codificador.encode("antigua123"), id = 2)
+    private val usuario = Usuario(nombre = "Laura", nombreUsuario = "laura", email = "laura@test.com", contrasenaHash = codificador.encode("antigua123"), id = 2)
 
     @BeforeTest
     fun preparar() {

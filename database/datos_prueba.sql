@@ -4,11 +4,11 @@
 -- Las fotos no están aquí: las añade restaurar-demo.ps1 a partir de los archivos de fotos-demo/
 USE game_trader;
 
-INSERT INTO usuario (id, nombre, email, contrasena_hash, ciudad, rol) VALUES
-(1, 'Administrador', 'admin@gametrader.com', '$2a$10$ZBCM9ZOk7WDznkaFnCGnPuJDd9yZZ0uH2uP21HWl4ea4FIKBhbhRa', 'A Coruña', 'ADMIN'),
-(2, 'Laura Pérez', 'laura@test.com', '$2a$10$ZBCM9ZOk7WDznkaFnCGnPuJDd9yZZ0uH2uP21HWl4ea4FIKBhbhRa', 'A Coruña', 'USUARIO'),
-(3, 'Marcos Rey', 'marcos@test.com', '$2a$10$ZBCM9ZOk7WDznkaFnCGnPuJDd9yZZ0uH2uP21HWl4ea4FIKBhbhRa', 'Santiago de Compostela', 'USUARIO'),
-(4, 'Sara Gómez', 'sara@test.com', '$2a$10$ZBCM9ZOk7WDznkaFnCGnPuJDd9yZZ0uH2uP21HWl4ea4FIKBhbhRa', 'Vigo', 'USUARIO');
+INSERT INTO usuario (id, nombre, nombre_usuario, email, contrasena_hash, ciudad, rol) VALUES
+(1, 'Administrador', 'admin', 'admin@gametrader.com', '$2a$10$ZBCM9ZOk7WDznkaFnCGnPuJDd9yZZ0uH2uP21HWl4ea4FIKBhbhRa', 'A Coruña', 'ADMIN'),
+(2, 'Laura Pérez', 'laura', 'laura@test.com', '$2a$10$ZBCM9ZOk7WDznkaFnCGnPuJDd9yZZ0uH2uP21HWl4ea4FIKBhbhRa', 'A Coruña', 'USUARIO'),
+(3, 'Marcos Rey', 'marcos', 'marcos@test.com', '$2a$10$ZBCM9ZOk7WDznkaFnCGnPuJDd9yZZ0uH2uP21HWl4ea4FIKBhbhRa', 'Santiago de Compostela', 'USUARIO'),
+(4, 'Sara Gómez', 'sara', 'sara@test.com', '$2a$10$ZBCM9ZOk7WDznkaFnCGnPuJDd9yZZ0uH2uP21HWl4ea4FIKBhbhRa', 'Vigo', 'USUARIO');
 
 INSERT INTO producto (id, titulo, tipo, plataforma_id) VALUES
 (1, 'The Legend of Zelda: Ocarina of Time', 'JUEGO', 3),

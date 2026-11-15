@@ -14,9 +14,9 @@ import java.math.BigDecimal
 
 // Datos de ejemplo para las pruebas de los servicios, sin base de datos
 
-val LAURA = Usuario(nombre = "Laura", email = "laura@test.com", contrasenaHash = "x", id = 2)
-val MARCOS = Usuario(nombre = "Marcos", email = "marcos@test.com", contrasenaHash = "x", id = 3)
-val ADMIN = Usuario(nombre = "Admin", email = "admin@test.com", contrasenaHash = "x", rol = Rol.ADMIN, id = 1)
+val LAURA = Usuario(nombre = "Laura", nombreUsuario = "laura", email = "laura@test.com", contrasenaHash = "x", id = 2)
+val MARCOS = Usuario(nombre = "Marcos", nombreUsuario = "marcos", email = "marcos@test.com", contrasenaHash = "x", id = 3)
+val ADMIN = Usuario(nombre = "Admin", nombreUsuario = "admin", email = "admin@test.com", contrasenaHash = "x", rol = Rol.ADMIN, id = 1)
 
 val NES = Plataforma(nombre = "NES", fabricante = "Nintendo", anioLanzamiento = 1983, id = 1)
 
