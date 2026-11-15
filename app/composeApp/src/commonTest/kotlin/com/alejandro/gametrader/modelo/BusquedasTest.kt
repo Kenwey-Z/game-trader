@@ -12,7 +12,7 @@ class BusquedasTest {
     }
 
     @Test
-    fun `si ya estaba se sube en vez de repetirse, aunque cambien las mayusculas`() {
+    fun `si ya estaba se sube en vez de repetirse aunque cambien las mayusculas`() {
         assertEquals(listOf("Mario", "zelda"), anadirBusqueda(listOf("zelda", "mario"), " Mario "))
     }
 

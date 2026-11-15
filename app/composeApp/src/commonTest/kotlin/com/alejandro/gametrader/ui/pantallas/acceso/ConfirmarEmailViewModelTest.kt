@@ -35,7 +35,7 @@ class ConfirmarEmailViewModelTest {
     fun limpiar() = Dispatchers.resetMain()
 
     @Test
-    fun `el codigo solo admite cifras y como mucho 6, y uno corto no se envia`() = runTest(UnconfinedTestDispatcher()) {
+    fun `el codigo solo admite cifras y como mucho 6 y uno corto no se envia`() = runTest(UnconfinedTestDispatcher()) {
         val entorno = EntornoPrueba(backgroundScope) { json(AUTH_JSON) }
         val viewModel = ConfirmarEmailViewModel("laura@test.com", entorno.sesion)
 

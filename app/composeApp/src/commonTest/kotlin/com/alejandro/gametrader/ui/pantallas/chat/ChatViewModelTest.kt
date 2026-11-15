@@ -156,7 +156,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `al aceptar desde el chat suena el aviso, la tarjeta se actualiza y llega la respuesta`() = runTest(UnconfinedTestDispatcher()) {
+    fun `al aceptar desde el chat suena el aviso la tarjeta se actualiza y llega la respuesta`() = runTest(UnconfinedTestDispatcher()) {
         val (entorno, viewModel) = crearConOferta()
         esperarA { viewModel.mensajes().isNotEmpty() }
         var haSonado = false
@@ -172,7 +172,7 @@ class ChatViewModelTest {
     }
 
     @Test
-    fun `si el otro responde a la oferta, la tarjeta anterior deja de estar pendiente`() = runTest(UnconfinedTestDispatcher()) {
+    fun `si el otro responde a la oferta la tarjeta anterior deja de estar pendiente`() = runTest(UnconfinedTestDispatcher()) {
         var respondida = false
         val entorno = EntornoPrueba(backgroundScope) { peticion ->
             when {

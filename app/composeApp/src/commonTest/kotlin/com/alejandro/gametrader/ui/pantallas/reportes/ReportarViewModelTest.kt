@@ -44,7 +44,7 @@ class ReportarViewModelTest {
     fun limpiar() = Dispatchers.resetMain()
 
     @Test
-    fun `sin motivo ni asunto no se envia, y con Otro hace falta descripcion`() = runTest(UnconfinedTestDispatcher()) {
+    fun `sin motivo ni asunto no se envia y con Otro hace falta descripcion`() = runTest(UnconfinedTestDispatcher()) {
         val entorno = EntornoPrueba(backgroundScope) { json(reporteJson, HttpStatusCode.Created) }
         val viewModel = ReportarViewModel(TipoReporte.ANUNCIO, 10, null, ReporteRepository(entorno.api))
 
@@ -71,7 +71,7 @@ class ReportarViewModelTest {
     }
 
     @Test
-    fun `al enviar, los datos y las fotos van juntos y se da las gracias`() = runTest(UnconfinedTestDispatcher()) {
+    fun `al enviar los datos y las fotos van juntos y se da las gracias`() = runTest(UnconfinedTestDispatcher()) {
         val entorno = EntornoPrueba(backgroundScope) { json(reporteJson, HttpStatusCode.Created) }
         val viewModel = ReportarViewModel(TipoReporte.ANUNCIO, 10, null, ReporteRepository(entorno.api))
         viewModel.elegirCategoria(CategoriaReporte.ESTAFA)
