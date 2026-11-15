@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -87,5 +88,27 @@ fun MenuAccionesAnuncio(
             },
             alCancelar = { confirmarBorrado = false },
         )
+    }
+}
+
+// Menú "⋮" con la opción de reportar (un anuncio o un usuario de otros). Va en un menú, y no como botón suelto en
+// la barra, para que no se pulse sin querer al lado del corazón de favoritos
+@Composable
+fun MenuReportar(texto: String, alReportar: () -> Unit) {
+    var abierto by rememberSaveable { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { abierto = true }) {
+            Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(Res.string.mas_opciones))
+        }
+        DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
+            DropdownMenuItem(
+                text = { Text(texto) },
+                leadingIcon = { Icon(Icons.Outlined.Flag, contentDescription = null) },
+                onClick = {
+                    abierto = false
+                    alReportar()
+                },
+            )
+        }
     }
 }
