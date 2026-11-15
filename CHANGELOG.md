@@ -4,6 +4,11 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 
 ## [Sin publicar]
 
+### Panel de escritorio
+
+- La app de gestión es ahora un **panel** con menú lateral: **Servidor** (piloto verde o rojo, arrancar y parar la API y ver su log), **Tickets** (los reportes con filtros, fotos, cambio de estado con nota interna, bloquear al usuario y retirar el anuncio) y **Administración** (usuarios, anuncios e informes, como antes).
+- La tabla de usuarios enseña el @usuario y se puede buscar por él.
+
 ### Reportes
 
 - **Reportar** un anuncio o un usuario con la bandera de arriba, o un problema de la app desde Perfil > Mis reportes: motivo según lo que se reporta, asunto, descripción (obligatoria con «Otro») y hasta 3 fotos. Como mucho 5 al día.
