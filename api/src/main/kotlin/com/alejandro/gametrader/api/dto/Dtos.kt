@@ -506,6 +506,22 @@ data class ReenviarCodigoRequest(
     val email: String?,
 )
 
+// ---------- Peticiones de desbloqueo ----------
+
+// Un usuario bloqueado pide que le desbloqueen. Como no puede iniciar sesión, demuestra que la cuenta es suya con
+// su email y su contraseña
+data class DesbloqueoRequest(
+    @field:NotBlank(message = "El email es obligatorio")
+    val email: String?,
+
+    @field:NotBlank(message = "La contraseña es obligatoria")
+    val contrasena: String?,
+
+    @field:NotBlank(message = "Explica por qué deberíamos desbloquearte")
+    @field:Size(max = 1000, message = "El mensaje no puede superar los 1000 caracteres")
+    val mensaje: String?,
+)
+
 // ---------- Cambio de email ----------
 
 // Primer paso: el email nuevo y la contraseña actual, para que no lo pueda cambiar quien coja el móvil desbloqueado

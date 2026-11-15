@@ -5,6 +5,7 @@ import com.alejandro.gametrader.api.dto.CambioContrasenaRequest
 import com.alejandro.gametrader.api.dto.CambioEmailRequest
 import com.alejandro.gametrader.api.dto.ConfirmarCambioEmailRequest
 import com.alejandro.gametrader.api.dto.ConfirmarEmailRequest
+import com.alejandro.gametrader.api.dto.DesbloqueoRequest
 import com.alejandro.gametrader.api.dto.LoginRequest
 import com.alejandro.gametrader.api.dto.ReenviarCodigoRequest
 import com.alejandro.gametrader.api.dto.RegistroResponse
@@ -12,7 +13,10 @@ import com.alejandro.gametrader.api.dto.RegistroRequest
 import com.alejandro.gametrader.api.dto.UsuarioResponse
 import com.alejandro.gametrader.api.dto.toResponse
 import com.alejandro.gametrader.api.exception.ApiException
+import com.alejandro.gametrader.api.model.EstadoPeticion
+import com.alejandro.gametrader.api.model.PeticionDesbloqueo
 import com.alejandro.gametrader.api.model.Usuario
+import com.alejandro.gametrader.api.repository.PeticionDesbloqueoRepository
 import com.alejandro.gametrader.api.repository.UsuarioRepository
 import com.alejandro.gametrader.api.security.JwtService
 import com.alejandro.gametrader.api.security.LimiteIntentosLogin
@@ -31,7 +35,7 @@ private const val MINUTOS_VALIDEZ_CODIGO = 15L
 private const val MAXIMO_FALLOS_CODIGO = 5
 private const val SEGUNDOS_ENTRE_ENVIOS = 60L
 
-// Registro con confirmación del email, inicio de sesión y cambios de contraseña y de email. Las contraseñas y
+// Registro con confirmación del email, inicio de sesión, cambios de contraseña y de email y peticiones de desbloqueo. Las contraseñas y
 // los códigos se guardan con BCrypt, y al entrar se genera el token JWT
 @Service
 class AuthService(
@@ -40,6 +44,7 @@ class AuthService(
     private val jwtService: JwtService,
     private val limiteIntentos: LimiteIntentosLogin,
     private val correo: CorreoService,
+    private val peticionRepository: PeticionDesbloqueoRepository,
 ) {
 
     private val log = LoggerFactory.getLogger(javaClass)
@@ -120,9 +125,54 @@ class AuthService(
             throw ApiException(HttpStatus.FORBIDDEN, "Confirma tu email para entrar", mapOf("cuenta" to "sin_confirmar"))
         }
         if (usuario.bloqueado) {
-            throw ApiException.prohibido("Tu cuenta está bloqueada. Contacta con el administrador")
+            throw cuentaBloqueada(usuario)
         }
         return AuthResponse(jwtService.generarToken(usuario), usuario.toResponse())
+    }
+
+    // Un usuario bloqueado pide que le desbloqueen. Demuestra que es él con su email y su contraseña (los fallos
+    // cuentan para el bloqueo por intentos, como en el login). Solo puede tener una petición pendiente, y como
+    // mucho una al día. Al soporte le llega un correo; el administrador la responde desde el panel
+    @Transactional
+    fun pedirDesbloqueo(peticion: DesbloqueoRequest) {
+        val email = peticion.email!!.trim()
+        limiteIntentos.comprobar(email)
+        val usuario = usuarioRepository.findByEmailIgnoreCase(email)
+        if (usuario == null || !passwordEncoder.matches(peticion.contrasena!!, usuario.contrasenaHash)) {
+            limiteIntentos.registrarFallo(email)
+            throw ApiException(HttpStatus.UNAUTHORIZED, "Email o contraseña incorrectos")
+        }
+        limiteIntentos.registrarAcierto(email)
+        if (!usuario.bloqueado) {
+            throw ApiException(HttpStatus.BAD_REQUEST, "Tu cuenta no está bloqueada", mapOf("cuenta" to "no_bloqueada"))
+        }
+        val ultima = peticionRepository.findFirstByUsuarioIdOrderByFechaDescIdDesc(usuario.id!!)
+        if (ultima?.estado == EstadoPeticion.PENDIENTE) {
+            throw ApiException(HttpStatus.CONFLICT, "Ya tienes una petición pendiente", mapOf("peticion" to "pendiente"))
+        }
+        if (ultima != null && ultima.fecha.isAfter(LocalDateTime.now().minusDays(1))) {
+            throw ApiException(HttpStatus.TOO_MANY_REQUESTS, "Solo puedes pedirlo una vez al día", mapOf("peticion" to "espera"))
+        }
+        val guardada = peticionRepository.save(PeticionDesbloqueo(usuario = usuario, mensaje = peticion.mensaje!!.trim()))
+        // La petición ya está guardada y el administrador la verá en el panel: si el correo falla, solo se apunta
+        try {
+            correo.avisarPeticionDesbloqueo(guardada.id ?: 0, "@${usuario.nombreUsuario} (${usuario.email})", guardada.mensaje)
+        } catch (e: MailException) {
+            log.warn("No se pudo avisar al soporte de la petición de desbloqueo de {}: {}", usuario.email, e.message)
+        }
+    }
+
+    // El 403 de una cuenta bloqueada lleva cómo va su última petición de desbloqueo, para que la app lo explique:
+    // "peticion" (PENDIENTE o RECHAZADA) y, si se rechazó con una respuesta, "respuesta"
+    private fun cuentaBloqueada(usuario: Usuario): ApiException {
+        val ultima = peticionRepository.findFirstByUsuarioIdOrderByFechaDescIdDesc(usuario.id!!)
+            ?.takeIf { it.estado != EstadoPeticion.ACEPTADA }
+        val errores = buildMap {
+            put("cuenta", "bloqueada")
+            ultima?.let { put("peticion", it.estado.name) }
+            ultima?.respuesta?.let { put("respuesta", it) }
+        }
+        return ApiException(HttpStatus.FORBIDDEN, "Tu cuenta está bloqueada", errores)
     }
 
     // Comprueba el código y, si es el bueno, confirma la cuenta y devuelve el token para entrar. Los fallos se

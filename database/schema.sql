@@ -284,3 +284,17 @@ CREATE TABLE reporte_foto (
     archivo     VARCHAR(255) NOT NULL,
     FOREIGN KEY (reporte_id) REFERENCES reporte(id) ON DELETE CASCADE
 );
+
+-- Peticiones de desbloqueo: un usuario bloqueado pide que le desbloqueen, con un mensaje. El administrador la
+-- acepta (y lo desbloquea) o la rechaza con una respuesta opcional, que el usuario ve al intentar entrar
+CREATE TABLE peticion_desbloqueo (
+    id               BIGINT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id       BIGINT NOT NULL,
+    mensaje          VARCHAR(1000) NOT NULL,
+    estado           ENUM('PENDIENTE', 'ACEPTADA', 'RECHAZADA') NOT NULL DEFAULT 'PENDIENTE',
+    respuesta        VARCHAR(500),
+    fecha            DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    fecha_respuesta  DATETIME,
+    INDEX idx_peticion_usuario (usuario_id, fecha),
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE CASCADE
+);

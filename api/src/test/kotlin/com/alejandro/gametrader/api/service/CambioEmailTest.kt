@@ -4,6 +4,7 @@ import com.alejandro.gametrader.api.dto.CambioEmailRequest
 import com.alejandro.gametrader.api.dto.ConfirmarCambioEmailRequest
 import com.alejandro.gametrader.api.exception.ApiException
 import com.alejandro.gametrader.api.model.Usuario
+import com.alejandro.gametrader.api.repository.PeticionDesbloqueoRepository
 import com.alejandro.gametrader.api.repository.UsuarioRepository
 import com.alejandro.gametrader.api.security.JwtService
 import com.alejandro.gametrader.api.security.LimiteIntentosLogin
@@ -31,8 +32,9 @@ class CambioEmailTest {
     private val usuarioRepository = mock(UsuarioRepository::class.java)
     private val codificador = BCryptPasswordEncoder(4)
     private val correo = mock(CorreoService::class.java)
+    private val peticiones = mock(PeticionDesbloqueoRepository::class.java)
     private val servicio = AuthService(
-        usuarioRepository, codificador, JwtService("una-clave-de-pruebas-con-al-menos-32-caracteres", 72), LimiteIntentosLogin(), correo,
+        usuarioRepository, codificador, JwtService("una-clave-de-pruebas-con-al-menos-32-caracteres", 72), LimiteIntentosLogin(), correo, peticiones,
     )
 
     // Laura, con la contraseña clave1234 y, si se pide, un cambio a nueva@test.com con el código 123456
