@@ -101,10 +101,10 @@ La misma app funciona en una ventana de Windows: es otro destino de Kotlin Multi
 
 ```bash
 ./gradlew :composeApp:run           # abrirla en una ventana
-./gradlew :composeApp:packageExe    # crear el instalador
+./gradlew :composeApp:instaladorWindows    # crear el instalador
 ```
 
-El instalador sale en `composeApp/build/compose/binaries/main/exe/Game Trader-1.3.0.exe` (unos 135 MB, porque lleva su propio Java). Para crearlo hace falta WiX, que Gradle se descarga solo la primera vez. Se instala sin permisos de administrador, en la carpeta del usuario, y crea accesos directos en el escritorio y en el menú Inicio. Instalar una versión nueva encima sustituye a la anterior (`upgradeUuid`).
+El instalador sale en `composeApp/build/instalador/Game Trader-1.3.0.exe` (unos 150 MB, porque lleva su propio Java). Lo crea `jpackage` con el WiX que el plugin de Compose se descarga solo la primera vez. Propone instalar en `%LOCALAPPDATA%\GameTrader` y, si se elige otra carpeta, se instala dentro de una subcarpeta `GameTrader` (por ejemplo, `D:\Programas` pasa a `D:\Programas\GameTrader`). Para eso usa su propia plantilla de WiX, `composeApp/escritorio/wix/main.wxs`: es la del JDK con un bloque añadido, y por eso no se usa la tarea `packageExe` del plugin, que no deja pasársela. Se instala sin permisos de administrador, en la carpeta del usuario, y crea accesos directos en el escritorio y en el menú Inicio. Instalar una versión nueva encima sustituye a la anterior (`upgradeUuid`).
 
 | Pieza | En el ordenador |
 | --- | --- |
