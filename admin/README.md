@@ -24,7 +24,9 @@ Necesita un JDK 21 o más nuevo y la base de datos en marcha (ver `database/READ
 
    En Windows: `gradlew.bat run`.
 
-Para llevarla a otro ordenador: `./gradlew installDist` crea `build/install/gametrader-admin/`, con un `bin/gametrader-admin.bat` que la arranca. Se copia esa carpeta junto con un `config.properties`.
+Para tenerla como un programa más de Windows: `./gradlew exe` crea `build/exe/Game Trader Gestion/`, con `Game Trader Gestion.exe` y su propio Java dentro (no hace falta tener Java instalado). Se copia esa carpeta donde se quiera (por ejemplo, `%LOCALAPPDATA%\Programs\`), se pone al lado del `.exe` un `config.properties` con **rutas absolutas** (las relativas, como `../api/uploads`, dependen de desde dónde se abra) y se crea un acceso directo en el escritorio. Si `config.properties` no está en la carpeta de arranque, la app lo busca junto al `.exe`.
+
+Para llevarla a otro ordenador sin crear el `.exe`: `./gradlew installDist` crea `build/install/gametrader-admin/`, con un `bin/gametrader-admin.bat` que la arranca. Se copia esa carpeta junto con un `config.properties`.
 
 | Dato de `config.properties` | Para qué | Por defecto |
 | --- | --- | --- |
