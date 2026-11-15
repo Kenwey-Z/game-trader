@@ -236,6 +236,7 @@
     <string name="quitar_objeto_pregunta">¿Quitar este objeto de tu biblioteca?</string>
     <string name="quitar_objeto_explicacion">Se borrarán también su foto y las ofertas que haya recibido.</string>
     <string name="perfil_publico">Perfil</string>
+    <string name="ver_perfil">Ver perfil</string>
     <string name="biblioteca_de">Biblioteca</string>
     <string name="anuncios_activos">Anuncios activos</string>
     <string name="sin_anuncios_activos">No tiene anuncios a la venta ahora mismo.</string>

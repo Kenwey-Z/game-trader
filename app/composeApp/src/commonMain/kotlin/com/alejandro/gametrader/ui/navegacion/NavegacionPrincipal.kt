@@ -254,7 +254,12 @@ fun NavegacionPrincipal() {
             }
             composable<RutaChat> { entrada ->
                 val ruta = entrada.toRoute<RutaChat>()
-                PantallaChat(usuarioId = ruta.usuarioId, nombre = ruta.nombre, alVolver = { navegador.popBackStack() })
+                PantallaChat(
+                    usuarioId = ruta.usuarioId,
+                    nombre = ruta.nombre,
+                    alVolver = { navegador.popBackStack() },
+                    alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
+                )
             }
             composable<RutaEditarAnuncio> { entrada ->
                 val ruta = entrada.toRoute<RutaEditarAnuncio>()
