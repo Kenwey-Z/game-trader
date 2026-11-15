@@ -25,10 +25,11 @@ import com.alejandro.gametrader.recursos.ver_foto
 import org.jetbrains.compose.resources.stringResource
 
 // Foto de perfil redonda. Si el usuario no tiene foto, o mientras se descarga, se ve la inicial de su nombre.
-// Al tocar la foto se abre a pantalla completa para verla con zoom. El tamaño por defecto es 64 dp; se cambia
+// Al tocar la foto se abre a pantalla completa para verla con zoom (salvo con ampliable = false, cuando tocarla
+// hace otra cosa, como abrir el perfil). El tamaño por defecto es 64 dp; se cambia
 // con Modifier.size()
 @Composable
-fun Avatar(nombre: String, fotoUrl: String?, modifier: Modifier = Modifier) {
+fun Avatar(nombre: String, fotoUrl: String?, modifier: Modifier = Modifier, ampliable: Boolean = true) {
     val forma = modifier.size(64.dp).clip(CircleShape)
     if (fotoUrl == null) {
         Inicial(nombre, forma)
@@ -40,7 +41,7 @@ fun Avatar(nombre: String, fotoUrl: String?, modifier: Modifier = Modifier) {
         model = url,
         contentDescription = null,
         contentScale = ContentScale.Crop,
-        modifier = forma.clickable(onClickLabel = stringResource(Res.string.ver_foto)) { ampliada = true },
+        modifier = if (ampliable) forma.clickable(onClickLabel = stringResource(Res.string.ver_foto)) { ampliada = true } else forma,
         loading = { Inicial(nombre, Modifier.fillMaxSize()) },
         error = { Inicial(nombre, Modifier.fillMaxSize()) },
     )
@@ -53,4 +54,11 @@ private fun Inicial(nombre: String, modifier: Modifier) {
     Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
         Text(nombre.trim().take(1).uppercase(), style = MaterialTheme.typography.headlineMedium)
     }
+}
+
+// "@usuario" debajo del nombre, en gris. Si no hay nombre de usuario no se pinta nada
+@Composable
+fun NombreUsuario(nombreUsuario: String) {
+    if (nombreUsuario.isBlank()) return
+    Text("@$nombreUsuario", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }

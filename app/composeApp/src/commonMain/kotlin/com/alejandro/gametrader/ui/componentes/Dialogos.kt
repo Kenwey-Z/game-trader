@@ -49,9 +49,11 @@ fun BarraSecundaria(
     titulo: String,
     alVolver: () -> Unit,
     acciones: @Composable RowScope.() -> Unit = {},
+    // Para poner algo más que el texto en el título (por ejemplo, la foto y el nombre en el chat)
+    cabecera: (@Composable () -> Unit)? = null,
 ) {
     TopAppBar(
-        title = { Text(titulo) },
+        title = { if (cabecera != null) cabecera() else Text(titulo) },
         navigationIcon = {
             IconButton(onClick = alVolver) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.volver))

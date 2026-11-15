@@ -41,7 +41,7 @@ class ConfirmacionEmailTest {
 
     // Usuario sin confirmar con el código 123456, que caduca dentro de 10 minutos
     private fun sinConfirmar(caduca: LocalDateTime = LocalDateTime.now().plusMinutes(10), intentos: Int = 0) = Usuario(
-        nombre = "Laura", email = "laura@test.com", contrasenaHash = codificador.encode("clave1234"), emailConfirmado = false,
+        nombre = "Laura", nombreUsuario = "laura", email = "laura@test.com", contrasenaHash = codificador.encode("clave1234"), emailConfirmado = false,
         codigoConfirmacion = codificador.encode("123456"), codigoCaduca = caduca, intentosCodigo = intentos, id = 2,
     ).also { `when`(usuarioRepository.findByEmailIgnoreCase("laura@test.com")).thenReturn(it) }
 
@@ -49,7 +49,7 @@ class ConfirmacionEmailTest {
     fun `al registrarse la cuenta queda sin confirmar y le llega un codigo de 6 cifras`() {
         `when`(usuarioRepository.save(cualquiera<Usuario>())).thenAnswer { (it.arguments[0] as Usuario).apply { id = 9 } }
 
-        val respuesta = servicio.registrar(RegistroRequest("Laura", "Laura@Test.com", "clave1234"))
+        val respuesta = servicio.registrar(RegistroRequest(nombre = "Laura", nombreUsuario = "laura", email = "Laura@Test.com", contrasena = "clave1234"))
 
         assertEquals("laura@test.com", respuesta.email)
         val codigo = ArgumentCaptor.forClass(String::class.java)
@@ -120,8 +120,31 @@ class ConfirmacionEmailTest {
         `when`(usuarioRepository.save(cualquiera<Usuario>())).thenAnswer { it.arguments[0] }
         doThrow(MailSendException("sin conexión")).`when`(correo).enviarCodigo(cualquiera(), cualquiera(), cualquiera(), anyLong())
 
-        val error = assertFailsWith<ApiException> { servicio.registrar(RegistroRequest("Laura", "laura@test.com", "clave1234")) }
+        val error = assertFailsWith<ApiException> { servicio.registrar(RegistroRequest(nombre = "Laura", nombreUsuario = "laura", email = "laura@test.com", contrasena = "clave1234")) }
 
         assertEquals(HttpStatus.SERVICE_UNAVAILABLE, error.estado)
+    }
+
+    @Test
+    fun `no se puede registrar un nombre de usuario cogido, aunque cambien las mayusculas`() {
+        `when`(usuarioRepository.existsByNombreUsuarioIgnoreCase("laura")).thenReturn(true)
+
+        val error = assertFailsWith<ApiException> {
+            servicio.registrar(RegistroRequest(nombre = "Laura", nombreUsuario = "Laura", email = "otra@test.com", contrasena = "clave1234"))
+        }
+
+        assertEquals(HttpStatus.CONFLICT, error.estado)
+        assertEquals("ocupado", error.errores["nombreUsuario"])
+    }
+
+    @Test
+    fun `el nombre de usuario se guarda en minusculas`() {
+        `when`(usuarioRepository.save(cualquiera<Usuario>())).thenAnswer { it.arguments[0] }
+        val guardado = ArgumentCaptor.forClass(Usuario::class.java)
+
+        servicio.registrar(RegistroRequest(nombre = "Laura", nombreUsuario = " Laura_P ", email = "laura@test.com", contrasena = "clave1234"))
+
+        verify(usuarioRepository).save(guardado.capture() ?: Usuario(nombre = "", nombreUsuario = "", email = "", contrasenaHash = ""))
+        assertEquals("laura_p", guardado.value.nombreUsuario)
     }
 }

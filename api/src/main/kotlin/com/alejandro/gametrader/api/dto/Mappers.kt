@@ -16,7 +16,7 @@ import com.alejandro.gametrader.api.model.vendedor
 // porque las relaciones se cargan bajo demanda (LAZY).
 
 // Lo que ven los demás de un usuario: nombre, ciudad y foto, nunca el email
-fun Usuario.aResumen() = VendedorResponse(id!!, nombre, ciudad, fotoUrl())
+fun Usuario.aResumen() = VendedorResponse(id!!, nombre, nombreUsuario, ciudad, fotoUrl())
 
 // La foto de perfil se descarga por el id del usuario. El nombre del archivo va en la URL para que, al cambiar
 // de foto, la URL cambie y el móvil no siga enseñando la antigua que tenía guardada
@@ -25,6 +25,7 @@ fun Usuario.fotoUrl(): String? = foto?.let { "/api/usuarios/${id!!}/foto?v=${it.
 fun Usuario.toResponse() = UsuarioResponse(
     id = id!!,
     nombre = nombre,
+    nombreUsuario = nombreUsuario,
     email = email,
     ciudad = ciudad,
     fotoUrl = fotoUrl(),

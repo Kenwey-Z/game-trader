@@ -2,6 +2,7 @@ package com.alejandro.gametrader.ui.pantallas.chat
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -39,6 +41,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -48,22 +51,22 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.modelo.EstadoOferta
+import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.modelo.MensajeChat
 import com.alejandro.gametrader.modelo.Oferta
 import com.alejandro.gametrader.modelo.OrigenOferta
 import com.alejandro.gametrader.modelo.TipoMensaje
 import com.alejandro.gametrader.modelo.meTocaResponder
 import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.aceptar_contraoferta_explicacion
 import com.alejandro.gametrader.recursos.aceptar_oferta_explicacion
 import com.alejandro.gametrader.recursos.aceptar_oferta_pregunta
 import com.alejandro.gametrader.recursos.boton_aceptar
-import com.alejandro.gametrader.recursos.boton_rechazar
-import com.alejandro.gametrader.recursos.aceptar_contraoferta_explicacion
 import com.alejandro.gametrader.recursos.boton_contraofertar
 import com.alejandro.gametrader.recursos.boton_enviar_contraoferta
+import com.alejandro.gametrader.recursos.boton_rechazar
 import com.alejandro.gametrader.recursos.chat_contraoferta
-import com.alejandro.gametrader.recursos.contraoferta_explicacion
-import com.alejandro.gametrader.recursos.contraoferta_titulo
+import com.alejandro.gametrader.recursos.chat_enviar
 import com.alejandro.gametrader.recursos.chat_escribe
 import com.alejandro.gametrader.recursos.chat_oferta
 import com.alejandro.gametrader.recursos.chat_oferta_aceptada
@@ -71,14 +74,17 @@ import com.alejandro.gametrader.recursos.chat_oferta_rechazada
 import com.alejandro.gametrader.recursos.chat_precio_pedido
 import com.alejandro.gametrader.recursos.chat_sin_mensajes
 import com.alejandro.gametrader.recursos.chat_sin_mensajes_texto
-import com.alejandro.gametrader.recursos.chat_enviar
+import com.alejandro.gametrader.recursos.contraoferta_explicacion
+import com.alejandro.gametrader.recursos.contraoferta_titulo
 import com.alejandro.gametrader.recursos.precio
 import com.alejandro.gametrader.recursos.rechazar_oferta_pregunta
+import com.alejandro.gametrader.recursos.ver_perfil
+import com.alejandro.gametrader.ui.componentes.Avatar
 import com.alejandro.gametrader.ui.componentes.Aviso
+import com.alejandro.gametrader.ui.componentes.BarraSecundaria
+import com.alejandro.gametrader.ui.componentes.CampoEscribir
 import com.alejandro.gametrader.ui.componentes.DialogoConfirmacion
 import com.alejandro.gametrader.ui.componentes.DialogoOferta
-import com.alejandro.gametrader.ui.componentes.CampoEscribir
-import com.alejandro.gametrader.ui.componentes.BarraSecundaria
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
@@ -96,7 +102,7 @@ import org.jetbrains.compose.resources.stringResource
 // Mientras la pantalla está visible, pide los mensajes nuevos cada pocos segundos
 @OptIn(ExperimentalResourceApi::class)
 @Composable
-fun PantallaChat(usuarioId: Long, nombre: String, alVolver: () -> Unit) {
+fun PantallaChat(usuarioId: Long, nombre: String, alVolver: () -> Unit, alAbrirPerfil: (Long) -> Unit) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel(key = "chat-$usuarioId") {
         ChatViewModel(usuarioId, contenedor.chat, contenedor.ofertas, contenedor.sesion)
@@ -119,7 +125,20 @@ fun PantallaChat(usuarioId: Long, nombre: String, alVolver: () -> Unit) {
         }
     }
 
-    Scaffold(topBar = { BarraSecundaria(nombre, alVolver) }) { margenes ->
+    // Arriba, la foto y el nombre del otro usuario: al tocarlos se abre su perfil (y desde ahí, su foto en grande)
+    val cabecera: @Composable () -> Unit = {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .clip(MaterialTheme.shapes.medium)
+                .clickable(onClickLabel = stringResource(Res.string.ver_perfil)) { alAbrirPerfil(usuarioId) },
+        ) {
+            Avatar(nombre, estado.otroUsuario?.fotoUrl, Modifier.size(36.dp), ampliable = false)
+            Text(nombre)
+        }
+    }
+    Scaffold(topBar = { BarraSecundaria(nombre, alVolver, cabecera = cabecera) }) { margenes ->
         Column(Modifier.fillMaxSize().padding(margenes).imePadding()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (val mensajes = estado.mensajes) {
@@ -156,6 +175,7 @@ fun PantallaChat(usuarioId: Long, nombre: String, alVolver: () -> Unit) {
                 error = estado.errorEnvio?.texto() ?: estado.errorTexto?.let { stringResource(it.texto()) },
                 alCambiar = viewModel::cambiarTexto,
                 alEnviar = viewModel::enviar,
+                maximo = Limites.MENSAJE,
             )
         }
     }

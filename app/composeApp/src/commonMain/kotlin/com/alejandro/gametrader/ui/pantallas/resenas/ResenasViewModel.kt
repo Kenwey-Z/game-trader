@@ -7,8 +7,8 @@ import com.alejandro.gametrader.datos.EstadoSesion
 import com.alejandro.gametrader.datos.ResenaRepository
 import com.alejandro.gametrader.datos.SesionRepository
 import com.alejandro.gametrader.datos.remoto.ResenaPeticion
+import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.modelo.ErrorCampo
-import com.alejandro.gametrader.modelo.LONGITUD_MAXIMA_RESENA
 import com.alejandro.gametrader.modelo.PUNTUACION_MAXIMA_RESENA
 import com.alejandro.gametrader.modelo.Plataforma
 import com.alejandro.gametrader.modelo.Resena
@@ -116,7 +116,7 @@ class ResenasViewModel(
             errorTitulo = Validacion.titulo(actual.titulo),
             errorPlataforma = if (actual.plataformaId == null) ErrorCampo.OBLIGATORIO else null,
             sinPuntuacion = actual.puntuacion !in 1..PUNTUACION_MAXIMA_RESENA,
-            errorTexto = Validacion.opcional(actual.texto, LONGITUD_MAXIMA_RESENA),
+            errorTexto = Validacion.opcional(actual.texto, Limites.RESENA),
         )
         if (validado.errorTitulo != null || validado.errorPlataforma != null || validado.sinPuntuacion || validado.errorTexto != null) {
             formulario { validado }

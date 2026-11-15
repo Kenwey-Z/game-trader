@@ -8,6 +8,9 @@ USE game_trader;
 CREATE TABLE usuario (
     id               BIGINT AUTO_INCREMENT PRIMARY KEY,
     nombre           VARCHAR(100) NOT NULL,
+    -- Nombre de usuario (@usuario): único, de 3 a 30 letras minúsculas, números, punto o guion bajo. La
+    -- colación por defecto no distingue mayúsculas, así que el UNIQUE tampoco
+    nombre_usuario   VARCHAR(30) NOT NULL UNIQUE,
     email            VARCHAR(150) NOT NULL UNIQUE,
     contrasena_hash  VARCHAR(255) NOT NULL,
     ciudad           VARCHAR(100),

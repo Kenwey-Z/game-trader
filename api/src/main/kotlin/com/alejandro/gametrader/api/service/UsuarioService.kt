@@ -1,16 +1,18 @@
 package com.alejandro.gametrader.api.service
 
+import com.alejandro.gametrader.api.dto.DisponibleResponse
 import com.alejandro.gametrader.api.dto.PerfilRequest
 import com.alejandro.gametrader.api.dto.UsuarioResponse
 import com.alejandro.gametrader.api.dto.toResponse
 import com.alejandro.gametrader.api.exception.ApiException
 import com.alejandro.gametrader.api.model.Usuario
 import com.alejandro.gametrader.api.repository.UsuarioRepository
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
 
-// Perfil del usuario conectado: consultarlo, editar nombre y ciudad, y su foto de perfil
+// Perfil del usuario conectado: consultarlo, editar nombre, nombre de usuario y ciudad, y su foto de perfil
 @Service
 class UsuarioService(
     private val usuarioRepository: UsuarioRepository,
@@ -25,6 +27,12 @@ class UsuarioService(
         val usuario = buscar(usuarioId)
         usuario.nombre = peticion.nombre!!.trim()
         usuario.ciudad = peticion.ciudad?.trim()?.ifBlank { null }
+        peticion.nombreUsuario?.trim()?.lowercase()?.let { nuevo ->
+            if (nuevo != usuario.nombreUsuario && usuarioRepository.existsByNombreUsuarioIgnoreCase(nuevo)) {
+                throw ApiException(HttpStatus.CONFLICT, "Ese nombre de usuario ya está cogido", mapOf("nombreUsuario" to "ocupado"))
+            }
+            usuario.nombreUsuario = nuevo
+        }
         peticion.aceptaOfertasBiblioteca?.let { usuario.aceptaOfertasBiblioteca = it }
         return usuario.toResponse()
     }
@@ -47,6 +55,11 @@ class UsuarioService(
         usuario.foto = null
         return usuario.toResponse()
     }
+
+    // Si un nombre de usuario está libre. Sin distinguir mayúsculas, igual que la base de datos
+    @Transactional(readOnly = true)
+    fun disponible(nombreUsuario: String): DisponibleResponse =
+        DisponibleResponse(!usuarioRepository.existsByNombreUsuarioIgnoreCase(nombreUsuario.trim()))
 
     // La foto de perfil es pública, igual que el nombre: la ve cualquiera que vea al usuario
     @Transactional(readOnly = true)

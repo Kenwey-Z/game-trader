@@ -7,8 +7,10 @@ import com.alejandro.gametrader.datos.EstadoSesion
 import com.alejandro.gametrader.datos.OfertaRepository
 import com.alejandro.gametrader.datos.SesionRepository
 import com.alejandro.gametrader.modelo.ErrorCampo
+import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.modelo.MensajeChat
 import com.alejandro.gametrader.modelo.Oferta
+import com.alejandro.gametrader.modelo.Vendedor
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.error_contraoferta_igual
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
@@ -28,10 +30,10 @@ import kotlinx.coroutines.launch
 // Cada cuánto pide la pantalla del chat los mensajes nuevos mientras está abierta
 const val INTERVALO_ACTUALIZACION_CHAT_MS = 3_000L
 
-const val MAXIMO_CARACTERES_MENSAJE = 1000
-
 data class ChatUiState(
     val mensajes: EstadoCarga<List<MensajeChat>> = EstadoCarga.Cargando,
+    // Con quién es la conversación (para su foto en la barra de arriba). Llega al abrirla
+    val otroUsuario: Vendedor? = null,
     val texto: String = "",
     val errorTexto: ErrorCampo? = null,
     val enviando: Boolean = false,
@@ -77,6 +79,7 @@ class ChatViewModel(
             val resultado = cargarEstado {
                 val conversacion = chat.abrirCon(otroUsuarioId)
                 conversacionId = conversacion.id
+                _estado.update { it.copy(otroUsuario = conversacion.otroUsuario) }
                 chat.mensajes(conversacion.id)
             }
             _estado.update { it.copy(mensajes = resultado) }
@@ -106,7 +109,7 @@ class ChatViewModel(
         val actual = _estado.value
         val id = conversacionId ?: return
         if (actual.enviando || actual.texto.isBlank()) return
-        if (actual.texto.trim().length > MAXIMO_CARACTERES_MENSAJE) {
+        if (actual.texto.trim().length > Limites.MENSAJE) {
             _estado.update { it.copy(errorTexto = ErrorCampo.DEMASIADO_LARGO) }
             return
         }

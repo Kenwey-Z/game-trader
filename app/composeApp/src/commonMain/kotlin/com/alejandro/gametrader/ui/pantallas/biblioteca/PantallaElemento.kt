@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.modelo.EstadoConservacion
 import com.alejandro.gametrader.modelo.TipoProducto
@@ -124,7 +125,7 @@ fun PantallaElemento(elementoId: Long?, alVolver: () -> Unit) {
                     }
                 }
 
-                CampoTexto(estado.titulo, viewModel::cambiarTitulo, stringResource(Res.string.campo_titulo), estado.errorTitulo)
+                CampoTexto(estado.titulo, viewModel::cambiarTitulo, stringResource(Res.string.campo_titulo), estado.errorTitulo, maximo = Limites.TITULO)
                 GrupoChips(stringResource(Res.string.filtro_tipo), estado.errorTipo) {
                     TipoProducto.entries.forEach { tipo ->
                         Chip(stringResource(tipo.texto()), estado.tipo == tipo) { viewModel.cambiarTipo(tipo) }
@@ -149,6 +150,7 @@ fun PantallaElemento(elementoId: Long?, alVolver: () -> Unit) {
                     valor = estado.comentario,
                     alCambiar = viewModel::cambiarComentario,
                     etiqueta = stringResource(Res.string.campo_opcional, stringResource(Res.string.campo_comentario)),
+                    maximo = Limites.COMENTARIO_BIBLIOTECA,
                     error = estado.errorComentario,
                     unaLinea = false,
                     lineasMinimas = 2,

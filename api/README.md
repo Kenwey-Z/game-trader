@@ -136,14 +136,15 @@ El JSON va en `camelCase` y las fechas en ISO 8601. Las rutas marcadas como púb
 
 | Método | Ruta | Acceso | Descripción |
 | --- | --- | --- | --- |
-| POST | `/api/auth/registro` | Pública | Crea una cuenta (`nombre`, `email`, `contrasena`, `ciudad`) **sin confirmar** y envía al email un código de 6 cifras. Devuelve solo el `email`: no hay token hasta confirmar. Si el correo no se puede enviar, 503 y no se crea la cuenta |
+| POST | `/api/auth/registro` | Pública | Crea una cuenta (`nombre`, `nombreUsuario`, `email`, `contrasena`, `ciudad`) **sin confirmar**. Si el email o el nombre de usuario ya existen, 409 con `errores.email = "repetido"` o `errores.nombreUsuario = "ocupado"`. Además y envía al email un código de 6 cifras. Devuelve solo el `email`: no hay token hasta confirmar. Si el correo no se puede enviar, 503 y no se crea la cuenta |
 | POST | `/api/auth/confirmar` | Pública | Confirma el email (`email`, `codigo`) y devuelve token y usuario. El código caduca a los 15 minutos y admite 5 fallos (400 incorrecto o caducado, 429 demasiados fallos) |
 | POST | `/api/auth/reenviar-codigo` | Pública | Envía un código nuevo (`email`), como mucho uno por minuto (429). Responde 204 exista o no la cuenta, para no revelar cuáles hay |
 | POST | `/api/auth/login` | Pública | Inicia sesión (`email`, `contrasena`) y devuelve token y usuario. Si la cuenta no está confirmada, 403 con `errores.cuenta = "sin_confirmar"` |
 | POST | `/api/auth/logout` | Token | Cierra la sesión en el servidor: el token deja de valer aunque no haya caducado |
 | PUT | `/api/auth/contrasena` | Token | Cambia la contraseña (`contrasenaActual`, `contrasenaNueva`, con las reglas del registro). Los tokens anteriores dejan de valer y devuelve uno nuevo. Si la actual no es correcta, 400; los fallos cuentan para el bloqueo de 15 minutos, igual que en el login |
 | GET | `/api/usuarios/me` | Token | Datos del usuario conectado |
-| PUT | `/api/usuarios/me` | Token | Edita nombre y ciudad, y `aceptaOfertasBiblioteca` (opcional): el interruptor para recibir o no ofertas sobre la biblioteca |
+| GET | `/api/usuarios/disponible?nombreUsuario=` | Pública | Si un nombre de usuario está libre (`{"disponible": true}`), sin distinguir mayúsculas. La app lo usa mientras se escribe |
+| PUT | `/api/usuarios/me` | Token | Edita nombre y ciudad, `nombreUsuario` (opcional; 409 si está cogido), y `aceptaOfertasBiblioteca` (opcional): el interruptor para recibir o no ofertas sobre la biblioteca |
 | GET | `/api/usuarios/me/anuncios` | Token | Mis anuncios, en todos sus estados |
 | POST / DELETE | `/api/usuarios/me/foto` | Token | Subir mi foto de perfil (multipart, campo `archivo`, JPG, PNG o WEBP), que sustituye a la anterior, o quitarla. Devuelve mis datos con `fotoUrl` |
 | GET | `/api/usuarios/{id}/foto` | Pública | La foto de perfil de un usuario. Todos los datos de usuario que da la API (vendedor, autor, amigos, chat...) traen su `fotoUrl`, o null si no tiene. La URL lleva el nombre del archivo, así que cambia al cambiar de foto |

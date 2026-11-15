@@ -32,6 +32,8 @@ import java.math.BigDecimal
 interface UsuarioRepository : JpaRepository<Usuario, Long> {
     fun findByEmailIgnoreCase(email: String): Usuario?
     fun existsByEmailIgnoreCase(email: String): Boolean
+    fun findByNombreUsuarioIgnoreCase(nombreUsuario: String): Usuario?
+    fun existsByNombreUsuarioIgnoreCase(nombreUsuario: String): Boolean
 }
 
 interface PlataformaRepository : JpaRepository<Plataforma, Long> {

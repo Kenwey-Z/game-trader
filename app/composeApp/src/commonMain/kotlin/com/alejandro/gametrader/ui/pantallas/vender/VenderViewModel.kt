@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.alejandro.gametrader.datos.AnuncioRepository
 import com.alejandro.gametrader.datos.BibliotecaRepository
 import com.alejandro.gametrader.datos.remoto.AnuncioPeticion
+import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.modelo.Anuncio
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.modelo.EstadoAnuncio
@@ -166,7 +167,7 @@ class VenderViewModel(
             errorPlataforma = if (actual.plataformaId == null) ErrorCampo.OBLIGATORIO else null,
             errorPrecio = Validacion.importe(actual.precio),
             errorConservacion = if (actual.conservacion == null) ErrorCampo.OBLIGATORIO else null,
-            errorDescripcion = Validacion.opcional(actual.descripcion, 2000),
+            errorDescripcion = Validacion.opcional(actual.descripcion, Limites.DESCRIPCION_ANUNCIO),
         )
         val hayErrores = listOf(
             validado.errorTitulo, validado.errorTipo, validado.errorPlataforma,

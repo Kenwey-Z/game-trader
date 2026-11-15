@@ -13,6 +13,8 @@ enum class ErrorCampo {
     IMPORTE_NO_VALIDO,
     IMPORTE_NO_POSITIVO,
     CODIGO_NO_VALIDO,
+    NOMBRE_USUARIO_NO_VALIDO,
+    NOMBRE_USUARIO_OCUPADO,
 }
 
 // Reglas de validación de los formularios. Son las mismas que comprueba la API, para avisar
@@ -49,6 +51,13 @@ object Validacion {
     fun repetirContrasena(contrasena: String, repetida: String): ErrorCampo? = when {
         repetida.isEmpty() -> ErrorCampo.OBLIGATORIO
         contrasena != repetida -> ErrorCampo.CONTRASENAS_DISTINTAS
+        else -> null
+    }
+
+    // Nombre de usuario: de 3 a 30 letras, números, punto o guion bajo, igual que en la API (sin tildes ni espacios)
+    fun nombreUsuario(texto: String): ErrorCampo? = when {
+        texto.isBlank() -> ErrorCampo.OBLIGATORIO
+        !Regex("[a-z0-9._]{3,30}").matches(texto.trim().lowercase()) -> ErrorCampo.NOMBRE_USUARIO_NO_VALIDO
         else -> null
     }
 

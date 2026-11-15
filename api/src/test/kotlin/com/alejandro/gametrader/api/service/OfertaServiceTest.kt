@@ -133,7 +133,7 @@ class OfertaServiceTest {
 
     @Test
     fun `si el dueño ha desactivado las ofertas de biblioteca se rechaza con 409 y su mensaje`() {
-        val dueno = Usuario(nombre = "Sara", email = "sara@test.com", contrasenaHash = "x", aceptaOfertasBiblioteca = false, id = 4)
+        val dueno = Usuario(nombre = "Sara", nombreUsuario = "sara", email = "sara@test.com", contrasenaHash = "x", aceptaOfertasBiblioteca = false, id = 4)
         objetoDe(dueno)
         val error = assertFailsWith<ApiException> { servicio.crearEnBiblioteca(MARCOS.id!!, 30, treinta) }
         assertEquals(HttpStatus.CONFLICT, error.estado)
@@ -148,7 +148,7 @@ class OfertaServiceTest {
 
     @Test
     fun `aceptar una oferta de biblioteca no cambia nada mas`() {
-        val dueno = Usuario(nombre = "Laura", email = "laura@test.com", contrasenaHash = "x", id = 2)
+        val dueno = Usuario(nombre = "Laura", nombreUsuario = "laura", email = "laura@test.com", contrasenaHash = "x", id = 2)
         val elemento = objetoDe(dueno)
         val oferta = Oferta(elementoBiblioteca = elemento, comprador = MARCOS, importe = BigDecimal("30"), id = 5)
         `when`(ofertaRepository.findById(5)).thenReturn(Optional.of(oferta))
@@ -161,7 +161,7 @@ class OfertaServiceTest {
 
     @Test
     fun `con las ofertas desactivadas, las pendientes se pueden seguir respondiendo`() {
-        val dueno = Usuario(nombre = "Sara", email = "sara@test.com", contrasenaHash = "x", aceptaOfertasBiblioteca = false, id = 4)
+        val dueno = Usuario(nombre = "Sara", nombreUsuario = "sara", email = "sara@test.com", contrasenaHash = "x", aceptaOfertasBiblioteca = false, id = 4)
         val oferta = Oferta(elementoBiblioteca = objetoDe(dueno), comprador = MARCOS, importe = BigDecimal("30"), id = 6)
         `when`(ofertaRepository.findById(6)).thenReturn(Optional.of(oferta))
 

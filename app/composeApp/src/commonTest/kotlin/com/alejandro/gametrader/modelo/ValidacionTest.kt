@@ -73,4 +73,13 @@ class ValidacionTest {
         assertEquals(45.5, Validacion.leerImporte("45.5"))
         assertNull(Validacion.leerImporte("45,555"))
     }
+
+    @Test
+    fun `nombre de usuario de 3 a 30 letras sin tildes, numeros, punto o guion bajo`() {
+        assertNull(Validacion.nombreUsuario("laura_p.84"))
+        assertNull(Validacion.nombreUsuario("Laura"))
+        assertEquals(ErrorCampo.OBLIGATORIO, Validacion.nombreUsuario(" "))
+        assertEquals(ErrorCampo.NOMBRE_USUARIO_NO_VALIDO, Validacion.nombreUsuario("la"))
+        assertEquals(ErrorCampo.NOMBRE_USUARIO_NO_VALIDO, Validacion.nombreUsuario("laura pérez"))
+    }
 }

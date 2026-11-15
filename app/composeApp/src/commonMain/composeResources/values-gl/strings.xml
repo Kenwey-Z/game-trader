@@ -34,7 +34,8 @@
     <string name="error_importe_no_positivo">O importe debe ser maior ca 0</string>
 
     <!-- Erros xerais -->
-    <string name="error_sin_conexion">Non se pode conectar co servidor. Comproba a túa conexión e o enderezo do servidor en Axustes.</string>
+    <string name="error_sin_conexion">Sen conexión a internet. Comproba a wifi ou os datos do móbil.</string>
+    <string name="error_servidor_apagado">O servidor de Game Trader está apagado neste momento. Téntao máis tarde.</string>
     <string name="error_servidor">O servidor tivo un problema. Téntao de novo nun momento.</string>
     <string name="error_inesperado">Produciuse un erro inesperado.</string>
     <string name="error_credenciales">Email ou contrasinal incorrectos</string>
@@ -62,6 +63,10 @@
     <string name="campo_contrasena">Contrasinal</string>
     <string name="campo_repetir_contrasena">Repite o contrasinal</string>
     <string name="campo_nombre">Nome</string>
+    <string name="campo_nombre_usuario">Nome de usuario</string>
+    <string name="nombre_usuario_disponible">Dispoñible</string>
+    <string name="error_nombre_usuario_formato">De 3 a 30 letras sen til, números, punto ou guión baixo</string>
+    <string name="error_nombre_usuario_ocupado">Ese nome de usuario xa está collido</string>
     <string name="campo_ciudad">Cidade</string>
     <string name="boton_entrar">Entrar</string>
     <string name="sin_cuenta">Non tes conta?</string>
@@ -119,6 +124,10 @@
     <string name="precio_maximo">Máximo</string>
     <string name="limpiar_filtros">Limpar filtros</string>
     <string name="borrar_busqueda">Borrar busca</string>
+    <string name="busquedas_recientes">Buscas recentes</string>
+    <string name="borrar_todo">Borrar todo</string>
+    <string name="sin_resultados">Sen resultados</string>
+    <string name="quitar_busqueda">Quitar «%1$s» das recentes</string>
     <string name="aplicar_filtros">Ver resultados</string>
     <string name="catalogo_vacio_titulo">Non hai anuncios</string>
     <string name="catalogo_vacio_filtros">Ningún anuncio coincide coa túa busca. Proba con outros filtros.</string>
@@ -236,6 +245,7 @@
     <string name="quitar_objeto_pregunta">Quitar este obxecto da túa biblioteca?</string>
     <string name="quitar_objeto_explicacion">Tamén se borrarán a súa foto e as ofertas que recibise.</string>
     <string name="perfil_publico">Perfil</string>
+    <string name="ver_perfil">Ver perfil</string>
     <string name="biblioteca_de">Biblioteca</string>
     <string name="anuncios_activos">Anuncios activos</string>
     <string name="sin_anuncios_activos">Agora mesmo non ten anuncios á venda.</string>

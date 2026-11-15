@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Para saber si hay internet y distinguir "sin conexión" de "servidor apagado" -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Para instalar las actualizaciones de la app que se descargan desde el servidor -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Para avisar con notificaciones de mensajes, ofertas y solicitudes de amistad nuevas (Android 13 o más) -->

@@ -8,6 +8,7 @@ import com.alejandro.gametrader.datos.PreferenciasRepository
 import com.alejandro.gametrader.modelo.Anuncio
 import com.alejandro.gametrader.modelo.FiltrosCatalogo
 import com.alejandro.gametrader.modelo.Plataforma
+import com.alejandro.gametrader.modelo.anadirBusqueda
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.cargarEstado
 import kotlinx.coroutines.Job
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -42,6 +44,31 @@ class CatalogoViewModel(
     val estado: StateFlow<CatalogoUiState> = _estado.asStateFlow()
 
     val idsFavoritos: StateFlow<Set<Long>> = favoritos.ids.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    // Las últimas búsquedas, guardadas en el móvil
+    val busquedasRecientes: StateFlow<List<String>> = preferencias.preferencias
+        .map { it?.busquedasRecientes.orEmpty() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    // Se guarda la búsqueda al pulsar "Buscar" en el teclado y al abrir uno de sus resultados
+    fun guardarBusqueda() {
+        val texto = _estado.value.filtros.texto
+        viewModelScope.launch { preferencias.guardarBusquedas(anadirBusqueda(busquedasRecientes.value, texto)) }
+    }
+
+    // Tocar una búsqueda reciente la vuelve a hacer, y la sube la primera
+    fun usarBusqueda(busqueda: String) {
+        cambiarTexto(busqueda)
+        guardarBusqueda()
+    }
+
+    fun quitarBusqueda(busqueda: String) {
+        viewModelScope.launch { preferencias.guardarBusquedas(busquedasRecientes.value - busqueda) }
+    }
+
+    fun borrarBusquedas() {
+        viewModelScope.launch { preferencias.guardarBusquedas(emptyList()) }
+    }
 
     private var carga: Job? = null
     private var busqueda: Job? = null

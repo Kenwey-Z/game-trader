@@ -36,6 +36,7 @@ data class Producto(
 data class Vendedor(
     val id: Long,
     val nombre: String,
+    val nombreUsuario: String = "",
     val ciudad: String? = null,
     // Relativa (/api/usuarios/3/foto?v=...), o null si no tiene foto de perfil
     val fotoUrl: String? = null,

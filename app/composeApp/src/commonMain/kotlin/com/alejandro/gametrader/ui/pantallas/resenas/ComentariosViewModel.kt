@@ -5,9 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.alejandro.gametrader.datos.EstadoSesion
 import com.alejandro.gametrader.datos.ResenaRepository
 import com.alejandro.gametrader.datos.SesionRepository
+import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.modelo.ComentarioResena
 import com.alejandro.gametrader.modelo.ErrorCampo
-import com.alejandro.gametrader.modelo.LONGITUD_MAXIMA_COMENTARIO
 import com.alejandro.gametrader.modelo.Resena
 import com.alejandro.gametrader.modelo.Validacion
 import com.alejandro.gametrader.modelo.conMeGustaCambiado
@@ -76,7 +76,7 @@ class ComentariosViewModel(
     fun enviar() {
         val actual = _estado.value
         if (actual.enviando) return
-        val error = Validacion.obligatorio(actual.texto) ?: Validacion.opcional(actual.texto, LONGITUD_MAXIMA_COMENTARIO)
+        val error = Validacion.obligatorio(actual.texto) ?: Validacion.opcional(actual.texto, Limites.COMENTARIO_RESENA)
         if (error != null) {
             _estado.update { it.copy(errorTexto = error) }
             return

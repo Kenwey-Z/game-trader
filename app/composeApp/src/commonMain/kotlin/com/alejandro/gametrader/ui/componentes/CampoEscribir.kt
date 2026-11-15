@@ -31,6 +31,8 @@ fun CampoEscribir(
     error: String?,
     alCambiar: (String) -> Unit,
     alEnviar: () -> Unit,
+    // Longitud máxima del texto: no se deja escribir más, y debajo se ve el contador
+    maximo: Int,
 ) {
     Column(
         Modifier
@@ -42,7 +44,7 @@ fun CampoEscribir(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = texto,
-                onValueChange = alCambiar,
+                onValueChange = { alCambiar(it.take(maximo)) },
                 placeholder = { Text(textoVacio) },
                 maxLines = 4,
                 shape = MaterialTheme.shapes.extraLarge,
@@ -57,13 +59,17 @@ fun CampoEscribir(
                 }
             }
         }
-        if (error != null) {
-            Text(
-                error,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(start = 16.dp, top = 4.dp),
-            )
+        // El error a la izquierda y, en cuanto se empieza a escribir, el contador a la derecha
+        if (error != null || texto.isNotEmpty()) {
+            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 64.dp, top = 4.dp)) {
+                Text(
+                    error.orEmpty(),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.weight(1f),
+                )
+                ContadorCaracteres(texto.length, maximo)
+            }
         }
     }
 }

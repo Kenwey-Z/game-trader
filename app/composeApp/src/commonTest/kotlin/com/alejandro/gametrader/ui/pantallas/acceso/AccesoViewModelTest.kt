@@ -4,6 +4,7 @@ import com.alejandro.gametrader.AUTH_JSON
 import com.alejandro.gametrader.EntornoPrueba
 import com.alejandro.gametrader.esperarA
 import com.alejandro.gametrader.datos.EstadoSesion
+import com.alejandro.gametrader.datos.UsuarioRepository
 import com.alejandro.gametrader.json
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.recursos.Res
@@ -84,8 +85,8 @@ class AccesoViewModelTest {
     }
 
     @Test
-    fun `sin conexion el login avisa de que no puede llegar al servidor`() = runTest(UnconfinedTestDispatcher()) {
-        val entorno = EntornoPrueba(backgroundScope) { throw IllegalStateException("sin red") }
+    fun `sin internet el login lo dice`() = runTest(UnconfinedTestDispatcher()) {
+        val entorno = EntornoPrueba(backgroundScope, hayInternet = false) { throw IllegalStateException("sin red") }
         val viewModel = LoginViewModel(entorno.sesion, entorno.preferencias)
 
         viewModel.cambiarEmail("laura@test.com")
@@ -99,7 +100,7 @@ class AccesoViewModelTest {
     @Test
     fun `el registro valida todos los campos a la vez`() = runTest(UnconfinedTestDispatcher()) {
         val entorno = entorno(HttpStatusCode.Created, AUTH_JSON)
-        val viewModel = RegistroViewModel(entorno.sesion)
+        val viewModel = RegistroViewModel(entorno.sesion, UsuarioRepository(entorno.api, entorno.preferencias))
 
         viewModel.cambiarEmail("no-es-un-email")
         viewModel.cambiarContrasena("123")
@@ -117,9 +118,10 @@ class AccesoViewModelTest {
     @Test
     fun `un email repetido en el registro muestra su mensaje`() = runTest(UnconfinedTestDispatcher()) {
         val entorno = entorno(HttpStatusCode.Conflict, """{"estado":409,"mensaje":"Ya existe una cuenta con ese email"}""")
-        val viewModel = RegistroViewModel(entorno.sesion)
+        val viewModel = RegistroViewModel(entorno.sesion, UsuarioRepository(entorno.api, entorno.preferencias))
 
         viewModel.cambiarNombre("Laura")
+        viewModel.cambiarNombreUsuario("laura")
         viewModel.cambiarEmail("laura@test.com")
         viewModel.cambiarContrasena("retro2026")
         viewModel.cambiarRepetirContrasena("retro2026")
@@ -132,9 +134,10 @@ class AccesoViewModelTest {
     @Test
     fun `al registrarse se pasa a la pantalla del codigo sin iniciar sesion`() = runTest(UnconfinedTestDispatcher()) {
         val entorno = entorno(HttpStatusCode.Created, """{"email":"laura@test.com"}""")
-        val viewModel = RegistroViewModel(entorno.sesion)
+        val viewModel = RegistroViewModel(entorno.sesion, UsuarioRepository(entorno.api, entorno.preferencias))
 
         viewModel.cambiarNombre("Laura")
+        viewModel.cambiarNombreUsuario("laura")
         viewModel.cambiarEmail("Laura@test.com")
         viewModel.cambiarContrasena("retro2026")
         viewModel.cambiarRepetirContrasena("retro2026")
@@ -158,6 +161,38 @@ class AccesoViewModelTest {
         viewModel.entrar()
         esperarA { viewModel.estado.value.emailPorConfirmar != null }
 
+        assertNull(viewModel.estado.value.error)
+    }
+
+    @Test
+    fun `el nombre de usuario se escribe en minusculas y avisa si esta cogido`() = runTest(UnconfinedTestDispatcher()) {
+        val entorno = EntornoPrueba(backgroundScope) { json("""{"disponible":false}""") }
+        val viewModel = RegistroViewModel(entorno.sesion, UsuarioRepository(entorno.api, entorno.preferencias))
+
+        viewModel.cambiarNombreUsuario("Laura")
+        esperarA { viewModel.estado.value.nombreUsuarioLibre != null }
+
+        assertEquals("laura", viewModel.estado.value.nombreUsuario)
+        assertEquals(ErrorCampo.NOMBRE_USUARIO_OCUPADO, viewModel.estado.value.errorNombreUsuario)
+    }
+
+    @Test
+    fun `si la API dice que el nombre de usuario esta cogido se pone debajo de su campo`() = runTest(UnconfinedTestDispatcher()) {
+        val entorno = entorno(
+            HttpStatusCode.Conflict,
+            """{"estado":409,"mensaje":"Cogido","errores":{"nombreUsuario":"ocupado"}}""",
+        )
+        val viewModel = RegistroViewModel(entorno.sesion, UsuarioRepository(entorno.api, entorno.preferencias))
+
+        viewModel.cambiarNombre("Laura")
+        viewModel.cambiarNombreUsuario("laura")
+        viewModel.cambiarEmail("laura@test.com")
+        viewModel.cambiarContrasena("retro2026")
+        viewModel.cambiarRepetirContrasena("retro2026")
+        viewModel.registrarse()
+        esperarA { viewModel.estado.value.errorNombreUsuario != null && !viewModel.estado.value.enviando }
+
+        assertEquals(ErrorCampo.NOMBRE_USUARIO_OCUPADO, viewModel.estado.value.errorNombreUsuario)
         assertNull(viewModel.estado.value.error)
     }
 }

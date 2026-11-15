@@ -27,6 +27,8 @@ data class Preferencias(
     val token: String? = null,
     val usuario: Usuario? = null,
     val filtros: FiltrosCatalogo = FiltrosCatalogo(),
+    // Las últimas búsquedas del catálogo, la más reciente primero
+    val busquedasRecientes: List<String> = emptyList(),
 )
 
 // Lee y guarda las preferencias en la tabla preferencia de Room, como parejas clave-valor. Lo sensible
@@ -75,6 +77,8 @@ class PreferenciasRepository(
     // Los últimos filtros del catálogo se guardan para que la próxima vez se abra con ellos
     suspend fun guardarFiltros(filtros: FiltrosCatalogo) = guardar(CLAVE_FILTROS, json.encodeToString(filtros))
 
+    suspend fun guardarBusquedas(busquedas: List<String>) = guardar(CLAVE_BUSQUEDAS, json.encodeToString(busquedas))
+
     suspend fun guardarSesion(token: String, usuario: Usuario) {
         almacenSeguro.guardar(CLAVE_TOKEN, token)
         guardarUsuario(usuario)
@@ -84,7 +88,7 @@ class PreferenciasRepository(
 
     suspend fun borrarSesion() {
         almacenSeguro.guardar(CLAVE_TOKEN, null)
-        dao.borrar(listOf(CLAVE_TOKEN, CLAVE_USUARIO))
+        dao.borrar(listOf(CLAVE_TOKEN, CLAVE_USUARIO, CLAVE_BUSQUEDAS))
     }
 
     private suspend fun guardar(clave: String, valor: String) = dao.guardar(Preferencia(clave, valor))
@@ -104,6 +108,8 @@ class PreferenciasRepository(
             usuario = valores[CLAVE_USUARIO]?.let { runCatching { json.decodeFromString<Usuario>(it) }.getOrNull() },
             filtros = valores[CLAVE_FILTROS]?.let { runCatching { json.decodeFromString<FiltrosCatalogo>(it) }.getOrNull() }
                 ?: porDefecto.filtros,
+            busquedasRecientes = valores[CLAVE_BUSQUEDAS]?.let { runCatching { json.decodeFromString<List<String>>(it) }.getOrNull() }
+                ?: porDefecto.busquedasRecientes,
         )
     }
 
@@ -116,5 +122,6 @@ class PreferenciasRepository(
         const val CLAVE_TOKEN = "token"
         const val CLAVE_USUARIO = "usuario"
         const val CLAVE_FILTROS = "filtros_catalogo"
+        const val CLAVE_BUSQUEDAS = "busquedas_recientes"
     }
 }

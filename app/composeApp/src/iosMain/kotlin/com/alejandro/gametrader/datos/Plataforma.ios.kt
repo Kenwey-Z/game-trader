@@ -24,3 +24,6 @@ actual fun constructorBaseDatos(): RoomDatabase.Builder<BaseDatosLocal> {
     )
     return Room.databaseBuilder<BaseDatosLocal>(name = requireNotNull(carpeta?.path) + "/gametrader.db")
 }
+
+// En iOS no se pregunta al sistema: si no se puede conectar, se da por hecho que es el servidor
+actual fun hayInternet(): Boolean = true

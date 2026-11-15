@@ -38,10 +38,18 @@ data class VersionResponse(
 
 // ---------- Autenticación y usuarios ----------
 
+// Nombre de usuario: de 3 a 30 letras, números, punto o guion bajo. Se guarda en minúsculas
+const val PATRON_NOMBRE_USUARIO = "^[A-Za-z0-9._]{3,30}$"
+const val MENSAJE_NOMBRE_USUARIO = "El nombre de usuario tiene de 3 a 30 letras, números, punto o guion bajo"
+
 data class RegistroRequest(
     @field:NotBlank(message = "El nombre es obligatorio")
     @field:Size(max = 100, message = "El nombre no puede superar los 100 caracteres")
     val nombre: String?,
+
+    @field:NotBlank(message = "El nombre de usuario es obligatorio")
+    @field:Pattern(regexp = PATRON_NOMBRE_USUARIO, message = MENSAJE_NOMBRE_USUARIO)
+    val nombreUsuario: String?,
 
     @field:NotBlank(message = "El email es obligatorio")
     @field:Email(message = "El email no es válido")
@@ -85,6 +93,10 @@ data class PerfilRequest(
     @field:Size(max = 100, message = "La ciudad no puede superar los 100 caracteres")
     val ciudad: String? = null,
 
+    // Si es null, no se cambia
+    @field:Pattern(regexp = PATRON_NOMBRE_USUARIO, message = MENSAJE_NOMBRE_USUARIO)
+    val nombreUsuario: String? = null,
+
     // Interruptor de Ajustes: si es null, no se cambia
     val aceptaOfertasBiblioteca: Boolean? = null,
 )
@@ -92,6 +104,7 @@ data class PerfilRequest(
 data class UsuarioResponse(
     val id: Long,
     val nombre: String,
+    val nombreUsuario: String,
     val email: String,
     val ciudad: String?,
     val fotoUrl: String?,
@@ -167,6 +180,7 @@ data class CambioEstadoRequest(
 data class VendedorResponse(
     val id: Long,
     val nombre: String,
+    val nombreUsuario: String,
     val ciudad: String?,
     // Null si no tiene foto de perfil
     val fotoUrl: String?,
@@ -275,6 +289,7 @@ data class ElementoBibliotecaResponse(
 data class PerfilPublicoResponse(
     val id: Long,
     val nombre: String,
+    val nombreUsuario: String,
     val ciudad: String?,
     val fotoUrl: String?,
     val objetosBiblioteca: Long,
@@ -482,3 +497,6 @@ data class ReenviarCodigoRequest(
     @field:NotBlank(message = "El email es obligatorio")
     val email: String?,
 )
+
+// Si un nombre de usuario está libre, para avisar mientras se escribe
+data class DisponibleResponse(val disponible: Boolean)

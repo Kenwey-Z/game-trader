@@ -64,6 +64,7 @@ class SecurityConfig(
                         "/api/usuarios/{id}/resenas",
                         "/api/usuarios/{id}/deseos",
                         "/api/usuarios/{id}/foto",
+                        "/api/usuarios/disponible",
                         "/api/resenas/{id}",
                         "/api/resenas/{id}/comentarios",
                         "/api/biblioteca/{id}/foto",

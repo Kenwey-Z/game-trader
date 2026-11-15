@@ -9,7 +9,7 @@ import com.alejandro.gametrader.modelo.EstadoConservacion
 import com.alejandro.gametrader.modelo.FiltrosCatalogo
 import com.alejandro.gametrader.modelo.TipoProducto
 import com.alejandro.gametrader.recursos.Res
-import com.alejandro.gametrader.recursos.error_sin_conexion
+import com.alejandro.gametrader.recursos.error_servidor_apagado
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.Mensaje
 import io.ktor.http.HttpStatusCode
@@ -114,14 +114,14 @@ class CatalogoViewModelTest {
     }
 
     @Test
-    fun `si la API no responde el estado es de error`() = runTest(UnconfinedTestDispatcher()) {
+    fun `si la API no responde se dice que el servidor esta apagado`() = runTest(UnconfinedTestDispatcher()) {
         val entorno = EntornoPrueba(backgroundScope) { throw IllegalStateException("servidor apagado") }
         val repositorio = AnuncioRepository(entorno.api)
         val viewModel = CatalogoViewModel(repositorio, FavoritoRepository(entorno.favoritoDao, repositorio), entorno.preferencias)
         esperarA { viewModel.estado.value.anuncios is EstadoCarga.Error }
 
         val error = assertIs<EstadoCarga.Error>(viewModel.estado.value.anuncios)
-        assertEquals(Mensaje.DeRecursos(Res.string.error_sin_conexion), error.mensaje)
+        assertEquals(Mensaje.DeRecursos(Res.string.error_servidor_apagado), error.mensaje)
     }
 
     @Test

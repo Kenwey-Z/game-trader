@@ -9,6 +9,8 @@ enum class Rol { USUARIO, ADMIN }
 data class Usuario(
     val id: Long,
     val nombre: String,
+    // @usuario, único
+    val nombreUsuario: String = "",
     val email: String,
     val ciudad: String? = null,
     val fotoUrl: String? = null,

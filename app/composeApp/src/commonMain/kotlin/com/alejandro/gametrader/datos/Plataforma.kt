@@ -14,5 +14,8 @@ expect fun crearMotorHttp(): HttpClientEngine
 // http://10.0.2.2:8080 desde el emulador con la API del propio ordenador)
 const val URL_SERVIDOR_POR_DEFECTO = "https://unhearing-dexterous-skating.ngrok-free.dev"
 
+// Si el móvil tiene una red con internet (wifi o datos). Sirve para distinguir "sin internet" de "servidor apagado"
+expect fun hayInternet(): Boolean
+
 // Dónde se crea el archivo de la base de datos local, que es distinto en cada sistema
 expect fun constructorBaseDatos(): RoomDatabase.Builder<BaseDatosLocal>

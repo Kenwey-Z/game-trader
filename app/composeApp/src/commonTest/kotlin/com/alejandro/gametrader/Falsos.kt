@@ -70,6 +70,8 @@ fun MockRequestHandleScope.json(cuerpo: String, estado: HttpStatusCode = HttpSta
 // Guarda las peticiones recibidas para comprobar qué se ha enviado
 class EntornoPrueba(
     ambito: CoroutineScope,
+    // Si el móvil "tiene internet": con false, un fallo de conexión es "sin internet" y no "servidor apagado"
+    hayInternet: Boolean = true,
     responder: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
 ) {
     val peticiones = mutableListOf<HttpRequestData>()
@@ -85,6 +87,7 @@ class EntornoPrueba(
         token = { preferencias.actuales.token },
         alCerrarseSesion = {},
         contextoLectura = EmptyCoroutineContext,
+        hayInternet = { hayInternet },
     )
     val sesion = SesionRepository(api, preferencias, favoritoDao, ambito)
 }

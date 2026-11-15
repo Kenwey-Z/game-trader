@@ -32,6 +32,7 @@ data class ElementoBiblioteca(
 data class PerfilPublico(
     val id: Long,
     val nombre: String,
+    val nombreUsuario: String = "",
     val ciudad: String? = null,
     val fotoUrl: String? = null,
     val objetosBiblioteca: Long,

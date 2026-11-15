@@ -1,6 +1,7 @@
 package com.alejandro.gametrader.ui.componentes
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -34,7 +35,8 @@ import com.alejandro.gametrader.recursos.mostrar_contrasena
 import com.alejandro.gametrader.recursos.ocultar_contrasena
 import org.jetbrains.compose.resources.stringResource
 
-// Campo de texto de los formularios: muestra debajo el error del campo, si lo hay
+// Campo de texto de los formularios: muestra debajo el error del campo, si lo hay. Con [maximo], no deja escribir
+// más caracteres (tampoco al pegar) y enseña el contador "120/500", que cambia de color al llegar al límite
 @Composable
 fun CampoTexto(
     valor: String,
@@ -48,18 +50,30 @@ fun CampoTexto(
     lineasMinimas: Int = 1,
     habilitado: Boolean = true,
     sufijo: String? = null,
+    maximo: Int? = null,
+    // Texto de ayuda debajo, cuando no hay error (por ejemplo, "Disponible")
+    ayuda: String? = null,
+    prefijo: String? = null,
 ) {
     OutlinedTextField(
         value = valor,
-        onValueChange = alCambiar,
+        onValueChange = { nuevo -> alCambiar(if (maximo != null) nuevo.take(maximo) else nuevo) },
         label = { Text(etiqueta) },
         isError = error != null,
-        supportingText = error?.let { { Text(stringResource(it.texto())) } },
+        supportingText = if (error == null && maximo == null && ayuda == null) null else {
+            {
+                Row {
+                    Text(error?.let { stringResource(it.texto()) } ?: ayuda.orEmpty(), modifier = Modifier.weight(1f))
+                    if (maximo != null) ContadorCaracteres(valor.length, maximo)
+                }
+            }
+        },
         keyboardOptions = KeyboardOptions(keyboardType = tipoTeclado, imeAction = accionTeclado),
         singleLine = unaLinea,
         minLines = lineasMinimas,
         enabled = habilitado,
         suffix = sufijo?.let { { Text(it) } },
+        prefix = prefijo?.let { { Text(it) } },
         modifier = modifier.fillMaxWidth(),
     )
 }
@@ -126,4 +140,14 @@ fun BotonPrincipal(
             }
         }
     }
+}
+
+// Contador "120/500" de un campo con límite. Al llegar al máximo se pinta del color de error
+@Composable
+fun ContadorCaracteres(actual: Int, maximo: Int) {
+    Text(
+        "$actual/$maximo",
+        style = MaterialTheme.typography.bodySmall,
+        color = if (actual >= maximo) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }

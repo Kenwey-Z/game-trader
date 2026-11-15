@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.modelo.EstadoConservacion
 import com.alejandro.gametrader.modelo.TipoProducto
@@ -187,6 +188,7 @@ private fun Formulario(
             valor = estado.titulo,
             alCambiar = viewModel::cambiarTitulo,
             etiqueta = stringResource(Res.string.campo_titulo),
+            maximo = Limites.TITULO,
             error = estado.errorTitulo,
         )
         if (estado.sugerencias.isNotEmpty()) {
@@ -251,6 +253,7 @@ private fun Formulario(
             valor = estado.descripcion,
             alCambiar = viewModel::cambiarDescripcion,
             etiqueta = stringResource(Res.string.campo_opcional, stringResource(Res.string.campo_descripcion)),
+            maximo = Limites.DESCRIPCION_ANUNCIO,
             error = estado.errorDescripcion,
             unaLinea = false,
             lineasMinimas = 3,

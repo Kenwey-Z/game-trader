@@ -14,7 +14,7 @@ class JwtServiceTest {
 
     private val secreto = "clave-de-pruebas-con-mas-de-treinta-y-dos-caracteres"
     private val jwtService = JwtService(secreto, 1)
-    private val usuario = Usuario(nombre = "Prueba", email = "prueba@test.com", contrasenaHash = "x", id = 7L)
+    private val usuario = Usuario(nombre = "Prueba", nombreUsuario = "prueba", email = "prueba@test.com", contrasenaHash = "x", id = 7L)
 
     @Test
     fun `un token generado devuelve el id de su usuario`() {
@@ -50,7 +50,7 @@ class JwtServiceTest {
     @Test
     fun `un token emitido antes del cierre de sesion ya no vale`() {
         val token = TokenLeido(7, Instant.now().minusSeconds(60))
-        val usuarioQueCerroSesion = Usuario(nombre = "Prueba", email = "p@test.com", contrasenaHash = "x", id = 7L,
+        val usuarioQueCerroSesion = Usuario(nombre = "Prueba", nombreUsuario = "prueba", email = "p@test.com", contrasenaHash = "x", id = 7L,
             tokensValidosDesde = LocalDateTime.now())
 
         assertTrue(token.revocadoPara(usuarioQueCerroSesion))
@@ -58,7 +58,7 @@ class JwtServiceTest {
 
     @Test
     fun `un token emitido despues del cierre de sesion vale`() {
-        val usuarioQueCerroSesion = Usuario(nombre = "Prueba", email = "p@test.com", contrasenaHash = "x", id = 7L,
+        val usuarioQueCerroSesion = Usuario(nombre = "Prueba", nombreUsuario = "prueba", email = "p@test.com", contrasenaHash = "x", id = 7L,
             tokensValidosDesde = LocalDateTime.now().minusMinutes(5))
         val token = jwtService.leer(jwtService.generarToken(usuarioQueCerroSesion))!!
 

@@ -3,6 +3,9 @@ package com.alejandro.gametrader.ui.pantallas.acceso
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alejandro.gametrader.datos.SesionRepository
+import com.alejandro.gametrader.datos.UsuarioRepository
+import com.alejandro.gametrader.datos.remoto.ErrorApi
+import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.modelo.Validacion
 import com.alejandro.gametrader.recursos.Res
@@ -18,11 +21,15 @@ import kotlinx.coroutines.launch
 
 data class RegistroUiState(
     val nombre: String = "",
+    val nombreUsuario: String = "",
     val email: String = "",
     val contrasena: String = "",
     val repetirContrasena: String = "",
     val ciudad: String = "",
     val errorNombre: ErrorCampo? = null,
+    val errorNombreUsuario: ErrorCampo? = null,
+    // true si el nombre de usuario está libre, false si está cogido y null si aún no se sabe
+    val nombreUsuarioLibre: Boolean? = null,
     val errorEmail: ErrorCampo? = null,
     val errorContrasena: ErrorCampo? = null,
     val errorRepetir: ErrorCampo? = null,
@@ -34,12 +41,28 @@ data class RegistroUiState(
 )
 
 // Formulario de registro. Al crear la cuenta, la API envía un código al email y se pasa a la pantalla del código
-class RegistroViewModel(private val sesion: SesionRepository) : ViewModel() {
+class RegistroViewModel(
+    private val sesion: SesionRepository,
+    usuarios: UsuarioRepository,
+) : ViewModel() {
 
     private val _estado = MutableStateFlow(RegistroUiState())
     val estado: StateFlow<RegistroUiState> = _estado.asStateFlow()
 
+    private val comprobacion = ComprobacionNombreUsuario(usuarios, viewModelScope)
+
     fun cambiarNombre(texto: String) = _estado.update { it.copy(nombre = texto, errorNombre = null, error = null) }
+    // Se escribe siempre en minúsculas, y se comprueba si está libre mientras se escribe
+    fun cambiarNombreUsuario(texto: String) {
+        val nombre = texto.lowercase()
+        _estado.update { it.copy(nombreUsuario = nombre, errorNombreUsuario = null, nombreUsuarioLibre = null, error = null) }
+        comprobacion.comprobar(nombre) { libre ->
+            _estado.update {
+                it.copy(nombreUsuarioLibre = libre, errorNombreUsuario = if (libre == false) ErrorCampo.NOMBRE_USUARIO_OCUPADO else null)
+            }
+        }
+    }
+
     fun cambiarEmail(texto: String) = _estado.update { it.copy(email = texto, errorEmail = null, error = null) }
     fun cambiarContrasena(texto: String) =
         _estado.update { it.copy(contrasena = texto, errorContrasena = null, errorRepetir = null, error = null) }
@@ -56,13 +79,15 @@ class RegistroViewModel(private val sesion: SesionRepository) : ViewModel() {
         if (actual.enviando) return
         val validado = actual.copy(
             errorNombre = Validacion.nombre(actual.nombre),
+            errorNombreUsuario = Validacion.nombreUsuario(actual.nombreUsuario)
+                ?: ErrorCampo.NOMBRE_USUARIO_OCUPADO.takeIf { actual.nombreUsuarioLibre == false },
             errorEmail = Validacion.email(actual.email),
             errorContrasena = Validacion.contrasenaNueva(actual.contrasena),
             errorRepetir = Validacion.repetirContrasena(actual.contrasena, actual.repetirContrasena),
-            errorCiudad = Validacion.opcional(actual.ciudad, 100),
+            errorCiudad = Validacion.opcional(actual.ciudad, Limites.CIUDAD),
         )
         val hayErrores = listOf(
-            validado.errorNombre, validado.errorEmail, validado.errorContrasena, validado.errorRepetir, validado.errorCiudad,
+            validado.errorNombre, validado.errorNombreUsuario, validado.errorEmail, validado.errorContrasena, validado.errorRepetir, validado.errorCiudad,
         ).any { it != null }
         if (hayErrores) {
             _estado.value = validado
@@ -71,9 +96,14 @@ class RegistroViewModel(private val sesion: SesionRepository) : ViewModel() {
         viewModelScope.launch {
             _estado.update { it.copy(enviando = true, error = null) }
             try {
-                val email = sesion.registrar(actual.nombre, actual.email, actual.contrasena, actual.ciudad)
+                val email = sesion.registrar(actual.nombre, actual.nombreUsuario, actual.email, actual.contrasena, actual.ciudad)
                 _estado.update { it.copy(emailPorConfirmar = email) }
             } catch (e: Exception) {
+                // Si alguien ha cogido el nombre de usuario justo ahora, se dice debajo de su campo
+                if ((e as? ErrorApi)?.errores?.get("nombreUsuario") == "ocupado") {
+                    _estado.update { it.copy(errorNombreUsuario = ErrorCampo.NOMBRE_USUARIO_OCUPADO, nombreUsuarioLibre = false) }
+                    return@launch
+                }
                 _estado.update { it.copy(error = e.aMensaje(mapOf(409 to Res.string.error_email_repetido, 503 to Res.string.error_correo_no_enviado))) }
             } finally {
                 _estado.update { it.copy(enviando = false) }
