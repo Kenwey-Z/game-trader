@@ -290,6 +290,14 @@
     <string name="campo_contrasena_nueva">Contrasinal novo</string>
     <string name="contrasena_cambiada">Contrasinal cambiado.</string>
     <string name="error_contrasena_actual">O contrasinal actual non é correcto</string>
+    <string name="cambiar_email">Cambiar email</string>
+    <string name="cambiar_email_explicacion">Agora usas %1$s. Escribe o email novo e enviarémosche un código para comprobar que é teu. Ata que o confirmes, a conta segue co de sempre.</string>
+    <string name="campo_email_nuevo">Email novo</string>
+    <string name="boton_enviar_codigo">Enviar código</string>
+    <string name="cambiar_email_codigo">Enviámosche un código de 6 cifras a %1$s. Se non o ves, mira no cartafol de spam.</string>
+    <string name="cambiar_email_otro">Usar outro email</string>
+    <string name="cambiar_email_cambiado">Listo: a túa conta xa usa %1$s. A partir de agora inicia sesión con el.</string>
+    <string name="error_email_igual">Ese xa é o teu email.</string>
     <string name="ajustes_aceptar_ofertas">Aceptar ofertas sobre a miña biblioteca</string>
     <string name="ajustes_aceptar_ofertas_explicacion">Se o desactivas, ninguén poderá facerche ofertas novas sobre a túa biblioteca. As pendentes podes seguir respondéndoas.</string>
 

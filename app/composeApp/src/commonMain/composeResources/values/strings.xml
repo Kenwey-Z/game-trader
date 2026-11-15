@@ -290,6 +290,14 @@
     <string name="campo_contrasena_nueva">Contraseña nueva</string>
     <string name="contrasena_cambiada">Contraseña cambiada.</string>
     <string name="error_contrasena_actual">La contraseña actual no es correcta</string>
+    <string name="cambiar_email">Cambiar email</string>
+    <string name="cambiar_email_explicacion">Ahora usas %1$s. Escribe el email nuevo y te enviaremos un código para comprobar que es tuyo. Hasta que lo confirmes, la cuenta sigue con el de siempre.</string>
+    <string name="campo_email_nuevo">Email nuevo</string>
+    <string name="boton_enviar_codigo">Enviar código</string>
+    <string name="cambiar_email_codigo">Te hemos enviado un código de 6 cifras a %1$s. Si no lo ves, mira en la carpeta de spam.</string>
+    <string name="cambiar_email_otro">Usar otro email</string>
+    <string name="cambiar_email_cambiado">Listo: tu cuenta ya usa %1$s. A partir de ahora inicia sesión con él.</string>
+    <string name="error_email_igual">Ese ya es tu email.</string>
     <string name="ajustes_aceptar_ofertas">Aceptar ofertas sobre mi biblioteca</string>
     <string name="ajustes_aceptar_ofertas_explicacion">Si lo desactivas, nadie podrá hacerte ofertas nuevas sobre tu biblioteca. Las pendientes las puedes seguir respondiendo.</string>
 

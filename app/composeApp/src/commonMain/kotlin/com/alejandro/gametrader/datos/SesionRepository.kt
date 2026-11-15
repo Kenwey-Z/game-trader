@@ -4,6 +4,8 @@ import kotlinx.coroutines.CancellationException
 import com.alejandro.gametrader.datos.local.FavoritoDao
 import com.alejandro.gametrader.datos.remoto.AuthDto
 import com.alejandro.gametrader.datos.remoto.CambioContrasenaPeticion
+import com.alejandro.gametrader.datos.remoto.CambioEmailPeticion
+import com.alejandro.gametrader.datos.remoto.ConfirmarCambioEmailPeticion
 import com.alejandro.gametrader.datos.remoto.ConfirmarEmailPeticion
 import com.alejandro.gametrader.datos.remoto.ClienteApi
 import com.alejandro.gametrader.datos.remoto.LoginPeticion
@@ -75,6 +77,16 @@ class SesionRepository(
     suspend fun cambiarContrasena(actual: String, nueva: String) {
         val respuesta: AuthDto = api.put("/api/auth/contrasena", CambioContrasenaPeticion(actual, nueva))
         guardar(respuesta)
+    }
+
+    // Primer paso para cambiar el email: la API envía un código al email nuevo. Volver a llamarlo envía otro
+    suspend fun pedirCambioEmail(emailNuevo: String, contrasenaActual: String) =
+        api.postSinRespuesta("/api/auth/email", CambioEmailPeticion(emailNuevo.trim(), contrasenaActual))
+
+    // Segundo paso: con el código bueno, la API devuelve el perfil ya con el email nuevo y se guarda en el móvil
+    suspend fun confirmarCambioEmail(codigo: String) {
+        val usuario: Usuario = api.post("/api/auth/email/confirmar", ConfirmarCambioEmailPeticion(codigo.trim()))
+        preferencias.guardarUsuario(usuario)
     }
 
     // Cierra la sesión: borra el token, los datos del usuario y sus favoritos guardados en el móvil

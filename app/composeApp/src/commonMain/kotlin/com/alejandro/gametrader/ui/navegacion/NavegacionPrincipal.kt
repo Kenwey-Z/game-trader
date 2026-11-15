@@ -42,6 +42,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.ui.pantallas.avisos.PantallaAvisos
 import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaAjustes
 import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaCambiarContrasena
+import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaCambiarEmail
 import com.alejandro.gametrader.ui.pantallas.amigos.PantallaAmigos
 import com.alejandro.gametrader.ui.pantallas.chat.PantallaChat
 import com.alejandro.gametrader.ui.pantallas.biblioteca.PantallaBibliotecaUsuario
@@ -159,10 +160,12 @@ fun NavegacionPrincipal() {
                     alVolver = { navegador.popBackStack() },
                     alBuscarActualizaciones = if (hayActualizaciones) ({ actualizacion.buscar(aMano = true) }) else null,
                     alCambiarContrasena = { navegador.navigate(RutaCambiarContrasena) },
+                    alCambiarEmail = { navegador.navigate(RutaCambiarEmail) },
                 )
             }
             composable<RutaEditarPerfil> { PantallaEditarPerfil(alVolver = { navegador.popBackStack() }) }
             composable<RutaCambiarContrasena> { PantallaCambiarContrasena(alVolver = { navegador.popBackStack() }) }
+            composable<RutaCambiarEmail> { PantallaCambiarEmail(alVolver = { navegador.popBackStack() }) }
             composable<RutaAvisos> {
                 PantallaAvisos(alVolver = { navegador.popBackStack() }, alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) })
             }
