@@ -84,8 +84,8 @@ class AccesoViewModelTest {
     }
 
     @Test
-    fun `sin conexion el login avisa de que no puede llegar al servidor`() = runTest(UnconfinedTestDispatcher()) {
-        val entorno = EntornoPrueba(backgroundScope) { throw IllegalStateException("sin red") }
+    fun `sin internet el login lo dice`() = runTest(UnconfinedTestDispatcher()) {
+        val entorno = EntornoPrueba(backgroundScope, hayInternet = false) { throw IllegalStateException("sin red") }
         val viewModel = LoginViewModel(entorno.sesion, entorno.preferencias)
 
         viewModel.cambiarEmail("laura@test.com")

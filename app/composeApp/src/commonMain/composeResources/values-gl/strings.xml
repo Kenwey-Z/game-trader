@@ -34,7 +34,8 @@
     <string name="error_importe_no_positivo">O importe debe ser maior ca 0</string>
 
     <!-- Erros xerais -->
-    <string name="error_sin_conexion">Non se pode conectar co servidor. Comproba a túa conexión e o enderezo do servidor en Axustes.</string>
+    <string name="error_sin_conexion">Sen conexión a internet. Comproba a wifi ou os datos do móbil.</string>
+    <string name="error_servidor_apagado">O servidor de Game Trader está apagado neste momento. Téntao máis tarde.</string>
     <string name="error_servidor">O servidor tivo un problema. Téntao de novo nun momento.</string>
     <string name="error_inesperado">Produciuse un erro inesperado.</string>
     <string name="error_credenciales">Email ou contrasinal incorrectos</string>

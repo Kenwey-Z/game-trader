@@ -2,6 +2,7 @@ package com.alejandro.gametrader.ui.componentes
 
 import androidx.compose.runtime.Composable
 import com.alejandro.gametrader.datos.remoto.ErrorApi
+import com.alejandro.gametrader.datos.remoto.ErrorServidorApagado
 import com.alejandro.gametrader.datos.remoto.ErrorSinConexion
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.recursos.Res
@@ -16,6 +17,7 @@ import com.alejandro.gametrader.recursos.error_importe_no_valido
 import com.alejandro.gametrader.recursos.error_inesperado
 import com.alejandro.gametrader.recursos.error_obligatorio
 import com.alejandro.gametrader.recursos.error_servidor
+import com.alejandro.gametrader.recursos.error_servidor_apagado
 import com.alejandro.gametrader.recursos.error_sin_conexion
 import com.alejandro.gametrader.recursos.error_url_no_valida
 import com.alejandro.gametrader.recursos.error_url_sin_https
@@ -39,6 +41,7 @@ fun Mensaje.texto(): String = when (this) {
 // códigos HTTP que conoce (por ejemplo, 401 en el login es "Email o contraseña incorrectos")
 fun Throwable.aMensaje(porCodigo: Map<Int, StringResource> = emptyMap()): Mensaje = when (this) {
     is ErrorSinConexion -> Mensaje.DeRecursos(Res.string.error_sin_conexion)
+    is ErrorServidorApagado -> Mensaje.DeRecursos(Res.string.error_servidor_apagado)
     is ErrorApi -> porCodigo[estado]?.let { Mensaje.DeRecursos(it) }
         ?: if (estado >= 500) Mensaje.DeRecursos(Res.string.error_servidor) else Mensaje.DeApi(mensaje)
     else -> Mensaje.DeRecursos(Res.string.error_inesperado)

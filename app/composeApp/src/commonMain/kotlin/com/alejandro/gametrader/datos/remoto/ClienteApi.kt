@@ -28,6 +28,9 @@ import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlin.coroutines.CoroutineContext
@@ -38,8 +41,17 @@ enum class MotivoCierreSesion { CADUCADA, BLOQUEADA }
 // La API ha respondido con un error. Lleva el código HTTP, el mensaje y los errores por campo
 class ErrorApi(val estado: Int, val mensaje: String, val errores: Map<String, String>) : Exception(mensaje)
 
-// No se ha podido hablar con la API: sin red, servidor apagado o dirección mal configurada
+// El móvil no tiene internet (ni wifi ni datos)
 class ErrorSinConexion(causa: Throwable) : Exception(causa)
+
+// Hay internet, pero el servidor de Game Trader no responde: la API está apagada (o ngrok no la encuentra)
+class ErrorServidorApagado(causa: Throwable? = null) : Exception(causa)
+
+// Cómo está la conexión con el servidor, según la última petición. La app enseña un aviso si no es CONECTADO
+enum class EstadoConexion { CONECTADO, SIN_INTERNET, SERVIDOR_APAGADO }
+
+// Cabecera que añade ngrok a sus propias respuestas de error (por ejemplo, ERR_NGROK_3200: túnel cerrado)
+const val CABECERA_ERROR_NGROK = "ngrok-error-code"
 
 // Tiempo máximo para descargar una actualización de la app (5 minutos)
 const val TIEMPO_MAXIMO_DESCARGA_MS = 300_000L
@@ -54,6 +66,8 @@ class ClienteApi(
     // Dónde se lee el JSON de las respuestas: fuera del hilo principal en la app. En las pruebas se lee
     // en el mismo hilo, para que ninguna respuesta llegue después de que la prueba haya terminado
     val contextoLectura: CoroutineContext = Dispatchers.Default,
+    // Si el móvil tiene internet: con él se distingue "sin internet" de "servidor apagado"
+    private val hayInternet: () -> Boolean = { true },
 ) {
     private val json = Json {
         ignoreUnknownKeys = true
@@ -67,6 +81,20 @@ class ClienteApi(
             requestTimeoutMillis = 30_000
         }
         expectSuccess = false
+    }
+
+    private val _conexion = MutableStateFlow(EstadoConexion.CONECTADO)
+    val conexion: StateFlow<EstadoConexion> = _conexion.asStateFlow()
+
+    // Pregunta a la API si está encendida. La usa el aviso de conexión cada pocos segundos, y el botón "Reintentar"
+    suspend fun comprobarConexion() {
+        try {
+            ejecutar { get(urlCompleta("/api/version")) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // El estado ya lo ha dejado puesto ejecutar()
+        }
     }
 
     // Convierte una ruta relativa de la API (por ejemplo /api/fotos/3) en una URL completa
@@ -182,8 +210,19 @@ class ClienteApi(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            if (hayInternet()) {
+                _conexion.value = EstadoConexion.SERVIDOR_APAGADO
+                throw ErrorServidorApagado(e)
+            }
+            _conexion.value = EstadoConexion.SIN_INTERNET
             throw ErrorSinConexion(e)
         }
+        // Responde ngrok en vez de la API (la API está apagada o el túnel no está abierto): lo dice esta cabecera
+        if (respuesta.headers[CABECERA_ERROR_NGROK] != null) {
+            _conexion.value = EstadoConexion.SERVIDOR_APAGADO
+            throw ErrorServidorApagado()
+        }
+        _conexion.value = EstadoConexion.CONECTADO
         if (respuesta.status.isSuccess()) return respuesta
 
         val error = try {
@@ -191,6 +230,11 @@ class ClienteApi(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            // Un 502, 503 o 504 que no viene de la API (sin su JSON de error) es un servidor intermedio que no la encuentra
+            if (respuesta.status.value in 502..504) {
+                _conexion.value = EstadoConexion.SERVIDOR_APAGADO
+                throw ErrorServidorApagado()
+            }
             ErrorDto(respuesta.status.value, respuesta.status.description)
         }
         if (conToken && respuesta.status == HttpStatusCode.Unauthorized) {

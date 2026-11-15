@@ -18,6 +18,7 @@ import com.alejandro.gametrader.datos.UsuarioRepository
 import com.alejandro.gametrader.datos.constructorBaseDatos
 import com.alejandro.gametrader.datos.crearAlmacenSeguro
 import com.alejandro.gametrader.datos.crearMotorHttp
+import com.alejandro.gametrader.datos.hayInternet
 import com.alejandro.gametrader.datos.local.BaseDatosLocal
 import com.alejandro.gametrader.datos.remoto.ClienteApi
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
@@ -45,6 +46,7 @@ class ContenedorApp(
         urlServidor = { preferencias.actuales.urlServidor },
         token = { preferencias.actuales.token },
         alCerrarseSesion = { motivo -> ambito.launch { sesion.cerrarSesion(motivo) } },
+        hayInternet = ::hayInternet,
     )
 
     val sesion: SesionRepository = SesionRepository(api, preferencias, baseDatos.favoritoDao(), ambito)
