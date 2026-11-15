@@ -733,3 +733,19 @@ Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de 
 | Saber si hay internet preguntando a Android | Hacer una petición a una web conocida (Google) | No se manda nada a terceros y es inmediato. En iOS se da por hecho que hay internet |
 | Búsquedas recientes en las preferencias | Una tabla nueva en Room | Son 10 textos: no merecen tabla ni migración |
 | Nombre de usuario en minúsculas y sin tildes | Permitir mayúsculas y tildes | Evita que "Laura" y "laura" parezcan distintos, y se escribe igual en cualquier teclado |
+
+---
+
+## Bloque B · Reservas y deseos
+
+**Rama:** `feature/reservas-y-deseos`.
+
+- **Cancelar reservas:** nuevo estado `CANCELADA` en las ofertas, con `motivo_cancelacion`, y un tipo de mensaje `OFERTA_CANCELADA` en el chat. Pueden cancelar el comprador y el vendedor, solo si la oferta está aceptada y el anuncio no se ha vendido. El anuncio vuelve a `DISPONIBLE`. En la app, el botón "Cancelar reserva" del Buzón pide confirmación y deja escribir un motivo.
+- **Avisos:** tabla `aviso` para lo que no es un mensaje ni algo pendiente: una reserva que te cancelan, o un anuncio nuevo de un juego de tu lista de deseos. La lista de deseos ya existía y va por producto, así que un anuncio coincide si es del mismo producto (mismo título y plataforma). Al publicarlo, la API avisa a quien lo desea, menos al vendedor. En la app, "Avisos" en el Perfil con su contador (que también suma en el menú), y en Android otra notificación del sistema.
+- **Base de datos real:** `ALTER TABLE` en `oferta` y `mensaje`, y la tabla `aviso` nueva, sin tocar los datos.
+- **Pruebas:** 3 en la API (cancelar, quién puede y avisar a quien desea el juego) y 2 en la app.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Tabla de avisos guardados | Contar las reservas canceladas como "pendientes" | Una cancelación no es algo que haya que hacer, es algo que hay que saber. Con una tabla se ve la lista, se marca como leída y sirve también para los avisos de los reportes |
+| La app forma el texto del aviso según el tipo | Guardar el texto ya escrito | Así sale en el idioma de cada uno (castellano o gallego) |

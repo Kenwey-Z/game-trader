@@ -4,6 +4,11 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 
 ## [Sin publicar]
 
+### Reservas y deseos
+
+- **Cancelar una reserva:** el comprador o el vendedor pueden cancelar una oferta aceptada, con un motivo opcional. El anuncio vuelve a estar disponible y la otra persona lo ve en el chat y en sus avisos.
+- **Avisos:** nueva pantalla en el Perfil, con su contador, para las reservas canceladas y los anuncios nuevos de juegos de la lista de deseos. En Android llegan también como notificación.
+
 ### Mejoras de uso
 
 - **Límite de caracteres** en todos los textos, con el contador "120/500" debajo, que se pone en rojo al llegar al máximo.
