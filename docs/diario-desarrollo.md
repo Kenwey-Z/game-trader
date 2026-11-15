@@ -769,3 +769,19 @@ Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de 
 | Pedir la contraseña actual | Solo la sesión iniciada | Quien coja el móvil desbloqueado no puede quitarle la cuenta al dueño |
 | Si el aviso al antiguo no sale, el cambio se queda | Deshacer el cambio | El email nuevo ya se ha comprobado; el fallo queda en el log |
 | `.env` cargado por Spring | Variables de entorno del sistema | Se edita como un archivo, vale igual con y sin Docker, y Git lo ignora |
+
+---
+
+## Arreglo · Girar las fotos
+
+**Rama:** `fix/girar-fotos`.
+
+- Algunos móviles guardan las fotos de la cámara de lado. FileKit ya endereza las que traen la orientación en sus datos EXIF, pero no todas la traen bien, así que se puede girar a mano cualquier foto antes de subirla: un botón con una flecha en cada foto nueva del anuncio y de la biblioteca, y una vista previa con **Girar** para la foto de perfil (que se sube nada más elegirla).
+- El giro es lo único que depende de la plataforma (`expect fun girarFoto`): en Android con `Bitmap` y `Matrix`, y en iOS con Skia, la librería con la que Compose ya dibuja. Falta comprobarlo en el Mac.
+- **Error "La ruta no existe" al confirmar el cambio de email:** no era de la app. La API que estaba en marcha se arrancó antes de fusionar el bloque C y no tenía las rutas nuevas. Basta con reiniciarla desde `main`.
+- **Pruebas:** 1 en la app (la foto girada sustituye a la original sin moverse de sitio). Probado en el emulador.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Girar a mano | Solo corregir con el EXIF | FileKit ya usa el EXIF; cuando falla es porque el móvil lo guarda mal, y ahí solo vale que el usuario la gire |
+| Skia en iOS | `UIImage` y `UIGraphicsImageRenderer` | Es menos código y Compose ya trae Skia, sin añadir dependencias |
