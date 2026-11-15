@@ -694,3 +694,21 @@ Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de 
 - **Permisos:** la app solo pide el de notificaciones. La galería es el selector de fotos del sistema y la cámara es la app de cámara del sistema: ninguno de los dos necesita permiso, y pedir permisos que no se usan es justo lo que hace que Play Protect desconfíe. Comprobado en el emulador: el botón "Cámara" abre la cámara sin preguntar nada.
 - **Avisos del móvil, comprobado:** con la app en segundo plano, al llegar un mensaje nuevo Android muestra "Tienes mensajes nuevos". La prueba de la noche anterior no llegó a avisar porque el emulador se cerró por falta de memoria antes de la siguiente comprobación.
 - **Favoritos, comprobado en el emulador:** al bajar el precio de un anuncio guardado, su tarjeta dice "Bajó de 30,00 € a 25,00 €".
+
+---
+
+## Confirmación del email
+
+**Rama:** `feature/confirmar-email`.
+
+- **API:** el registro crea la cuenta sin confirmar (`usuario.email_confirmado`) y envía un código de 6 cifras con Spring Mail desde una cuenta de Gmail del proyecto (`soporte.gametrader@gmail.com`). Del código solo se guarda el hash BCrypt, su caducidad (15 minutos) y los fallos (máximo 5). `POST /api/auth/confirmar` devuelve el token, y `POST /api/auth/reenviar-codigo` envía otro, como mucho uno por minuto. Sin confirmar no se puede iniciar sesión (403 con `cuenta = "sin_confirmar"`). Si el correo no sale, el registro responde 503 y no se crea la cuenta.
+- **App:** pantalla del código después del registro, y también al intentar entrar con una cuenta sin confirmar. Solo admite 6 cifras, y tiene el botón "Enviar otro código".
+- **Base de datos real:** cuatro columnas nuevas en `usuario` con `ALTER TABLE`. Las cuentas que ya había quedan confirmadas.
+- **Contraseña de Gmail:** es una contraseña de aplicación (no la de la cuenta), guardada solo en `api/config/application.yml`, que Git ignora. Probada enviando un correo de prueba por SMTP.
+- **Pruebas:** 8 en la API (registro, login sin confirmar, código bueno, fallos, caducidad, reenvío, email inexistente y fallo del correo) y 6 en la app.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Código de 6 cifras | Enlace en el correo | La app no tiene página web: un enlace necesitaría una web que lo abriera, y dependería de que la dirección de ngrok no cambie |
+| Guardar los fallos aunque la respuesta sea un error (`noRollbackFor`) | Dejar que la transacción los deshaga | Si no, se podrían probar códigos sin límite |
+| Reenviar responde igual exista o no la cuenta | Decir "ese email no existe" | Así nadie puede usarlo para averiguar qué emails tienen cuenta |

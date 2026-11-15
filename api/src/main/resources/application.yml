@@ -34,6 +34,17 @@ spring:
     properties:
       hibernate:
         default_batch_fetch_size: 20
+  # Correo para los códigos de confirmación: Gmail por SMTP. La cuenta y su contraseña de aplicación van en
+  # api/config/application.yml (spring.mail.username y spring.mail.password), nunca en este archivo
+  mail:
+    host: ${CORREO_HOST:smtp.gmail.com}
+    port: ${CORREO_PUERTO:587}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
   servlet:
     multipart:
       max-file-size: 5MB

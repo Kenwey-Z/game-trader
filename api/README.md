@@ -12,6 +12,10 @@ API de Game Trader hecha con **Spring Boot 3.5 y Kotlin**. La usa la app móvil 
 
    ```yaml
    spring:
+     # Cuenta de correo desde la que se envían los códigos de confirmación
+     mail:
+       username: "cuenta@gmail.com"
+       password: "contraseña-de-aplicación-de-google"
      datasource:
        password: "tu-contraseña-de-mysql"
 
@@ -27,6 +31,8 @@ API de Game Trader hecha con **Spring Boot 3.5 y Kotlin**. La usa la app móvil 
    ```
 
    Si tu MySQL no está en `localhost:3307` o el usuario no es `root`, añade también `url` y `username` debajo de `datasource`.
+
+   **El correo** hace falta para registrarse, porque la cuenta se confirma con un código que llega por email. Con Gmail, la contraseña **no** es la de la cuenta, sino una *contraseña de aplicación*: en la cuenta de Google se activa la verificación en dos pasos y luego, en <https://myaccount.google.com/apppasswords>, se crea una (16 letras). Si se usa otro proveedor, se cambian el servidor y el puerto con `CORREO_HOST` y `CORREO_PUERTO`.
 
 3. **Arrancar.** Desde la carpeta `api`:
 
@@ -59,6 +65,8 @@ En el portátil que hará de servidor se puede configurar todo sin tocar archivo
 | `SSL_CONTRASENA` | Contraseña de ese certificado | ninguna |
 | `GITHUB_TOKEN` | Token de GitHub de solo lectura para las actualizaciones de la app (ver más abajo). Sin él, la API funciona igual pero no ofrece actualizaciones | ninguno |
 | `GITHUB_REPOSITORIO` | Repositorio donde se publican los APK | `Kenwey-Z/game-trader` |
+| `SPRING_MAIL_USERNAME` / `SPRING_MAIL_PASSWORD` | Cuenta de correo y su contraseña de aplicación, para enviar los códigos de confirmación | ninguno |
+| `CORREO_HOST` / `CORREO_PUERTO` | Servidor SMTP y puerto | `smtp.gmail.com` / `587` |
 
 **Crear el token de GitHub:** en GitHub, *Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token*. En *Repository access* se elige solo este repositorio, y en *Permissions > Contents* se da *Read-only*. El token se pone en `GITHUB_TOKEN` (o en `app.github.token` de `config/application.yml`), **nunca en el repositorio**. Al arrancar, el log dice si las actualizaciones están activadas.
 
@@ -128,8 +136,10 @@ El JSON va en `camelCase` y las fechas en ISO 8601. Las rutas marcadas como púb
 
 | Método | Ruta | Acceso | Descripción |
 | --- | --- | --- | --- |
-| POST | `/api/auth/registro` | Pública | Crea una cuenta (`nombre`, `email`, `contrasena`, `ciudad`) y devuelve token y usuario |
-| POST | `/api/auth/login` | Pública | Inicia sesión (`email`, `contrasena`) y devuelve token y usuario |
+| POST | `/api/auth/registro` | Pública | Crea una cuenta (`nombre`, `email`, `contrasena`, `ciudad`) **sin confirmar** y envía al email un código de 6 cifras. Devuelve solo el `email`: no hay token hasta confirmar. Si el correo no se puede enviar, 503 y no se crea la cuenta |
+| POST | `/api/auth/confirmar` | Pública | Confirma el email (`email`, `codigo`) y devuelve token y usuario. El código caduca a los 15 minutos y admite 5 fallos (400 incorrecto o caducado, 429 demasiados fallos) |
+| POST | `/api/auth/reenviar-codigo` | Pública | Envía un código nuevo (`email`), como mucho uno por minuto (429). Responde 204 exista o no la cuenta, para no revelar cuáles hay |
+| POST | `/api/auth/login` | Pública | Inicia sesión (`email`, `contrasena`) y devuelve token y usuario. Si la cuenta no está confirmada, 403 con `errores.cuenta = "sin_confirmar"` |
 | POST | `/api/auth/logout` | Token | Cierra la sesión en el servidor: el token deja de valer aunque no haya caducado |
 | PUT | `/api/auth/contrasena` | Token | Cambia la contraseña (`contrasenaActual`, `contrasenaNueva`, con las reglas del registro). Los tokens anteriores dejan de valer y devuelve uno nuevo. Si la actual no es correcta, 400; los fallos cuentan para el bloqueo de 15 minutos, igual que en el login |
 | GET | `/api/usuarios/me` | Token | Datos del usuario conectado |

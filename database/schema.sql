@@ -15,6 +15,13 @@ CREATE TABLE usuario (
     foto             VARCHAR(255),
     rol              ENUM('USUARIO', 'ADMIN') NOT NULL DEFAULT 'USUARIO',
     bloqueado        BOOLEAN NOT NULL DEFAULT FALSE,
+    -- Confirmación del email al registrarse: hasta que se escribe el código que llega por correo no se puede
+    -- entrar. Del código solo se guarda su hash BCrypt, cuándo caduca y cuántas veces se ha fallado.
+    -- Por defecto TRUE para las cuentas que ya existían antes de la confirmación
+    email_confirmado      BOOLEAN NOT NULL DEFAULT TRUE,
+    codigo_confirmacion   VARCHAR(255),
+    codigo_caduca         DATETIME,
+    intentos_codigo       TINYINT NOT NULL DEFAULT 0,
     -- Al cerrar sesión se guarda la hora: los tokens emitidos antes dejan de valer
     tokens_validos_desde  DATETIME,
     -- Si el usuario acepta recibir ofertas sobre los objetos de su biblioteca

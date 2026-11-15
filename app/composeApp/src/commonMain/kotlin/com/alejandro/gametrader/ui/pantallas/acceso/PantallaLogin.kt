@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,10 +61,18 @@ fun PantallaLogin(
     motivoCierre: MotivoCierreSesion?,
     alIrARegistro: () -> Unit,
     alIrAAjustes: () -> Unit,
+    alConfirmarEmail: (email: String) -> Unit,
 ) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel { LoginViewModel(contenedor.sesion, contenedor.preferencias) }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
+    // Cuenta sin confirmar: se abre la pantalla del código
+    LaunchedEffect(estado.emailPorConfirmar) {
+        estado.emailPorConfirmar?.let { email ->
+            viewModel.confirmacionAbierta()
+            alConfirmarEmail(email)
+        }
+    }
 
     MarcoAcceso(alIrAAjustes = alIrAAjustes) {
         Text(stringResource(Res.string.login_titulo), style = MaterialTheme.typography.headlineMedium)

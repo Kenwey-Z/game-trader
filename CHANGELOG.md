@@ -4,6 +4,12 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 
 ## [Sin publicar]
 
+### Confirmación del email
+
+- Al crear una cuenta llega un código de 6 cifras al email, que hay que escribir para entrar. Caduca a los 15 minutos, admite 5 fallos y se puede pedir otro cada minuto.
+- Las cuentas que ya existían quedan confirmadas.
+- Los correos salen de soporte.gametrader@gmail.com.
+
 ### Datos al día y reseñas desde el feed
 
 - Las pantallas se recargan solas al volver a ellas y al volver a la app. El Buzón y los mensajes, además, en cuanto llega una oferta o un mensaje nuevo.

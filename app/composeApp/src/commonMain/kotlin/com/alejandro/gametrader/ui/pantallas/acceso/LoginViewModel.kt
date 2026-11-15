@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alejandro.gametrader.datos.PreferenciasRepository
 import com.alejandro.gametrader.datos.SesionRepository
+import com.alejandro.gametrader.datos.remoto.ErrorApi
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.modelo.Validacion
 import com.alejandro.gametrader.recursos.Res
@@ -25,6 +26,8 @@ data class LoginUiState(
     val errorContrasena: ErrorCampo? = null,
     val enviando: Boolean = false,
     val error: Mensaje? = null,
+    // Si la cuenta aún no está confirmada, su email: la pantalla abre la del código
+    val emailPorConfirmar: String? = null,
 )
 
 // Formulario de inicio de sesión. Si el login va bien, la sesión cambia y la app pasa sola a Inicio
@@ -47,6 +50,9 @@ class LoginViewModel(
     fun cambiarContrasena(texto: String) =
         _estado.update { it.copy(contrasena = texto, errorContrasena = null, error = null) }
 
+    // La pantalla lo llama al abrir la del código, para no volver a abrirla al volver atrás
+    fun confirmacionAbierta() = _estado.update { it.copy(emailPorConfirmar = null) }
+
     fun entrar() {
         val actual = _estado.value
         if (actual.enviando) return
@@ -61,6 +67,10 @@ class LoginViewModel(
             try {
                 sesion.iniciarSesion(actual.email, actual.contrasena)
             } catch (e: Exception) {
+                if ((e as? ErrorApi)?.errores?.get("cuenta") == "sin_confirmar") {
+                    _estado.update { it.copy(emailPorConfirmar = actual.email.trim()) }
+                    return@launch
+                }
                 val mensaje = e.aMensaje(
                     mapOf(
                         401 to Res.string.error_credenciales,

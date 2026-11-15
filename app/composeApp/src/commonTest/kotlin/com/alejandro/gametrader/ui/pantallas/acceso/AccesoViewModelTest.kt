@@ -128,4 +128,36 @@ class AccesoViewModelTest {
 
         assertEquals(Mensaje.DeRecursos(Res.string.error_email_repetido), viewModel.estado.value.error)
     }
+
+    @Test
+    fun `al registrarse se pasa a la pantalla del codigo sin iniciar sesion`() = runTest(UnconfinedTestDispatcher()) {
+        val entorno = entorno(HttpStatusCode.Created, """{"email":"laura@test.com"}""")
+        val viewModel = RegistroViewModel(entorno.sesion)
+
+        viewModel.cambiarNombre("Laura")
+        viewModel.cambiarEmail("Laura@test.com")
+        viewModel.cambiarContrasena("retro2026")
+        viewModel.cambiarRepetirContrasena("retro2026")
+        viewModel.registrarse()
+        esperarA { viewModel.estado.value.emailPorConfirmar != null }
+
+        assertEquals("laura@test.com", viewModel.estado.value.emailPorConfirmar)
+        assertNull(entorno.preferencias.actuales.token)
+    }
+
+    @Test
+    fun `entrar con una cuenta sin confirmar lleva a la pantalla del codigo`() = runTest(UnconfinedTestDispatcher()) {
+        val entorno = entorno(
+            HttpStatusCode.Forbidden,
+            """{"estado":403,"mensaje":"Confirma tu email para entrar","errores":{"cuenta":"sin_confirmar"}}""",
+        )
+        val viewModel = LoginViewModel(entorno.sesion, entorno.preferencias)
+
+        viewModel.cambiarEmail("laura@test.com")
+        viewModel.cambiarContrasena("retro2026")
+        viewModel.entrar()
+        esperarA { viewModel.estado.value.emailPorConfirmar != null }
+
+        assertNull(viewModel.estado.value.error)
+    }
 }

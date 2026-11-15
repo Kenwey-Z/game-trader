@@ -40,6 +40,22 @@ class Usuario(
     @Column(name = "tokens_validos_desde")
     var tokensValidosDesde: LocalDateTime? = null,
 
+    // Hasta que no escribe el código que le llega por correo, no puede entrar. Las cuentas que ya existían
+    // antes de la confirmación cuentan como confirmadas
+    @Column(name = "email_confirmado", nullable = false)
+    var emailConfirmado: Boolean = true,
+
+    // Del código de confirmación solo se guarda el hash BCrypt, igual que la contraseña
+    @Column(name = "codigo_confirmacion")
+    var codigoConfirmacion: String? = null,
+
+    @Column(name = "codigo_caduca")
+    var codigoCaduca: LocalDateTime? = null,
+
+    // Fallos con el código actual: a partir de unos cuantos hay que pedir otro
+    @Column(name = "intentos_codigo", nullable = false)
+    var intentosCodigo: Int = 0,
+
     // Si es false, nadie puede hacer ofertas nuevas sobre los objetos de su biblioteca
     @Column(name = "acepta_ofertas_biblioteca", nullable = false)
     var aceptaOfertasBiblioteca: Boolean = true,

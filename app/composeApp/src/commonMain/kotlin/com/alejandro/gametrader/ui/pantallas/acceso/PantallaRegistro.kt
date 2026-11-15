@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -27,12 +28,20 @@ import com.alejandro.gametrader.ui.componentes.CampoTexto
 import com.alejandro.gametrader.ui.componentes.texto
 import org.jetbrains.compose.resources.stringResource
 
-// Pantalla de registro: nombre, email, contraseña (dos veces) y ciudad, que es opcional
+// Pantalla de registro: nombre, email, contraseña (dos veces) y ciudad, que es opcional. Al crear la cuenta
+// se pasa a la pantalla del código que llega por correo
 @Composable
-fun PantallaRegistro(alIrALogin: () -> Unit, alIrAAjustes: () -> Unit) {
+fun PantallaRegistro(alIrALogin: () -> Unit, alIrAAjustes: () -> Unit, alConfirmarEmail: (email: String) -> Unit) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel { RegistroViewModel(contenedor.sesion) }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
+    // Cuenta creada: se abre la pantalla del código que acaba de llegar por correo
+    LaunchedEffect(estado.emailPorConfirmar) {
+        estado.emailPorConfirmar?.let { email ->
+            viewModel.confirmacionAbierta()
+            alConfirmarEmail(email)
+        }
+    }
 
     MarcoAcceso(alIrAAjustes = alIrAAjustes) {
         Text(stringResource(Res.string.registro_titulo), style = MaterialTheme.typography.headlineMedium)

@@ -26,6 +26,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-security")
+    // Envío de los códigos de confirmación por email
+    implementation("org.springframework.boot:spring-boot-starter-mail")
 
     // Kotlin
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin")

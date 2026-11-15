@@ -6,6 +6,7 @@ import com.alejandro.gametrader.datos.SesionRepository
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.modelo.Validacion
 import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.error_correo_no_enviado
 import com.alejandro.gametrader.recursos.error_email_repetido
 import com.alejandro.gametrader.ui.componentes.Mensaje
 import com.alejandro.gametrader.ui.componentes.aMensaje
@@ -28,9 +29,11 @@ data class RegistroUiState(
     val errorCiudad: ErrorCampo? = null,
     val enviando: Boolean = false,
     val error: Mensaje? = null,
+    // Cuando la cuenta se ha creado, el email al que se ha enviado el código: la pantalla abre la del código
+    val emailPorConfirmar: String? = null,
 )
 
-// Formulario de registro. Al crear la cuenta, la API devuelve un token y el usuario entra directamente
+// Formulario de registro. Al crear la cuenta, la API envía un código al email y se pasa a la pantalla del código
 class RegistroViewModel(private val sesion: SesionRepository) : ViewModel() {
 
     private val _estado = MutableStateFlow(RegistroUiState())
@@ -43,6 +46,9 @@ class RegistroViewModel(private val sesion: SesionRepository) : ViewModel() {
     fun cambiarRepetirContrasena(texto: String) =
         _estado.update { it.copy(repetirContrasena = texto, errorRepetir = null, error = null) }
     fun cambiarCiudad(texto: String) = _estado.update { it.copy(ciudad = texto, errorCiudad = null, error = null) }
+
+    // La pantalla lo llama al abrir la del código, para no volver a abrirla al volver atrás
+    fun confirmacionAbierta() = _estado.update { it.copy(emailPorConfirmar = null) }
 
     // Valida todos los campos a la vez, para que el usuario vea todos los errores de una vez
     fun registrarse() {
@@ -65,9 +71,10 @@ class RegistroViewModel(private val sesion: SesionRepository) : ViewModel() {
         viewModelScope.launch {
             _estado.update { it.copy(enviando = true, error = null) }
             try {
-                sesion.registrar(actual.nombre, actual.email, actual.contrasena, actual.ciudad)
+                val email = sesion.registrar(actual.nombre, actual.email, actual.contrasena, actual.ciudad)
+                _estado.update { it.copy(emailPorConfirmar = email) }
             } catch (e: Exception) {
-                _estado.update { it.copy(error = e.aMensaje(mapOf(409 to Res.string.error_email_repetido))) }
+                _estado.update { it.copy(error = e.aMensaje(mapOf(409 to Res.string.error_email_repetido, 503 to Res.string.error_correo_no_enviado))) }
             } finally {
                 _estado.update { it.copy(enviando = false) }
             }

@@ -2,7 +2,10 @@ package com.alejandro.gametrader.api.service
 
 import com.alejandro.gametrader.api.dto.AuthResponse
 import com.alejandro.gametrader.api.dto.CambioContrasenaRequest
+import com.alejandro.gametrader.api.dto.ConfirmarEmailRequest
 import com.alejandro.gametrader.api.dto.LoginRequest
+import com.alejandro.gametrader.api.dto.ReenviarCodigoRequest
+import com.alejandro.gametrader.api.dto.RegistroResponse
 import com.alejandro.gametrader.api.dto.RegistroRequest
 import com.alejandro.gametrader.api.dto.toResponse
 import com.alejandro.gametrader.api.exception.ApiException
@@ -12,25 +15,39 @@ import com.alejandro.gametrader.api.security.JwtService
 import com.alejandro.gametrader.api.security.LimiteIntentosLogin
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
+import org.springframework.mail.MailException
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.security.SecureRandom
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 
-// Registro e inicio de sesión: guarda las contraseñas con BCrypt y genera el token JWT
+// El código vale 15 minutos, admite 5 fallos y se puede pedir otro cada minuto
+private const val MINUTOS_VALIDEZ_CODIGO = 15L
+private const val MAXIMO_FALLOS_CODIGO = 5
+private const val SEGUNDOS_ENTRE_ENVIOS = 60L
+
+// Registro con confirmación del email, inicio de sesión y cambio de contraseña. Las contraseñas y los códigos
+// se guardan con BCrypt, y al entrar se genera el token JWT
 @Service
 class AuthService(
     private val usuarioRepository: UsuarioRepository,
     private val passwordEncoder: PasswordEncoder,
     private val jwtService: JwtService,
     private val limiteIntentos: LimiteIntentosLogin,
+    private val correo: CorreoService,
 ) {
 
     private val log = LoggerFactory.getLogger(javaClass)
 
+    // SecureRandom: los códigos no se pueden adivinar a partir de los anteriores
+    private val aleatorio = SecureRandom()
+
+    // La cuenta se crea sin confirmar y se envía el código por correo. No hay token hasta confirmarla. Si el
+    // correo no se puede enviar, no se crea la cuenta (la transacción se deshace) y se puede volver a intentar
     @Transactional
-    fun registrar(peticion: RegistroRequest): AuthResponse {
+    fun registrar(peticion: RegistroRequest): RegistroResponse {
         val email = peticion.email!!.trim().lowercase()
         if (usuarioRepository.existsByEmailIgnoreCase(email)) {
             throw ApiException.conflicto("Ya existe una cuenta con ese email")
@@ -43,9 +60,11 @@ class AuthService(
                 email = email,
                 contrasenaHash = passwordEncoder.encode(peticion.contrasena!!),
                 ciudad = peticion.ciudad?.trim()?.ifBlank { null },
+                emailConfirmado = false,
             )
         )
-        return AuthResponse(jwtService.generarToken(usuario), usuario.toResponse())
+        enviarCodigoNuevo(usuario)
+        return RegistroResponse(usuario.email)
     }
 
     @Transactional(readOnly = true)
@@ -62,11 +81,70 @@ class AuthService(
             throw ApiException(HttpStatus.UNAUTHORIZED, "Email o contraseña incorrectos")
         }
         limiteIntentos.registrarAcierto(email)
+        if (!usuario.emailConfirmado) {
+            // La app reconoce este caso por el campo "cuenta" y abre la pantalla del código
+            throw ApiException(HttpStatus.FORBIDDEN, "Confirma tu email para entrar", mapOf("cuenta" to "sin_confirmar"))
+        }
         if (usuario.bloqueado) {
             throw ApiException.prohibido("Tu cuenta está bloqueada. Contacta con el administrador")
         }
         return AuthResponse(jwtService.generarToken(usuario), usuario.toResponse())
     }
+
+    // Comprueba el código y, si es el bueno, confirma la cuenta y devuelve el token para entrar. Los fallos se
+    // guardan aunque se responda con error (noRollbackFor), para que no se pueda probar códigos sin límite
+    @Transactional(noRollbackFor = [ApiException::class])
+    fun confirmarEmail(peticion: ConfirmarEmailRequest): AuthResponse {
+        val usuario = usuarioRepository.findByEmailIgnoreCase(peticion.email!!.trim())
+        val hash = usuario?.codigoConfirmacion
+        if (usuario == null || usuario.emailConfirmado || hash == null) {
+            throw codigoIncorrecto()
+        }
+        if (usuario.intentosCodigo >= MAXIMO_FALLOS_CODIGO) {
+            throw ApiException(HttpStatus.TOO_MANY_REQUESTS, "Has fallado demasiadas veces. Pide un código nuevo", mapOf("codigo" to "demasiados_intentos"))
+        }
+        if (usuario.codigoCaduca?.isBefore(LocalDateTime.now()) != false) {
+            throw ApiException(HttpStatus.BAD_REQUEST, "El código ha caducado. Pide uno nuevo", mapOf("codigo" to "caducado"))
+        }
+        if (!passwordEncoder.matches(peticion.codigo!!, hash)) {
+            usuario.intentosCodigo++
+            throw codigoIncorrecto()
+        }
+        usuario.emailConfirmado = true
+        usuario.codigoConfirmacion = null
+        usuario.codigoCaduca = null
+        usuario.intentosCodigo = 0
+        return AuthResponse(jwtService.generarToken(usuario), usuario.toResponse())
+    }
+
+    // Envía un código nuevo, como mucho uno por minuto. Si el email no existe o ya está confirmado, no hace nada
+    // y responde igual, para no revelar qué cuentas hay
+    @Transactional
+    fun reenviarCodigo(peticion: ReenviarCodigoRequest) {
+        val usuario = usuarioRepository.findByEmailIgnoreCase(peticion.email!!.trim()) ?: return
+        if (usuario.emailConfirmado) return
+        val enviadoHace = usuario.codigoCaduca?.minusMinutes(MINUTOS_VALIDEZ_CODIGO)
+        if (enviadoHace != null && enviadoHace.plusSeconds(SEGUNDOS_ENTRE_ENVIOS).isAfter(LocalDateTime.now())) {
+            throw ApiException(HttpStatus.TOO_MANY_REQUESTS, "Espera un minuto antes de pedir otro código", mapOf("codigo" to "espera"))
+        }
+        enviarCodigoNuevo(usuario)
+    }
+
+    // Genera un código de 6 cifras al azar, guarda su hash con su caducidad y lo envía por correo
+    private fun enviarCodigoNuevo(usuario: Usuario) {
+        val codigo = (aleatorio.nextInt(1_000_000)).toString().padStart(6, '0')
+        usuario.codigoConfirmacion = passwordEncoder.encode(codigo)
+        usuario.codigoCaduca = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS).plusMinutes(MINUTOS_VALIDEZ_CODIGO)
+        usuario.intentosCodigo = 0
+        try {
+            correo.enviarCodigo(usuario.email, usuario.nombre, codigo, MINUTOS_VALIDEZ_CODIGO)
+        } catch (e: MailException) {
+            throw ApiException(HttpStatus.SERVICE_UNAVAILABLE, "No se ha podido enviar el correo. Inténtalo en unos minutos", mapOf("correo" to "no_enviado"))
+        }
+    }
+
+    private fun codigoIncorrecto() =
+        ApiException(HttpStatus.BAD_REQUEST, "El código no es correcto", mapOf("codigo" to "incorrecto"))
 
     // Cambia la contraseña si la actual es correcta. Los tokens anteriores dejan de valer (se cierra la sesión
     // en los demás móviles) y se devuelve uno nuevo para seguir conectado en este. Los fallos cuentan para

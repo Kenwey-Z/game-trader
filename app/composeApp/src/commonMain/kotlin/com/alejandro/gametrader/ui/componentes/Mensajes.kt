@@ -5,6 +5,7 @@ import com.alejandro.gametrader.datos.remoto.ErrorApi
 import com.alejandro.gametrader.datos.remoto.ErrorSinConexion
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.error_codigo_formato
 import com.alejandro.gametrader.recursos.error_contrasena_corta
 import com.alejandro.gametrader.recursos.error_contrasena_debil
 import com.alejandro.gametrader.recursos.error_contrasenas_distintas
@@ -54,4 +55,5 @@ fun ErrorCampo.texto(): StringResource = when (this) {
     ErrorCampo.URL_SIN_HTTPS -> Res.string.error_url_sin_https
     ErrorCampo.IMPORTE_NO_VALIDO -> Res.string.error_importe_no_valido
     ErrorCampo.IMPORTE_NO_POSITIVO -> Res.string.error_importe_no_positivo
+    ErrorCampo.CODIGO_NO_VALIDO -> Res.string.error_codigo_formato
 }

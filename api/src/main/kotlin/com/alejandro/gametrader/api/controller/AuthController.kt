@@ -2,8 +2,11 @@ package com.alejandro.gametrader.api.controller
 
 import com.alejandro.gametrader.api.dto.AuthResponse
 import com.alejandro.gametrader.api.dto.CambioContrasenaRequest
+import com.alejandro.gametrader.api.dto.ConfirmarEmailRequest
 import com.alejandro.gametrader.api.dto.LoginRequest
+import com.alejandro.gametrader.api.dto.ReenviarCodigoRequest
 import com.alejandro.gametrader.api.dto.RegistroRequest
+import com.alejandro.gametrader.api.dto.RegistroResponse
 import com.alejandro.gametrader.api.security.UsuarioAutenticado
 import com.alejandro.gametrader.api.service.AuthService
 import jakarta.validation.Valid
@@ -16,14 +19,24 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
-// Registro, inicio y cierre de sesión, y cambio de contraseña. Son las únicas rutas que devuelven un token
+// Registro con confirmación del email, inicio y cierre de sesión, y cambio de contraseña. Son las únicas
+// rutas que devuelven un token
 @RestController
 @RequestMapping("/api/auth")
 class AuthController(private val authService: AuthService) {
 
     @PostMapping("/registro")
     @ResponseStatus(HttpStatus.CREATED)
-    fun registro(@Valid @RequestBody peticion: RegistroRequest): AuthResponse = authService.registrar(peticion)
+    fun registro(@Valid @RequestBody peticion: RegistroRequest): RegistroResponse = authService.registrar(peticion)
+
+    // Confirma el email con el código que llegó por correo y devuelve el token para entrar
+    @PostMapping("/confirmar")
+    fun confirmar(@Valid @RequestBody peticion: ConfirmarEmailRequest): AuthResponse = authService.confirmarEmail(peticion)
+
+    // Envía otro código (como mucho uno por minuto). Responde igual exista o no la cuenta
+    @PostMapping("/reenviar-codigo")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun reenviarCodigo(@Valid @RequestBody peticion: ReenviarCodigoRequest) = authService.reenviarCodigo(peticion)
 
     @PostMapping("/login")
     fun login(@Valid @RequestBody peticion: LoginRequest): AuthResponse = authService.login(peticion)

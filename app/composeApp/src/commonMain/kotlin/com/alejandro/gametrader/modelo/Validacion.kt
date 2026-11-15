@@ -12,6 +12,7 @@ enum class ErrorCampo {
     URL_SIN_HTTPS,
     IMPORTE_NO_VALIDO,
     IMPORTE_NO_POSITIVO,
+    CODIGO_NO_VALIDO,
 }
 
 // Reglas de validación de los formularios. Son las mismas que comprueba la API, para avisar
@@ -48,6 +49,13 @@ object Validacion {
     fun repetirContrasena(contrasena: String, repetida: String): ErrorCampo? = when {
         repetida.isEmpty() -> ErrorCampo.OBLIGATORIO
         contrasena != repetida -> ErrorCampo.CONTRASENAS_DISTINTAS
+        else -> null
+    }
+
+    // El código de confirmación del email: 6 cifras, igual que lo genera la API
+    fun codigo(texto: String): ErrorCampo? = when {
+        texto.isBlank() -> ErrorCampo.OBLIGATORIO
+        !Regex("[0-9]{6}").matches(texto.trim()) -> ErrorCampo.CODIGO_NO_VALIDO
         else -> null
     }
 
