@@ -5,13 +5,15 @@ import androidx.lifecycle.viewModelScope
 import com.alejandro.gametrader.datos.EstadoSesion
 import com.alejandro.gametrader.datos.SesionRepository
 import com.alejandro.gametrader.datos.UsuarioRepository
-import com.alejandro.gametrader.modelo.Limites
+import com.alejandro.gametrader.datos.remoto.ErrorApi
 import com.alejandro.gametrader.modelo.ErrorCampo
+import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.modelo.Validacion
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.error_foto_no_valida
 import com.alejandro.gametrader.ui.componentes.Mensaje
 import com.alejandro.gametrader.ui.componentes.aMensaje
+import com.alejandro.gametrader.ui.pantallas.acceso.ComprobacionNombreUsuario
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,8 +23,12 @@ import kotlinx.coroutines.launch
 
 data class EditarPerfilUiState(
     val nombre: String = "",
+    val nombreUsuario: String = "",
     val ciudad: String = "",
     val errorNombre: ErrorCampo? = null,
+    val errorNombreUsuario: ErrorCampo? = null,
+    // true si el nombre de usuario está libre (o es el suyo), false si está cogido y null si aún no se sabe
+    val nombreUsuarioLibre: Boolean? = null,
     val errorCiudad: ErrorCampo? = null,
     val enviando: Boolean = false,
     val error: Mensaje? = null,
@@ -33,7 +39,7 @@ data class EditarPerfilUiState(
     val errorFoto: Mensaje? = null,
 )
 
-// Formulario para cambiar el nombre, la ciudad y la foto de perfil del usuario conectado
+// Formulario para cambiar el nombre, el nombre de usuario, la ciudad y la foto de perfil del usuario conectado
 class EditarPerfilViewModel(
     sesion: SesionRepository,
     private val usuarios: UsuarioRepository,
@@ -41,12 +47,29 @@ class EditarPerfilViewModel(
 
     private val _estado = MutableStateFlow(
         (sesion.estado.value as? EstadoSesion.Iniciada)?.usuario.let { usuario ->
-            EditarPerfilUiState(nombre = usuario?.nombre.orEmpty(), ciudad = usuario?.ciudad.orEmpty(), fotoUrl = usuario?.fotoUrl)
+            EditarPerfilUiState(
+                nombre = usuario?.nombre.orEmpty(),
+                nombreUsuario = usuario?.nombreUsuario.orEmpty(),
+                ciudad = usuario?.ciudad.orEmpty(),
+                fotoUrl = usuario?.fotoUrl,
+            )
         },
     )
     val estado: StateFlow<EditarPerfilUiState> = _estado.asStateFlow()
 
+    private val comprobacion = ComprobacionNombreUsuario(usuarios, viewModelScope, propio = _estado.value.nombreUsuario)
+
     fun cambiarNombre(texto: String) = _estado.update { it.copy(nombre = texto, errorNombre = null, error = null) }
+    fun cambiarNombreUsuario(texto: String) {
+        val nombre = texto.lowercase()
+        _estado.update { it.copy(nombreUsuario = nombre, errorNombreUsuario = null, nombreUsuarioLibre = null, error = null) }
+        comprobacion.comprobar(nombre) { libre ->
+            _estado.update {
+                it.copy(nombreUsuarioLibre = libre, errorNombreUsuario = if (libre == false) ErrorCampo.NOMBRE_USUARIO_OCUPADO else null)
+            }
+        }
+    }
+
     fun cambiarCiudad(texto: String) = _estado.update { it.copy(ciudad = texto, errorCiudad = null, error = null) }
 
     fun guardar() {
@@ -54,17 +77,23 @@ class EditarPerfilViewModel(
         if (actual.enviando) return
         val errorNombre = Validacion.nombre(actual.nombre)
         val errorCiudad = Validacion.opcional(actual.ciudad, Limites.CIUDAD)
-        if (errorNombre != null || errorCiudad != null) {
-            _estado.update { it.copy(errorNombre = errorNombre, errorCiudad = errorCiudad) }
+        val errorNombreUsuario = Validacion.nombreUsuario(actual.nombreUsuario)
+            ?: ErrorCampo.NOMBRE_USUARIO_OCUPADO.takeIf { actual.nombreUsuarioLibre == false }
+        if (errorNombre != null || errorCiudad != null || errorNombreUsuario != null) {
+            _estado.update { it.copy(errorNombre = errorNombre, errorCiudad = errorCiudad, errorNombreUsuario = errorNombreUsuario) }
             return
         }
         viewModelScope.launch {
             _estado.update { it.copy(enviando = true, error = null) }
             try {
-                usuarios.actualizarPerfil(actual.nombre, actual.ciudad)
+                usuarios.actualizarPerfil(actual.nombre, actual.nombreUsuario, actual.ciudad)
                 _estado.update { it.copy(guardado = true) }
             } catch (e: Exception) {
-                _estado.update { it.copy(error = e.aMensaje()) }
+                if ((e as? ErrorApi)?.errores?.get("nombreUsuario") == "ocupado") {
+                    _estado.update { it.copy(errorNombreUsuario = ErrorCampo.NOMBRE_USUARIO_OCUPADO, nombreUsuarioLibre = false) }
+                } else {
+                    _estado.update { it.copy(error = e.aMensaje()) }
+                }
             } finally {
                 _estado.update { it.copy(enviando = false) }
             }

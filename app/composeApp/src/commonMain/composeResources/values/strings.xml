@@ -63,6 +63,10 @@
     <string name="campo_contrasena">Contraseña</string>
     <string name="campo_repetir_contrasena">Repite la contraseña</string>
     <string name="campo_nombre">Nombre</string>
+    <string name="campo_nombre_usuario">Nombre de usuario</string>
+    <string name="nombre_usuario_disponible">Disponible</string>
+    <string name="error_nombre_usuario_formato">De 3 a 30 letras sin tildes, números, punto o guion bajo</string>
+    <string name="error_nombre_usuario_ocupado">Ese nombre de usuario ya está cogido</string>
     <string name="campo_ciudad">Ciudad</string>
     <string name="boton_entrar">Entrar</string>
     <string name="sin_cuenta">¿No tienes cuenta?</string>

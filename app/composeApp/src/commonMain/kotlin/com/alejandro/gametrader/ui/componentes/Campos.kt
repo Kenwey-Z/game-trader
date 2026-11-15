@@ -51,16 +51,19 @@ fun CampoTexto(
     habilitado: Boolean = true,
     sufijo: String? = null,
     maximo: Int? = null,
+    // Texto de ayuda debajo, cuando no hay error (por ejemplo, "Disponible")
+    ayuda: String? = null,
+    prefijo: String? = null,
 ) {
     OutlinedTextField(
         value = valor,
         onValueChange = { nuevo -> alCambiar(if (maximo != null) nuevo.take(maximo) else nuevo) },
         label = { Text(etiqueta) },
         isError = error != null,
-        supportingText = if (error == null && maximo == null) null else {
+        supportingText = if (error == null && maximo == null && ayuda == null) null else {
             {
                 Row {
-                    Text(error?.let { stringResource(it.texto()) }.orEmpty(), modifier = Modifier.weight(1f))
+                    Text(error?.let { stringResource(it.texto()) } ?: ayuda.orEmpty(), modifier = Modifier.weight(1f))
                     if (maximo != null) ContadorCaracteres(valor.length, maximo)
                 }
             }
@@ -70,6 +73,7 @@ fun CampoTexto(
         minLines = lineasMinimas,
         enabled = habilitado,
         suffix = sufijo?.let { { Text(it) } },
+        prefix = prefijo?.let { { Text(it) } },
         modifier = modifier.fillMaxWidth(),
     )
 }

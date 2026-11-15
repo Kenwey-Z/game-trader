@@ -18,6 +18,8 @@ import com.alejandro.gametrader.recursos.campo_ciudad
 import com.alejandro.gametrader.recursos.campo_contrasena
 import com.alejandro.gametrader.recursos.campo_email
 import com.alejandro.gametrader.recursos.campo_nombre
+import com.alejandro.gametrader.recursos.campo_nombre_usuario
+import com.alejandro.gametrader.recursos.nombre_usuario_disponible
 import com.alejandro.gametrader.recursos.campo_opcional
 import com.alejandro.gametrader.recursos.campo_repetir_contrasena
 import com.alejandro.gametrader.recursos.registro_titulo
@@ -34,7 +36,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun PantallaRegistro(alIrALogin: () -> Unit, alIrAAjustes: () -> Unit, alConfirmarEmail: (email: String) -> Unit) {
     val contenedor = LocalContenedor.current
-    val viewModel = viewModel { RegistroViewModel(contenedor.sesion) }
+    val viewModel = viewModel { RegistroViewModel(contenedor.sesion, contenedor.usuarios) }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     // Cuenta creada: se abre la pantalla del código que acaba de llegar por correo
     LaunchedEffect(estado.emailPorConfirmar) {
@@ -52,6 +54,15 @@ fun PantallaRegistro(alIrALogin: () -> Unit, alIrAAjustes: () -> Unit, alConfirm
             etiqueta = stringResource(Res.string.campo_nombre),
             maximo = Limites.NOMBRE,
             error = estado.errorNombre,
+        )
+        CampoTexto(
+            valor = estado.nombreUsuario,
+            alCambiar = viewModel::cambiarNombreUsuario,
+            etiqueta = stringResource(Res.string.campo_nombre_usuario),
+            error = estado.errorNombreUsuario,
+            prefijo = "@",
+            ayuda = if (estado.nombreUsuarioLibre == true) stringResource(Res.string.nombre_usuario_disponible) else null,
+            maximo = Limites.NOMBRE_USUARIO,
         )
         CampoTexto(
             valor = estado.email,

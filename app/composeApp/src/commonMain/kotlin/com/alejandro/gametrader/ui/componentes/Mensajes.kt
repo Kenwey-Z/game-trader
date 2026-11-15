@@ -7,6 +7,8 @@ import com.alejandro.gametrader.datos.remoto.ErrorSinConexion
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.error_codigo_formato
+import com.alejandro.gametrader.recursos.error_nombre_usuario_formato
+import com.alejandro.gametrader.recursos.error_nombre_usuario_ocupado
 import com.alejandro.gametrader.recursos.error_contrasena_corta
 import com.alejandro.gametrader.recursos.error_contrasena_debil
 import com.alejandro.gametrader.recursos.error_contrasenas_distintas
@@ -59,4 +61,6 @@ fun ErrorCampo.texto(): StringResource = when (this) {
     ErrorCampo.IMPORTE_NO_VALIDO -> Res.string.error_importe_no_valido
     ErrorCampo.IMPORTE_NO_POSITIVO -> Res.string.error_importe_no_positivo
     ErrorCampo.CODIGO_NO_VALIDO -> Res.string.error_codigo_formato
+    ErrorCampo.NOMBRE_USUARIO_NO_VALIDO -> Res.string.error_nombre_usuario_formato
+    ErrorCampo.NOMBRE_USUARIO_OCUPADO -> Res.string.error_nombre_usuario_ocupado
 }

@@ -14,9 +14,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.RateReview
-import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -44,6 +44,7 @@ import com.alejandro.gametrader.recursos.resenas_titulo
 import com.alejandro.gametrader.recursos.sin_anuncios_activos
 import com.alejandro.gametrader.recursos.sin_valoraciones
 import com.alejandro.gametrader.recursos.valoraciones
+import com.alejandro.gametrader.ui.componentes.Avatar
 import com.alejandro.gametrader.ui.componentes.Aviso
 import com.alejandro.gametrader.ui.componentes.BarraSecundaria
 import com.alejandro.gametrader.ui.componentes.DialogoValoracion
@@ -51,10 +52,10 @@ import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
 import com.alejandro.gametrader.ui.componentes.FilaValoracion
+import com.alejandro.gametrader.ui.componentes.NombreUsuario
 import com.alejandro.gametrader.ui.componentes.ResumenValoracion
 import com.alejandro.gametrader.ui.componentes.TarjetaAnuncio
 import com.alejandro.gametrader.ui.pantallas.amigos.BotonesAmistad
-import com.alejandro.gametrader.ui.componentes.Avatar
 import com.alejandro.gametrader.ui.pantallas.perfil.OpcionPerfil
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -100,6 +101,7 @@ fun PantallaPerfilPublico(
                                 Avatar(perfil.nombre, perfil.fotoUrl)
                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(perfil.nombre, style = MaterialTheme.typography.headlineMedium)
+                                    NombreUsuario(perfil.nombreUsuario)
                                     perfil.ciudad?.let {
                                         Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }

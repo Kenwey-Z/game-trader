@@ -4,6 +4,7 @@ package com.alejandro.gametrader.modelo
 // (database/schema.sql) y las que comprueba la API con @Size: la app no deja escribir más
 object Limites {
     const val NOMBRE = 100
+    const val NOMBRE_USUARIO = 30
     const val CIUDAD = 100
     const val TITULO = 150
     const val DESCRIPCION_ANUNCIO = 2000

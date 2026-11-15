@@ -54,10 +54,10 @@ class SesionRepository(
 
     // Crea la cuenta y la API envía un código al email. Devuelve el email tal como lo guardó la API, para la
     // pantalla del código. La sesión no empieza hasta confirmarlo
-    suspend fun registrar(nombre: String, email: String, contrasena: String, ciudad: String?): String {
+    suspend fun registrar(nombre: String, nombreUsuario: String, email: String, contrasena: String, ciudad: String?): String {
         val respuesta: RegistroRespuesta = api.post(
             "/api/auth/registro",
-            RegistroPeticion(nombre.trim(), email.trim(), contrasena, ciudad?.trim()?.ifBlank { null }),
+            RegistroPeticion(nombre.trim(), nombreUsuario.trim().lowercase(), email.trim(), contrasena, ciudad?.trim()?.ifBlank { null }),
         )
         return respuesta.email
     }

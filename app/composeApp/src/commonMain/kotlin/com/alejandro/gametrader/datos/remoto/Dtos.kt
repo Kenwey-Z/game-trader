@@ -18,6 +18,10 @@ data class ErrorDto(
 @Serializable
 data class LoginPeticion(val email: String, val contrasena: String)
 
+// Si un nombre de usuario está libre
+@Serializable
+data class DisponibleDto(val disponible: Boolean)
+
 // Registro: la API devuelve solo el email, porque hasta confirmarlo con el código no hay sesión
 @Serializable
 data class RegistroRespuesta(val email: String)
@@ -34,6 +38,7 @@ data class CambioContrasenaPeticion(val contrasenaActual: String, val contrasena
 @Serializable
 data class RegistroPeticion(
     val nombre: String,
+    val nombreUsuario: String,
     val email: String,
     val contrasena: String,
     val ciudad: String?,
@@ -43,6 +48,8 @@ data class RegistroPeticion(
 data class PerfilPeticion(
     val nombre: String,
     val ciudad: String?,
+    // Si es null, la API no lo cambia
+    val nombreUsuario: String? = null,
     // Interruptor de Ajustes; si es null, la API no lo cambia
     val aceptaOfertasBiblioteca: Boolean? = null,
 )

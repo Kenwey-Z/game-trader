@@ -55,3 +55,10 @@ private fun Inicial(nombre: String, modifier: Modifier) {
         Text(nombre.trim().take(1).uppercase(), style = MaterialTheme.typography.headlineMedium)
     }
 }
+
+// "@usuario" debajo del nombre, en gris. Si no hay nombre de usuario no se pinta nada
+@Composable
+fun NombreUsuario(nombreUsuario: String) {
+    if (nombreUsuario.isBlank()) return
+    Text("@$nombreUsuario", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
