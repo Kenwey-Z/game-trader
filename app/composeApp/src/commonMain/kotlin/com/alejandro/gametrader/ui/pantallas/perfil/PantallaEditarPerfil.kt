@@ -1,5 +1,9 @@
 package com.alejandro.gametrader.ui.pantallas.perfil
 
+import io.github.vinceglb.filekit.PlatformFile
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,6 +55,7 @@ import com.alejandro.gametrader.ui.componentes.Aviso
 import com.alejandro.gametrader.ui.componentes.BarraSecundaria
 import com.alejandro.gametrader.ui.componentes.BotonPrincipal
 import com.alejandro.gametrader.ui.componentes.CampoTexto
+import com.alejandro.gametrader.ui.componentes.DialogoFotoNueva
 import com.alejandro.gametrader.ui.componentes.prepararFoto
 import com.alejandro.gametrader.ui.componentes.texto
 import io.github.vinceglb.filekit.dialogs.FileKitType
@@ -59,7 +64,8 @@ import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-// Pantalla para editar la foto de perfil, el nombre y la ciudad. La foto se guarda en cuanto se elige;
+// Pantalla para editar la foto de perfil, el nombre y la ciudad. La foto se guarda en cuanto se elige (tras
+// la vista previa para girarla);
 // el nombre y la ciudad, al pulsar "Guardar", que vuelve al perfil
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -68,11 +74,27 @@ fun PantallaEditarPerfil(alVolver: () -> Unit) {
     val viewModel = viewModel { EditarPerfilViewModel(contenedor.sesion, contenedor.usuarios) }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val ambito = rememberCoroutineScope()
-    val galeria = rememberFilePickerLauncher(type = FileKitType.Image) { archivo ->
-        if (archivo != null) ambito.launch { viewModel.elegirFoto(prepararFoto(archivo)) }
+    // La foto elegida se enseña antes de subirla, para poder girarla. Si no se puede leer, se avisa
+    var fotoElegida by remember { mutableStateOf<ByteArray?>(null) }
+    val alElegir: (PlatformFile?) -> Unit = { archivo ->
+        if (archivo != null) {
+            ambito.launch {
+                val bytes = prepararFoto(archivo)
+                if (bytes == null) viewModel.elegirFoto(null) else fotoElegida = bytes
+            }
+        }
     }
-    val camara = rememberCameraPickerLauncher { archivo ->
-        if (archivo != null) ambito.launch { viewModel.elegirFoto(prepararFoto(archivo)) }
+    val galeria = rememberFilePickerLauncher(type = FileKitType.Image, onResult = alElegir)
+    val camara = rememberCameraPickerLauncher(onResult = alElegir)
+    fotoElegida?.let { bytes ->
+        DialogoFotoNueva(
+            bytes = bytes,
+            alUsar = { girada ->
+                fotoElegida = null
+                viewModel.elegirFoto(girada)
+            },
+            alCancelar = { fotoElegida = null },
+        )
     }
 
     LaunchedEffect(estado.guardado) { if (estado.guardado) alVolver() }

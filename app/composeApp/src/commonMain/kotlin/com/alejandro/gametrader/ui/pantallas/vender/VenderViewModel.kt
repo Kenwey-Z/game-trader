@@ -153,6 +153,11 @@ class VenderViewModel(
         _estado.update { it.copy(fotos = it.fotos + nuevas, error = error) }
     }
 
+    // Cambia los bytes de una foto nueva (por ejemplo, ya girada) sin moverla de su sitio
+    fun cambiarFotoNueva(foto: FotoFormulario.Nueva, bytes: ByteArray) = _estado.update { estado ->
+        estado.copy(fotos = estado.fotos.map { if (it === foto) FotoFormulario.Nueva(foto.clave, bytes) else it })
+    }
+
     fun quitarFoto(foto: FotoFormulario) {
         if (foto is FotoFormulario.Existente) fotosBorradas += foto.id
         _estado.update { it.copy(fotos = it.fotos - foto, error = null) }

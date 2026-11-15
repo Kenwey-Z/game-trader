@@ -16,12 +16,16 @@ import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.ImageFormat
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.compressImage
+import com.alejandro.gametrader.ui.plataforma.girarFoto
 import io.github.vinceglb.filekit.readBytes
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 // Lado mayor de las fotos al subirlas: suficiente para verlas bien y muy por debajo del límite de 5 MB
 private const val LADO_MAXIMO_FOTO = 1600
-private const val CALIDAD_JPEG = 85
+// La usa también el giro de fotos de cada plataforma
+const val CALIDAD_JPEG = 85
 
 // Fila con un texto y un interruptor; se puede pulsar en toda la fila, no solo en el interruptor
 @Composable
@@ -53,3 +57,6 @@ suspend fun prepararFoto(archivo: PlatformFile): ByteArray? = try {
 } catch (e: Exception) {
     null
 }
+
+// Gira la foto un cuarto de vuelta a la derecha, fuera del hilo de la interfaz para que no se trabe
+suspend fun girarFotoDerecha(bytes: ByteArray): ByteArray? = withContext(Dispatchers.Default) { girarFoto(bytes, 90) }

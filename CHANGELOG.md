@@ -4,6 +4,10 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 
 ## [Sin publicar]
 
+### Fotos
+
+- **Girar las fotos** antes de subirlas, por si la cámara las guarda de lado: con la flecha de cada foto nueva en los anuncios y en la biblioteca, y con **Girar** en la vista previa de la foto de perfil.
+
 ### Correo
 
 - **Cambiar el email** desde Ajustes > Cuenta: se pide con la contraseña, llega un código al email nuevo y la cuenta no cambia hasta escribirlo. Al email antiguo le llega un aviso. El código caduca a los 15 minutos, admite 5 fallos y se puede pedir otro cada minuto.
