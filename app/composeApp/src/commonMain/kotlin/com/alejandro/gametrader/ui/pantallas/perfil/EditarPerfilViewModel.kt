@@ -83,6 +83,7 @@ class EditarPerfilViewModel(
             _estado.update { it.copy(errorNombre = errorNombre, errorCiudad = errorCiudad, errorNombreUsuario = errorNombreUsuario) }
             return
         }
+        comprobacion.cancelar()
         viewModelScope.launch {
             _estado.update { it.copy(enviando = true, error = null) }
             try {

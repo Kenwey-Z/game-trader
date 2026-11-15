@@ -75,7 +75,7 @@ class ValidacionTest {
     }
 
     @Test
-    fun `nombre de usuario de 3 a 30 letras sin tildes, numeros, punto o guion bajo`() {
+    fun `nombre de usuario de 3 a 30 letras sin tildes numeros punto o guion bajo`() {
         assertNull(Validacion.nombreUsuario("laura_p.84"))
         assertNull(Validacion.nombreUsuario("Laura"))
         assertEquals(ErrorCampo.OBLIGATORIO, Validacion.nombreUsuario(" "))

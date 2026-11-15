@@ -93,6 +93,7 @@ class RegistroViewModel(
             _estado.value = validado
             return
         }
+        comprobacion.cancelar()
         viewModelScope.launch {
             _estado.update { it.copy(enviando = true, error = null) }
             try {

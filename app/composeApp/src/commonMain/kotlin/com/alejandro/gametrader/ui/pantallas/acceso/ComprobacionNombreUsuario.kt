@@ -20,6 +20,11 @@ class ComprobacionNombreUsuario(
 ) {
     private var trabajo: Job? = null
 
+    // Al enviar el formulario manda la respuesta de la API: una comprobación pendiente no debe pisarla después
+    fun cancelar() {
+        trabajo?.cancel()
+    }
+
     // alResultado recibe true (libre), false (cogido) o null (formato no válido o sin conexión: no se sabe)
     fun comprobar(texto: String, alResultado: (Boolean?) -> Unit) {
         trabajo?.cancel()

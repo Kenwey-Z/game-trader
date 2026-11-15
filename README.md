@@ -2,7 +2,7 @@
 
 App de compraventa de consolas, videojuegos y accesorios retro entre particulares, para Android e iOS. Además de comprar y vender, cada usuario tiene una **biblioteca personal** con su colección, que otros pueden ver, valorar y sobre la que pueden hacer ofertas.
 
-Proyecto de fin de ciclo de Desarrollo de Aplicaciones Multiplataforma (DAM) de Alejandro López Domínguez. Versión **1.2.0**: la app móvil y la API están en la 1.1.0, y la 1.2.0 añade la app de gestión de escritorio.
+Proyecto de fin de ciclo de Desarrollo de Aplicaciones Multiplataforma (DAM) de Alejandro López Domínguez. Versión **1.3.0**: la app móvil, la API y el panel de escritorio van ya con el mismo número. La 1.3 añade la confirmación y el cambio de email, contraofertas, notificaciones, reportes y el panel del servidor (ver `CHANGELOG.md`).
 
 ## Estructura del repositorio
 

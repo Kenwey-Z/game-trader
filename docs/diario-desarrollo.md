@@ -832,7 +832,7 @@ Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de 
 
 **Rama:** `feature/panel-escritorio`.
 
-- **Panel único:** `VentanaPrincipal` deja las pestañas y pasa a un menú lateral con botones grandes y un `CardLayout` a la derecha. Administración conserva las tres pestañas de antes, sin cambios, más la columna \@usuario.
+- **Panel único:** `VentanaPrincipal` deja las pestañas y pasa a un menú lateral con botones grandes y un `CardLayout` a la derecha. Administración conserva las tres pestañas de antes, sin cambios, más la columna @usuario.
 - **Servidor:** `ServidorApi` (sin interfaz, para poder probarla) comprueba `/api/version` con `HttpClient`, arranca la API con `ProcessBuilder` (`java -jar` con el mismo Java del panel, o `docker compose up -d`) y lee las últimas 300 líneas del log. En modo jar, la salida va a `logs/api.log` y el número de proceso a `logs/api.pid`, con el que se para aunque el panel se haya cerrado entre medias. Si la API se arrancó desde otro sitio (el IDE), el panel no la para y lo explica.
 - **Tickets:** `ReporteDAO` lista los reportes con sus datos (autor, anuncio y vendedor, o usuario reportado), lee las fotos de la carpeta de fotos de la API y guarda el estado y la nota. Al cerrar un reporte inserta el aviso `REPORTE_RESUELTO` o `REPORTE_DESCARTADO` en la misma transacción. Acciones rápidas: bloquear (reutiliza `UsuarioDAO.cambiarBloqueo`) y retirar el anuncio (`estado = 'RETIRADO'`).
 - **Probado:** con un programa de prueba en local se abrió el panel contra la base de datos real, se vio el ticket con su foto, se cerró y la API devolvió el aviso al usuario. Después se borraron el reporte, su foto y el aviso.
@@ -843,3 +843,32 @@ Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de 
 | Menú lateral con `CardLayout` | Más pestañas | Con tres secciones grandes, los botones se ven mejor y Administración sigue igual por dentro |
 | Comprobar el servidor por `/api/version` | Mirar si el proceso existe | Lo que importa es que responda; además vale aunque se haya arrancado fuera del panel |
 | Las fotos de los tickets se leen del disco | Descargarlas de la API | El panel ya trabaja en el mismo ordenador que la API y con su carpeta de fotos, como al borrar anuncios |
+
+---
+
+## Cierre de la versión 1.3.0
+
+**Rama:** `release/1.3.0`.
+
+- **Número:** 1.3.0. Son funcionalidades nuevas que no rompen nada a quien ya usa la app (la 1.2.0 era la última publicada), así que sube el número de en medio. La app, iOS, la API y el panel llevan desde ahora el mismo número. Las fases planificadas (10 a 14) pasan una versión hacia delante.
+- **Base de datos:** `database/migraciones/1.3.0.sql` pasa una base de datos de la 1.2.0 a la 1.3.0 sin perder datos. Se probó con una copia de la 1.2.0 con sus datos de prueba, comparándola después columna a columna con una creada con el `schema.sql` actual: 127 columnas iguales.
+- **Documentación:** CHANGELOG, memoria (alcance, requisitos RF-27 a RF-31, tablas, API, seguridad, pruebas, despliegue y conclusiones), manual de usuario, manual de mantenimiento y guía para mover el servidor.
+- **Dos fallos que salieron al pasar el `build` completo:** siete nombres de pruebas con comas, que Kotlin/Native no admite (en Android no fallaban, por eso no se vio antes), y una carrera en el registro y en Editar perfil: si se pulsaba "Registrarse" antes del medio segundo de espera, la comprobación del @usuario llegaba después y borraba el error que había dado la API. Ahora, al enviar, se cancela la comprobación pendiente.
+- **Comprobado:** `build` pasa en `api` (136 pruebas), `app` (115) y `admin` (14); `GET /api/version` del `.jar` nuevo devuelve 1.3.0; ningún secreto en el repositorio; mismas claves de texto en castellano y gallego.
+
+**De la lista final de `docs/version-1.0.md` (apartado 9), hay que repetir:**
+
+| Casilla | Por qué | Estado |
+| --- | --- | --- |
+| `./gradlew build` pasa | Hay código nuevo en las tres partes | Hecho |
+| Las 15 pruebas manuales en el emulador | La 1 (registrarse) ahora pide el código del correo, y la 7 y la 8 (ofertas) tienen contraofertas | Pendiente |
+| La app compila y arranca en iOS | Hay código nuevo solo de iOS (girar fotos con Skia) que no se puede comprobar en Windows | Pendiente, en el Mac |
+| Ningún texto sin traducir al gallego | Muchos textos nuevos | Claves comprobadas; falta mirar las pantallas nuevas en gallego |
+| Ninguna contraseña, clave ni keystore en el repositorio | El correo tiene contraseña nueva (en `.env`) | Hecho |
+| Datos de demostración que se restauran en un paso | `datos_prueba.sql` cambió (@usuario) | Pendiente, en una base de datos que no sea la real: `restaurar-demo.ps1` borra todo |
+| El `.jar` arranca solo con variables de entorno | Hay variables nuevas (`CORREO_*`) | Pendiente |
+| Versión en la app, iOS y la API, y `/api/version` | Sube a 1.3.0 | Hecho |
+| READMEs, CHANGELOG, diario y capturas al día | Pantallas nuevas | Textos hechos; faltan capturas de las pantallas nuevas |
+| Ramas fusionadas, etiqueta y *release* con el APK | Nueva versión | Falta la etiqueta `v1.3.0`, cuando se dé el visto bueno |
+
+No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisitos de la plantilla": ya estaban cumplidos y la 1.3 solo añade.
