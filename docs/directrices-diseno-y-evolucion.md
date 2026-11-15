@@ -364,3 +364,16 @@ El anteproyecto incluía una **app de gestión de escritorio** para el administr
 En la misma versión añadí dos scripts para llevar la base de datos y las fotos de un ordenador a otro en un solo `.zip`, con una guía paso a paso. Cubren lo más urgente de la fase 9 (mover el servidor) sin necesitar Docker, que sigue planificado.
 
 Lo demás del documento (los principios de diseño, el color sin acento, la foto como protagonista, la accesibilidad y las fases siguientes) se mantiene.
+
+## 16. Versión 1.3: cambios pedidos al usar la app con amigos
+
+Al publicar la app en internet con ngrok y pasarla a amigos, salieron necesidades que no estaban en el plan. Se hicieron antes que las fases 10 a 14, porque las pedía el uso real. Cada una tiene su entrada en el diario.
+
+| Tema | Lo planificado | Lo que se hizo | Por qué |
+| --- | --- | --- | --- |
+| **Contacto tras una oferta** | Al aceptar, los dos ven el email del otro | Nadie ve nunca el email de otro. Las ofertas se gestionan en el chat, como tarjetas, y con **contraofertas** | El email es un dato personal que no hace falta para cerrar un trato, y en el chat queda todo el historial |
+| **Notificaciones** | Fuera del alcance (push en la versión 2.0) | Contadores dentro de la app y, en Android, avisos del sistema cada 15 minutos (WorkManager), también de bajadas de precio de los favoritos | Sin avisos, nadie se enteraba de un mensaje o una oferta hasta abrir la app. WorkManager evita montar Firebase |
+| **Bajadas de precio** | Fase 11, con historial en el servidor | El móvil guarda el precio anterior de cada favorito y enseña "Bajó de 30 € a 25 €" | Resuelve lo que pedía el uso real sin tabla nueva en el servidor; el historial completo sigue en la fase 11 |
+| **Perfil** | Inicial del nombre | Foto de perfil, con visor ampliado | Con gente real, la foto ayuda a saber con quién se habla |
+| **Cuenta** | Solo registro e inicio de sesión | Cambiar la contraseña y **confirmar el email** con un código al registrarse | Con la app abierta en internet, hace falta comprobar que el email es de quien se registra |
+| **Servidor** | Red local, o Docker (fase 9) | Publicado con ngrok y dirección por defecto en la app | Para que los amigos la usen desde cualquier red sin configurar nada |

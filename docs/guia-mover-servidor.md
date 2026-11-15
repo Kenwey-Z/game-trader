@@ -11,7 +11,7 @@ El servidor son cuatro cosas, y hay que llevarse las cuatro:
 | **La base de datos** | MySQL con la base de datos `game_trader`: todos los datos de la app | Dentro de MySQL |
 | **Las fotos** | Las fotos de los anuncios y de las bibliotecas. En la base de datos solo está su nombre | La carpeta de fotos de la API (`api/uploads` en desarrollo) |
 | **La API** | Un único archivo `.jar` que lleva dentro todo lo necesario | `api/build/libs/gametrader-api-1.1.0.jar` |
-| **La configuración** | La contraseña de MySQL, la clave de los tokens (`JWT_SECRET`) y, si se usa, el token de GitHub | `api/config/application.yml` o variables de entorno |
+| **La configuración** | La contraseña de MySQL, la clave de los tokens (`JWT_SECRET`), la cuenta de correo con su contraseña de aplicación y, si se usa, el token de GitHub | `api/config/application.yml` o variables de entorno |
 
 Para la base de datos y las fotos hay dos scripts en la carpeta `database`, que hacen todo de una vez:
 
