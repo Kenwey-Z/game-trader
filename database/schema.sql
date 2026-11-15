@@ -133,7 +133,9 @@ CREATE TABLE oferta (
     -- Precio que propone el vendedor en lugar del ofrecido. Mientras el comprador no responde, la oferta
     -- está en CONTRAOFERTA; si la acepta, este es el precio acordado
     contraoferta            DECIMAL(8,2) CHECK (contraoferta > 0),
-    estado                  ENUM('PENDIENTE', 'CONTRAOFERTA', 'ACEPTADA', 'RECHAZADA') NOT NULL DEFAULT 'PENDIENTE',
+    estado                  ENUM('PENDIENTE', 'CONTRAOFERTA', 'ACEPTADA', 'RECHAZADA', 'CANCELADA') NOT NULL DEFAULT 'PENDIENTE',
+    -- Si una de las dos partes cancela la reserva después de aceptarla, el motivo (opcional)
+    motivo_cancelacion      VARCHAR(300),
     fecha                   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CHECK ((anuncio_id IS NULL) <> (elemento_biblioteca_id IS NULL)),
     FOREIGN KEY (anuncio_id) REFERENCES anuncio(id) ON DELETE CASCADE,
@@ -175,7 +177,7 @@ CREATE TABLE mensaje (
     id               BIGINT AUTO_INCREMENT PRIMARY KEY,
     conversacion_id  BIGINT NOT NULL,
     autor_id         BIGINT NOT NULL,
-    tipo             ENUM('TEXTO', 'OFERTA', 'CONTRAOFERTA', 'OFERTA_ACEPTADA', 'OFERTA_RECHAZADA') NOT NULL DEFAULT 'TEXTO',
+    tipo             ENUM('TEXTO', 'OFERTA', 'CONTRAOFERTA', 'OFERTA_ACEPTADA', 'OFERTA_RECHAZADA', 'OFERTA_CANCELADA') NOT NULL DEFAULT 'TEXTO',
     oferta_id        BIGINT,
     texto            VARCHAR(1000) NOT NULL,
     fecha            DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -231,4 +233,21 @@ CREATE TABLE comentario_resena (
     INDEX idx_comentario_resena (resena_id, fecha),
     FOREIGN KEY (resena_id) REFERENCES resena(id) ON DELETE CASCADE,
     FOREIGN KEY (usuario_id) REFERENCES usuario(id)
+);
+
+-- Avisos para el usuario que no son mensajes ni cosas pendientes: una reserva que le han cancelado o un
+-- anuncio nuevo de un juego de su lista de deseos. La app los enseña en "Avisos" y cuenta los no leídos.
+-- titulo es lo que se nombra en el aviso (el juego) y detalle, un dato más (el motivo o el precio)
+CREATE TABLE aviso (
+    id           BIGINT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id   BIGINT NOT NULL,
+    tipo         ENUM('RESERVA_CANCELADA', 'DESEO_EN_VENTA') NOT NULL,
+    titulo       VARCHAR(150) NOT NULL,
+    detalle      VARCHAR(300),
+    anuncio_id   BIGINT,
+    leido        BOOLEAN NOT NULL DEFAULT FALSE,
+    fecha        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_aviso_usuario (usuario_id, leido),
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE CASCADE,
+    FOREIGN KEY (anuncio_id) REFERENCES anuncio(id) ON DELETE SET NULL
 );

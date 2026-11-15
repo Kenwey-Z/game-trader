@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.api.controller
 
+import com.alejandro.gametrader.api.dto.CancelarReservaRequest
 import com.alejandro.gametrader.api.dto.OfertaRequest
 import com.alejandro.gametrader.api.dto.OfertaResponse
 import com.alejandro.gametrader.api.security.UsuarioAutenticado
@@ -34,6 +35,14 @@ class OfertaController(private val ofertaService: OfertaService) {
     @PostMapping("/{id}/rechazar")
     fun rechazar(@AuthenticationPrincipal usuario: UsuarioAutenticado, @PathVariable id: Long): OfertaResponse =
         ofertaService.rechazar(usuario.id, id)
+
+    // El comprador o el vendedor cancelan una reserva (oferta aceptada), con un motivo opcional
+    @PostMapping("/{id}/cancelar")
+    fun cancelar(
+        @AuthenticationPrincipal usuario: UsuarioAutenticado,
+        @PathVariable id: Long,
+        @Valid @RequestBody peticion: CancelarReservaRequest,
+    ): OfertaResponse = ofertaService.cancelar(usuario.id, id, peticion.motivo)
 
     // El vendedor propone otro precio (mismas reglas que el importe de una oferta)
     @PostMapping("/{id}/contraofertar")
