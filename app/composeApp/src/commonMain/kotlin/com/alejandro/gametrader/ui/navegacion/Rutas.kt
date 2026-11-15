@@ -32,6 +32,7 @@ import org.jetbrains.compose.resources.StringResource
 // Pantallas sin sesión
 @Serializable object RutaLogin
 @Serializable object RutaRegistro
+@Serializable data class RutaConfirmarEmail(val email: String)
 
 // Pantallas secundarias: ocupan toda la vista y no muestran el menú flotante
 @Serializable object RutaAjustes

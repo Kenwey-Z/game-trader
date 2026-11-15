@@ -4,10 +4,13 @@ import kotlinx.coroutines.CancellationException
 import com.alejandro.gametrader.datos.local.FavoritoDao
 import com.alejandro.gametrader.datos.remoto.AuthDto
 import com.alejandro.gametrader.datos.remoto.CambioContrasenaPeticion
+import com.alejandro.gametrader.datos.remoto.ConfirmarEmailPeticion
 import com.alejandro.gametrader.datos.remoto.ClienteApi
 import com.alejandro.gametrader.datos.remoto.LoginPeticion
 import com.alejandro.gametrader.datos.remoto.MotivoCierreSesion
 import com.alejandro.gametrader.datos.remoto.RegistroPeticion
+import com.alejandro.gametrader.datos.remoto.RegistroRespuesta
+import com.alejandro.gametrader.datos.remoto.ReenviarCodigoPeticion
 import com.alejandro.gametrader.modelo.Usuario
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,13 +52,23 @@ class SesionRepository(
         guardar(respuesta)
     }
 
-    suspend fun registrar(nombre: String, email: String, contrasena: String, ciudad: String?) {
-        val respuesta: AuthDto = api.post(
+    // Crea la cuenta y la API envía un código al email. Devuelve el email tal como lo guardó la API, para la
+    // pantalla del código. La sesión no empieza hasta confirmarlo
+    suspend fun registrar(nombre: String, email: String, contrasena: String, ciudad: String?): String {
+        val respuesta: RegistroRespuesta = api.post(
             "/api/auth/registro",
             RegistroPeticion(nombre.trim(), email.trim(), contrasena, ciudad?.trim()?.ifBlank { null }),
         )
+        return respuesta.email
+    }
+
+    // Con el código bueno, la API confirma la cuenta y devuelve el token: la sesión empieza
+    suspend fun confirmarEmail(email: String, codigo: String) {
+        val respuesta: AuthDto = api.post("/api/auth/confirmar", ConfirmarEmailPeticion(email.trim(), codigo.trim()))
         guardar(respuesta)
     }
+
+    suspend fun reenviarCodigo(email: String) = api.postSinRespuesta("/api/auth/reenviar-codigo", ReenviarCodigoPeticion(email.trim()))
 
     // Cambia la contraseña. La API invalida los tokens anteriores y devuelve uno nuevo, que se guarda para
     // seguir con la sesión iniciada en este móvil

@@ -18,6 +18,16 @@ data class ErrorDto(
 @Serializable
 data class LoginPeticion(val email: String, val contrasena: String)
 
+// Registro: la API devuelve solo el email, porque hasta confirmarlo con el código no hay sesión
+@Serializable
+data class RegistroRespuesta(val email: String)
+
+@Serializable
+data class ConfirmarEmailPeticion(val email: String, val codigo: String)
+
+@Serializable
+data class ReenviarCodigoPeticion(val email: String)
+
 @Serializable
 data class CambioContrasenaPeticion(val contrasenaActual: String, val contrasenaNueva: String)
 

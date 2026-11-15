@@ -113,9 +113,17 @@ class ClienteApi(
         ejecutar { delete(urlCompleta(ruta)) { autorizar() } }
     }
 
-    // POST sin cuerpo ni respuesta, por ejemplo para cerrar la sesión en el servidor
-    suspend fun postSinRespuesta(ruta: String) {
-        ejecutar { post(urlCompleta(ruta)) { autorizar() } }
+    // POST sin respuesta, por ejemplo para cerrar la sesión en el servidor o pedir otro código por correo
+    suspend fun postSinRespuesta(ruta: String, cuerpo: Any? = null) {
+        ejecutar {
+            post(urlCompleta(ruta)) {
+                autorizar()
+                if (cuerpo != null) {
+                    contentType(ContentType.Application.Json)
+                    setBody(cuerpo)
+                }
+            }
+        }
     }
 
     // Sube un archivo como multipart/form-data en el campo "archivo". Los bytes se envían tal cual
