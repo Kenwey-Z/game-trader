@@ -881,3 +881,21 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 
 - En el detalle de un anuncio, el corazón de favoritos y la bandera de reportar salían pegados a la izquierda, uno encima del otro, y sin el título. La causa: `BarraSecundaria(...) { ... }` pasaba el bloque al último parámetro, que era `cabecera` (el título), y no a `acciones`. Ahora `acciones` es el último parámetro, y el título y los botones vuelven a su sitio. Pasaba también en el perfil público.
 - Además, "Reportar" va ahora dentro de un menú "⋮", a la derecha del corazón, para no pulsarlo sin querer.
+
+---
+
+## Peticiones de desbloqueo
+
+**Rama:** `feature/peticiones-desbloqueo`.
+
+- Un usuario bloqueado no puede entrar, así que la petición se hace desde el login: `POST /api/auth/desbloqueo` es pública y la cuenta se demuestra con el email y la contraseña (los fallos cuentan para el bloqueo por intentos). Solo una pendiente a la vez y una al día. Al soporte le llega un correo.
+- El 403 de una cuenta bloqueada dice ahora cómo va su última petición (`errores.peticion` y `errores.respuesta`), y la app lo enseña en un recuadro con el botón "Pedir el desbloqueo". Así el usuario sabe si sigue pendiente o qué le contestaron, sin necesitar correo ni sesión.
+- Tabla `peticion_desbloqueo`, añadida también a `migraciones/1.3.0.sql` (la 1.3.0 aún no tiene etiqueta) y a la base de datos real.
+- En el panel, la sección **Desbloqueos**: aceptar desbloquea al usuario en la misma transacción, y desbloquear desde Usuarios da por aceptada su petición pendiente.
+- **Probado** contra la API con un usuario temporal: login bloqueado, contraseña mala (401), petición (204), login con "PENDIENTE", segunda petición (409), aceptarla con el DAO del panel y entrar. Después se borró el usuario.
+- **Pruebas:** 6 en la API y 3 en la app.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| La respuesta se ve al intentar entrar | Enviarla por correo | No depende de que el correo llegue, y es donde el usuario la va a buscar |
+| Una petición pendiente como mucho, y una al día | Sin límite | Evita que alguien llene la lista o el buzón de soporte |
