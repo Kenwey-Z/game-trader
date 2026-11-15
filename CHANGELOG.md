@@ -7,6 +7,7 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 ### Versión para el ordenador
 
 - **Game Trader para Windows:** la misma app en una ventana, con su instalador (`Game Trader-1.3.0.exe`). Lleva su propio Java, se instala sin permisos de administrador y crea accesos directos en el escritorio y en el menú Inicio.
+- Al instalar, si se elige una carpeta, la app va dentro de una subcarpeta `GameTrader`; la carpeta que propone es `%LOCALAPPDATA%\GameTrader`.
 - En el ordenador las fotos se eligen de los archivos (no hay botón de cámara), la sesión se guarda cifrada con el cifrado de Windows y la app se adapta al tamaño de la ventana, como en una tablet.
 
 ### Arreglos

@@ -933,3 +933,17 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | DPAPI para la sesión | Guardarla en un archivo sin cifrar | Es lo que usa Windows para guardar secretos de cada usuario, igual que el llavero en iOS |
 | El código de girar fotos repetido en iOS y en el ordenador | Un conjunto de fuentes compartido solo por los dos | Son 15 líneas; un conjunto de fuentes más complicaría el Gradle más de lo que ahorra |
 | Sin notificaciones del sistema ni actualizaciones automáticas | Hacerlas ya | Los avisos se ven dentro de la app; se pueden añadir más adelante |
+
+---
+
+## Arreglo · Instalar dentro de una carpeta GameTrader
+
+**Rama:** `fix/instalador-carpeta`.
+
+- Con el diálogo estándar de WiX, al elegir una carpeta la app se instalaba suelta en ella. Ahora, al pulsar "Siguiente" o "Aceptar" en el explorador de carpetas, si la ruta no termina en `GameTrader` se le añade, y se ve en la pantalla antes de instalar.
+- Se hace con cuatro `Publish` en un bloque `<UI>` de una copia de la plantilla `main.wxs` del JDK (`composeApp/escritorio/wix/`), con orden 0 para que vayan antes de `SetTargetPath` (orden 1). El plugin de Compose vacía la carpeta de recursos de jpackage y no deja pasar una plantilla propia, así que el instalador lo crea una tarea propia, `instaladorWindows`, que llama a jpackage con la app de `createDistributable` y el WiX que descarga el plugin.
+- **Comprobado:** en la tabla `ControlEvent` del MSI están las cuatro acciones con orden 0, y en una instalación de verdad, escribiendo una carpeta sin `GameTrader`, al volver atrás la ruta ya lo lleva, al pulsar otra vez "Siguiente" no se repite y la app queda en `<carpeta>\GameTrader`. Después se desinstaló.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Plantilla de WiX propia con jpackage | Cambiar a Inno Setup, que lo hace solo | Habría que instalar otra herramienta; con cuatro líneas de WiX basta |
