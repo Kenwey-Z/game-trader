@@ -27,5 +27,32 @@ enum class RelacionAmistad { NINGUNA, SOLICITUD_ENVIADA, SOLICITUD_RECIBIDA, AMI
 // aceptada o rechazada)
 enum class TipoMensaje { TEXTO, OFERTA, CONTRAOFERTA, OFERTA_ACEPTADA, OFERTA_RECHAZADA, OFERTA_CANCELADA }
 
-// Tipos de aviso: una reserva que me han cancelado, o un anuncio nuevo de algo de mi lista de deseos
-enum class TipoAviso { RESERVA_CANCELADA, DESEO_EN_VENTA }
+// Tipos de aviso: una reserva que me han cancelado, un anuncio nuevo de algo de mi lista de deseos, o que el
+// administrador ha cerrado un reporte mío (resuelto o descartado)
+enum class TipoAviso { RESERVA_CANCELADA, DESEO_EN_VENTA, REPORTE_RESUELTO, REPORTE_DESCARTADO }
+
+// Motivos de un reporte. Cada tipo de reporte admite solo algunos (ver TipoReporte)
+enum class CategoriaReporte {
+    ESTAFA, REPRODUCCION_NO_DECLARADA, INFORMACION_FALSA, ARTICULO_PROHIBIDO, CONTENIDO_INAPROPIADO, SPAM,
+    ACOSO, SUPLANTACION_IDENTIDAD, ERROR, SUGERENCIA, OTRO,
+}
+
+// Qué se reporta (un anuncio, un usuario o un problema de la app) y qué motivos admite cada uno
+enum class TipoReporte(val categorias: Set<CategoriaReporte>) {
+    ANUNCIO(
+        setOf(
+            CategoriaReporte.ESTAFA, CategoriaReporte.REPRODUCCION_NO_DECLARADA, CategoriaReporte.INFORMACION_FALSA,
+            CategoriaReporte.ARTICULO_PROHIBIDO, CategoriaReporte.CONTENIDO_INAPROPIADO, CategoriaReporte.SPAM, CategoriaReporte.OTRO,
+        ),
+    ),
+    USUARIO(
+        setOf(
+            CategoriaReporte.ACOSO, CategoriaReporte.ESTAFA, CategoriaReporte.SUPLANTACION_IDENTIDAD, CategoriaReporte.SPAM,
+            CategoriaReporte.OTRO,
+        ),
+    ),
+    APP(setOf(CategoriaReporte.ERROR, CategoriaReporte.SUGERENCIA, CategoriaReporte.OTRO)),
+}
+
+// Abierto al crearlo; el administrador lo pasa a en revisión y lo cierra como resuelto o descartado
+enum class EstadoReporte { ABIERTO, EN_REVISION, RESUELTO, DESCARTADO }

@@ -1,14 +1,17 @@
 package com.alejandro.gametrader.api.dto
 
+import com.alejandro.gametrader.api.model.CategoriaReporte
 import com.alejandro.gametrader.api.model.EstadoAnuncio
 import com.alejandro.gametrader.api.model.EstadoConservacion
 import com.alejandro.gametrader.api.model.EstadoOferta
+import com.alejandro.gametrader.api.model.EstadoReporte
 import com.alejandro.gametrader.api.model.OrigenOferta
 import com.alejandro.gametrader.api.model.RelacionAmistad
 import com.alejandro.gametrader.api.model.Rol
 import com.alejandro.gametrader.api.model.TipoAviso
 import com.alejandro.gametrader.api.model.TipoMensaje
 import com.alejandro.gametrader.api.model.TipoProducto
+import com.alejandro.gametrader.api.model.TipoReporte
 import jakarta.validation.constraints.DecimalMin
 import jakarta.validation.constraints.Digits
 import jakarta.validation.constraints.Email
@@ -542,4 +545,40 @@ data class AvisoResponse(
 data class CancelarReservaRequest(
     @field:Size(max = 300, message = "El motivo no puede superar los 300 caracteres")
     val motivo: String? = null,
+)
+
+// ---------- Reportes ----------
+
+// Reporte nuevo. Según el tipo, va el anuncio o el usuario reportado; los de la app no llevan ninguno. Las fotos
+// van aparte, en la misma petición multipart
+data class ReporteRequest(
+    @field:NotNull(message = "Indica qué reportas")
+    val tipo: TipoReporte?,
+
+    val anuncioId: Long? = null,
+    val usuarioId: Long? = null,
+
+    @field:NotNull(message = "Elige un motivo")
+    val categoria: CategoriaReporte?,
+
+    @field:NotBlank(message = "Escribe un asunto")
+    @field:Size(max = 100, message = "El asunto no puede superar los 100 caracteres")
+    val asunto: String?,
+
+    @field:Size(max = 1000, message = "La descripción no puede superar los 1000 caracteres")
+    val descripcion: String? = null,
+)
+
+// Un reporte como lo ve quien lo envió: sin la nota interna del administrador
+data class ReporteResponse(
+    val id: Long,
+    val tipo: TipoReporte,
+    val categoria: CategoriaReporte,
+    val asunto: String,
+    val descripcion: String?,
+    val estado: EstadoReporte,
+    val fecha: LocalDateTime,
+    val numeroFotos: Int,
+    // De qué trata: el título del anuncio o el @usuario reportado (null en los de la app o si ya no existe)
+    val sobre: String?,
 )

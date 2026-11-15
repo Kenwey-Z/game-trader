@@ -18,6 +18,7 @@ import com.alejandro.gametrader.api.model.Modelo
 import com.alejandro.gametrader.api.model.Oferta
 import com.alejandro.gametrader.api.model.Plataforma
 import com.alejandro.gametrader.api.model.Producto
+import com.alejandro.gametrader.api.model.Reporte
 import com.alejandro.gametrader.api.model.Resena
 import com.alejandro.gametrader.api.model.TipoProducto
 import com.alejandro.gametrader.api.model.Usuario
@@ -28,6 +29,7 @@ import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
 import java.math.BigDecimal
+import java.time.LocalDateTime
 
 // Acceso a datos con Spring Data JPA: un repositorio por entidad, con las consultas que necesitan los servicios
 interface UsuarioRepository : JpaRepository<Usuario, Long> {
@@ -418,4 +420,12 @@ interface AvisoRepository : JpaRepository<Aviso, Long> {
     @Modifying
     @Query("UPDATE Aviso a SET a.leido = true WHERE a.usuario.id = :usuarioId AND a.leido = false")
     fun marcarLeidos(@Param("usuarioId") usuarioId: Long): Int
+}
+
+interface ReporteRepository : JpaRepository<Reporte, Long> {
+    // Mis reportes, el más reciente primero
+    fun findByAutorIdOrderByFechaDescIdDesc(autorId: Long): List<Reporte>
+
+    // Cuántos ha enviado un usuario desde una hora (para el límite diario)
+    fun countByAutorIdAndFechaAfter(autorId: Long, desde: LocalDateTime): Long
 }

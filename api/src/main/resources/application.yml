@@ -64,6 +64,9 @@ app:
   fotos:
     directorio: ${FOTOS_DIR:./uploads}
     maximo-por-anuncio: 5
+  # Reportes que puede enviar cada usuario al día, para que nadie llene el buzón de soporte
+  reportes:
+    maximo-diario: 5
   # Actualizaciones de la app: la acción de GitHub publica cada APK como una versión del repositorio, y la API
   # se la pasa al móvil. El token (de solo lectura) va solo en el servidor; sin token, no hay actualizaciones
   github:
