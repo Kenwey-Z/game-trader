@@ -56,7 +56,7 @@ public record Configuracion(
                 idioma.isBlank() ? Locale.getDefault() : Locale.forLanguageTag(idioma.trim()),
                 valor(archivo, "api.url", entorno, "API_URL", "http://localhost:8080"),
                 valor(archivo, "servidor.modo", entorno, "SERVIDOR_MODO", "jar"),
-                valor(archivo, "servidor.jar", entorno, "SERVIDOR_JAR", "../api/build/libs/gametrader-api-1.1.0.jar"),
+                valor(archivo, "servidor.jar", entorno, "SERVIDOR_JAR", "../api/build/libs/gametrader-api-1.3.0.jar"),
                 valor(archivo, "servidor.carpeta", entorno, "SERVIDOR_CARPETA", "../api"),
                 valor(archivo, "servidor.docker", entorno, "SERVIDOR_DOCKER", ".."));
     }

@@ -32,7 +32,7 @@ Para llevarla a otro ordenador: `./gradlew installDist` crea `build/install/game
 | `idioma` | `es` (castellano) o `gl` (gallego) | el del sistema |
 | `api.url` | Dirección de la API, para el piloto de la sección Servidor | `http://localhost:8080` |
 | `servidor.modo` | Cómo se arranca la API: `jar` (java -jar) o `docker` (docker compose) | `jar` |
-| `servidor.jar` | El `.jar` de la API (se crea con `./gradlew bootJar` en `api/`) | `../api/build/libs/gametrader-api-1.1.0.jar` |
+| `servidor.jar` | El `.jar` de la API (se crea con `./gradlew bootJar` en `api/`) | `../api/build/libs/gametrader-api-1.3.0.jar` |
 | `servidor.carpeta` | Carpeta desde la que se arranca la API, donde están `config/` y `.env`. El log queda en `logs/api.log` y el número de proceso en `logs/api.pid` | `../api` |
 | `servidor.docker` | Carpeta con el `docker-compose.yml` | `..` (la raíz del repositorio) |
 
