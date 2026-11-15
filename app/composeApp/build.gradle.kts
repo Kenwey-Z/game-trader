@@ -1,6 +1,7 @@
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// Código compartido de la app: pantallas, ViewModels, datos y modelo, para Android e iOS
+// Código compartido de la app: pantallas, ViewModels, datos y modelo, para Android, iOS y el ordenador (Windows)
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kmp.libreria)
@@ -29,6 +30,11 @@ kotlin {
             // Room usa SQLite incluido en la app, que en iOS necesita enlazar la librería del sistema
             linkerOpts.add("-lsqlite3")
         }
+    }
+
+    // Ordenador (Windows): la misma app en una ventana, con su instalador .exe (ver compose.desktop, abajo)
+    jvm("escritorio") {
+        compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
 
     // Room usa una clase expect/actual para crear la base de datos en cada plataforma
@@ -71,6 +77,15 @@ kotlin {
         iosMain.dependencies {
             implementation(libs.ktor.motor.darwin)
         }
+        val escritorioMain by getting {
+            dependencies {
+                implementation(compose.desktop.currentOs)
+                implementation(libs.ktor.motor.okhttp)
+                // Dispatchers.Main en una ventana de escritorio (Swing)
+                implementation(libs.kotlinx.corrutinas.swing)
+                implementation(libs.jna.plataforma)
+            }
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.corrutinas.test)
@@ -84,6 +99,7 @@ dependencies {
     add("kspAndroid", libs.room.compilador)
     add("kspIosArm64", libs.room.compilador)
     add("kspIosSimulatorArm64", libs.room.compilador)
+    add("kspEscritorio", libs.room.compilador)
 }
 
 // El esquema de la base de datos local se guarda en el repositorio para ver cómo cambia entre versiones
@@ -94,4 +110,32 @@ room {
 // Los textos de composeResources se usan desde el código con la clase Res de este paquete
 compose.resources {
     packageOfResClass = "com.alejandro.gametrader.recursos"
+}
+
+// Versión de escritorio: "run" la abre en una ventana y "packageExe" crea el instalador de Windows (necesita WiX).
+// El instalador lleva su propio Java, así que no hace falta tenerlo instalado
+compose.desktop {
+    application {
+        mainClass = "com.alejandro.gametrader.MainKt"
+        nativeDistributions {
+            targetFormats(TargetFormat.Exe)
+            packageName = "Game Trader"
+            packageVersion = "1.3.0"
+            description = "Compraventa de consolas, videojuegos y accesorios retro"
+            vendor = "Game Trader"
+            // Todos los módulos de Java: el instalador pesa algo más, pero no falta ninguno que usen las librerías
+            includeAllModules = true
+            windows {
+                iconFile.set(project.file("escritorio/icono.ico"))
+                // Acceso directo en el escritorio y en el menú Inicio, y se instala sin pedir permisos de administrador
+                shortcut = true
+                menu = true
+                menuGroup = "Game Trader"
+                perUserInstall = true
+                dirChooser = true
+                // Mismo identificador en todas las versiones: así una nueva sustituye a la anterior al instalarla
+                upgradeUuid = "6f1c2b2e-3a4d-4c7e-9f0a-8b5d1e2c3f40"
+            }
+        }
+    }
 }
