@@ -119,6 +119,9 @@
     <string name="precio_maximo">Máximo</string>
     <string name="limpiar_filtros">Limpar filtros</string>
     <string name="borrar_busqueda">Borrar busca</string>
+    <string name="busquedas_recientes">Buscas recentes</string>
+    <string name="borrar_todo">Borrar todo</string>
+    <string name="quitar_busqueda">Quitar «%1$s» das recentes</string>
     <string name="aplicar_filtros">Ver resultados</string>
     <string name="catalogo_vacio_titulo">Non hai anuncios</string>
     <string name="catalogo_vacio_filtros">Ningún anuncio coincide coa túa busca. Proba con outros filtros.</string>

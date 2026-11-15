@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.inicio
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -19,9 +21,12 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.SearchOff
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -32,14 +37,17 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,6 +60,8 @@ import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.app_name
 import com.alejandro.gametrader.recursos.borrar_busqueda
+import com.alejandro.gametrader.recursos.borrar_todo
+import com.alejandro.gametrader.recursos.busquedas_recientes
 import com.alejandro.gametrader.recursos.catalogo_vacio_filtros
 import com.alejandro.gametrader.recursos.catalogo_vacio_sin_filtros
 import com.alejandro.gametrader.recursos.catalogo_vacio_titulo
@@ -61,13 +71,14 @@ import com.alejandro.gametrader.recursos.inicio_buscar
 import com.alejandro.gametrader.recursos.limpiar_filtros
 import com.alejandro.gametrader.recursos.pestana_anuncios
 import com.alejandro.gametrader.recursos.pestana_resenas
-import com.alejandro.gametrader.ui.componentes.coloresBuscador
-import com.alejandro.gametrader.ui.componentes.sombraBuscador
+import com.alejandro.gametrader.recursos.quitar_busqueda
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoError
 import com.alejandro.gametrader.ui.componentes.EstadoVacio
 import com.alejandro.gametrader.ui.componentes.TarjetaAnuncio
 import com.alejandro.gametrader.ui.componentes.TarjetaCargando
+import com.alejandro.gametrader.ui.componentes.coloresBuscador
+import com.alejandro.gametrader.ui.componentes.sombraBuscador
 import com.alejandro.gametrader.ui.navegacion.espacioInferiorMenu
 import org.jetbrains.compose.resources.stringResource
 
@@ -113,6 +124,7 @@ fun CatalogoAnuncios(alAbrirAnuncio: (Long) -> Unit, pestanas: @Composable () ->
     val viewModel = viewModel { CatalogoViewModel(contenedor.anuncios, contenedor.favoritos, contenedor.preferencias) }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val favoritos by viewModel.idsFavoritos.collectAsStateWithLifecycle()
+    val recientes by viewModel.busquedasRecientes.collectAsStateWithLifecycle()
     var mostrarFiltros by rememberSaveable { mutableStateOf(false) }
     val estadoLista = rememberLazyGridState()
     // Al volver a Inicio o a la app, los anuncios se ponen al día sin que se note
@@ -144,6 +156,11 @@ fun CatalogoAnuncios(alAbrirAnuncio: (Long) -> Unit, pestanas: @Composable () ->
                     texto = estado.filtros.texto,
                     cantidadFiltros = estado.filtros.cantidad,
                     alCambiarTexto = viewModel::cambiarTexto,
+                    recientes = recientes,
+                    alBuscar = viewModel::guardarBusqueda,
+                    alUsarReciente = viewModel::usarBusqueda,
+                    alQuitarReciente = viewModel::quitarBusqueda,
+                    alBorrarRecientes = viewModel::borrarBusquedas,
                     alAbrirFiltros = { mostrarFiltros = true },
                 )
             }
@@ -183,7 +200,10 @@ fun CatalogoAnuncios(alAbrirAnuncio: (Long) -> Unit, pestanas: @Composable () ->
                             estado = anuncio.estado,
                             esFavorito = anuncio.id in favoritos,
                             alPulsarFavorito = { viewModel.alternarFavorito(anuncio) },
-                            alPulsar = { alAbrirAnuncio(anuncio.id) },
+                            alPulsar = {
+                                viewModel.guardarBusqueda()
+                                alAbrirAnuncio(anuncio.id)
+                            },
                         )
                     }
                 }
@@ -213,7 +233,8 @@ fun LazyGridScope.filaCompleta(contenido: @Composable () -> Unit) {
     item(span = { GridItemSpan(maxLineSpan) }) { contenido() }
 }
 
-// Título de la app, pestañas, buscador y botón de filtros (con el número de filtros aplicados)
+// Título de la app, pestañas, buscador y botón de filtros (con el número de filtros aplicados). Al tocar el
+// buscador vacío se ven las búsquedas recientes
 @Composable
 private fun Cabecera(
     pestanas: @Composable () -> Unit,
@@ -221,8 +242,14 @@ private fun Cabecera(
     cantidadFiltros: Int,
     alCambiarTexto: (String) -> Unit,
     alAbrirFiltros: () -> Unit,
+    recientes: List<String>,
+    alBuscar: () -> Unit,
+    alUsarReciente: (String) -> Unit,
+    alQuitarReciente: (String) -> Unit,
+    alBorrarRecientes: () -> Unit,
 ) {
     val foco = LocalFocusManager.current
+    var conFoco by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             stringResource(Res.string.app_name),
@@ -247,10 +274,13 @@ private fun Cabecera(
                 },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { foco.clearFocus() }),
+                keyboardActions = KeyboardActions(onSearch = {
+                    alBuscar()
+                    foco.clearFocus()
+                }),
                 shape = MaterialTheme.shapes.extraLarge,
                 colors = coloresBuscador(),
-                modifier = Modifier.weight(1f).sombraBuscador(),
+                modifier = Modifier.weight(1f).sombraBuscador().onFocusChanged { conFoco = it.isFocused },
             )
             FilledTonalButton(onClick = alAbrirFiltros, modifier = Modifier.padding(start = 4.dp)) {
                 Icon(Icons.Outlined.Tune, contentDescription = null)
@@ -259,6 +289,49 @@ private fun Cabecera(
                     else stringResource(Res.string.filtros),
                     modifier = Modifier.padding(start = 6.dp),
                 )
+            }
+        }
+        if (conFoco && texto.isEmpty() && recientes.isNotEmpty()) {
+            BusquedasRecientes(
+                recientes = recientes,
+                alUsar = { busqueda ->
+                    alUsarReciente(busqueda)
+                    foco.clearFocus()
+                },
+                alQuitar = alQuitarReciente,
+                alBorrarTodas = alBorrarRecientes,
+            )
+        }
+    }
+}
+
+// Lista de búsquedas recientes, debajo del buscador: tocar una la vuelve a hacer, la X la quita
+@Composable
+private fun BusquedasRecientes(
+    recientes: List<String>,
+    alUsar: (String) -> Unit,
+    alQuitar: (String) -> Unit,
+    alBorrarTodas: () -> Unit,
+) {
+    Card(
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(Res.string.busquedas_recientes), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            TextButton(onClick = alBorrarTodas) { Text(stringResource(Res.string.borrar_todo)) }
+        }
+        recientes.forEach { busqueda ->
+            Row(
+                Modifier.fillMaxWidth().clickable { alUsar(busqueda) }.padding(start = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Outlined.History, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(busqueda, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 12.dp))
+                IconButton(onClick = { alQuitar(busqueda) }) {
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(Res.string.quitar_busqueda, busqueda))
+                }
             }
         }
     }
