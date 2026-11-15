@@ -2,6 +2,7 @@ package com.alejandro.gametrader.api.repository
 
 import com.alejandro.gametrader.api.model.Amistad
 import com.alejandro.gametrader.api.model.Anuncio
+import com.alejandro.gametrader.api.model.Aviso
 import com.alejandro.gametrader.api.model.Conversacion
 import com.alejandro.gametrader.api.model.ComentarioResena
 import com.alejandro.gametrader.api.model.Deseo
@@ -387,6 +388,10 @@ interface ComentarioResenaRepository : JpaRepository<ComentarioResena, Long> {
 
 interface DeseoRepository : JpaRepository<Deseo, Long> {
 
+    // Quién desea un producto, para avisarle cuando alguien lo pone a la venta
+    @Query("SELECT d FROM Deseo d JOIN FETCH d.usuario WHERE d.producto.id = :productoId")
+    fun findDeQuienDesea(@Param("productoId") productoId: Long): List<Deseo>
+
     // Lista de deseos de un usuario, el más reciente primero
     @Query(
         """
@@ -402,4 +407,15 @@ interface DeseoRepository : JpaRepository<Deseo, Long> {
     fun existsByUsuarioIdAndProductoId(usuarioId: Long, productoId: Long): Boolean
 
     fun countByUsuarioId(usuarioId: Long): Long
+}
+
+interface AvisoRepository : JpaRepository<Aviso, Long> {
+    // Los avisos de un usuario, el más reciente primero (como mucho los últimos 50)
+    fun findTop50ByUsuarioIdOrderByFechaDescIdDesc(usuarioId: Long): List<Aviso>
+
+    fun countByUsuarioIdAndLeidoFalse(usuarioId: Long): Long
+
+    @Modifying
+    @Query("UPDATE Aviso a SET a.leido = true WHERE a.usuario.id = :usuarioId AND a.leido = false")
+    fun marcarLeidos(@Param("usuarioId") usuarioId: Long): Int
 }

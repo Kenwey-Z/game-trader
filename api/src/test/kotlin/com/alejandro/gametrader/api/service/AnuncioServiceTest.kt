@@ -33,7 +33,7 @@ class AnuncioServiceTest {
     private val plataformaRepository = mock(PlataformaRepository::class.java)
     private val usuarioRepository = mock(UsuarioRepository::class.java)
     private val almacen = mock(AlmacenFotos::class.java)
-    private val servicio = AnuncioService(anuncioRepository, CatalogoService(plataformaRepository, productoRepository, mock(ModeloRepository::class.java)), usuarioRepository, almacen)
+    private val servicio = AnuncioService(anuncioRepository, CatalogoService(plataformaRepository, productoRepository, mock(ModeloRepository::class.java)), usuarioRepository, almacen, mock(AvisoService::class.java))
 
     private val peticion = AnuncioRequest(
         titulo = "Super Mario Bros. 3",

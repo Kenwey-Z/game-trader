@@ -77,6 +77,9 @@ class BuzonViewModel(
 
     fun rechazar(oferta: Oferta) = responder(oferta) { ofertas.rechazar(oferta.id) }
 
+    // Cancela una reserva (oferta aceptada), con el motivo opcional. La API devuelve el anuncio a disponible
+    fun cancelar(oferta: Oferta, motivo: String) = responder(oferta) { ofertas.cancelar(oferta.id, motivo) }
+
     fun abrirContraoferta(oferta: Oferta) = _estado.update { it.copy(contraofertando = oferta, errorContraoferta = null) }
 
     fun cerrarContraoferta() = _estado.update { it.copy(contraofertando = null, errorContraoferta = null) }

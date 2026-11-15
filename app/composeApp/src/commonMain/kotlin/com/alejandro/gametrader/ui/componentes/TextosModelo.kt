@@ -20,6 +20,7 @@ import com.alejandro.gametrader.recursos.estado_reservado
 import com.alejandro.gametrader.recursos.estado_retirado
 import com.alejandro.gametrader.recursos.estado_vendido
 import com.alejandro.gametrader.recursos.oferta_aceptada
+import com.alejandro.gametrader.recursos.oferta_cancelada
 import com.alejandro.gametrader.recursos.oferta_contraoferta
 import com.alejandro.gametrader.recursos.oferta_pendiente
 import com.alejandro.gametrader.recursos.oferta_rechazada
@@ -64,6 +65,7 @@ fun EstadoAnuncio.texto(): StringResource = when (this) {
 fun EstadoOferta.texto(): StringResource = when (this) {
     EstadoOferta.PENDIENTE -> Res.string.oferta_pendiente
     EstadoOferta.CONTRAOFERTA -> Res.string.oferta_contraoferta
+    EstadoOferta.CANCELADA -> Res.string.oferta_cancelada
     EstadoOferta.ACEPTADA -> Res.string.oferta_aceptada
     EstadoOferta.RECHAZADA -> Res.string.oferta_rechazada
 }

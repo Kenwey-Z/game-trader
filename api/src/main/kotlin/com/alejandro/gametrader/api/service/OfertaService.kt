@@ -7,8 +7,10 @@ import com.alejandro.gametrader.api.exception.ApiException
 import com.alejandro.gametrader.api.model.EstadoAnuncio
 import com.alejandro.gametrader.api.model.EstadoOferta
 import com.alejandro.gametrader.api.model.Oferta
+import com.alejandro.gametrader.api.model.TipoAviso
 import com.alejandro.gametrader.api.model.TipoMensaje
 import com.alejandro.gametrader.api.model.quienResponde
+import com.alejandro.gametrader.api.model.titulo
 import com.alejandro.gametrader.api.model.vendedor
 import com.alejandro.gametrader.api.repository.AnuncioRepository
 import com.alejandro.gametrader.api.repository.ElementoBibliotecaRepository
@@ -31,6 +33,7 @@ class OfertaService(
     private val elementoRepository: ElementoBibliotecaRepository,
     private val usuarioRepository: UsuarioRepository,
     private val chatService: ChatService,
+    private val avisoService: AvisoService,
 ) {
 
     @Transactional
@@ -135,6 +138,33 @@ class OfertaService(
         val quien = oferta.quienResponde!!
         oferta.estado = EstadoOferta.RECHAZADA
         chatService.avisarOferta(oferta, TipoMensaje.OFERTA_RECHAZADA, quien)
+        return oferta.toResponse()
+    }
+
+    // Cualquiera de los dos puede cancelar una reserva (una oferta aceptada), con un motivo opcional. El anuncio
+    // vuelve a estar disponible (si no se ha vendido ya), queda el aviso en el chat y al otro le llega un aviso
+    @Transactional
+    fun cancelar(usuarioId: Long, ofertaId: Long, motivo: String?): OfertaResponse {
+        val oferta = ofertaRepository.findById(ofertaId)
+            .orElseThrow { ApiException.noEncontrado("La oferta no existe") }
+        val quien = when (usuarioId) {
+            oferta.comprador.id -> oferta.comprador
+            oferta.vendedor.id -> oferta.vendedor
+            else -> throw ApiException.prohibido("Solo el comprador o el vendedor pueden cancelar la reserva")
+        }
+        if (oferta.estado != EstadoOferta.ACEPTADA) {
+            throw ApiException.conflicto("Solo se puede cancelar una oferta aceptada")
+        }
+        val anuncio = oferta.anuncio
+        if (anuncio?.estado == EstadoAnuncio.VENDIDO) {
+            throw ApiException.conflicto("El anuncio ya está vendido")
+        }
+        anuncio?.estado = EstadoAnuncio.DISPONIBLE
+        oferta.estado = EstadoOferta.CANCELADA
+        oferta.motivoCancelacion = motivo?.trim()?.ifBlank { null }
+        chatService.avisarOferta(oferta, TipoMensaje.OFERTA_CANCELADA, quien)
+        val otro = if (quien.id == oferta.comprador.id) oferta.vendedor else oferta.comprador
+        avisoService.avisar(otro, TipoAviso.RESERVA_CANCELADA, oferta.titulo, oferta.motivoCancelacion, anuncio)
         return oferta.toResponse()
     }
 

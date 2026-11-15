@@ -39,6 +39,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.alejandro.gametrader.ui.pantallas.avisos.PantallaAvisos
 import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaAjustes
 import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaCambiarContrasena
 import com.alejandro.gametrader.ui.pantallas.amigos.PantallaAmigos
@@ -150,6 +151,7 @@ fun NavegacionPrincipal() {
                     alAbrirResenas = { id, nombre -> navegador.navigate(RutaResenas(id, nombre)) },
                     alAbrirDeseos = { id, nombre -> navegador.navigate(RutaDeseos(id, nombre)) },
                     alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
+                    alAbrirAvisos = { navegador.navigate(RutaAvisos) },
                 )
             }
             composable<RutaAjustes> {
@@ -161,6 +163,9 @@ fun NavegacionPrincipal() {
             }
             composable<RutaEditarPerfil> { PantallaEditarPerfil(alVolver = { navegador.popBackStack() }) }
             composable<RutaCambiarContrasena> { PantallaCambiarContrasena(alVolver = { navegador.popBackStack() }) }
+            composable<RutaAvisos> {
+                PantallaAvisos(alVolver = { navegador.popBackStack() }, alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) })
+            }
             composable<RutaDetalle> { entrada ->
                 val ruta = entrada.toRoute<RutaDetalle>()
                 PantallaDetalle(
@@ -289,7 +294,7 @@ fun NavegacionPrincipal() {
                 seccionActual = seccionActual,
                 estadoHaze = estadoHaze,
                 encogido = encogimiento.encogido,
-                contadores = mapOf(Seccion.BUZON to avisos.buzon, Seccion.PERFIL to avisos.solicitudesAmistad),
+                contadores = mapOf(Seccion.BUZON to avisos.buzon, Seccion.PERFIL to avisos.perfil),
                 alPulsar = { seccion -> navegador.irASeccion(seccion) },
             )
         }

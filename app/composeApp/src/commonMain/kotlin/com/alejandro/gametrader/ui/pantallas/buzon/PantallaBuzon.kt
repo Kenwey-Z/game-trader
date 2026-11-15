@@ -40,28 +40,29 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
+import com.alejandro.gametrader.modelo.EstadoAnuncio
 import com.alejandro.gametrader.modelo.EstadoOferta
 import com.alejandro.gametrader.modelo.Oferta
 import com.alejandro.gametrader.modelo.OrigenOferta
 import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.aceptar_contraoferta_explicacion
 import com.alejandro.gametrader.recursos.aceptar_oferta_explicacion
 import com.alejandro.gametrader.recursos.aceptar_oferta_pregunta
 import com.alejandro.gametrader.recursos.boton_aceptar
-import com.alejandro.gametrader.recursos.aceptar_contraoferta_explicacion
+import com.alejandro.gametrader.recursos.boton_cancelar_reserva
 import com.alejandro.gametrader.recursos.boton_contraofertar
 import com.alejandro.gametrader.recursos.boton_enviar_contraoferta
-import com.alejandro.gametrader.recursos.contraoferta_explicacion
-import com.alejandro.gametrader.recursos.contraoferta_importe
-import com.alejandro.gametrader.recursos.contraoferta_titulo
 import com.alejandro.gametrader.recursos.boton_rechazar
 import com.alejandro.gametrader.recursos.buzon_enviadas
 import com.alejandro.gametrader.recursos.buzon_ir_al_chat
 import com.alejandro.gametrader.recursos.buzon_mensajes
-import com.alejandro.gametrader.ui.pantallas.chat.ListaConversaciones
 import com.alejandro.gametrader.recursos.buzon_recibidas
 import com.alejandro.gametrader.recursos.buzon_vacio_enviadas
 import com.alejandro.gametrader.recursos.buzon_vacio_recibidas
 import com.alejandro.gametrader.recursos.buzon_vacio_titulo
+import com.alejandro.gametrader.recursos.contraoferta_explicacion
+import com.alejandro.gametrader.recursos.contraoferta_importe
+import com.alejandro.gametrader.recursos.contraoferta_titulo
 import com.alejandro.gametrader.recursos.nav_buzon
 import com.alejandro.gametrader.recursos.oferta_de
 import com.alejandro.gametrader.recursos.oferta_para
@@ -69,20 +70,22 @@ import com.alejandro.gametrader.recursos.origen_anuncio
 import com.alejandro.gametrader.recursos.origen_biblioteca
 import com.alejandro.gametrader.recursos.precio
 import com.alejandro.gametrader.recursos.rechazar_oferta_pregunta
-import com.alejandro.gametrader.ui.componentes.ELEVACION_TARJETA
 import com.alejandro.gametrader.ui.componentes.Aviso
-import com.alejandro.gametrader.ui.componentes.DialogoOferta
-import com.alejandro.gametrader.ui.componentes.TextoConContador
-import com.alejandro.gametrader.ui.componentes.ZonaRecargable
+import com.alejandro.gametrader.ui.componentes.DialogoCancelarReserva
 import com.alejandro.gametrader.ui.componentes.DialogoConfirmacion
+import com.alejandro.gametrader.ui.componentes.DialogoOferta
+import com.alejandro.gametrader.ui.componentes.ELEVACION_TARJETA
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
 import com.alejandro.gametrader.ui.componentes.EstadoVacio
+import com.alejandro.gametrader.ui.componentes.TextoConContador
+import com.alejandro.gametrader.ui.componentes.ZonaRecargable
 import com.alejandro.gametrader.ui.componentes.formatearFecha
 import com.alejandro.gametrader.ui.componentes.formatearImporte
 import com.alejandro.gametrader.ui.componentes.texto
 import com.alejandro.gametrader.ui.navegacion.espacioInferiorMenu
+import com.alejandro.gametrader.ui.pantallas.chat.ListaConversaciones
 import com.alejandro.gametrader.ui.plataforma.reproducirSonido
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.stringResource
@@ -163,6 +166,7 @@ fun PantallaBuzon(alAbrirAnuncio: (Long) -> Unit, alAbrirChat: (usuarioId: Long,
                                 alAceptar = { viewModel.aceptar(oferta) },
                                 alRechazar = { viewModel.rechazar(oferta) },
                                 alContraofertar = { viewModel.abrirContraoferta(oferta) },
+                                alCancelarReserva = { motivo -> viewModel.cancelar(oferta, motivo) },
                                 alAbrir = oferta.anuncioId?.let { id -> { alAbrirAnuncio(id) } },
                                 alAbrirChat = { (if (recibidas) oferta.comprador else oferta.vendedor).let { alAbrirChat(it.id, it.nombre) } },
                             )
@@ -198,6 +202,7 @@ private fun TarjetaOferta(
     alAceptar: () -> Unit,
     alRechazar: () -> Unit,
     alContraofertar: () -> Unit,
+    alCancelarReserva: (motivo: String) -> Unit,
     alAbrir: (() -> Unit)?,
     alAbrirChat: () -> Unit,
     modifier: Modifier = Modifier,
@@ -248,6 +253,12 @@ private fun TarjetaOferta(
                     }
                 }
             }
+            // Una reserva la pueden cancelar los dos, mientras el anuncio no se haya vendido
+            if (oferta.estado == EstadoOferta.ACEPTADA && oferta.estadoAnuncio != EstadoAnuncio.VENDIDO) {
+                OutlinedButton(onClick = { confirmar = EstadoOferta.CANCELADA }, enabled = !respondiendo, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(Res.string.boton_cancelar_reserva))
+                }
+            }
             TextButton(onClick = alAbrirChat, modifier = Modifier.align(Alignment.End)) {
                 Icon(Icons.AutoMirrored.Outlined.Chat, contentDescription = null)
                 Text(stringResource(Res.string.buzon_ir_al_chat), modifier = Modifier.padding(start = 6.dp))
@@ -282,6 +293,13 @@ private fun TarjetaOferta(
             alConfirmar = {
                 confirmar = null
                 alRechazar()
+            },
+            alCancelar = { confirmar = null },
+        )
+        EstadoOferta.CANCELADA -> DialogoCancelarReserva(
+            alConfirmar = { motivo ->
+                confirmar = null
+                alCancelarReserva(motivo)
             },
             alCancelar = { confirmar = null },
         )

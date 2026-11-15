@@ -38,6 +38,10 @@ class Oferta(
     @Column(precision = 8, scale = 2)
     var contraoferta: BigDecimal? = null,
 
+    // Motivo (opcional) de quien canceló la reserva
+    @Column(name = "motivo_cancelacion", length = 300)
+    var motivoCancelacion: String? = null,
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     var estado: EstadoOferta = EstadoOferta.PENDIENTE,

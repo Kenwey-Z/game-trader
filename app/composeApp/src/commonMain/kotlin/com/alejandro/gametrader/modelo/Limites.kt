@@ -13,4 +13,5 @@ object Limites {
     const val MENSAJE = 1000
     const val RESENA = 2000
     const val COMENTARIO_RESENA = 500
+    const val MOTIVO_CANCELACION = 300
 }

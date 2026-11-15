@@ -24,6 +24,7 @@ class AnuncioService(
     private val catalogo: CatalogoService,
     private val usuarioRepository: UsuarioRepository,
     private val almacen: AlmacenFotos,
+    private val avisoService: AvisoService,
 ) {
 
     // El catálogo muestra lo disponible y lo reservado (lo reservado aún puede quedar libre)
@@ -74,6 +75,8 @@ class AnuncioService(
                 incluyeManual = peticion.incluyeManual,
             )
         )
+        // A quien lo tiene en su lista de deseos le llega un aviso
+        avisoService.avisarDeseos(anuncio)
         return anuncio.toResponse()
     }
 

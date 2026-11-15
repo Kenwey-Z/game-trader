@@ -34,25 +34,26 @@ import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.modelo.Conversacion
 import com.alejandro.gametrader.modelo.TipoMensaje
 import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.chat_contraoferta_de
 import com.alejandro.gametrader.recursos.chat_conversacion_nueva
 import com.alejandro.gametrader.recursos.chat_no_leidos
-import com.alejandro.gametrader.recursos.chat_contraoferta_de
 import com.alejandro.gametrader.recursos.chat_oferta_aceptada
 import com.alejandro.gametrader.recursos.chat_oferta_de
 import com.alejandro.gametrader.recursos.chat_oferta_rechazada
-import com.alejandro.gametrader.recursos.precio
+import com.alejandro.gametrader.recursos.chat_reserva_cancelada
 import com.alejandro.gametrader.recursos.chat_sin_conversaciones
 import com.alejandro.gametrader.recursos.chat_sin_conversaciones_texto
+import com.alejandro.gametrader.recursos.precio
+import com.alejandro.gametrader.ui.componentes.Avatar
 import com.alejandro.gametrader.ui.componentes.ELEVACION_TARJETA
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
 import com.alejandro.gametrader.ui.componentes.EstadoVacio
+import com.alejandro.gametrader.ui.componentes.ZonaRecargable
 import com.alejandro.gametrader.ui.componentes.formatearFecha
 import com.alejandro.gametrader.ui.componentes.formatearImporte
-import com.alejandro.gametrader.ui.componentes.ZonaRecargable
 import com.alejandro.gametrader.ui.navegacion.espacioInferiorMenu
-import com.alejandro.gametrader.ui.componentes.Avatar
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -143,6 +144,7 @@ private fun vistaPrevia(conversacion: Conversacion): String {
         TipoMensaje.OFERTA_ACEPTADA -> stringResource(Res.string.chat_oferta_aceptada, importe)
         TipoMensaje.OFERTA_RECHAZADA -> stringResource(Res.string.chat_oferta_rechazada, importe)
         TipoMensaje.CONTRAOFERTA -> stringResource(Res.string.chat_contraoferta_de, importe)
+        TipoMensaje.OFERTA_CANCELADA -> stringResource(Res.string.chat_reserva_cancelada, importe)
         else -> stringResource(Res.string.chat_oferta_de, importe)
     }
 }

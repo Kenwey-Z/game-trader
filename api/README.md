@@ -186,7 +186,10 @@ Cada anuncio trae sus fotos en el campo `fotos`, ordenadas por `posicion` y con 
 | POST | `/api/ofertas/{id}/aceptar` | Quien tenga que responder | Acepta la oferta: el vendedor si está `PENDIENTE`, o el comprador si está en `CONTRAOFERTA` (entonces el precio acordado es el de la contraoferta) |
 | POST | `/api/ofertas/{id}/rechazar` | Quien tenga que responder | Rechaza la oferta o la contraoferta, con la misma regla |
 | POST | `/api/ofertas/{id}/contraofertar` | Vendedor | Propone otro precio (`importe`, distinto del ofrecido) a una oferta `PENDIENTE`. La oferta pasa a `CONTRAOFERTA`, guarda el precio en `contraoferta` y le toca responder al comprador |
-| GET | `/api/notificaciones` | Token | Lo que tengo pendiente: `mensajesNoLeidos`, `ofertasPorResponder`, `contraofertas` y `solicitudesAmistad`. La app lo pide cada 15 segundos para los números del menú, y en Android cada 15 minutos en segundo plano para avisar con notificaciones |
+| POST | `/api/ofertas/{id}/cancelar` | Comprador o vendedor | Cancela una reserva (oferta `ACEPTADA`) con un `motivo` opcional (hasta 300 caracteres). La oferta pasa a `CANCELADA`, el anuncio vuelve a `DISPONIBLE` (si no está vendido), queda un aviso `OFERTA_CANCELADA` en el chat y a la otra parte le llega un aviso `RESERVA_CANCELADA` |
+| GET | `/api/avisos` | Token | Mis últimos 50 avisos: reservas canceladas (`RESERVA_CANCELADA`, con el motivo en `detalle`) y anuncios nuevos de mi lista de deseos (`DESEO_EN_VENTA`, con el precio en `detalle`). Al publicar un anuncio, la API avisa sola a quien desea ese producto |
+| POST | `/api/avisos/leidos` | Token | Marca todos mis avisos como leídos |
+| GET | `/api/notificaciones` | Token | Lo que tengo pendiente: `mensajesNoLeidos`, `ofertasPorResponder`, `contraofertas`, `solicitudesAmistad` y `avisosNoLeidos`. La app lo pide cada 15 segundos para los números del menú, y en Android cada 15 minutos en segundo plano para avisar con notificaciones |
 
 Cada oferta indica su `origen` (`ANUNCIO` o `BIBLIOTECA`), su `titulo` y el `anuncioId` o el `elementoBibliotecaId`, según corresponda. `precioAnuncio` y `estadoAnuncio` solo vienen en las ofertas de anuncio.
 

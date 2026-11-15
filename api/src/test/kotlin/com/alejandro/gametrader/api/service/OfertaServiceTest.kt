@@ -8,6 +8,7 @@ import com.alejandro.gametrader.api.model.EstadoConservacion
 import com.alejandro.gametrader.api.model.EstadoOferta
 import com.alejandro.gametrader.api.model.Oferta
 import com.alejandro.gametrader.api.model.OrigenOferta
+import com.alejandro.gametrader.api.model.TipoAviso
 import com.alejandro.gametrader.api.model.TipoMensaje
 import com.alejandro.gametrader.api.model.Usuario
 import com.alejandro.gametrader.api.repository.AnuncioRepository
@@ -34,7 +35,8 @@ class OfertaServiceTest {
     private val elementoRepository = mock(ElementoBibliotecaRepository::class.java)
     private val usuarioRepository = mock(UsuarioRepository::class.java)
     private val chatService = mock(ChatService::class.java)
-    private val servicio = OfertaService(ofertaRepository, anuncioRepository, elementoRepository, usuarioRepository, chatService)
+    private val avisoService = mock(AvisoService::class.java)
+    private val servicio = OfertaService(ofertaRepository, anuncioRepository, elementoRepository, usuarioRepository, chatService, avisoService)
 
     private val treinta = OfertaRequest(BigDecimal("30.00"))
 
@@ -216,5 +218,33 @@ class OfertaServiceTest {
 
         assertEquals(EstadoOferta.RECHAZADA, servicio.rechazar(MARCOS.id!!, 1).estado)
         verify(chatService).avisarOferta(oferta, TipoMensaje.OFERTA_RECHAZADA, MARCOS)
+    }
+
+    // ---------- Cancelar reservas ----------
+
+    private fun aceptadaDeMarcos() = Oferta(
+        anuncio = existe(EstadoAnuncio.RESERVADO), comprador = MARCOS, importe = BigDecimal("30"), estado = EstadoOferta.ACEPTADA, id = 1,
+    ).also { `when`(ofertaRepository.findById(1)).thenReturn(Optional.of(it)) }
+
+    @Test
+    fun `el comprador cancela la reserva, el anuncio vuelve a disponible y a la vendedora le llega el aviso`() {
+        val oferta = aceptadaDeMarcos()
+
+        val respuesta = servicio.cancelar(MARCOS.id!!, 1, "  Me ha surgido un imprevisto ")
+
+        assertEquals(EstadoOferta.CANCELADA, respuesta.estado)
+        assertEquals("Me ha surgido un imprevisto", respuesta.motivoCancelacion)
+        assertEquals(EstadoAnuncio.DISPONIBLE, oferta.anuncio!!.estado)
+        verify(chatService).avisarOferta(oferta, TipoMensaje.OFERTA_CANCELADA, MARCOS)
+        verify(avisoService).avisar(igual(LAURA), igual(TipoAviso.RESERVA_CANCELADA), igual(oferta.anuncio!!.producto.titulo), igual("Me ha surgido un imprevisto"), igual(oferta.anuncio))
+    }
+
+    @Test
+    fun `solo el comprador o el vendedor pueden cancelar, y solo una oferta aceptada`() {
+        aceptadaDeMarcos()
+        assertEquals(HttpStatus.FORBIDDEN, assertFailsWith<ApiException> { servicio.cancelar(ADMIN.id!!, 1, null) }.estado)
+
+        pendienteDeMarcos()
+        assertEquals(HttpStatus.CONFLICT, assertFailsWith<ApiException> { servicio.cancelar(MARCOS.id!!, 1, null) }.estado)
     }
 }

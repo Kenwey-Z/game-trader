@@ -6,6 +6,7 @@ import com.alejandro.gametrader.api.model.EstadoOferta
 import com.alejandro.gametrader.api.model.OrigenOferta
 import com.alejandro.gametrader.api.model.RelacionAmistad
 import com.alejandro.gametrader.api.model.Rol
+import com.alejandro.gametrader.api.model.TipoAviso
 import com.alejandro.gametrader.api.model.TipoMensaje
 import com.alejandro.gametrader.api.model.TipoProducto
 import jakarta.validation.constraints.DecimalMin
@@ -235,6 +236,8 @@ data class OfertaResponse(
     val importe: BigDecimal,
     // Precio que propone el vendedor, si ha contraofertado
     val contraoferta: BigDecimal?,
+    // Si se canceló la reserva, el motivo que dio quien la canceló
+    val motivoCancelacion: String?,
     val estado: EstadoOferta,
     val fecha: LocalDateTime,
     val comprador: VendedorResponse,
@@ -477,6 +480,8 @@ data class NotificacionesResponse(
     // Contraofertas que me ha hecho un vendedor y tengo que responder
     val contraofertas: Long,
     val solicitudesAmistad: Long,
+    // Avisos sin leer: reservas canceladas y anuncios nuevos de mi lista de deseos
+    val avisosNoLeidos: Long,
 )
 
 // ---------- Confirmación del email ----------
@@ -500,3 +505,21 @@ data class ReenviarCodigoRequest(
 
 // Si un nombre de usuario está libre, para avisar mientras se escribe
 data class DisponibleResponse(val disponible: Boolean)
+
+// ---------- Avisos y cancelar reservas ----------
+
+data class AvisoResponse(
+    val id: Long,
+    val tipo: TipoAviso,
+    val titulo: String,
+    val detalle: String?,
+    val anuncioId: Long?,
+    val leido: Boolean,
+    val fecha: LocalDateTime,
+)
+
+// Cancelar una reserva (una oferta aceptada): el motivo es opcional
+data class CancelarReservaRequest(
+    @field:Size(max = 300, message = "El motivo no puede superar los 300 caracteres")
+    val motivo: String? = null,
+)
