@@ -121,6 +121,7 @@
     <string name="borrar_busqueda">Borrar búsqueda</string>
     <string name="busquedas_recientes">Búsquedas recientes</string>
     <string name="borrar_todo">Borrar todo</string>
+    <string name="sin_resultados">Sin resultados</string>
     <string name="quitar_busqueda">Quitar «%1$s» de las recientes</string>
     <string name="aplicar_filtros">Ver resultados</string>
     <string name="catalogo_vacio_titulo">No hay anuncios</string>

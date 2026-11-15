@@ -19,6 +19,7 @@ import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.modelo.Plataforma
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.plataforma_otra
+import com.alejandro.gametrader.recursos.sin_resultados
 import org.jetbrains.compose.resources.stringResource
 
 // Una opción de un desplegable: el valor que se guarda, el texto que se ve y, opcionalmente, un dato
@@ -26,7 +27,8 @@ import org.jetbrains.compose.resources.stringResource
 data class OpcionDesplegable<T>(val valor: T, val texto: String, val detalle: String? = null)
 
 // Campo que al tocarlo abre una lista de opciones para elegir una. Se usa en los filtros y en los
-// formularios cuando hay muchas opciones, como las plataformas, y no caben como chips
+// formularios cuando hay muchas opciones, como las plataformas, y no caben como chips. Con la lista abierta
+// se puede escribir para filtrarla (por ejemplo, "play" deja solo las PlayStation)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <T> Desplegable(
@@ -39,27 +41,40 @@ fun <T> Desplegable(
     textoSinElegir: String = "",
 ) {
     var abierto by remember { mutableStateOf(false) }
+    var filtro by remember { mutableStateOf("") }
     val textoElegido = opciones.firstOrNull { it.valor == seleccionado }?.texto ?: textoSinElegir
+    val cerrar = {
+        abierto = false
+        filtro = ""
+    }
 
-    ExposedDropdownMenuBox(expanded = abierto, onExpandedChange = { abierto = it }, modifier = modifier) {
+    ExposedDropdownMenuBox(expanded = abierto, onExpandedChange = { if (it) abierto = true else cerrar() }, modifier = modifier) {
         OutlinedTextField(
-            value = textoElegido,
-            onValueChange = {},
-            readOnly = true,
+            // Cerrado se ve lo elegido; abierto, lo que se escribe para filtrar (con lo elegido de pista)
+            value = if (abierto) filtro else textoElegido,
+            onValueChange = {
+                filtro = it
+                abierto = true
+            },
+            placeholder = { Text(textoElegido) },
             singleLine = true,
             label = { Text(etiqueta) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = abierto) },
             isError = error != null,
             supportingText = error?.let { { Text(stringResource(it.texto())) } },
             shape = MaterialTheme.shapes.large,
-            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
         )
         ExposedDropdownMenu(
             expanded = abierto,
-            onDismissRequest = { abierto = false },
+            onDismissRequest = cerrar,
             shape = MaterialTheme.shapes.large,
         ) {
-            opciones.forEach { opcion ->
+            val visibles = filtrarOpciones(opciones, filtro)
+            if (visibles.isEmpty()) {
+                DropdownMenuItem(text = { Text(stringResource(Res.string.sin_resultados)) }, onClick = {}, enabled = false)
+            }
+            visibles.forEach { opcion ->
                 DropdownMenuItem(
                     text = { Text(opcion.texto) },
                     trailingIcon = opcion.detalle?.let {
@@ -67,13 +82,20 @@ fun <T> Desplegable(
                     },
                     onClick = {
                         alElegir(opcion.valor)
-                        abierto = false
+                        cerrar()
                     },
                     contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
                 )
             }
         }
     }
+}
+
+// Las opciones cuyo texto o detalle contienen lo escrito, sin distinguir mayúsculas. Sin filtro, todas
+fun <T> filtrarOpciones(opciones: List<OpcionDesplegable<T>>, filtro: String): List<OpcionDesplegable<T>> {
+    val buscado = filtro.trim()
+    if (buscado.isEmpty()) return opciones
+    return opciones.filter { it.texto.contains(buscado, ignoreCase = true) || it.detalle?.contains(buscado, ignoreCase = true) == true }
 }
 
 // Nombre de la plataforma para lo que no está en la lista. Viene así de la API (database/plataformas.sql)
