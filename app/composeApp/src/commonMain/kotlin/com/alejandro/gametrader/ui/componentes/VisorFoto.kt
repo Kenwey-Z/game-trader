@@ -1,17 +1,24 @@
 package com.alejandro.gametrader.ui.componentes
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -37,41 +44,27 @@ import org.jetbrains.compose.resources.stringResource
 private const val ZOOM_MAXIMO = 5f
 private const val ZOOM_DOBLE_TOQUE = 2.5f
 
-// Foto a pantalla completa sobre fondo negro. Se amplía pellizcando o tocando dos veces, se mueve con el dedo
-// cuando está ampliada, y se cierra con la X o con el botón de volver
+// Una sola foto a pantalla completa (por ejemplo, la de perfil)
 @Composable
-fun VisorFoto(url: String, alCerrar: () -> Unit) {
-    var zoom by remember { mutableFloatStateOf(1f) }
-    var desplazamiento by remember { mutableStateOf(Offset.Zero) }
+fun VisorFoto(url: String, alCerrar: () -> Unit) = VisorFotos(listOf(url), inicial = 0, alCerrar = alCerrar)
 
+// Fotos a pantalla completa sobre fondo negro: se pasa de una a otra deslizando, se amplían pellizcando o
+// tocando dos veces, y ampliadas se mueven con el dedo. Se cierra con la X o con el botón de volver
+@Composable
+fun VisorFotos(urls: List<String>, inicial: Int, alCerrar: () -> Unit) {
+    val paginas = rememberPagerState(initialPage = inicial) { urls.size }
     Dialog(onDismissRequest = alCerrar, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
-            AsyncImage(
-                model = url,
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pointerInput(Unit) {
-                        detectTransformGestures { _, movimiento, cambioZoom, _ ->
-                            zoom = (zoom * cambioZoom).coerceIn(1f, ZOOM_MAXIMO)
-                            // Sin ampliar, la foto vuelve a su sitio
-                            desplazamiento = if (zoom == 1f) Offset.Zero else desplazamiento + movimiento
-                        }
-                    }
-                    .pointerInput(Unit) {
-                        detectTapGestures(onDoubleTap = {
-                            zoom = if (zoom > 1f) 1f else ZOOM_DOBLE_TOQUE
-                            desplazamiento = Offset.Zero
-                        })
-                    }
-                    .graphicsLayer {
-                        scaleX = zoom
-                        scaleY = zoom
-                        translationX = desplazamiento.x
-                        translationY = desplazamiento.y
-                    },
-            )
+            HorizontalPager(state = paginas, modifier = Modifier.fillMaxSize()) { pagina -> FotoAmpliable(urls[pagina]) }
+            // Con varias fotos, cuál se está viendo ("2/5")
+            if (urls.size > 1) {
+                Text(
+                    "${paginas.currentPage + 1}/${urls.size}",
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.align(Alignment.TopStart).safeDrawingPadding().padding(20.dp),
+                )
+            }
             IconButton(
                 onClick = alCerrar,
                 // Fondo oscuro para que la X se vea también sobre una foto clara ampliada
@@ -82,4 +75,46 @@ fun VisorFoto(url: String, alCerrar: () -> Unit) {
             }
         }
     }
+}
+
+// Una foto con su propio zoom. Sin ampliar, el deslizamiento con un dedo no se usa aquí, para que pase al
+// carrusel y se pueda cambiar de foto; con dos dedos, o ya ampliada, el gesto mueve y amplía la foto
+@Composable
+private fun FotoAmpliable(url: String) {
+    var zoom by remember { mutableFloatStateOf(1f) }
+    var desplazamiento by remember { mutableStateOf(Offset.Zero) }
+    AsyncImage(
+        model = url,
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    do {
+                        val evento = awaitPointerEvent()
+                        val cambioZoom = evento.calculateZoom()
+                        if (cambioZoom != 1f || zoom > 1f) {
+                            zoom = (zoom * cambioZoom).coerceIn(1f, ZOOM_MAXIMO)
+                            // Sin ampliar, la foto vuelve a su sitio
+                            desplazamiento = if (zoom == 1f) Offset.Zero else desplazamiento + evento.calculatePan()
+                            evento.changes.forEach { it.consume() }
+                        }
+                    } while (evento.changes.any { it.pressed })
+                }
+            }
+            .pointerInput(Unit) {
+                detectTapGestures(onDoubleTap = {
+                    zoom = if (zoom > 1f) 1f else ZOOM_DOBLE_TOQUE
+                    desplazamiento = Offset.Zero
+                })
+            }
+            .graphicsLayer {
+                scaleX = zoom
+                scaleY = zoom
+                translationX = desplazamiento.x
+                translationY = desplazamiento.y
+            },
+    )
 }

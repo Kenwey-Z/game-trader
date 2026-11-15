@@ -1,8 +1,5 @@
 package com.alejandro.gametrader.ui.pantallas.detalle
 
-import com.alejandro.gametrader.recursos.chat_enviar_mensaje
-import androidx.compose.material.icons.automirrored.outlined.Chat
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
@@ -32,11 +30,15 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,10 +54,8 @@ import com.alejandro.gametrader.modelo.Anuncio
 import com.alejandro.gametrader.modelo.EstadoAnuncio
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.boton_hacer_oferta
+import com.alejandro.gametrader.recursos.chat_enviar_mensaje
 import com.alejandro.gametrader.recursos.detalle_descripcion
-import com.alejandro.gametrader.recursos.oferta_enviada
-import com.alejandro.gametrader.recursos.oferta_explicacion
-import com.alejandro.gametrader.recursos.oferta_pendiente_aviso
 import com.alejandro.gametrader.recursos.detalle_foto
 import com.alejandro.gametrader.recursos.detalle_no_disponible_aviso
 import com.alejandro.gametrader.recursos.detalle_publicado
@@ -66,11 +66,15 @@ import com.alejandro.gametrader.recursos.detalle_vendedor
 import com.alejandro.gametrader.recursos.favorito_anadir
 import com.alejandro.gametrader.recursos.favorito_quitar
 import com.alejandro.gametrader.recursos.filtro_conservacion
-import com.alejandro.gametrader.recursos.filtro_plataforma
 import com.alejandro.gametrader.recursos.filtro_modelo
-import com.alejandro.gametrader.ui.componentes.nombrePlataforma
+import com.alejandro.gametrader.recursos.filtro_plataforma
 import com.alejandro.gametrader.recursos.filtro_tipo
+import com.alejandro.gametrader.recursos.oferta_enviada
+import com.alejandro.gametrader.recursos.oferta_explicacion
+import com.alejandro.gametrader.recursos.oferta_pendiente_aviso
 import com.alejandro.gametrader.recursos.precio
+import com.alejandro.gametrader.recursos.ver_foto
+import com.alejandro.gametrader.ui.componentes.Avatar
 import com.alejandro.gametrader.ui.componentes.Aviso
 import com.alejandro.gametrader.ui.componentes.BarraSecundaria
 import com.alejandro.gametrader.ui.componentes.BotonPrincipal
@@ -82,11 +86,12 @@ import com.alejandro.gametrader.ui.componentes.EtiquetaEstado
 import com.alejandro.gametrader.ui.componentes.FotoRemota
 import com.alejandro.gametrader.ui.componentes.FotoSinImagen
 import com.alejandro.gametrader.ui.componentes.MenuAccionesAnuncio
+import com.alejandro.gametrader.ui.componentes.VisorFotos
 import com.alejandro.gametrader.ui.componentes.formatearFecha
 import com.alejandro.gametrader.ui.componentes.formatearImporte
+import com.alejandro.gametrader.ui.componentes.nombrePlataforma
 import com.alejandro.gametrader.ui.componentes.texto
 import com.alejandro.gametrader.ui.componentes.textoCajaManual
-import com.alejandro.gametrader.ui.componentes.Avatar
 import org.jetbrains.compose.resources.stringResource
 
 // A partir de este ancho, el detalle se muestra en dos columnas: fotos a la izquierda y datos a la derecha
@@ -188,9 +193,12 @@ fun PantallaDetalle(
     }
 }
 
-// Fotos deslizables, con unos puntos debajo que indican cuál se está viendo
+// Fotos deslizables, con unos puntos debajo que indican cuál se está viendo. Al tocar una, se abre a pantalla
+// completa en el visor, en esa misma foto
 @Composable
 private fun CarruselFotos(urls: List<String>, titulo: String) {
+    var ampliada by rememberSaveable { mutableStateOf<Int?>(null) }
+    ampliada?.let { VisorFotos(urls, inicial = it, alCerrar = { ampliada = null }) }
     if (urls.isEmpty()) {
         FotoSinImagen(Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(16.dp)))
         return
@@ -202,7 +210,7 @@ private fun CarruselFotos(urls: List<String>, titulo: String) {
             FotoRemota(
                 url = urls[pagina],
                 descripcion = "$titulo. $descripcion",
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().clickable(onClickLabel = stringResource(Res.string.ver_foto)) { ampliada = pagina },
             )
         }
         if (urls.size > 1) {

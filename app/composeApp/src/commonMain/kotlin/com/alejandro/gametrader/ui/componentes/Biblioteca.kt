@@ -20,9 +20,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,8 +41,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.modelo.ElementoBiblioteca
+import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.modelo.Valoracion
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.boton_enviar
@@ -54,11 +54,12 @@ import com.alejandro.gametrader.recursos.es_favorito
 import com.alejandro.gametrader.recursos.estrellas
 import com.alejandro.gametrader.recursos.sin_valoracion_media
 import com.alejandro.gametrader.recursos.valoracion_media
-import org.jetbrains.compose.resources.pluralStringResource
 import com.alejandro.gametrader.recursos.valorar_explicacion
 import com.alejandro.gametrader.recursos.valorar_titulo
-import org.jetbrains.compose.resources.stringResource
+import com.alejandro.gametrader.recursos.ver_foto
 import kotlin.math.roundToInt
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 // Valoración en estrellas, de 0 a 5 y con medias estrellas (por ejemplo, una media de 3,5)
 @Composable
@@ -114,8 +115,12 @@ fun TarjetaElemento(
     menu: @Composable () -> Unit = {},
     acciones: @Composable ColumnScope.() -> Unit = {},
 ) {
+    // Si tiene foto, al tocarla se ve en grande
+    var ampliada by rememberSaveable { mutableStateOf(false) }
+    if (ampliada && urlFoto != null) VisorFoto(urlFoto, alCerrar = { ampliada = false })
     val contenido: @Composable ColumnScope.() -> Unit = {
-        FotoRemota(urlFoto, elemento.titulo, Modifier.fillMaxWidth().aspectRatio(1f))
+        val tocarFoto = if (urlFoto != null) Modifier.clickable(onClickLabel = stringResource(Res.string.ver_foto)) { ampliada = true } else Modifier
+        FotoRemota(urlFoto, elemento.titulo, Modifier.fillMaxWidth().aspectRatio(1f).then(tocarFoto))
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.Top) {
                 if (elemento.destacado) {
