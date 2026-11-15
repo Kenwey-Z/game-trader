@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.perfil
 
+import com.alejandro.gametrader.ui.plataforma.rememberLanzadorCamara
 import io.github.vinceglb.filekit.PlatformFile
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
@@ -59,7 +60,6 @@ import com.alejandro.gametrader.ui.componentes.DialogoFotoNueva
 import com.alejandro.gametrader.ui.componentes.prepararFoto
 import com.alejandro.gametrader.ui.componentes.texto
 import io.github.vinceglb.filekit.dialogs.FileKitType
-import io.github.vinceglb.filekit.dialogs.compose.rememberCameraPickerLauncher
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -85,7 +85,7 @@ fun PantallaEditarPerfil(alVolver: () -> Unit) {
         }
     }
     val galeria = rememberFilePickerLauncher(type = FileKitType.Image, onResult = alElegir)
-    val camara = rememberCameraPickerLauncher(onResult = alElegir)
+    val camara = rememberLanzadorCamara(alElegir)
     fotoElegida?.let { bytes ->
         DialogoFotoNueva(
             bytes = bytes,
@@ -123,7 +123,7 @@ fun PantallaEditarPerfil(alVolver: () -> Unit) {
                     Icon(Icons.Outlined.PhotoLibrary, contentDescription = null)
                     Text(stringResource(Res.string.boton_galeria), modifier = Modifier.padding(start = 8.dp))
                 }
-                OutlinedButton(onClick = { camara.launch() }, enabled = !estado.cambiandoFoto) {
+                if (camara != null) OutlinedButton(onClick = camara, enabled = !estado.cambiandoFoto) {
                     Icon(Icons.Outlined.PhotoCamera, contentDescription = null)
                     Text(stringResource(Res.string.boton_camara), modifier = Modifier.padding(start = 8.dp))
                 }

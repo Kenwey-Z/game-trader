@@ -1,5 +1,8 @@
 package com.alejandro.gametrader.ui.plataforma
 
+import androidx.compose.runtime.Composable
+import io.github.vinceglb.filekit.PlatformFile
+import io.github.vinceglb.filekit.dialogs.compose.rememberCameraPickerLauncher
 import com.alejandro.gametrader.ui.componentes.CALIDAD_JPEG
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
@@ -38,4 +41,11 @@ actual fun girarFoto(bytes: ByteArray, grados: Int): ByteArray? {
         drawImage(imagen, -imagen.width / 2f, -imagen.height / 2f)
     }
     return superficie.makeImageSnapshot().encodeToData(EncodedImageFormat.JPEG, CALIDAD_JPEG)?.bytes
+}
+
+// La cámara del móvil, con el selector de FileKit
+@Composable
+actual fun rememberLanzadorCamara(alHacerFoto: (PlatformFile?) -> Unit): (() -> Unit)? {
+    val lanzador = rememberCameraPickerLauncher(onResult = alHacerFoto)
+    return { lanzador.launch() }
 }

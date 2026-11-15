@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.vender
 
+import com.alejandro.gametrader.ui.plataforma.rememberLanzadorCamara
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -97,7 +98,6 @@ import com.alejandro.gametrader.ui.navegacion.espacioInferiorMenu
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.FileKitMode
 import io.github.vinceglb.filekit.dialogs.FileKitType
-import io.github.vinceglb.filekit.dialogs.compose.rememberCameraPickerLauncher
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -126,7 +126,7 @@ fun PantallaVender(
         type = FileKitType.Image,
         mode = FileKitMode.Multiple(maxItems = MAXIMO_FOTOS),
     ) { archivos -> if (archivos != null) alElegirFotos(archivos) }
-    val camara = rememberCameraPickerLauncher { archivo -> if (archivo != null) alElegirFotos(listOf(archivo)) }
+    val camara = rememberLanzadorCamara { archivo -> if (archivo != null) alElegirFotos(listOf(archivo)) }
 
     LaunchedEffect(estado.guardadoId) {
         val id = estado.guardadoId ?: return@LaunchedEffect
@@ -150,7 +150,7 @@ fun PantallaVender(
                 viewModel = viewModel,
                 enSeccion = alVolver == null,
                 alAbrirGaleria = { galeria.launch() },
-                alAbrirCamara = { camara.launch() },
+                alAbrirCamara = camara,
                 modifier = Modifier.padding(margenes),
             )
         }
@@ -163,7 +163,8 @@ private fun Formulario(
     viewModel: VenderViewModel,
     enSeccion: Boolean,
     alAbrirGaleria: () -> Unit,
-    alAbrirCamara: () -> Unit,
+    // Null si no hay cámara (en el ordenador): entonces no se enseña su botón
+    alAbrirCamara: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val margenSuperior = if (enSeccion) WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 16.dp else 8.dp
@@ -278,7 +279,7 @@ private fun SeccionFotos(
     estado: VenderUiState,
     viewModel: VenderViewModel,
     alAbrirGaleria: () -> Unit,
-    alAbrirCamara: () -> Unit,
+    alAbrirCamara: (() -> Unit)?,
 ) {
     val ambito = rememberCoroutineScope()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -324,7 +325,7 @@ private fun SeccionFotos(
                 Icon(Icons.Outlined.PhotoLibrary, contentDescription = null)
                 Text(stringResource(Res.string.boton_galeria), modifier = Modifier.padding(start = 8.dp))
             }
-            OutlinedButton(onClick = alAbrirCamara, enabled = hayHueco, modifier = Modifier.weight(1f)) {
+            if (alAbrirCamara != null) OutlinedButton(onClick = alAbrirCamara, enabled = hayHueco, modifier = Modifier.weight(1f)) {
                 Icon(Icons.Outlined.PhotoCamera, contentDescription = null)
                 Text(stringResource(Res.string.boton_camara), modifier = Modifier.padding(start = 8.dp))
             }

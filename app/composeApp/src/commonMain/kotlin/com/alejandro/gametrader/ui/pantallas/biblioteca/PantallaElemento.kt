@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.biblioteca
 
+import com.alejandro.gametrader.ui.plataforma.rememberLanzadorCamara
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -69,7 +70,6 @@ import com.alejandro.gametrader.ui.componentes.girarFotoDerecha
 import com.alejandro.gametrader.ui.componentes.prepararFoto
 import com.alejandro.gametrader.ui.componentes.texto
 import io.github.vinceglb.filekit.dialogs.FileKitType
-import io.github.vinceglb.filekit.dialogs.compose.rememberCameraPickerLauncher
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -86,7 +86,7 @@ fun PantallaElemento(elementoId: Long?, alVolver: () -> Unit) {
     val galeria = rememberFilePickerLauncher(type = FileKitType.Image) { archivo ->
         if (archivo != null) ambito.launch { viewModel.elegirFoto(prepararFoto(archivo)) }
     }
-    val camara = rememberCameraPickerLauncher { archivo ->
+    val camara = rememberLanzadorCamara { archivo ->
         if (archivo != null) ambito.launch { viewModel.elegirFoto(prepararFoto(archivo)) }
     }
     LaunchedEffect(estado.guardado) { if (estado.guardado) alVolver() }
@@ -132,7 +132,7 @@ fun PantallaElemento(elementoId: Long?, alVolver: () -> Unit) {
                         Icon(Icons.Outlined.PhotoLibrary, contentDescription = null)
                         Text(stringResource(Res.string.boton_galeria), modifier = Modifier.padding(start = 8.dp))
                     }
-                    OutlinedButton(onClick = { camara.launch() }, modifier = Modifier.weight(1f)) {
+                    if (camara != null) OutlinedButton(onClick = camara, modifier = Modifier.weight(1f)) {
                         Icon(Icons.Outlined.PhotoCamera, contentDescription = null)
                         Text(stringResource(Res.string.boton_camara), modifier = Modifier.padding(start = 8.dp))
                     }
