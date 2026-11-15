@@ -62,7 +62,7 @@ Todos tienen la contraseña `1234`.
 
 | Tabla | Qué guarda |
 | --- | --- |
-| `usuario` | Usuarios de la app y administradores. La contraseña se guarda solo como hash BCrypt en `contrasena_hash`. `acepta_ofertas_biblioteca` es el interruptor de las ofertas sobre su biblioteca, y `tokens_validos_desde`, la hora del último cierre de sesión (los tokens emitidos antes ya no valen) |
+| `usuario` | Usuarios de la app y administradores, con su `nombre_usuario` (el @usuario, único) y su `foto`. La contraseña se guarda solo como hash BCrypt en `contrasena_hash`, igual que el `codigo_confirmacion` del email, que caduca en `codigo_caduca` y cuenta sus fallos en `intentos_codigo`. `email_pendiente` es el email nuevo mientras no se confirma. `acepta_ofertas_biblioteca` es el interruptor de las ofertas sobre su biblioteca, y `tokens_validos_desde`, la hora del último cierre de sesión (los tokens emitidos antes ya no valen) |
 | `plataforma` | Consolas y sistemas (NES, Mega Drive, PlayStation...), con su fabricante y su `anio_lanzamiento` |
 | `modelo` | Modelos o versiones de cada plataforma (Fat, Slim, Lite...). Un anuncio de consola puede indicar el suyo en `modelo_id` |
 | `producto` | Lo que se vende (juego, consola o accesorio) de una plataforma, independientemente de quién lo venda |
@@ -70,14 +70,17 @@ Todos tienen la contraseña `1234`.
 | `foto` | Fotos de cada anuncio: el nombre del `archivo` guardado en el servidor y su `posicion`. Máximo 5 por anuncio |
 | `elemento_biblioteca` | Biblioteca personal: los objetos de la colección de cada usuario, estén o no a la venta, con una foto opcional. Hasta 4 pueden ser juegos favoritos (`destacado`) |
 | `valoracion_biblioteca` | Valoraciones de las bibliotecas, de 1 a 5 estrellas. Una por usuario y biblioteca, y nunca la propia |
-| `oferta` | Ofertas de compra sobre un anuncio o sobre un objeto de biblioteca (exactamente uno de los dos, lo obliga un `CHECK`), con su importe y su estado |
+| `oferta` | Ofertas de compra sobre un anuncio o sobre un objeto de biblioteca (exactamente uno de los dos, lo obliga un `CHECK`), con su importe, la `contraoferta` del vendedor, su estado y el `motivo_cancelacion` si se cancela la reserva |
 | `amistad` | Solicitudes de amistad entre usuarios, `PENDIENTE` o `ACEPTADA`. Rechazar o dejar de ser amigos borra la fila |
 | `conversacion` | Una conversación del chat por cada pareja de usuarios. `usuario1_id` es siempre el id menor, para que la pareja no pueda tener dos |
-| `mensaje` | Mensajes de cada conversación, con su autor, su fecha y si el otro usuario ya lo ha leído (`leido`) |
+| `mensaje` | Mensajes de cada conversación, con su autor, su fecha y si el otro usuario ya lo ha leído (`leido`). Su `tipo` dice si es un texto o el aviso de una oferta, enlazada en `oferta_id` |
 | `resena` | Reseñas de juegos: una por usuario y juego, con la puntuación en medias estrellas (de 1 a 10) y un texto opcional |
 | `deseo` | Lista de deseos: los juegos que busca cada usuario, sin repetir |
 | `me_gusta_resena` | "Me gusta" de las reseñas: uno como mucho por usuario y reseña |
 | `comentario_resena` | Comentarios de las reseñas. Se borran con su reseña |
+| `aviso` | Avisos para un usuario: reserva cancelada, juego de su lista de deseos a la venta o reporte suyo cerrado |
+| `reporte` | Reportes de un anuncio, un usuario o la app, con su estado y la nota interna del administrador |
+| `reporte_foto` | Fotos de cada reporte (máximo 3) |
 
 ## Convenciones
 
@@ -93,6 +96,22 @@ Todos tienen la contraseña `1234`.
 - Al borrar un anuncio, MySQL borra también sus fotos y sus ofertas (`ON DELETE CASCADE`). Lo mismo con las ofertas de un objeto de biblioteca.
 - Un usuario con anuncios no se puede borrar, porque las claves foráneas lo impiden: se bloquea con `bloqueado`.
 - Juego de caracteres `utf8mb4`, para que se guarden bien las tildes, la ñ y cualquier otro carácter.
+
+## Actualizar una base de datos de una versión anterior
+
+Una base de datos nueva se crea siempre con `schema.sql`. Pero si un servidor ya tiene datos de una versión anterior, no se puede volver a crear sin perderlos: en `migraciones/` está, para cada versión que cambia la base de datos, el script que la pone al día sin borrar nada.
+
+| Script | De qué versión a cuál | Qué cambia |
+| --- | --- | --- |
+| `migraciones/1.3.0.sql` | 1.2.0 → 1.3.0 | @usuario, foto y confirmación del email en `usuario` (a los usuarios que ya había les pone un @usuario a partir de su email), contraofertas y reservas canceladas en `oferta`, tipos de mensaje, y las tablas `aviso`, `reporte` y `reporte_foto` |
+
+Antes, una copia con `exportar-datos.ps1`. Luego, en la carpeta `database`:
+
+```powershell
+Get-Content migraciones\1.3.0.sql -Encoding UTF8 | mysql -u root -p -P 3307 --default-character-set=utf8mb4
+```
+
+Se comprobó creando una base de datos de la 1.2.0 con sus datos de prueba, pasándole el script y comparándola columna a columna con una creada con el `schema.sql` actual: salen iguales.
 
 ## Copias de seguridad y cambiar de ordenador
 

@@ -321,12 +321,13 @@ Ideas con mucho potencial, pero grandes. **Solo se documentan**: antes de empeza
 | 1 | Cerrar la 1.0 (apartado 9 de `docs/version-1.0.md`), fusionarla con `main` y etiquetar `v1.0.0` (hecho) | 1.0.0 |
 | 2 | Versión 1.1: catálogo completo de plataformas con sus modelos, filtros desplegables, estilo redondeado con la letra Nunito, amigos, chat, reseñas con feed, lista de deseos y juegos favoritos (hecho) | 1.1.0 |
 | 3 | App de gestión de escritorio (Java Swing, JDBC y JasperReports), que pedía el anteproyecto, y scripts y guía para mover el servidor a otro ordenador (hecho) | 1.2.0 |
+| 3b | Versión 1.3: lo que pidió el uso real con amigos (confirmar y cambiar el email, @usuario, contraofertas, notificaciones, reservas canceladas, reportes y panel del servidor). Se adelanta a las fases 10 a 14, que pasan una versión hacia delante (hecho) | 1.3.0 |
 | 4 | Revisar que toda la app cumple los apartados 1 a 5 de este documento y corregir lo que no (rama `feature/ajustes-diseno`) | — |
 | 5 | Fase 9: servidor portátil con Docker (mientras tanto, los scripts de la 1.2 ya permiten moverlo) | — |
-| 6 | Fase 10: nuevo Inicio, ubicación y recomendaciones | 1.3.0 |
-| 7 | Fase 11: ficha retro, precio orientativo y bajadas de precio | 1.4.0 |
-| 8 | Fase 12: coincidencias de la lista de deseos e intercambios (la lista básica ya está en la 1.1) | 1.5.0 |
-| 9 | Fase 14: foto y biografía del perfil (las reseñas y los favoritos ya están en la 1.1) | 1.6.0 |
+| 6 | Fase 10: nuevo Inicio, ubicación y recomendaciones | 1.4.0 |
+| 7 | Fase 11: ficha retro, precio orientativo y bajadas de precio | 1.5.0 |
+| 8 | Fase 12: coincidencias de la lista de deseos e intercambios (la lista básica ya está en la 1.1) | 1.6.0 |
+| 9 | Fase 14: foto y biografía del perfil (las reseñas y los favoritos ya están en la 1.1) | 1.7.0 |
 | 10 | Fase 13: extras pequeños, solo si sobra tiempo | — |
 | 11 | Hoja de ruta 2.0: solo si se pide expresamente | 2.0.0 |
 

@@ -2,7 +2,9 @@
 
 Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Git.
 
-## [Sin publicar]
+## [1.3.0] · 2026-11-15
+
+Versión hecha con lo que pidió el uso real de la app con amigos: correo, reportes, panel del servidor y muchas mejoras de uso. La base de datos cambia, así que al actualizar un servidor hay que pasar antes `database/migraciones/1.3.0.sql`, que la cambia sin perder datos (ver `database/README.md`).
 
 ### Panel de escritorio
 
