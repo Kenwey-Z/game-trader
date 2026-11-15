@@ -11,7 +11,8 @@ El servidor son cuatro cosas, y hay que llevarse las cuatro:
 | **La base de datos** | MySQL con la base de datos `game_trader`: todos los datos de la app | Dentro de MySQL |
 | **Las fotos** | Las fotos de los anuncios y de las bibliotecas. En la base de datos solo está su nombre | La carpeta de fotos de la API (`api/uploads` en desarrollo) |
 | **La API** | Un único archivo `.jar` que lleva dentro todo lo necesario | `api/build/libs/gametrader-api-1.1.0.jar` |
-| **La configuración** | La contraseña de MySQL, la clave de los tokens (`JWT_SECRET`), la cuenta de correo con su contraseña de aplicación y, si se usa, el token de GitHub | `api/config/application.yml` o variables de entorno |
+| **La configuración** | La contraseña de MySQL, la clave de los tokens (`JWT_SECRET`) y, si se usa, el token de GitHub | `api/config/application.yml` o variables de entorno |
+| **El correo** | El servidor SMTP, la cuenta de correo y su contraseña de aplicación | `api/.env` |
 
 Para la base de datos y las fotos hay dos scripts en la carpeta `database`, que hacen todo de una vez:
 
@@ -42,9 +43,10 @@ Para la base de datos y las fotos hay dos scripts en la carpeta `database`, que 
    - el `.jar`;
    - el `.zip` con los datos;
    - el archivo `api\config\application.yml`;
+   - el archivo `api\.env`, con la cuenta de correo;
    - el script `database\importar-datos.ps1`.
 
-   Otra opción es clonar el repositorio en el ordenador nuevo: los scripts ya vienen dentro. Lo que **nunca** está en el repositorio es `application.yml`, así que ese hay que llevarlo a mano.
+   Otra opción es clonar el repositorio en el ordenador nuevo: los scripts ya vienen dentro. Lo que **nunca** está en el repositorio son `application.yml` y `.env`, así que esos hay que llevarlos a mano.
 
 ## 3. En el ordenador nuevo
 
@@ -62,6 +64,7 @@ Crear una carpeta, por ejemplo `C:\gametrader`, con esto dentro:
 ```text
 C:\gametrader\
 ├── gametrader-api-1.1.0.jar
+├── .env
 ├── config\
 │   └── application.yml
 └── fotos\
@@ -150,9 +153,9 @@ Si la app de gestión de escritorio se usa en el ordenador nuevo, hay que crear 
 ## 6. Lista rápida
 
 - [ ] En el antiguo: `bootJar` y `exportar-datos.ps1`.
-- [ ] Al USB: el `.jar`, el `.zip`, `application.yml` e `importar-datos.ps1`.
+- [ ] Al USB: el `.jar`, el `.zip`, `application.yml`, `.env` e `importar-datos.ps1`.
 - [ ] En el nuevo: Java 21 y MySQL 8 en el puerto 3307.
-- [ ] Carpeta `C:\gametrader` con el `.jar`, `config\application.yml` (revisado) y `fotos\`.
+- [ ] Carpeta `C:\gametrader` con el `.jar`, `config\application.yml` (revisado), `.env` y `fotos\`.
 - [ ] `importar-datos.ps1` con el `.zip`.
 - [ ] `java -jar` y comprobar el log.
 - [ ] Regla del firewall para el puerto 8080.

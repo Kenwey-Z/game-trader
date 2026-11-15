@@ -4,6 +4,12 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 
 ## [Sin publicar]
 
+### Correo
+
+- **Cambiar el email** desde Ajustes > Cuenta: se pide con la contraseña, llega un código al email nuevo y la cuenta no cambia hasta escribirlo. Al email antiguo le llega un aviso. El código caduca a los 15 minutos, admite 5 fallos y se puede pedir otro cada minuto.
+- **Correo configurable:** el servidor SMTP, la cuenta, el remitente y el buzón de soporte se ponen en `api/.env` (plantilla en `api/.env.example`), sin contraseñas en el repositorio.
+- **Mailpit** en `docker-compose.yml` para probar los correos sin enviarlos (http://localhost:8025).
+
 ### Reservas y deseos
 
 - **Cancelar una reserva:** el comprador o el vendedor pueden cancelar una oferta aceptada, con un motivo opcional. El anuncio vuelve a estar disponible y la otra persona lo ve en el chat y en sus avisos.

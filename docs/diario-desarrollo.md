@@ -749,3 +749,23 @@ Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de 
 | --- | --- | --- |
 | Tabla de avisos guardados | Contar las reservas canceladas como "pendientes" | Una cancelación no es algo que haya que hacer, es algo que hay que saber. Con una tabla se ve la lista, se marca como leída y sirve también para los avisos de los reportes |
 | La app forma el texto del aviso según el tipo | Guardar el texto ya escrito | Así sale en el idioma de cada uno (castellano o gallego) |
+
+---
+
+## Bloque C · Correo
+
+**Rama:** `feature/cambio-email`.
+
+- **Correo en el `.env`:** las variables `CORREO_*` (servidor, puerto, usuario, contraseña, remitente y soporte) se leen de `api/.env`, que Spring carga solo con `spring.config.import: optional:file:.env[.properties]`. La cuenta de Gmail que estaba en `config/application.yml` se ha pasado al `.env`, y en el repositorio solo queda la plantilla `.env.example` con las dos opciones (Gmail y Mailpit).
+- **Mailpit:** `docker-compose.yml` en la raíz con el servicio `mailpit` (SMTP en el 1025 y web en el 8025). Este portátil no tiene Docker, así que se documenta también cómo usar `mailpit.exe` sin instalar nada. Cuando se haga la fase 9 (servidor con Docker), MySQL y la API se añaden al mismo archivo.
+- **Cambiar el email:** columna `email_pendiente` en `usuario`. `POST /api/auth/email` (email nuevo y contraseña actual) guarda el pendiente y envía el código al email nuevo; `POST /api/auth/email/confirmar` lo comprueba, cambia el email y avisa al antiguo. El código reutiliza los campos de la confirmación del registro (hash, caducidad e intentos), y la comprobación del código, de la contraseña y del minuto de espera son ahora funciones comunes de `AuthService`. En la app, "Cambiar email" en Ajustes > Cuenta, con los dos pasos en la misma pantalla.
+- **Base de datos real:** `ALTER TABLE usuario ADD COLUMN email_pendiente`, sin tocar los datos.
+- **Pruebas:** 9 en la API (contraseña, email repetido, espera, código bueno, malo y caducado, aviso que no sale) y 4 en la app.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Código de 6 cifras | Enlace de verificación por email | Es lo mismo que ya usa el registro, y un enlace necesitaría una web pública que abra la app |
+| Reutilizar los campos del código del registro | Una tabla de códigos aparte | Una cuenta confirmada ya no usa esos campos, y así no hay tablas nuevas |
+| Pedir la contraseña actual | Solo la sesión iniciada | Quien coja el móvil desbloqueado no puede quitarle la cuenta al dueño |
+| Si el aviso al antiguo no sale, el cambio se queda | Deshacer el cambio | El email nuevo ya se ha comprobado; el fallo queda en el log |
+| `.env` cargado por Spring | Variables de entorno del sistema | Se edita como un archivo, vale igual con y sin Docker, y Git lo ignora |
