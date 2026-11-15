@@ -1,5 +1,8 @@
 package com.alejandro.gametrader.ui.pantallas.avisos
 
+import com.alejandro.gametrader.recursos.aviso_reporte_descartado
+import com.alejandro.gametrader.recursos.aviso_reporte_resuelto
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -47,10 +50,10 @@ import com.alejandro.gametrader.ui.componentes.formatearFecha
 import com.alejandro.gametrader.ui.componentes.formatearImporte
 import org.jetbrains.compose.resources.stringResource
 
-// Lista de avisos: reservas que me han cancelado y anuncios nuevos de mi lista de deseos, el más reciente
-// arriba. Si el aviso habla de un anuncio, al tocarlo se abre
+// Lista de avisos: reservas que me han cancelado, anuncios nuevos de mi lista de deseos y reportes míos ya
+// cerrados, el más reciente arriba. Al tocar uno se abre el anuncio del que habla, o "Mis reportes"
 @Composable
-fun PantallaAvisos(alVolver: () -> Unit, alAbrirAnuncio: (Long) -> Unit) {
+fun PantallaAvisos(alVolver: () -> Unit, alAbrirAnuncio: (Long) -> Unit, alAbrirReportes: () -> Unit) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel { AvisosViewModel(contenedor.avisos, contenedor.notificaciones) }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
@@ -70,7 +73,13 @@ fun PantallaAvisos(alVolver: () -> Unit, alAbrirAnuncio: (Long) -> Unit) {
             } else {
                 LazyColumn(Modifier.fillMaxSize().padding(margenes), contentPadding = PaddingValues(vertical = 8.dp)) {
                     items(carga.datos, key = { it.id }) { aviso ->
-                        FilaAviso(aviso, alPulsar = aviso.anuncioId?.let { id -> { alAbrirAnuncio(id) } })
+                        // Los de un anuncio abren el anuncio, y los de un reporte, "Mis reportes"
+                        val alPulsar = when {
+                            aviso.tipo.esDeReporte() -> alAbrirReportes
+                            aviso.anuncioId != null -> { { alAbrirAnuncio(aviso.anuncioId) } }
+                            else -> null
+                        }
+                        FilaAviso(aviso, alPulsar)
                         HorizontalDivider()
                     }
                 }
@@ -86,6 +95,8 @@ private fun FilaAviso(aviso: Aviso, alPulsar: (() -> Unit)?) {
         TipoAviso.RESERVA_CANCELADA -> stringResource(Res.string.aviso_reserva_cancelada, aviso.titulo)
         TipoAviso.DESEO_EN_VENTA ->
             stringResource(Res.string.aviso_deseo_en_venta, aviso.titulo, formatearImporte(aviso.detalle?.toDoubleOrNull() ?: 0.0))
+        TipoAviso.REPORTE_RESUELTO -> stringResource(Res.string.aviso_reporte_resuelto, aviso.titulo)
+        TipoAviso.REPORTE_DESCARTADO -> stringResource(Res.string.aviso_reporte_descartado, aviso.titulo)
     }
     Row(
         Modifier.fillMaxWidth().then(if (alPulsar != null) Modifier.clickable(onClick = alPulsar) else Modifier)
@@ -94,7 +105,11 @@ private fun FilaAviso(aviso: Aviso, alPulsar: (() -> Unit)?) {
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Icon(
-            if (aviso.tipo == TipoAviso.RESERVA_CANCELADA) Icons.Outlined.EventBusy else Icons.Outlined.Sell,
+            when (aviso.tipo) {
+                TipoAviso.RESERVA_CANCELADA -> Icons.Outlined.EventBusy
+                TipoAviso.DESEO_EN_VENTA -> Icons.Outlined.Sell
+                TipoAviso.REPORTE_RESUELTO, TipoAviso.REPORTE_DESCARTADO -> Icons.Outlined.Flag
+            },
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
         )
@@ -107,3 +122,6 @@ private fun FilaAviso(aviso: Aviso, alPulsar: (() -> Unit)?) {
         }
     }
 }
+
+// Avisos de un reporte mío que el administrador ha cerrado
+private fun TipoAviso.esDeReporte() = this == TipoAviso.REPORTE_RESUELTO || this == TipoAviso.REPORTE_DESCARTADO

@@ -26,6 +26,7 @@ enum class RelacionAmistad { NINGUNA, SOLICITUD_ENVIADA, SOLICITUD_RECIBIDA, AMI
 @Serializable
 enum class TipoMensaje { TEXTO, OFERTA, CONTRAOFERTA, OFERTA_ACEPTADA, OFERTA_RECHAZADA, OFERTA_CANCELADA }
 
-// Tipos de aviso: una reserva que me han cancelado, o un anuncio nuevo de algo de mi lista de deseos
+// Tipos de aviso: una reserva que me han cancelado, un anuncio nuevo de algo de mi lista de deseos, o un reporte
+// mío que el administrador ha cerrado
 @Serializable
-enum class TipoAviso { RESERVA_CANCELADA, DESEO_EN_VENTA }
+enum class TipoAviso { RESERVA_CANCELADA, DESEO_EN_VENTA, REPORTE_RESUELTO, REPORTE_DESCARTADO }

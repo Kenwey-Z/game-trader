@@ -1,5 +1,8 @@
 package com.alejandro.gametrader.ui.navegacion
 
+import com.alejandro.gametrader.ui.pantallas.reportes.PantallaReportar
+import com.alejandro.gametrader.ui.pantallas.reportes.PantallaMisReportes
+import com.alejandro.gametrader.modelo.TipoReporte
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -153,6 +156,7 @@ fun NavegacionPrincipal() {
                     alAbrirDeseos = { id, nombre -> navegador.navigate(RutaDeseos(id, nombre)) },
                     alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
                     alAbrirAvisos = { navegador.navigate(RutaAvisos) },
+                    alAbrirReportes = { navegador.navigate(RutaMisReportes) },
                 )
             }
             composable<RutaAjustes> {
@@ -167,7 +171,28 @@ fun NavegacionPrincipal() {
             composable<RutaCambiarContrasena> { PantallaCambiarContrasena(alVolver = { navegador.popBackStack() }) }
             composable<RutaCambiarEmail> { PantallaCambiarEmail(alVolver = { navegador.popBackStack() }) }
             composable<RutaAvisos> {
-                PantallaAvisos(alVolver = { navegador.popBackStack() }, alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) })
+                PantallaAvisos(
+                    alVolver = { navegador.popBackStack() },
+                    alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
+                    alAbrirReportes = { navegador.navigate(RutaMisReportes) },
+                )
+            }
+            composable<RutaMisReportes> {
+                PantallaMisReportes(
+                    alVolver = { navegador.popBackStack() },
+                    alReportarApp = { navegador.navigate(RutaReportar(TipoReporte.APP)) },
+                )
+            }
+            composable<RutaReportar> { entrada ->
+                val ruta = entrada.toRoute<RutaReportar>()
+                PantallaReportar(
+                    tipo = ruta.tipo,
+                    anuncioId = ruta.anuncioId,
+                    usuarioId = ruta.usuarioId,
+                    alVolver = { navegador.popBackStack() },
+                    // Sin dejar el formulario detrás: al volver de "Mis reportes" se vuelve a donde se reportó
+                    alVerMisReportes = { navegador.navigate(RutaMisReportes) { popUpTo<RutaReportar> { inclusive = true } } },
+                )
             }
             composable<RutaDetalle> { entrada ->
                 val ruta = entrada.toRoute<RutaDetalle>()
@@ -177,6 +202,7 @@ fun NavegacionPrincipal() {
                     alEditar = { navegador.navigate(RutaEditarAnuncio(it)) },
                     alAbrirVendedor = { navegador.navigate(RutaPerfilPublico(it)) },
                     alAbrirChat = { id, nombre -> navegador.navigate(RutaChat(id, nombre)) },
+                    alReportar = { navegador.navigate(RutaReportar(TipoReporte.ANUNCIO, anuncioId = it)) },
                 )
             }
             composable<RutaMiBiblioteca> {
@@ -213,6 +239,7 @@ fun NavegacionPrincipal() {
                     alAbrirResenas = { id, nombre -> navegador.navigate(RutaResenas(id, nombre)) },
                     alAbrirDeseos = { id, nombre -> navegador.navigate(RutaDeseos(id, nombre)) },
                     alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
+                    alReportar = { navegador.navigate(RutaReportar(TipoReporte.USUARIO, usuarioId = it)) },
                 )
             }
             composable<RutaBibliotecaUsuario> { entrada ->

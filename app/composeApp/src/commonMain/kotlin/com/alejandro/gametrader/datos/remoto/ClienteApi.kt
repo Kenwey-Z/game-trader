@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlin.coroutines.CoroutineContext
 
@@ -69,7 +70,8 @@ class ClienteApi(
     // Si el móvil tiene internet: con él se distingue "sin internet" de "servidor apagado"
     private val hayInternet: () -> Boolean = { true },
 ) {
-    private val json = Json {
+    @PublishedApi
+    internal val json = Json {
         ignoreUnknownKeys = true
         explicitNulls = false
     }
@@ -170,6 +172,32 @@ class ClienteApi(
                                     append(HttpHeaders.ContentDisposition, "filename=\"$nombre\"")
                                 },
                             )
+                        },
+                    ),
+                )
+            }
+        }.leer()
+
+    // Envía unos datos en JSON (en la parte [parteDatos]) y varias fotos JPEG (en las partes "fotos") en una sola
+    // petición multipart, para que se guarden juntos
+    suspend inline fun <reified E, reified T> postConFotos(ruta: String, parteDatos: String, datos: E, fotos: List<ByteArray>): T =
+        ejecutar {
+            post(urlCompleta(ruta)) {
+                autorizar()
+                setBody(
+                    MultiPartFormDataContent(
+                        formData {
+                            append(parteDatos, json.encodeToString(datos), Headers.build { append(HttpHeaders.ContentType, "application/json") })
+                            fotos.forEachIndexed { posicion, bytes ->
+                                append(
+                                    "fotos",
+                                    bytes,
+                                    Headers.build {
+                                        append(HttpHeaders.ContentType, "image/jpeg")
+                                        append(HttpHeaders.ContentDisposition, "filename=\"foto$posicion.jpg\"")
+                                    },
+                                )
+                            }
                         },
                     ),
                 )

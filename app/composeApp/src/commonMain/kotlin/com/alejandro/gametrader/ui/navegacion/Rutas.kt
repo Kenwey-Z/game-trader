@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.navegacion
 
+import com.alejandro.gametrader.modelo.TipoReporte
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Favorite
@@ -40,6 +41,8 @@ import org.jetbrains.compose.resources.StringResource
 @Serializable object RutaCambiarContrasena
 @Serializable object RutaCambiarEmail
 @Serializable object RutaAvisos
+@Serializable object RutaMisReportes
+@Serializable data class RutaReportar(val tipo: TipoReporte, val anuncioId: Long? = null, val usuarioId: Long? = null)
 @Serializable data class RutaDetalle(val anuncioId: Long)
 @Serializable data class RutaEditarAnuncio(val anuncioId: Long)
 @Serializable object RutaMiBiblioteca

@@ -448,4 +448,41 @@
     <string name="cerrar">Pechar</string>
     <string name="ajustes_actualizaciones">Actualizacións</string>
     <string name="buscar_actualizaciones">Buscar actualizacións</string>
+    <!-- Reportes -->
+    <string name="aviso_reporte_descartado">Revisamos a túa denuncia «%1$s» e pechámola sen cambios</string>
+    <string name="aviso_reporte_resuelto">A túa denuncia «%1$s» resolveuse</string>
+    <string name="ayuda_descripcion_otro">Obrigatoria se escolles «Outro»</string>
+    <string name="campo_asunto">Asunto</string>
+    <string name="campo_motivo_reporte">Motivo</string>
+    <string name="categoria_acoso">Acoso ou comportamento abusivo</string>
+    <string name="categoria_articulo_prohibido">Artigo prohibido</string>
+    <string name="categoria_contenido_inapropiado">Contido inapropiado</string>
+    <string name="categoria_error">Erro ou fallo</string>
+    <string name="categoria_estafa">Estafa ou fraude</string>
+    <string name="categoria_informacion_falsa">Información falsa</string>
+    <string name="categoria_otro">Outro</string>
+    <string name="categoria_reproduccion">Reprodución non declarada</string>
+    <string name="categoria_spam">Spam</string>
+    <string name="categoria_sugerencia">Suxestión</string>
+    <string name="categoria_suplantacion">Suplantación de identidade</string>
+    <string name="error_maximo_fotos_reporte">Unha denuncia pode levar como moito 3 fotos</string>
+    <string name="error_reportes_limite">Enviaches o máximo de denuncias de hoxe. Téntao mañá.</string>
+    <string name="estado_reporte_abierto">Aberta</string>
+    <string name="estado_reporte_descartado">Descartada</string>
+    <string name="estado_reporte_en_revision">En revisión</string>
+    <string name="estado_reporte_resuelto">Resolta</string>
+    <string name="mis_reportes">As miñas denuncias</string>
+    <string name="mis_reportes_vacio">Non enviaches ningunha denuncia</string>
+    <string name="mis_reportes_vacio_texto">Desde un anuncio ou un perfil podes denuncialo co menú de arriba, e desde o teu Perfil, informar dun problema da app.</string>
+    <string name="reportar_anuncio">Denunciar anuncio</string>
+    <string name="reportar_app">Informar dun problema</string>
+    <string name="reportar_explicacion_anuncio">Cóntanos que pasa con este anuncio. Revisarémolo e, se incumpre as normas, retirarémolo.</string>
+    <string name="reportar_explicacion_app">Cóntanos o fallo que atopaches ou o que mellorarías.</string>
+    <string name="reportar_explicacion_usuario">Cóntanos que pasou con este usuario. Revisarémolo e, se fai falta, bloquearemos a súa conta.</string>
+    <string name="reportar_usuario">Denunciar usuario</string>
+    <string name="reporte_enviado">Grazas. Recibimos a túa denuncia e revisarémola. Avisarémoste cando estea resolta.</string>
+    <string name="tipo_reporte_anuncio">Anuncio</string>
+    <string name="tipo_reporte_app">App</string>
+    <string name="tipo_reporte_usuario">Usuario</string>
+
 </resources>

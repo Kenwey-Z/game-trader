@@ -1,5 +1,7 @@
 package com.alejandro.gametrader.ui.pantallas.perfil
 
+import com.alejandro.gametrader.recursos.mis_reportes
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -103,6 +105,7 @@ fun PantallaPerfil(
     alAbrirDeseos: (usuarioId: Long, nombre: String) -> Unit,
     alAbrirPerfil: (usuarioId: Long) -> Unit,
     alAbrirAvisos: () -> Unit,
+    alAbrirReportes: () -> Unit,
 ) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel { PerfilViewModel(contenedor.sesion, contenedor.usuarios, contenedor.anuncios, contenedor.bibliotecas) }
@@ -177,6 +180,7 @@ fun PantallaPerfil(
             OpcionPerfil(Icons.Outlined.Group, stringResource(Res.string.amigos_titulo), contador = avisos.solicitudesAmistad, alPulsar = alAbrirAmigos)
         }
         item { OpcionPerfil(Icons.Outlined.Edit, stringResource(Res.string.perfil_editar), alPulsar = alEditarPerfil) }
+        item { OpcionPerfil(Icons.Outlined.Flag, stringResource(Res.string.mis_reportes), alPulsar = alAbrirReportes) }
         item { OpcionPerfil(Icons.Outlined.Settings, stringResource(Res.string.perfil_ajustes), alPulsar = alAbrirAjustes) }
         item {
             OpcionPerfil(Icons.AutoMirrored.Outlined.Logout, stringResource(Res.string.perfil_cerrar_sesion)) {
