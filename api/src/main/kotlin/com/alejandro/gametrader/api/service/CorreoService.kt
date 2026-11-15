@@ -7,12 +7,12 @@ import org.springframework.mail.SimpleMailMessage
 import org.springframework.mail.javamail.JavaMailSender
 import org.springframework.stereotype.Service
 
-// Envía los emails de la API (por ahora, solo el código para confirmar la cuenta) desde la cuenta de Gmail
-// configurada en spring.mail. Si no se puede enviar, lanza la excepción para que quien lo llama lo trate
+// Envía los emails de la API desde la cuenta configurada con las variables CORREO_* del .env (Gmail o Mailpit).
+// Si no se puede enviar, lanza la excepción para que quien lo llama lo trate
 @Service
 class CorreoService(
     private val enviador: JavaMailSender,
-    @param:Value("\${spring.mail.username:}") private val remitente: String,
+    @param:Value("\${app.correo.remitente:}") private val remitente: String,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
