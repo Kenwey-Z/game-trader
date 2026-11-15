@@ -51,6 +51,11 @@ spring:
       mail.smtp.connectiontimeout: 10000
       mail.smtp.timeout: 10000
       mail.smtp.writetimeout: 10000
+      # El remitente y el nombre con el que la API se presenta al servidor de correo. Sin ellos, Java pregunta a
+      # Windows el nombre completo del equipo para cada correo, y eso tarda unos 12 segundos: tanto que el móvil se
+      # cansaba de esperar y daba error aunque el correo llegase
+      mail.from: ${CORREO_REMITENTE:${CORREO_USUARIO:}}
+      mail.smtp.localhost: gametrader
   servlet:
     multipart:
       max-file-size: 5MB

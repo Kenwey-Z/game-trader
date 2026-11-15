@@ -785,3 +785,14 @@ Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de 
 | --- | --- | --- |
 | Girar a mano | Solo corregir con el EXIF | FileKit ya usa el EXIF; cuando falla es porque el móvil lo guarda mal, y ahí solo vale que el usuario la gire |
 | Skia en iOS | `UIImage` y `UIGraphicsImageRenderer` | Es menos código y Compose ya trae Skia, sin añadir dependencias |
+
+---
+
+## Arreglo · Correos lentos
+
+**Rama:** `fix/correo-lento`.
+
+- **Problema:** al registrarse desde el móvil, el correo con el código llegaba pero la app daba error y no pasaba a la pantalla del código. La petición tardaba 18 segundos y, por ngrok y con datos móviles, el móvil se cansaba de esperar.
+- **Causa:** con un volcado de hilos (`jstack`) durante el registro se vio que no tardaba Gmail, sino Java: para el `Message-ID` de cada correo pregunta a Windows el nombre completo del equipo, y esa consulta tardaba unos 12 segundos.
+- **Solución:** `mail.from` (el remitente) y `mail.smtp.localhost` en la configuración del correo, para que no tenga que preguntarlo. El registro pasa de 18 a 2 o 3 segundos.
+- Se borraron de la base de datos real las cuentas de prueba sin confirmar que se crearon al investigarlo.
