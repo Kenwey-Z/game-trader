@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.RateReview
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.HorizontalDivider
@@ -54,6 +55,7 @@ import com.alejandro.gametrader.modelo.Anuncio
 import com.alejandro.gametrader.modelo.EstadoAnuncio
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.amigos_titulo
+import com.alejandro.gametrader.recursos.avisos_titulo
 import com.alejandro.gametrader.recursos.mi_biblioteca
 import com.alejandro.gametrader.recursos.mi_lista_deseos
 import com.alejandro.gametrader.recursos.mis_anuncios
@@ -100,6 +102,7 @@ fun PantallaPerfil(
     alAbrirResenas: (usuarioId: Long, nombre: String) -> Unit,
     alAbrirDeseos: (usuarioId: Long, nombre: String) -> Unit,
     alAbrirPerfil: (usuarioId: Long) -> Unit,
+    alAbrirAvisos: () -> Unit,
 ) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel { PerfilViewModel(contenedor.sesion, contenedor.usuarios, contenedor.anuncios, contenedor.bibliotecas) }
@@ -166,6 +169,9 @@ fun PantallaPerfil(
                     alAbrirDeseos(yo.id, yo.nombre)
                 }
             }
+        }
+        item {
+            OpcionPerfil(Icons.Outlined.Notifications, stringResource(Res.string.avisos_titulo), contador = avisos.avisosNoLeidos, alPulsar = alAbrirAvisos)
         }
         item {
             OpcionPerfil(Icons.Outlined.Group, stringResource(Res.string.amigos_titulo), contador = avisos.solicitudesAmistad, alPulsar = alAbrirAmigos)

@@ -18,6 +18,9 @@ data class ErrorDto(
 @Serializable
 data class LoginPeticion(val email: String, val contrasena: String)
 
+@Serializable
+data class CancelarReservaPeticion(val motivo: String?)
+
 // Si un nombre de usuario está libre
 @Serializable
 data class DisponibleDto(val disponible: Boolean)

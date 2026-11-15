@@ -72,6 +72,7 @@ import com.alejandro.gametrader.recursos.chat_oferta
 import com.alejandro.gametrader.recursos.chat_oferta_aceptada
 import com.alejandro.gametrader.recursos.chat_oferta_rechazada
 import com.alejandro.gametrader.recursos.chat_precio_pedido
+import com.alejandro.gametrader.recursos.chat_reserva_cancelada
 import com.alejandro.gametrader.recursos.chat_sin_mensajes
 import com.alejandro.gametrader.recursos.chat_sin_mensajes_texto
 import com.alejandro.gametrader.recursos.contraoferta_explicacion
@@ -216,7 +217,7 @@ private fun ListaMensajes(
                 TipoMensaje.TEXTO -> Burbuja(mensaje, esMio)
                 TipoMensaje.OFERTA, TipoMensaje.CONTRAOFERTA ->
                     TarjetaOfertaChat(mensaje, esMio, miId, respondiendo, alAceptar, alRechazar, alContraofertar)
-                TipoMensaje.OFERTA_ACEPTADA, TipoMensaje.OFERTA_RECHAZADA -> AvisoOferta(mensaje)
+                TipoMensaje.OFERTA_ACEPTADA, TipoMensaje.OFERTA_RECHAZADA, TipoMensaje.OFERTA_CANCELADA -> AvisoOferta(mensaje)
             }
         }
     }
@@ -336,14 +337,19 @@ private fun TarjetaOfertaChat(
     }
 }
 
-// Respuesta a una oferta ("Oferta de 32,00 € aceptada"), centrada como las fechas
+// Respuesta a una oferta ("Oferta de 32,00 € aceptada") o reserva cancelada (con su motivo), centrada como las fechas
 @Composable
 private fun AvisoOferta(mensaje: MensajeChat) {
     val importe = stringResource(Res.string.precio, formatearImporte(mensaje.importe()))
     val aceptada = mensaje.tipo == TipoMensaje.OFERTA_ACEPTADA
+    val texto = when (mensaje.tipo) {
+        TipoMensaje.OFERTA_ACEPTADA -> Res.string.chat_oferta_aceptada
+        TipoMensaje.OFERTA_CANCELADA -> Res.string.chat_reserva_cancelada
+        else -> Res.string.chat_oferta_rechazada
+    }
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            stringResource(if (aceptada) Res.string.chat_oferta_aceptada else Res.string.chat_oferta_rechazada, importe),
+            stringResource(texto, importe),
             style = MaterialTheme.typography.labelLarge,
             color = if (aceptada) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -355,6 +361,12 @@ private fun AvisoOferta(mensaje: MensajeChat) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
+            // Al cancelar, el motivo de quien canceló
+            if (mensaje.tipo == TipoMensaje.OFERTA_CANCELADA) {
+                it.motivoCancelacion?.let { motivo ->
+                    Text("«$motivo»", style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                }
+            }
         }
     }
 }

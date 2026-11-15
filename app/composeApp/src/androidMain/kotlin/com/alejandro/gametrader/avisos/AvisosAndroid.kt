@@ -21,6 +21,7 @@ import com.alejandro.gametrader.datos.CambioPrecio
 import com.alejandro.gametrader.modelo.Notificaciones
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.aviso_abrir
+import com.alejandro.gametrader.recursos.aviso_avisos
 import com.alejandro.gametrader.recursos.aviso_canal
 import com.alejandro.gametrader.recursos.aviso_contraofertas
 import com.alejandro.gametrader.recursos.aviso_favorito_bajo
@@ -41,7 +42,7 @@ private const val MINUTOS_ENTRE_COMPROBACIONES = 15L
 private const val NOMBRE_TRABAJO = "avisos"
 private const val CANAL = "avisos"
 private const val ARCHIVO_ULTIMOS = "avisos"
-// Los avisos de favoritos usan este id más el del anuncio, para no pisarse con los otros cuatro
+// Los avisos de favoritos usan este id más el del anuncio, para no pisarse con los otros cinco
 private const val ID_FAVORITOS = 1000
 
 // Avisos fuera de la app (notificaciones del sistema) cuando hay mensajes, ofertas, contraofertas o solicitudes
@@ -87,6 +88,7 @@ class AvisosWorker(contexto: Context, parametros: WorkerParameters) : CoroutineW
         avisarSiSube(2, actuales.ofertasPorResponder, anteriores.ofertasPorResponder, Res.string.aviso_ofertas)
         avisarSiSube(3, actuales.contraofertas, anteriores.contraofertas, Res.string.aviso_contraofertas)
         avisarSiSube(4, actuales.solicitudesAmistad, anteriores.solicitudesAmistad, Res.string.aviso_solicitudes)
+        avisarSiSube(5, actuales.avisosNoLeidos, anteriores.avisosNoLeidos, Res.string.aviso_avisos)
 
         // Favoritos que han cambiado de precio desde la última vez: un aviso por anuncio, con el precio de antes y el de ahora
         cambiosEnFavoritos(contenedor).forEach { cambio ->
@@ -157,6 +159,7 @@ class AvisosWorker(contexto: Context, parametros: WorkerParameters) : CoroutineW
             ofertasPorResponder = datos.getLong("ofertas", 0),
             contraofertas = datos.getLong("contraofertas", 0),
             solicitudesAmistad = datos.getLong("solicitudes", 0),
+            avisosNoLeidos = datos.getLong("avisos", 0),
         )
     }
 
@@ -166,6 +169,7 @@ class AvisosWorker(contexto: Context, parametros: WorkerParameters) : CoroutineW
             .putLong("ofertas", actuales.ofertasPorResponder)
             .putLong("contraofertas", actuales.contraofertas)
             .putLong("solicitudes", actuales.solicitudesAmistad)
+            .putLong("avisos", actuales.avisosNoLeidos)
             .apply()
     }
 }

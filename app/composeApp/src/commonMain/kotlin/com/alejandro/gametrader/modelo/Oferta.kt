@@ -20,6 +20,8 @@ data class Oferta(
     val importe: Double,
     // Precio que propone el vendedor, si ha contraofertado
     val contraoferta: Double? = null,
+    // Si se canceló la reserva, el motivo que dio quien la canceló
+    val motivoCancelacion: String? = null,
     val estado: EstadoOferta,
     val fecha: LocalDateTime,
     val comprador: Vendedor,

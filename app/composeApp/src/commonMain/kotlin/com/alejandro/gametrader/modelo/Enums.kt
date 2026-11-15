@@ -13,9 +13,10 @@ enum class TipoProducto { CONSOLA, JUEGO, ACCESORIO }
 @Serializable
 enum class EstadoAnuncio { DISPONIBLE, RESERVADO, VENDIDO, RETIRADO }
 
-// CONTRAOFERTA: el vendedor ha propuesto otro precio y le toca responder al comprador
+// CONTRAOFERTA: el vendedor ha propuesto otro precio y le toca responder al comprador. CANCELADA: se aceptó,
+// pero una de las dos partes canceló la reserva
 @Serializable
-enum class EstadoOferta { PENDIENTE, CONTRAOFERTA, ACEPTADA, RECHAZADA }
+enum class EstadoOferta { PENDIENTE, CONTRAOFERTA, ACEPTADA, RECHAZADA, CANCELADA }
 
 // Relación con otro usuario, para saber qué botón de amistad se ve en su perfil
 @Serializable
@@ -23,4 +24,8 @@ enum class RelacionAmistad { NINGUNA, SOLICITUD_ENVIADA, SOLICITUD_RECIBIDA, AMI
 
 // Qué es cada mensaje del chat: un texto o un aviso de oferta (hecha, contraofertada, aceptada o rechazada)
 @Serializable
-enum class TipoMensaje { TEXTO, OFERTA, CONTRAOFERTA, OFERTA_ACEPTADA, OFERTA_RECHAZADA }
+enum class TipoMensaje { TEXTO, OFERTA, CONTRAOFERTA, OFERTA_ACEPTADA, OFERTA_RECHAZADA, OFERTA_CANCELADA }
+
+// Tipos de aviso: una reserva que me han cancelado, o un anuncio nuevo de algo de mi lista de deseos
+@Serializable
+enum class TipoAviso { RESERVA_CANCELADA, DESEO_EN_VENTA }

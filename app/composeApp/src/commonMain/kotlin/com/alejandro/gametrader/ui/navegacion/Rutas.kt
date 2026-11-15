@@ -38,6 +38,7 @@ import org.jetbrains.compose.resources.StringResource
 @Serializable object RutaAjustes
 @Serializable object RutaEditarPerfil
 @Serializable object RutaCambiarContrasena
+@Serializable object RutaAvisos
 @Serializable data class RutaDetalle(val anuncioId: Long)
 @Serializable data class RutaEditarAnuncio(val anuncioId: Long)
 @Serializable object RutaMiBiblioteca

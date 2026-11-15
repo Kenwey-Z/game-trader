@@ -1,0 +1,109 @@
+package com.alejandro.gametrader.ui.pantallas.avisos
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.EventBusy
+import androidx.compose.material.icons.outlined.NotificationsNone
+import androidx.compose.material.icons.outlined.Sell
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.alejandro.gametrader.LocalContenedor
+import com.alejandro.gametrader.modelo.Aviso
+import com.alejandro.gametrader.modelo.TipoAviso
+import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.aviso_deseo_en_venta
+import com.alejandro.gametrader.recursos.aviso_reserva_cancelada
+import com.alejandro.gametrader.recursos.avisos_titulo
+import com.alejandro.gametrader.recursos.avisos_vacio
+import com.alejandro.gametrader.recursos.avisos_vacio_texto
+import com.alejandro.gametrader.ui.componentes.BarraSecundaria
+import com.alejandro.gametrader.ui.componentes.EstadoCarga
+import com.alejandro.gametrader.ui.componentes.EstadoCargando
+import com.alejandro.gametrader.ui.componentes.EstadoError
+import com.alejandro.gametrader.ui.componentes.EstadoVacio
+import com.alejandro.gametrader.ui.componentes.formatearFecha
+import com.alejandro.gametrader.ui.componentes.formatearImporte
+import org.jetbrains.compose.resources.stringResource
+
+// Lista de avisos: reservas que me han cancelado y anuncios nuevos de mi lista de deseos, el más reciente
+// arriba. Si el aviso habla de un anuncio, al tocarlo se abre
+@Composable
+fun PantallaAvisos(alVolver: () -> Unit, alAbrirAnuncio: (Long) -> Unit) {
+    val contenedor = LocalContenedor.current
+    val viewModel = viewModel { AvisosViewModel(contenedor.avisos, contenedor.notificaciones) }
+    val estado by viewModel.estado.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.cargar() }
+
+    Scaffold(topBar = { BarraSecundaria(stringResource(Res.string.avisos_titulo), alVolver) }) { margenes ->
+        when (val carga = estado) {
+            EstadoCarga.Cargando -> EstadoCargando(Modifier.padding(margenes))
+            is EstadoCarga.Error -> EstadoError(carga.mensaje, viewModel::cargar, Modifier.padding(margenes))
+            is EstadoCarga.Contenido -> if (carga.datos.isEmpty()) {
+                EstadoVacio(
+                    icono = Icons.Outlined.NotificationsNone,
+                    titulo = stringResource(Res.string.avisos_vacio),
+                    texto = stringResource(Res.string.avisos_vacio_texto),
+                    modifier = Modifier.padding(margenes),
+                )
+            } else {
+                LazyColumn(Modifier.fillMaxSize().padding(margenes), contentPadding = PaddingValues(vertical = 8.dp)) {
+                    items(carga.datos, key = { it.id }) { aviso ->
+                        FilaAviso(aviso, alPulsar = aviso.anuncioId?.let { id -> { alAbrirAnuncio(id) } })
+                        HorizontalDivider()
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Un aviso: icono según el tipo, el texto, el detalle (el motivo de la cancelación) y la fecha. Los nuevos, en negrita
+@Composable
+private fun FilaAviso(aviso: Aviso, alPulsar: (() -> Unit)?) {
+    val texto = when (aviso.tipo) {
+        TipoAviso.RESERVA_CANCELADA -> stringResource(Res.string.aviso_reserva_cancelada, aviso.titulo)
+        TipoAviso.DESEO_EN_VENTA ->
+            stringResource(Res.string.aviso_deseo_en_venta, aviso.titulo, formatearImporte(aviso.detalle?.toDoubleOrNull() ?: 0.0))
+    }
+    Row(
+        Modifier.fillMaxWidth().then(if (alPulsar != null) Modifier.clickable(onClick = alPulsar) else Modifier)
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Icon(
+            if (aviso.tipo == TipoAviso.RESERVA_CANCELADA) Icons.Outlined.EventBusy else Icons.Outlined.Sell,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(texto, style = MaterialTheme.typography.bodyLarge, fontWeight = if (aviso.leido) FontWeight.Normal else FontWeight.Bold)
+            if (aviso.tipo == TipoAviso.RESERVA_CANCELADA) {
+                aviso.detalle?.let { Text("«$it»", style = MaterialTheme.typography.bodyMedium) }
+            }
+            Text(formatearFecha(aviso.fecha), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
