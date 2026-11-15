@@ -4,6 +4,16 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 
 ## [Sin publicar]
 
+### Mejoras de uso
+
+- **Límite de caracteres** en todos los textos, con el contador "120/500" debajo, que se pone en rojo al llegar al máximo.
+- **Nombre de usuario (@usuario)** único, que se pide al registrarse y se puede cambiar en Editar perfil. La app avisa mientras se escribe si ya está cogido.
+- **Fotos a pantalla completa** en los anuncios y en las bibliotecas: deslizar entre fotos, pellizcar o tocar dos veces para ampliar.
+- **Chat:** al tocar la foto o el nombre de arriba se abre el perfil del otro.
+- **Búsquedas recientes** en el buscador (las últimas 10), con opción de quitar una o todas.
+- **Desplegables con buscador:** en las plataformas y los modelos se puede escribir para filtrar.
+- **Servidor caído:** un aviso distingue "sin internet" de "servidor apagado", con "Reintentar", y se quita solo cuando vuelve.
+
 ### Confirmación del email
 
 - Al crear una cuenta llega un código de 6 cifras al email, que hay que escribir para entrar. Caduca a los 15 minutos, admite 5 fallos y se puede pedir otro cada minuto.

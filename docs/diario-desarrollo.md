@@ -712,3 +712,24 @@ Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de 
 | Código de 6 cifras | Enlace en el correo | La app no tiene página web: un enlace necesitaría una web que lo abriera, y dependería de que la dirección de ngrok no cambie |
 | Guardar los fallos aunque la respuesta sea un error (`noRollbackFor`) | Dejar que la transacción los deshaga | Si no, se podrían probar códigos sin límite |
 | Reenviar responde igual exista o no la cuenta | Decir "ese email no existe" | Así nadie puede usarlo para averiguar qué emails tienen cuenta |
+
+---
+
+## Bloque A · Mejoras de uso
+
+**Rama:** `feature/mejoras-uso`.
+
+- **Límites de texto:** un solo sitio con los límites (`modelo/Limites.kt`), iguales que las columnas de `schema.sql` y que los `@Size` de la API. `CampoTexto` y `CampoEscribir` no dejan escribir más (tampoco al pegar) y enseñan el contador, que se pone del color de error al llegar al máximo.
+- **Chat:** la barra de arriba lleva la foto y el nombre del otro, y al tocarlos se abre su perfil (y desde ahí, su foto en grande).
+- **Visor de fotos:** `VisorFotos` con `HorizontalPager` para deslizar entre fotos, zoom con dos dedos y doble toque. El gesto de zoom solo se queda con el dedo cuando la foto está ampliada; si no, el deslizamiento pasa al carrusel. Se abre desde la galería del anuncio, las fotos de la biblioteca y las de perfil.
+- **Búsquedas recientes:** las 10 últimas, guardadas en las preferencias del móvil (Room) como JSON. Se guardan al pulsar "Buscar" o al abrir un resultado, y se borran al cerrar sesión.
+- **Desplegables con buscador:** al abrir el desplegable se puede escribir, y la lista se filtra por nombre o fabricante.
+- **Servidor caído:** el cliente de la API distingue "sin internet" (lo dice Android con `NET_CAPABILITY_VALIDATED`) de "servidor apagado" (hay red pero no responde, o contesta ngrok con su cabecera `ngrok-error-code`). Un aviso fijo arriba lo dice, con "Reintentar", y comprueba `/api/version` cada 5 segundos hasta que vuelve.
+- **Nombre de usuario:** antes solo había nombre visible. Ahora hay `nombre_usuario` único (de 3 a 30 caracteres, en minúsculas). La colación de MySQL no distingue mayúsculas, así que el `UNIQUE` tampoco. Las cuentas que ya existían recibieron uno a partir de su nombre (por ejemplo, Rubén pasó a `@ruben`); no había nombres repetidos ni en los datos de prueba ni en los reales.
+- **Pruebas:** 4 en la API y 14 en la app.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Saber si hay internet preguntando a Android | Hacer una petición a una web conocida (Google) | No se manda nada a terceros y es inmediato. En iOS se da por hecho que hay internet |
+| Búsquedas recientes en las preferencias | Una tabla nueva en Room | Son 10 textos: no merecen tabla ni migración |
+| Nombre de usuario en minúsculas y sin tildes | Permitir mayúsculas y tildes | Evita que "Laura" y "laura" parezcan distintos, y se escribe igual en cualquier teclado |

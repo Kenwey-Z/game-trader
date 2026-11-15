@@ -377,3 +377,5 @@ Al publicar la app en internet con ngrok y pasarla a amigos, salieron necesidade
 | **Perfil** | Inicial del nombre | Foto de perfil, con visor ampliado | Con gente real, la foto ayuda a saber con quién se habla |
 | **Cuenta** | Solo registro e inicio de sesión | Cambiar la contraseña y **confirmar el email** con un código al registrarse | Con la app abierta en internet, hace falta comprobar que el email es de quien se registra |
 | **Servidor** | Red local, o Docker (fase 9) | Publicado con ngrok y dirección por defecto en la app | Para que los amigos la usen desde cualquier red sin configurar nada |
+| **Nombre de usuario** | Solo nombre visible | `@usuario` único, pedido al registrarse | Con gente real hay nombres repetidos, y hace falta una forma única de reconocer a cada uno |
+| **Uso diario** | No estaba detallado | Contador de caracteres, búsquedas recientes, desplegables con buscador, visor de fotos con zoom y aviso de servidor caído | Son las pegas que salieron al usar la app a diario |
