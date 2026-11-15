@@ -6,6 +6,8 @@ import java.time.LocalDateTime;
 public record Usuario(
         long id,
         String nombre,
+        // El @usuario, único, con el que se le reconoce en la app
+        String nombreUsuario,
         String email,
         String ciudad,
         String rol,

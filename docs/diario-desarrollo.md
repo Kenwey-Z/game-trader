@@ -825,3 +825,21 @@ Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de 
 - Ahora, si el email es de una cuenta sin confirmar, el registro la rehace con los datos nuevos y responde como la primera vez. Si el código se envió hace menos de un minuto, sigue valiendo y no se manda otro.
 - No se le quita la cuenta a nadie: sin el código que llega a ese correo, no se puede entrar.
 - **Pruebas:** 3 más en la API.
+
+---
+
+## Bloque E · Panel de escritorio
+
+**Rama:** `feature/panel-escritorio`.
+
+- **Panel único:** `VentanaPrincipal` deja las pestañas y pasa a un menú lateral con botones grandes y un `CardLayout` a la derecha. Administración conserva las tres pestañas de antes, sin cambios, más la columna \@usuario.
+- **Servidor:** `ServidorApi` (sin interfaz, para poder probarla) comprueba `/api/version` con `HttpClient`, arranca la API con `ProcessBuilder` (`java -jar` con el mismo Java del panel, o `docker compose up -d`) y lee las últimas 300 líneas del log. En modo jar, la salida va a `logs/api.log` y el número de proceso a `logs/api.pid`, con el que se para aunque el panel se haya cerrado entre medias. Si la API se arrancó desde otro sitio (el IDE), el panel no la para y lo explica.
+- **Tickets:** `ReporteDAO` lista los reportes con sus datos (autor, anuncio y vendedor, o usuario reportado), lee las fotos de la carpeta de fotos de la API y guarda el estado y la nota. Al cerrar un reporte inserta el aviso `REPORTE_RESUELTO` o `REPORTE_DESCARTADO` en la misma transacción. Acciones rápidas: bloquear (reutiliza `UsuarioDAO.cambiarBloqueo`) y retirar el anuncio (`estado = 'RETIRADO'`).
+- **Probado:** con un programa de prueba en local se abrió el panel contra la base de datos real, se vio el ticket con su foto, se cerró y la API devolvió el aviso al usuario. Después se borraron el reporte, su foto y el aviso.
+- **Pruebas:** 5 nuevas (comandos y log del servidor, cuándo se avisa y a quién se bloquea).
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Menú lateral con `CardLayout` | Más pestañas | Con tres secciones grandes, los botones se ven mejor y Administración sigue igual por dentro |
+| Comprobar el servidor por `/api/version` | Mirar si el proceso existe | Lo que importa es que responda; además vale aunque se haya arrancado fuera del panel |
+| Las fotos de los tickets se leen del disco | Descargarlas de la API | El panel ya trabaja en el mismo ordenador que la API y con su carpeta de fotos, como al borrar anuncios |

@@ -27,7 +27,7 @@ public class UsuarioDAO {
     /** El administrador con ese email y contraseña. Vacío si no existe, la contraseña no vale, no es ADMIN o está bloqueado. */
     public Optional<Usuario> iniciarSesion(String email, String contrasena) throws SQLException {
         String sql = """
-                SELECT id, nombre, email, ciudad, rol, bloqueado, fecha_registro, contrasena_hash, 0 AS anuncios
+                SELECT id, nombre, nombre_usuario, email, ciudad, rol, bloqueado, fecha_registro, contrasena_hash, 0 AS anuncios
                 FROM usuario WHERE email = ?
                 """;
         try (Connection c = conexion.abrir(); PreparedStatement ps = c.prepareStatement(sql)) {
@@ -55,13 +55,13 @@ public class UsuarioDAO {
         }
     }
 
-    /** Usuarios cuyo nombre, email o ciudad contienen el texto (todos si está vacío), los más nuevos primero. */
+    /** Usuarios cuyo nombre, @usuario, email o ciudad contienen el texto (todos si está vacío), los más nuevos primero. */
     public List<Usuario> listar(String texto) throws SQLException {
         String sql = """
-                SELECT u.id, u.nombre, u.email, u.ciudad, u.rol, u.bloqueado, u.fecha_registro,
+                SELECT u.id, u.nombre, u.nombre_usuario, u.email, u.ciudad, u.rol, u.bloqueado, u.fecha_registro,
                        (SELECT COUNT(*) FROM anuncio a WHERE a.vendedor_id = u.id) AS anuncios
                 FROM usuario u
-                WHERE ? = '' OR u.nombre LIKE ? OR u.email LIKE ? OR u.ciudad LIKE ?
+                WHERE ? = '' OR u.nombre LIKE ? OR u.nombre_usuario LIKE ? OR u.email LIKE ? OR u.ciudad LIKE ?
                 ORDER BY u.fecha_registro DESC, u.id DESC
                 """;
         String filtro = texto == null ? "" : texto.trim();
@@ -71,6 +71,7 @@ public class UsuarioDAO {
             ps.setString(2, patron);
             ps.setString(3, patron);
             ps.setString(4, patron);
+            ps.setString(5, patron);
             List<Usuario> usuarios = new ArrayList<>();
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) usuarios.add(leer(rs));
@@ -102,6 +103,7 @@ public class UsuarioDAO {
         return new Usuario(
                 rs.getLong("id"),
                 rs.getString("nombre"),
+                rs.getString("nombre_usuario"),
                 rs.getString("email"),
                 rs.getString("ciudad"),
                 rs.getString("rol"),

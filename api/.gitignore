@@ -14,3 +14,4 @@ out/
 
 # Variables locales (contraseña del correo...). La plantilla es .env.example
 /.env
+/logs/

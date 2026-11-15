@@ -18,7 +18,16 @@ public record Configuracion(
         String usuario,
         String contrasena,
         String directorioFotos,
-        Locale idioma) {
+        Locale idioma,
+        // Dirección de la API, para saber desde el panel si está encendida
+        String urlApi,
+        // Cómo arranca el panel el servidor: "jar" (java -jar con el .jar de la API) o "docker" (docker compose)
+        String modoServidor,
+        // El .jar de la API y la carpeta desde la que se arranca (donde están config/ y .env)
+        String jarApi,
+        String carpetaApi,
+        // Carpeta con el docker-compose.yml, para el modo docker
+        String carpetaDocker) {
 
     public static final String ARCHIVO = "config.properties";
 
@@ -44,7 +53,12 @@ public record Configuracion(
                 valor(archivo, "db.usuario", entorno, "DB_USER", "root"),
                 valor(archivo, "db.contrasena", entorno, "DB_PASSWORD", ""),
                 valor(archivo, "fotos.directorio", entorno, "FOTOS_DIR", ""),
-                idioma.isBlank() ? Locale.getDefault() : Locale.forLanguageTag(idioma.trim()));
+                idioma.isBlank() ? Locale.getDefault() : Locale.forLanguageTag(idioma.trim()),
+                valor(archivo, "api.url", entorno, "API_URL", "http://localhost:8080"),
+                valor(archivo, "servidor.modo", entorno, "SERVIDOR_MODO", "jar"),
+                valor(archivo, "servidor.jar", entorno, "SERVIDOR_JAR", "../api/build/libs/gametrader-api-1.1.0.jar"),
+                valor(archivo, "servidor.carpeta", entorno, "SERVIDOR_CARPETA", "../api"),
+                valor(archivo, "servidor.docker", entorno, "SERVIDOR_DOCKER", ".."));
     }
 
     /** Dirección JDBC de la base de datos, siempre en utf8mb4 para que las tildes y la ñ lleguen bien. */
