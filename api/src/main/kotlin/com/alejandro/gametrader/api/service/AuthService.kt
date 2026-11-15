@@ -52,11 +52,18 @@ class AuthService(
     @Transactional
     fun registrar(peticion: RegistroRequest): RegistroResponse {
         val email = peticion.email!!.trim().lowercase()
+        val nombreUsuario = peticion.nombreUsuario!!.trim().lowercase()
+        // Si ya hay una cuenta sin confirmar con ese email (por ejemplo, el móvil se cansó de esperar y no llegó a
+        // abrir la pantalla del código), se rehace con los datos nuevos en vez de dar error: así se puede volver a
+        // intentar. Sin el código del correo nadie puede usarla, así que no se le quita a nadie
+        val pendiente = usuarioRepository.findByEmailIgnoreCase(email)
+        if (pendiente != null && !pendiente.emailConfirmado) {
+            return rehacerSinConfirmar(pendiente, peticion, nombreUsuario)
+        }
         // La app sabe cuál de los dos está repetido por el campo de "errores", para ponerlo debajo de su campo
-        if (usuarioRepository.existsByEmailIgnoreCase(email)) {
+        if (pendiente != null) {
             throw ApiException(HttpStatus.CONFLICT, "Ya existe una cuenta con ese email", mapOf("email" to "repetido"))
         }
-        val nombreUsuario = peticion.nombreUsuario!!.trim().lowercase()
         if (usuarioRepository.existsByNombreUsuarioIgnoreCase(nombreUsuario)) {
             throw ApiException(HttpStatus.CONFLICT, "Ese nombre de usuario ya está cogido", mapOf("nombreUsuario" to "ocupado"))
         }
@@ -73,6 +80,24 @@ class AuthService(
             )
         )
         enviarCodigoNuevo(usuario)
+        return RegistroResponse(usuario.email)
+    }
+
+    // Pone los datos nuevos en la cuenta sin confirmar. Si el último código se envió hace menos de un minuto, ese
+    // sigue valiendo y no se envía otro (es lo normal cuando el primer intento se cortó a medias)
+    private fun rehacerSinConfirmar(usuario: Usuario, peticion: RegistroRequest, nombreUsuario: String): RegistroResponse {
+        val otro = usuarioRepository.findByNombreUsuarioIgnoreCase(nombreUsuario)
+        if (otro != null && otro.id != usuario.id) {
+            throw ApiException(HttpStatus.CONFLICT, "Ese nombre de usuario ya está cogido", mapOf("nombreUsuario" to "ocupado"))
+        }
+        usuario.nombre = peticion.nombre!!.trim()
+        usuario.nombreUsuario = nombreUsuario
+        usuario.contrasenaHash = passwordEncoder.encode(peticion.contrasena!!)
+        usuario.ciudad = peticion.ciudad?.trim()?.ifBlank { null }
+        val enviado = usuario.codigoCaduca?.minusMinutes(MINUTOS_VALIDEZ_CODIGO)
+        if (enviado == null || enviado.plusSeconds(SEGUNDOS_ENTRE_ENVIOS).isBefore(LocalDateTime.now())) {
+            enviarCodigoNuevo(usuario)
+        }
         return RegistroResponse(usuario.email)
     }
 

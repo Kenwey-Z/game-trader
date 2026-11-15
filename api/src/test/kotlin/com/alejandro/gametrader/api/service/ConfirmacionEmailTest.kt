@@ -126,6 +126,39 @@ class ConfirmacionEmailTest {
     }
 
     @Test
+    fun `registrarse otra vez con una cuenta sin confirmar la rehace en vez de dar error`() {
+        // El primer intento se cortó: la cuenta existe sin confirmar y el código se envió hace 5 minutos
+        val usuario = sinConfirmar(caduca = LocalDateTime.now().plusMinutes(10))
+
+        val respuesta = servicio.registrar(RegistroRequest(nombre = "Laura P", nombreUsuario = "laura", email = "laura@test.com", contrasena = "nueva1234"))
+
+        assertEquals("laura@test.com", respuesta.email)
+        assertEquals("Laura P", usuario.nombre)
+        assertTrue(codificador.matches("nueva1234", usuario.contrasenaHash))
+        verify(correo).enviarCodigo(igual("laura@test.com"), igual("Laura P"), cualquiera(), anyLong())
+    }
+
+    @Test
+    fun `si el codigo se acaba de enviar no se envia otro al repetir el registro`() {
+        sinConfirmar(caduca = LocalDateTime.now().plusMinutes(15).minusSeconds(5))
+
+        servicio.registrar(RegistroRequest(nombre = "Laura", nombreUsuario = "laura", email = "laura@test.com", contrasena = "clave1234"))
+
+        verify(correo, never()).enviarCodigo(cualquiera(), cualquiera(), cualquiera(), anyLong())
+    }
+
+    @Test
+    fun `con una cuenta confirmada el email sigue estando repetido`() {
+        `when`(usuarioRepository.findByEmailIgnoreCase("laura@test.com")).thenReturn(LAURA)
+
+        val error = assertFailsWith<ApiException> {
+            servicio.registrar(RegistroRequest(nombre = "Laura", nombreUsuario = "otra", email = "laura@test.com", contrasena = "clave1234"))
+        }
+
+        assertEquals("repetido", error.errores["email"])
+    }
+
+    @Test
     fun `no se puede registrar un nombre de usuario cogido, aunque cambien las mayusculas`() {
         `when`(usuarioRepository.existsByNombreUsuarioIgnoreCase("laura")).thenReturn(true)
 

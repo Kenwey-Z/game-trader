@@ -814,3 +814,14 @@ Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de 
 | Datos y fotos en una sola petición multipart | Crear el reporte y subir las fotos después | El correo al soporte sale con todo, y no quedan reportes a medias si falla una foto |
 | Límite de 5 reportes al día | Sin límite | Evita que alguien llene el buzón de soporte |
 | Nota interna en el reporte | Una tabla de comentarios | Basta con una nota que el administrador va completando |
+
+---
+
+## Arreglo · Repetir un registro cortado
+
+**Rama:** `fix/registro-sin-confirmar`.
+
+- Cuando el registro se cortaba (el móvil se cansaba de esperar al correo), la cuenta quedaba creada sin confirmar y, al repetirlo, la API decía que el email ya existía: no había forma de llegar a la pantalla del código salvo iniciando sesión.
+- Ahora, si el email es de una cuenta sin confirmar, el registro la rehace con los datos nuevos y responde como la primera vez. Si el código se envió hace menos de un minuto, sigue valiendo y no se manda otro.
+- No se le quita la cuenta a nadie: sin el código que llega a ese correo, no se puede entrar.
+- **Pruebas:** 3 más en la API.
