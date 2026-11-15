@@ -796,3 +796,21 @@ Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de 
 - **Causa:** con un volcado de hilos (`jstack`) durante el registro se vio que no tardaba Gmail, sino Java: para el `Message-ID` de cada correo pregunta a Windows el nombre completo del equipo, y esa consulta tardaba unos 12 segundos.
 - **Solución:** `mail.from` (el remitente) y `mail.smtp.localhost` en la configuración del correo, para que no tenga que preguntarlo. El registro pasa de 18 a 2 o 3 segundos.
 - Se borraron de la base de datos real las cuentas de prueba sin confirmar que se crearon al investigarlo.
+
+---
+
+## Bloque D · Reportes
+
+**Rama:** `feature/reportes`.
+
+- **Base de datos:** tablas `reporte` (autor, tipo, anuncio o usuario reportado, motivo, asunto, descripción, estado y nota interna) y `reporte_foto`, y dos tipos de aviso más (`REPORTE_RESUELTO` y `REPORTE_DESCARTADO`). Aplicado en la base de datos real sin tocar los datos.
+- **API:** `POST /api/reportes` en multipart (los datos en JSON y hasta 3 fotos en la misma petición) y `GET /api/reportes/mios`. Los motivos que admite cada tipo están en el propio enum `TipoReporte`, así que la regla vive en un solo sitio. Las fotos se guardan con `AlmacenFotos`, igual que las de los anuncios. Al crear el reporte se envía un resumen a `CORREO_SOPORTE`; si falla, se guarda igual y se apunta en el log.
+- **App:** la bandera en el detalle de un anuncio y en un perfil público (no en los propios), "Mis reportes" en el Perfil con el botón "Informar de un problema", el formulario con el motivo en un desplegable, contadores de caracteres y fotos que se pueden girar, y los avisos de reporte cerrado, que abren "Mis reportes".
+- **Quién cierra los reportes:** el panel de escritorio (bloque E), que trabaja con JDBC; por eso es el panel el que crea el aviso al cerrar uno.
+- **Pruebas:** 7 en la API (motivos por tipo, "Otro", reportarse a uno mismo, fotos, límite diario, correo que falla) y 5 en la app. Probado contra la API real con una foto y en el emulador.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Datos y fotos en una sola petición multipart | Crear el reporte y subir las fotos después | El correo al soporte sale con todo, y no quedan reportes a medias si falla una foto |
+| Límite de 5 reportes al día | Sin límite | Evita que alguien llene el buzón de soporte |
+| Nota interna en el reporte | Una tabla de comentarios | Basta con una nota que el administrador va completando |

@@ -1,8 +1,10 @@
 package com.alejandro.gametrader.datos.remoto
 
+import com.alejandro.gametrader.modelo.CategoriaReporte
 import com.alejandro.gametrader.modelo.EstadoAnuncio
 import com.alejandro.gametrader.modelo.EstadoConservacion
 import com.alejandro.gametrader.modelo.TipoProducto
+import com.alejandro.gametrader.modelo.TipoReporte
 import com.alejandro.gametrader.modelo.Usuario
 import kotlinx.serialization.Serializable
 
@@ -128,3 +130,14 @@ data class MeGustaDto(val meGustas: Long, val meGustaAMi: Boolean)
 
 @Serializable
 data class ComentarioPeticion(val texto: String)
+
+// Reporte nuevo: según el tipo, lleva el anuncio o el usuario. Las fotos van aparte, en la misma petición
+@Serializable
+data class ReportePeticion(
+    val tipo: TipoReporte,
+    val anuncioId: Long? = null,
+    val usuarioId: Long? = null,
+    val categoria: CategoriaReporte,
+    val asunto: String,
+    val descripcion: String? = null,
+)

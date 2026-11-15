@@ -75,6 +75,39 @@ class CorreoService(
         """.trimIndent(),
     )
 
+    // Resumen de un reporte nuevo para el buzón de soporte. Solo para el equipo, así que va en castellano; las
+    // fotos y la gestión están en el panel de escritorio
+    fun enviarReporte(
+        id: Long,
+        tipo: String,
+        categoria: String,
+        asunto: String,
+        descripcion: String?,
+        autor: String,
+        sobre: String?,
+        numeroFotos: Int,
+    ) = enviar(
+        soporte,
+        "Reporte $id · $tipo · $categoria: $asunto",
+        // Línea a línea, porque la descripción puede tener varias líneas y trimIndent la descolocaría
+        listOf(
+            "Nuevo reporte en Game Trader",
+            "",
+            "Número: $id",
+            "Tipo: $tipo",
+            "Motivo: $categoria",
+            "Sobre: ${sobre ?: "-"}",
+            "Enviado por: $autor",
+            "Fotos: $numeroFotos",
+            "",
+            "Asunto: $asunto",
+            "",
+            descripcion ?: "(sin descripción)",
+            "",
+            "Se revisa en el panel de escritorio, en Tickets.",
+        ).joinToString("\n"),
+    )
+
     private fun enviar(destinatario: String, asunto: String, texto: String) {
         val correo = SimpleMailMessage().apply {
             from = "Game Trader <$remitente>"

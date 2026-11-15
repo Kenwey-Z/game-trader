@@ -6,6 +6,7 @@ import com.alejandro.gametrader.datos.AlmacenSeguro
 import com.alejandro.gametrader.datos.AmigoRepository
 import com.alejandro.gametrader.datos.AnuncioRepository
 import com.alejandro.gametrader.datos.AvisoRepository
+import com.alejandro.gametrader.datos.ReporteRepository
 import com.alejandro.gametrader.datos.BibliotecaRepository
 import com.alejandro.gametrader.datos.ChatRepository
 import com.alejandro.gametrader.datos.DeseoRepository
@@ -63,6 +64,7 @@ class ContenedorApp(
     val actualizaciones: ActualizacionRepository = ActualizacionRepository(api)
     val notificaciones: NotificacionRepository = NotificacionRepository(api)
     val avisos: AvisoRepository = AvisoRepository(api)
+    val reportes: ReporteRepository = ReporteRepository(api)
 
     companion object {
         // Contenedor de la app real: base de datos SQLite incluida y el motor HTTP de cada plataforma

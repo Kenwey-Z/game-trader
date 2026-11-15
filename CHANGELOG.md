@@ -4,6 +4,16 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 
 ## [Sin publicar]
 
+### Reportes
+
+- **Reportar** un anuncio o un usuario con la bandera de arriba, o un problema de la app desde Perfil > Mis reportes: motivo según lo que se reporta, asunto, descripción (obligatoria con «Otro») y hasta 3 fotos. Como mucho 5 al día.
+- **Mis reportes** en el Perfil, con su estado (abierto, en revisión, resuelto o descartado), y un aviso cuando se cierran.
+- Cada reporte nuevo llega al correo de soporte con su resumen.
+
+### Arreglos
+
+- Los correos tardaban unos 18 segundos en salir y el móvil daba error al registrarse aunque el código llegase. Ahora tardan 2 o 3.
+
 ### Fotos
 
 - **Girar las fotos** antes de subirlas, por si la cámara las guarda de lado: con la flecha de cada foto nueva en los anuncios y en la biblioteca, y con **Girar** en la vista previa de la foto de perfil.

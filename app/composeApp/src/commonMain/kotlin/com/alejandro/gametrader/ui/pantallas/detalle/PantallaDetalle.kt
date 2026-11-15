@@ -1,5 +1,7 @@
 package com.alejandro.gametrader.ui.pantallas.detalle
 
+import com.alejandro.gametrader.recursos.reportar_anuncio
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -106,6 +108,7 @@ fun PantallaDetalle(
     alEditar: (Long) -> Unit,
     alAbrirVendedor: ((Long) -> Unit)? = null,
     alAbrirChat: ((usuarioId: Long, nombre: String) -> Unit)? = null,
+    alReportar: ((anuncioId: Long) -> Unit)? = null,
 ) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel(key = "detalle-$anuncioId") {
@@ -141,6 +144,12 @@ fun PantallaDetalle(
                         alCambiarEstado = viewModel::cambiarEstado,
                         alBorrar = viewModel::borrar,
                     )
+                }
+                // Los anuncios de otros se pueden reportar
+                if (cargado != null && !viewModel.esMio(cargado) && alReportar != null) {
+                    IconButton(onClick = { alReportar(cargado.id) }) {
+                        Icon(Icons.Outlined.Flag, contentDescription = stringResource(Res.string.reportar_anuncio))
+                    }
                 }
                 if (estado is EstadoCarga.Contenido) {
                     IconButton(onClick = viewModel::alternarFavorito) {

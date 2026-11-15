@@ -204,7 +204,7 @@ Cada anuncio trae sus fotos en el campo `fotos`, ordenadas por `posicion` y con 
 | POST | `/api/ofertas/{id}/rechazar` | Quien tenga que responder | Rechaza la oferta o la contraoferta, con la misma regla |
 | POST | `/api/ofertas/{id}/contraofertar` | Vendedor | Propone otro precio (`importe`, distinto del ofrecido) a una oferta `PENDIENTE`. La oferta pasa a `CONTRAOFERTA`, guarda el precio en `contraoferta` y le toca responder al comprador |
 | POST | `/api/ofertas/{id}/cancelar` | Comprador o vendedor | Cancela una reserva (oferta `ACEPTADA`) con un `motivo` opcional (hasta 300 caracteres). La oferta pasa a `CANCELADA`, el anuncio vuelve a `DISPONIBLE` (si no está vendido), queda un aviso `OFERTA_CANCELADA` en el chat y a la otra parte le llega un aviso `RESERVA_CANCELADA` |
-| GET | `/api/avisos` | Token | Mis últimos 50 avisos: reservas canceladas (`RESERVA_CANCELADA`, con el motivo en `detalle`) y anuncios nuevos de mi lista de deseos (`DESEO_EN_VENTA`, con el precio en `detalle`). Al publicar un anuncio, la API avisa sola a quien desea ese producto |
+| GET | `/api/avisos` | Token | Mis últimos 50 avisos: reservas canceladas (`RESERVA_CANCELADA`, con el motivo en `detalle`), anuncios nuevos de mi lista de deseos (`DESEO_EN_VENTA`, con el precio en `detalle`) y reportes míos cerrados (`REPORTE_RESUELTO` y `REPORTE_DESCARTADO`). Al publicar un anuncio, la API avisa sola a quien desea ese producto |
 | POST | `/api/avisos/leidos` | Token | Marca todos mis avisos como leídos |
 | GET | `/api/notificaciones` | Token | Lo que tengo pendiente: `mensajesNoLeidos`, `ofertasPorResponder`, `contraofertas`, `solicitudesAmistad` y `avisosNoLeidos`. La app lo pide cada 15 segundos para los números del menú, y en Android cada 15 minutos en segundo plano para avisar con notificaciones |
 
@@ -259,6 +259,15 @@ Lo que cada usuario tiene en su colección, esté o no a la venta. Cualquiera pu
 | DELETE | `/api/comentarios/{id}` | Token | Borrar un comentario. Puede hacerlo quien lo escribió o el autor de la reseña (si no, 403) |
 
 El perfil público (`GET /api/usuarios/{id}`) incluye también `numeroResenas` y `numeroDeseos`. Cada reseña lleva `meGustas`, `numeroComentarios` y `meGustaAMi` (si quien la pide le ha dado "me gusta"; sin token, siempre `false`). Los "me gusta" y los comentarios de toda una lista se cuentan con una sola consulta, no con una por reseña.
+
+### Reportes
+
+| Método | Ruta | Acceso | Descripción |
+| --- | --- | --- | --- |
+| POST | `/api/reportes` | Token | Crea un reporte (multipart): la parte `reporte` en JSON (`tipo` ANUNCIO, USUARIO o APP; `anuncioId` o `usuarioId` según el tipo; `categoria`; `asunto`, hasta 100; `descripcion`, hasta 1000 y obligatoria con `OTRO`) y hasta 3 partes `fotos`. Cada tipo admite solo sus motivos (400 con `errores.categoria = "no_valida"`). No se puede reportar un anuncio propio ni a uno mismo. Como mucho 5 al día (429, `app.reportes.maximo-diario`). Envía un resumen al correo de soporte; si no sale, el reporte se guarda igual |
+| GET | `/api/reportes/mios` | Token | Mis reportes con su estado (ABIERTO, EN_REVISION, RESUELTO o DESCARTADO), sin la nota interna del administrador |
+
+Los reportes se revisan en el panel de escritorio. Al cerrarlos como resueltos o descartados, el panel crea un aviso `REPORTE_RESUELTO` o `REPORTE_DESCARTADO` para su autor, con el asunto en `titulo`.
 
 ### Actualizaciones de la app
 

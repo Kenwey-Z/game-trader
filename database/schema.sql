@@ -243,7 +243,7 @@ CREATE TABLE comentario_resena (
 CREATE TABLE aviso (
     id           BIGINT AUTO_INCREMENT PRIMARY KEY,
     usuario_id   BIGINT NOT NULL,
-    tipo         ENUM('RESERVA_CANCELADA', 'DESEO_EN_VENTA') NOT NULL,
+    tipo         ENUM('RESERVA_CANCELADA', 'DESEO_EN_VENTA', 'REPORTE_RESUELTO', 'REPORTE_DESCARTADO') NOT NULL,
     titulo       VARCHAR(150) NOT NULL,
     detalle      VARCHAR(300),
     anuncio_id   BIGINT,
@@ -252,4 +252,35 @@ CREATE TABLE aviso (
     INDEX idx_aviso_usuario (usuario_id, leido),
     FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE CASCADE,
     FOREIGN KEY (anuncio_id) REFERENCES anuncio(id) ON DELETE SET NULL
+);
+
+-- Reportes de los usuarios sobre un anuncio, otro usuario o la app. Los revisa el administrador desde el panel
+-- de escritorio: cambia el estado y puede apuntar una nota interna, que el usuario no ve
+CREATE TABLE reporte (
+    id                    BIGINT AUTO_INCREMENT PRIMARY KEY,
+    autor_id              BIGINT NOT NULL,
+    tipo                  ENUM('ANUNCIO', 'USUARIO', 'APP') NOT NULL,
+    anuncio_id            BIGINT,
+    usuario_reportado_id  BIGINT,
+    categoria             ENUM('ESTAFA', 'REPRODUCCION_NO_DECLARADA', 'INFORMACION_FALSA', 'ARTICULO_PROHIBIDO',
+                               'CONTENIDO_INAPROPIADO', 'SPAM', 'ACOSO', 'SUPLANTACION_IDENTIDAD', 'ERROR',
+                               'SUGERENCIA', 'OTRO') NOT NULL,
+    asunto                VARCHAR(100) NOT NULL,
+    descripcion           VARCHAR(1000),
+    estado                ENUM('ABIERTO', 'EN_REVISION', 'RESUELTO', 'DESCARTADO') NOT NULL DEFAULT 'ABIERTO',
+    nota_interna          VARCHAR(1000),
+    fecha                 DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_reporte_autor (autor_id, fecha),
+    INDEX idx_reporte_estado (estado),
+    FOREIGN KEY (autor_id) REFERENCES usuario(id) ON DELETE CASCADE,
+    FOREIGN KEY (anuncio_id) REFERENCES anuncio(id) ON DELETE SET NULL,
+    FOREIGN KEY (usuario_reportado_id) REFERENCES usuario(id) ON DELETE SET NULL
+);
+
+-- Fotos de un reporte (como mucho 3): solo el nombre del archivo, que está en la carpeta de fotos
+CREATE TABLE reporte_foto (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    reporte_id  BIGINT NOT NULL,
+    archivo     VARCHAR(255) NOT NULL,
+    FOREIGN KEY (reporte_id) REFERENCES reporte(id) ON DELETE CASCADE
 );

@@ -14,4 +14,6 @@ object Limites {
     const val RESENA = 2000
     const val COMENTARIO_RESENA = 500
     const val MOTIVO_CANCELACION = 300
+    const val ASUNTO_REPORTE = 100
+    const val DESCRIPCION_REPORTE = 1000
 }

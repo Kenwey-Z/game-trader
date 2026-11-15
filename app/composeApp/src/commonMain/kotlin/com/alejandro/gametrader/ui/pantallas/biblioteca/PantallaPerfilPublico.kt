@@ -1,5 +1,9 @@
 package com.alejandro.gametrader.ui.pantallas.biblioteca
 
+import com.alejandro.gametrader.recursos.reportar_usuario
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -72,6 +76,7 @@ fun PantallaPerfilPublico(
     alAbrirResenas: (usuarioId: Long, nombre: String) -> Unit,
     alAbrirDeseos: (usuarioId: Long, nombre: String) -> Unit,
     alAbrirPerfil: (usuarioId: Long) -> Unit,
+    alReportar: ((usuarioId: Long) -> Unit)? = null,
 ) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel(key = "perfil-$usuarioId") {
@@ -80,7 +85,18 @@ fun PantallaPerfilPublico(
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.cargar() }
 
-    Scaffold(topBar = { BarraSecundaria(stringResource(Res.string.perfil_publico), alVolver) }) { margenes ->
+    Scaffold(
+        topBar = {
+            BarraSecundaria(stringResource(Res.string.perfil_publico), alVolver) {
+                // A los demás se les puede reportar; a uno mismo, no
+                if (!viewModel.esMiPerfil && alReportar != null) {
+                    IconButton(onClick = { alReportar(usuarioId) }) {
+                        Icon(Icons.Outlined.Flag, contentDescription = stringResource(Res.string.reportar_usuario))
+                    }
+                }
+            }
+        },
+    ) { margenes ->
         Box(Modifier.fillMaxSize().padding(margenes)) {
             when (val carga = estado.datos) {
                 EstadoCarga.Cargando -> EstadoCargando()

@@ -383,3 +383,4 @@ Al publicar la app en internet con ngrok y pasarla a amigos, salieron necesidade
 | **Reservas** | Solo aceptar o rechazar | También cancelar una reserva aceptada, con motivo | Con gente real, a veces el trato no sale |
 | **Correo** | Una cuenta de Gmail en la configuración | Servidor SMTP en el `.env`, con Mailpit para probar | Se cambia de buzón sin tocar código, y en las pruebas no sale ningún correo de verdad |
 | **Cambiar el email** | No se podía | Con la contraseña y un código al email nuevo, y aviso al antiguo | Es el email con el que se entra: tiene que ser de quien lo pone |
+| **Reportes** | No había forma de avisar de un problema | Reportar anuncios, usuarios y fallos de la app, con fotos, correo al soporte y estado visible para quien reporta | Con gente real hace falta un canal para estafas, acoso y fallos |
