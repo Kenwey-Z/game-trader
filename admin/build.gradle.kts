@@ -38,3 +38,25 @@ tasks.withType<JavaCompile> {
 tasks.test {
     useJUnitPlatform()
 }
+
+// Crea la app como programa de Windows (Game Trader Gestion.exe) con su propio Java dentro, así que funciona en
+// un ordenador sin Java. Usa jpackage, que viene con el JDK. Sale en build/exe/Game Trader Gestion/, y al lado del
+// .exe hay que poner un config.properties
+val exe by tasks.registering(Exec::class) {
+    description = "Crea el .exe de la app de gestión con jpackage"
+    dependsOn(tasks.installDist)
+    val destino = layout.buildDirectory.dir("exe").get().asFile
+    doFirst { delete(destino) }
+    commandLine(
+        File(System.getProperty("java.home"), "bin/jpackage").path,
+        "--type", "app-image",
+        "--name", "Game Trader Gestion",
+        "--app-version", version.toString(),
+        "--vendor", "Game Trader",
+        "--icon", file("src/packaging/gametrader.ico").path,
+        "--input", layout.buildDirectory.dir("install/gametrader-admin/lib").get().asFile.path,
+        "--main-jar", "gametrader-admin-$version.jar",
+        "--main-class", application.mainClass.get(),
+        "--dest", destino.path,
+    )
+}

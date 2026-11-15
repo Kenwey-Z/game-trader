@@ -31,16 +31,29 @@ public record Configuracion(
 
     public static final String ARCHIVO = "config.properties";
 
-    /** Lee config.properties de la carpeta desde la que se arranca la app, si existe. */
+    /**
+     * Lee config.properties de la carpeta desde la que se arranca la app o, si ahí no está, de la carpeta del .exe
+     * (al abrirlo con un acceso directo, la carpeta de arranque puede ser otra).
+     */
     public static Configuracion cargar() throws IOException {
         Properties propiedades = new Properties();
-        Path archivo = Path.of(ARCHIVO);
-        if (Files.exists(archivo)) {
+        Path archivo = buscarArchivo();
+        if (archivo != null) {
             try (InputStream entrada = Files.newInputStream(archivo)) {
                 propiedades.load(entrada);
             }
         }
         return desde(propiedades, System.getenv());
+    }
+
+    // jpackage le pasa al programa la ruta de su .exe en la propiedad jpackage.app-path
+    private static Path buscarArchivo() {
+        Path aqui = Path.of(ARCHIVO);
+        if (Files.exists(aqui)) return aqui;
+        String exe = System.getProperty("jpackage.app-path");
+        if (exe == null) return null;
+        Path junto = Path.of(exe).toAbsolutePath().getParent().resolve(ARCHIVO);
+        return Files.exists(junto) ? junto : null;
     }
 
     /** Une el archivo y las variables de entorno. Separado de cargar() para poder probarlo. */

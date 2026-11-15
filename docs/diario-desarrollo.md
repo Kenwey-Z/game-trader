@@ -899,3 +899,18 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | --- | --- | --- |
 | La respuesta se ve al intentar entrar | Enviarla por correo | No depende de que el correo llegue, y es donde el usuario la va a buscar |
 | Una petición pendiente como mucho, y una al día | Sin límite | Evita que alguien llene la lista o el buzón de soporte |
+
+---
+
+## El panel como programa de Windows
+
+**Rama:** `feature/exe-panel`.
+
+- Tarea `exe` en `admin/build.gradle.kts` con **jpackage** (viene con el JDK): crea una carpeta con `Game Trader Gestion.exe` y su propio Java, unos 145 MB. El icono es el de la app, convertido a `.ico` metiendo el PNG dentro del archivo, que Windows admite.
+- `Configuracion` busca `config.properties` en la carpeta de arranque y, si no está, junto al `.exe` (jpackage pasa su ruta en la propiedad `jpackage.app-path`). Así funciona aunque se abra desde un acceso directo.
+- En este ordenador está en `%LOCALAPPDATA%\Programs\Game Trader Gestion`, con un acceso directo en el escritorio y un `config.properties` con rutas absolutas. Probado: se abre desde el acceso directo.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Carpeta con el `.exe` (`app-image`) y un acceso directo | Instalador `.msi` o `.exe` | El instalador necesita WiX; la carpeta funciona igual y se copia tal cual |
+| Java incluido | Pedir que se instale Java | Se abre con doble clic en cualquier Windows |

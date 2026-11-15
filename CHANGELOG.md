@@ -10,6 +10,7 @@ Versión hecha con lo que pidió el uso real de la app con amigos: correo, repor
 
 - La app de gestión es ahora un **panel** con menú lateral: **Servidor** (piloto verde o rojo, arrancar y parar la API y ver su log), **Tickets** (los reportes con filtros, fotos, cambio de estado con nota interna, bloquear al usuario y retirar el anuncio) y **Administración** (usuarios, anuncios e informes, como antes).
 - La tabla de usuarios enseña el @usuario y se puede buscar por él.
+- **Programa de Windows:** `./gradlew exe` (en `admin`) crea el panel como `Game Trader Gestion.exe`, con su icono y su propio Java, para abrirlo desde un acceso directo en el escritorio.
 - **Peticiones de desbloqueo:** quien tiene la cuenta bloqueada lo ve al intentar entrar y puede pedir que la revisen, con un mensaje. El panel tiene una sección **Desbloqueos** para desbloquearle o rechazarla con una respuesta, que el usuario ve al volver a intentarlo. Al soporte le llega un correo con cada petición.
 - Arreglado: en el detalle de un anuncio, el corazón y el botón de reportar salían amontonados a la izquierda y sin título. Reportar va ahora en el menú "⋮".
 
