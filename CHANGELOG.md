@@ -13,6 +13,7 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 ### Arreglos
 
 - Los correos tardaban unos 18 segundos en salir y el móvil daba error al registrarse aunque el código llegase. Ahora tardan 2 o 3.
+- Si el registro se cortaba, al volver a intentarlo decía que el email ya existía. Ahora se puede repetir y se llega a la pantalla del código.
 
 ### Fotos
 
