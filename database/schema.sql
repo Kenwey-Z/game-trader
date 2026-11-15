@@ -22,6 +22,8 @@ CREATE TABLE usuario (
     -- entrar. Del código solo se guarda su hash BCrypt, cuándo caduca y cuántas veces se ha fallado.
     -- Por defecto TRUE para las cuentas que ya existían antes de la confirmación
     email_confirmado      BOOLEAN NOT NULL DEFAULT TRUE,
+    -- Email nuevo pedido al cambiarlo y aún sin confirmar: el código usa los mismos campos de abajo
+    email_pendiente       VARCHAR(150),
     codigo_confirmacion   VARCHAR(255),
     codigo_caduca         DATETIME,
     intentos_codigo       TINYINT NOT NULL DEFAULT 0,

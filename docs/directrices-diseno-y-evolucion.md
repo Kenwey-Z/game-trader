@@ -381,3 +381,5 @@ Al publicar la app en internet con ngrok y pasarla a amigos, salieron necesidade
 | **Uso diario** | No estaba detallado | Contador de caracteres, búsquedas recientes, desplegables con buscador, visor de fotos con zoom y aviso de servidor caído | Son las pegas que salieron al usar la app a diario |
 | **Lista de deseos** | Coincidencias con contador en el Perfil (fase 12) | Aviso cuando alguien publica un anuncio de un juego de la lista, en la pantalla "Avisos" y como notificación | Es la parte útil de la fase 12, y comparte los avisos con las reservas canceladas |
 | **Reservas** | Solo aceptar o rechazar | También cancelar una reserva aceptada, con motivo | Con gente real, a veces el trato no sale |
+| **Correo** | Una cuenta de Gmail en la configuración | Servidor SMTP en el `.env`, con Mailpit para probar | Se cambia de buzón sin tocar código, y en las pruebas no sale ningún correo de verdad |
+| **Cambiar el email** | No se podía | Con la contraseña y un código al email nuevo, y aviso al antiguo | Es el email con el que se entra: tiene que ser de quien lo pone |

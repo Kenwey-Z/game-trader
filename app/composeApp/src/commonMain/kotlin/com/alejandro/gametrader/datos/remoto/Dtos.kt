@@ -39,6 +39,12 @@ data class ReenviarCodigoPeticion(val email: String)
 data class CambioContrasenaPeticion(val contrasenaActual: String, val contrasenaNueva: String)
 
 @Serializable
+data class CambioEmailPeticion(val emailNuevo: String, val contrasenaActual: String)
+
+@Serializable
+data class ConfirmarCambioEmailPeticion(val codigo: String)
+
+@Serializable
 data class RegistroPeticion(
     val nombre: String,
     val nombreUsuario: String,

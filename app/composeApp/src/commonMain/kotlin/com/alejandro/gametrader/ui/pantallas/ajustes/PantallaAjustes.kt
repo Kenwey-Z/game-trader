@@ -59,6 +59,7 @@ import com.alejandro.gametrader.recursos.ajustes_conexion
 import com.alejandro.gametrader.recursos.ajustes_conexion_explicacion
 import com.alejandro.gametrader.recursos.ajustes_cuenta
 import com.alejandro.gametrader.recursos.cambiar_contrasena
+import com.alejandro.gametrader.recursos.cambiar_email
 import com.alejandro.gametrader.recursos.ajustes_guardados
 import com.alejandro.gametrader.recursos.ajustes_idioma
 import com.alejandro.gametrader.recursos.ajustes_tema
@@ -91,6 +92,7 @@ fun PantallaAjustes(
     alVolver: () -> Unit,
     alBuscarActualizaciones: (() -> Unit)? = null,
     alCambiarContrasena: (() -> Unit)? = null,
+    alCambiarEmail: (() -> Unit)? = null,
 ) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel { AjustesViewModel(contenedor.preferencias, contenedor.sesion, contenedor.usuarios) }
@@ -126,6 +128,7 @@ fun PantallaAjustes(
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 TituloSeccion(Res.string.ajustes_cuenta)
                 OutlinedButton(onClick = abrir) { Text(stringResource(Res.string.cambiar_contrasena)) }
+                alCambiarEmail?.let { OutlinedButton(onClick = it) { Text(stringResource(Res.string.cambiar_email)) } }
             }
 
             // El interruptor de la biblioteca solo se ve con la sesión iniciada

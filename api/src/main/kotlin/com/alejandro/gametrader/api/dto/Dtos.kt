@@ -503,6 +503,26 @@ data class ReenviarCodigoRequest(
     val email: String?,
 )
 
+// ---------- Cambio de email ----------
+
+// Primer paso: el email nuevo y la contraseña actual, para que no lo pueda cambiar quien coja el móvil desbloqueado
+data class CambioEmailRequest(
+    @field:NotBlank(message = "El email es obligatorio")
+    @field:Email(message = "El email no es válido")
+    @field:Size(max = 150, message = "El email no puede superar los 150 caracteres")
+    val emailNuevo: String?,
+
+    @field:NotBlank(message = "Escribe tu contraseña actual")
+    val contrasenaActual: String?,
+)
+
+// Segundo paso: el código que ha llegado al email nuevo
+data class ConfirmarCambioEmailRequest(
+    @field:NotBlank(message = "Escribe el código")
+    @field:Pattern(regexp = "^[0-9]{6}$", message = "El código tiene 6 cifras")
+    val codigo: String?,
+)
+
 // Si un nombre de usuario está libre, para avisar mientras se escribe
 data class DisponibleResponse(val disponible: Boolean)
 

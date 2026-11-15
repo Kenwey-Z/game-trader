@@ -20,6 +20,9 @@ server:
     key-store-type: PKCS12
 
 spring:
+  # Lee api/.env si existe (variables NOMBRE=valor), además de las variables del sistema
+  config:
+    import: optional:file:.env[.properties]
   application:
     name: gametrader-api
   datasource:
@@ -34,14 +37,17 @@ spring:
     properties:
       hibernate:
         default_batch_fetch_size: 20
-  # Correo para los códigos de confirmación: Gmail por SMTP. La cuenta y su contraseña de aplicación van en
-  # api/config/application.yml (spring.mail.username y spring.mail.password), nunca en este archivo
+  # Correo (SMTP): los códigos de confirmación, el aviso de cambio de email y los reportes al soporte. Todo sale
+  # de variables CORREO_*, que se ponen en api/.env (ignorado por Git; plantilla en api/.env.example) o en el
+  # sistema. Por defecto, Gmail; para desarrollo, Mailpit (ver api/README.md)
   mail:
     host: ${CORREO_HOST:smtp.gmail.com}
     port: ${CORREO_PUERTO:587}
+    username: ${CORREO_USUARIO:}
+    password: ${CORREO_CONTRASENA:}
     properties:
-      mail.smtp.auth: true
-      mail.smtp.starttls.enable: true
+      mail.smtp.auth: ${CORREO_AUTENTICACION:true}
+      mail.smtp.starttls.enable: ${CORREO_STARTTLS:true}
       mail.smtp.connectiontimeout: 10000
       mail.smtp.timeout: 10000
       mail.smtp.writetimeout: 10000
@@ -63,3 +69,7 @@ app:
   github:
     repositorio: ${GITHUB_REPOSITORIO:Kenwey-Z/game-trader}
     token: ${GITHUB_TOKEN:}
+  # Quién firma los correos que envía la API, y adónde llegan los reportes de los usuarios
+  correo:
+    remitente: ${CORREO_REMITENTE:${spring.mail.username}}
+    soporte: ${CORREO_SOPORTE:${spring.mail.username}}

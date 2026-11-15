@@ -12,10 +12,6 @@ API de Game Trader hecha con **Spring Boot 3.5 y Kotlin**. La usa la app móvil 
 
    ```yaml
    spring:
-     # Cuenta de correo desde la que se envían los códigos de confirmación
-     mail:
-       username: "cuenta@gmail.com"
-       password: "contraseña-de-aplicación-de-google"
      datasource:
        password: "tu-contraseña-de-mysql"
 
@@ -32,9 +28,29 @@ API de Game Trader hecha con **Spring Boot 3.5 y Kotlin**. La usa la app móvil 
 
    Si tu MySQL no está en `localhost:3307` o el usuario no es `root`, añade también `url` y `username` debajo de `datasource`.
 
-   **El correo** hace falta para registrarse, porque la cuenta se confirma con un código que llega por email. Con Gmail, la contraseña **no** es la de la cuenta, sino una *contraseña de aplicación*: en la cuenta de Google se activa la verificación en dos pasos y luego, en <https://myaccount.google.com/apppasswords>, se crea una (16 letras). Si se usa otro proveedor, se cambian el servidor y el puerto con `CORREO_HOST` y `CORREO_PUERTO`.
+3. **Configurar el correo.** La API envía emails (el código para confirmar la cuenta, el de cambiar el email y los reportes al soporte), así que necesita un servidor SMTP. Se configura en el archivo `api/.env`, que Git también ignora. Copia la plantilla y rellénala:
 
-3. **Arrancar.** Desde la carpeta `api`:
+   ```bash
+   cp .env.example .env
+   ```
+
+   | Variable | Para qué | Por defecto |
+   | --- | --- | --- |
+   | `CORREO_HOST` / `CORREO_PUERTO` | Servidor SMTP y puerto | `smtp.gmail.com` / `587` |
+   | `CORREO_USUARIO` / `CORREO_CONTRASENA` | Cuenta con la que se entra al servidor | vacíos |
+   | `CORREO_AUTENTICACION` / `CORREO_STARTTLS` | Si el servidor pide usuario y cifrado | `true` / `true` |
+   | `CORREO_REMITENTE` | Dirección que aparece como remitente | la de `CORREO_USUARIO` |
+   | `CORREO_SOPORTE` | Buzón al que llegan los reportes | la de `CORREO_USUARIO` |
+
+   Hay dos maneras de usarlo:
+
+   - **Un buzón real (Gmail).** La contraseña **no** es la de la cuenta, sino una *contraseña de aplicación*: en la cuenta de Google se activa la verificación en dos pasos y luego, en <https://myaccount.google.com/apppasswords>, se crea una (16 letras). Esa va en `CORREO_CONTRASENA`. Los correos llegan de verdad, así que es lo que se usa en la demo.
+   - **Mailpit, para probar.** Es un servidor de correo falso: recibe los emails sin enviarlos a nadie y los enseña en <http://localhost:8025>. Con Docker se arranca desde la raíz del repositorio con `docker compose up -d` (ver `docker-compose.yml`); sin Docker, se descarga `mailpit.exe` de <https://github.com/axllent/mailpit/releases> y se ejecuta tal cual. En el `.env` se pone `CORREO_HOST=localhost`, `CORREO_PUERTO=1025`, `CORREO_AUTENTICACION=false` y `CORREO_STARTTLS=false`.
+
+   Sin correo la API arranca, pero no se pueden crear cuentas: el registro responde 503 porque no puede enviar el código.
+
+4. **Arrancar.**
+ Desde la carpeta `api`:
 
    ```bash
    ./gradlew bootRun        # Git Bash
@@ -43,7 +59,7 @@ API de Game Trader hecha con **Spring Boot 3.5 y Kotlin**. La usa la app móvil 
 
    También puedes abrir la carpeta `api` en IntelliJ y ejecutar `GametraderApiApplication`. La API queda escuchando en `http://localhost:8080`.
 
-4. **Comprobar que responde.** Abre `http://localhost:8080/api/anuncios` en el navegador: tienen que salir los anuncios de prueba en JSON.
+5. **Comprobar que responde.** Abre `http://localhost:8080/api/anuncios` en el navegador: tienen que salir los anuncios de prueba en JSON.
 
 Las pruebas se lanzan con `./gradlew test`, y `./gradlew build` compila y pasa las pruebas.
 
@@ -65,8 +81,7 @@ En el portátil que hará de servidor se puede configurar todo sin tocar archivo
 | `SSL_CONTRASENA` | Contraseña de ese certificado | ninguna |
 | `GITHUB_TOKEN` | Token de GitHub de solo lectura para las actualizaciones de la app (ver más abajo). Sin él, la API funciona igual pero no ofrece actualizaciones | ninguno |
 | `GITHUB_REPOSITORIO` | Repositorio donde se publican los APK | `Kenwey-Z/game-trader` |
-| `SPRING_MAIL_USERNAME` / `SPRING_MAIL_PASSWORD` | Cuenta de correo y su contraseña de aplicación, para enviar los códigos de confirmación | ninguno |
-| `CORREO_HOST` / `CORREO_PUERTO` | Servidor SMTP y puerto | `smtp.gmail.com` / `587` |
+| `CORREO_*` | El correo, igual que en el `.env` (ver el paso 3) | ver el paso 3 |
 
 **Crear el token de GitHub:** en GitHub, *Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token*. En *Repository access* se elige solo este repositorio, y en *Permissions > Contents* se da *Read-only*. El token se pone en `GITHUB_TOKEN` (o en `app.github.token` de `config/application.yml`), **nunca en el repositorio**. Al arrancar, el log dice si las actualizaciones están activadas.
 
@@ -142,6 +157,8 @@ El JSON va en `camelCase` y las fechas en ISO 8601. Las rutas marcadas como púb
 | POST | `/api/auth/login` | Pública | Inicia sesión (`email`, `contrasena`) y devuelve token y usuario. Si la cuenta no está confirmada, 403 con `errores.cuenta = "sin_confirmar"` |
 | POST | `/api/auth/logout` | Token | Cierra la sesión en el servidor: el token deja de valer aunque no haya caducado |
 | PUT | `/api/auth/contrasena` | Token | Cambia la contraseña (`contrasenaActual`, `contrasenaNueva`, con las reglas del registro). Los tokens anteriores dejan de valer y devuelve uno nuevo. Si la actual no es correcta, 400; los fallos cuentan para el bloqueo de 15 minutos, igual que en el login |
+| POST | `/api/auth/email` | Token | Pide cambiar el email (`emailNuevo`, `contrasenaActual`) y envía un código de 6 cifras al email nuevo. La cuenta sigue con el antiguo hasta confirmarlo. 400 si la contraseña no es correcta o el email es el mismo (`errores.emailNuevo = "igual"`), 409 si lo usa otra cuenta (`"repetido"`), 429 si no ha pasado un minuto desde el último código y 503 si el correo no sale. Responde 204 |
+| POST | `/api/auth/email/confirmar` | Token | Confirma el cambio con el `codigo` y devuelve el perfil ya con el email nuevo. Al email antiguo le llega un aviso. Mismas reglas que al confirmar el registro: caduca a los 15 minutos y admite 5 fallos |
 | GET | `/api/usuarios/me` | Token | Datos del usuario conectado |
 | GET | `/api/usuarios/disponible?nombreUsuario=` | Pública | Si un nombre de usuario está libre (`{"disponible": true}`), sin distinguir mayúsculas. La app lo usa mientras se escribe |
 | PUT | `/api/usuarios/me` | Token | Edita nombre y ciudad, `nombreUsuario` (opcional; 409 si está cogido), y `aceptaOfertasBiblioteca` (opcional): el interruptor para recibir o no ofertas sobre la biblioteca |
