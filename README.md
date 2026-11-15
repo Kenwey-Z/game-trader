@@ -8,7 +8,7 @@ Proyecto de fin de ciclo de Desarrollo de Aplicaciones Multiplataforma (DAM) de 
 
 | Carpeta | Qué es | Tecnología |
 | --- | --- | --- |
-| [`app/`](app/README.md) | App móvil para Android e iOS | Kotlin Multiplatform, Compose Multiplatform, Ktor, Room, Coil |
+| [`app/`](app/README.md) | App para Android, iOS y Windows (con su instalador) | Kotlin Multiplatform, Compose Multiplatform, Ktor, Room, Coil |
 | [`api/`](api/README.md) | API REST que usa la app | Spring Boot 3.5 con Kotlin, Spring Data JPA, Spring Security con JWT |
 | [`database/`](database/README.md) | Base de datos, datos de prueba y fotos de la demo | MySQL 8 |
 | [`admin/`](admin/README.md) | App de gestión de escritorio para el administrador: usuarios, anuncios e informes en PDF | Java Swing, JDBC, JasperReports |

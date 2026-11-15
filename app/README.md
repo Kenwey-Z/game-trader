@@ -95,6 +95,29 @@ La app Android se actualiza sola con lo que haya en `main`:
 
 Una app *debug* instalada desde Android Studio no se puede actualizar así, porque está firmada con otra clave. En iOS no hay actualizaciones por APK: la app se actualiza desde la App Store.
 
+## Versión para el ordenador (Windows)
+
+La misma app funciona en una ventana de Windows: es otro destino de Kotlin Multiplatform (`jvm("escritorio")` en `composeApp`), y todo el código común se usa tal cual. Lo propio del ordenador está en `composeApp/src/escritorioMain`.
+
+```bash
+./gradlew :composeApp:run           # abrirla en una ventana
+./gradlew :composeApp:packageExe    # crear el instalador
+```
+
+El instalador sale en `composeApp/build/compose/binaries/main/exe/Game Trader-1.3.0.exe` (unos 135 MB, porque lleva su propio Java). Para crearlo hace falta WiX, que Gradle se descarga solo la primera vez. Se instala sin permisos de administrador, en la carpeta del usuario, y crea accesos directos en el escritorio y en el menú Inicio. Instalar una versión nueva encima sustituye a la anterior (`upgradeUuid`).
+
+| Pieza | En el ordenador |
+| --- | --- |
+| Sesión cifrada | DPAPI, el cifrado de Windows ligado a la cuenta del usuario (con JNA), en `%APPDATA%\GameTrader\sesion.properties` |
+| Base de datos local | Room, en `%APPDATA%\GameTrader\gametrader.db` |
+| HTTP | OkHttp, como en Android |
+| Idioma | Cambia el idioma por defecto de Java y vuelve a dibujar la app, como en iOS |
+| Girar fotos | Skia, el mismo código que en iOS |
+| Cámara | No hay: el botón no se enseña y las fotos se eligen de los archivos |
+| Notificaciones y actualizaciones automáticas | No hay: los avisos se ven dentro de la app, y se actualiza con el instalador nuevo |
+
+Windows avisa de que el instalador es de un editor desconocido ("Windows protegió su PC") porque no está firmado. Se instala con "Más información" > "Ejecutar de todas formas". Quitar el aviso necesita un certificado de firma de código, que es de pago.
+
 ## Compilar y ejecutar en iOS (en un Mac)
 
 iOS solo se puede compilar en macOS. En Windows, Gradle se salta los destinos de iOS sin dar error.

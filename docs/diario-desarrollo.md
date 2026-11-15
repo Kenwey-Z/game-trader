@@ -914,3 +914,22 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | --- | --- | --- |
 | Carpeta con el `.exe` (`app-image`) y un acceso directo | Instalador `.msi` o `.exe` | El instalador necesita WiX; la carpeta funciona igual y se copia tal cual |
 | Java incluido | Pedir que se instale Java | Se abre con doble clic en cualquier Windows |
+
+---
+
+## Versión para el ordenador
+
+**Rama:** `feature/version-escritorio`.
+
+- Nuevo destino `jvm("escritorio")` en `composeApp`. Todo el código común (pantallas, ViewModels, API, Room) se usa tal cual; en `escritorioMain` solo va lo propio del ordenador: sesión cifrada con DPAPI (el cifrado de Windows, con JNA), Room en `%APPDATA%\GameTrader`, OkHttp, idioma, sonido con Java, girar fotos con Skia (como en iOS) y el punto de entrada con la ventana.
+- La cámara pasa a una función `expect` (`rememberLanzadorCamara`) que en el ordenador devuelve null: las cuatro pantallas con fotos esconden el botón y "Galería" ocupa todo el ancho.
+- **Fallo encontrado al probarla:** al iniciar sesión, la app se caía porque la ruta `RutaReportar` llevaba un enum, y la navegación solo sabe pasar enums en Android. En iOS habría pasado lo mismo. Ahora el tipo va como texto.
+- **Instalador:** el plugin de Compose (`packageExe`) crea `Game Trader-1.3.0.exe` con jpackage y WiX, que Gradle se descarga solo. Lleva su propio Java, se instala para el usuario sin permisos de administrador y crea accesos directos.
+- **Probado** en una ventana y en la versión empaquetada: login, sesión recordada al volver a abrir, catálogo en cuadrícula, anuncio en dos columnas y Vender sin botón de cámara. Las 118 pruebas pasan también en el destino de escritorio.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Un destino más del mismo módulo | Un proyecto aparte para el ordenador | Así se comparte todo el código y las pruebas pasan en los tres sistemas |
+| DPAPI para la sesión | Guardarla en un archivo sin cifrar | Es lo que usa Windows para guardar secretos de cada usuario, igual que el llavero en iOS |
+| El código de girar fotos repetido en iOS y en el ordenador | Un conjunto de fuentes compartido solo por los dos | Son 15 líneas; un conjunto de fuentes más complicaría el Gradle más de lo que ahorra |
+| Sin notificaciones del sistema ni actualizaciones automáticas | Hacerlas ya | Los avisos se ven dentro de la app; se pueden añadir más adelante |
