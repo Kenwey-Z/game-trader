@@ -44,6 +44,9 @@ haze-blur = { module = "dev.chrisbanes.haze:haze-blur", version.ref = "haze" }
 kotlinx-serializacion-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializacion" }
 kotlinx-corrutinas = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinxCorrutinas" }
 kotlinx-corrutinas-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCorrutinas" }
+kotlinx-corrutinas-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinxCorrutinas" }
+# Para cifrar la sesión en Windows con DPAPI, el cifrado del propio sistema (versión de escritorio)
+jna-plataforma = { module = "net.java.dev.jna:jna-platform", version = "5.17.0" }
 kotlinx-fechas = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxFechas" }
 ktor-cliente = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-negociacion = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }

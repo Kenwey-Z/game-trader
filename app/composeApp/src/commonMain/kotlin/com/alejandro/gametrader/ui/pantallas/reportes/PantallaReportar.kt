@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.reportes
 
+import com.alejandro.gametrader.ui.plataforma.rememberLanzadorCamara
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -74,7 +75,6 @@ import com.alejandro.gametrader.ui.componentes.tituloFormulario
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.FileKitMode
 import io.github.vinceglb.filekit.dialogs.FileKitType
-import io.github.vinceglb.filekit.dialogs.compose.rememberCameraPickerLauncher
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -102,7 +102,7 @@ fun PantallaReportar(
         type = FileKitType.Image,
         mode = FileKitMode.Multiple(maxItems = MAXIMO_FOTOS_REPORTE),
     ) { archivos -> if (archivos != null) alElegirFotos(archivos) }
-    val camara = rememberCameraPickerLauncher { archivo -> if (archivo != null) alElegirFotos(listOf(archivo)) }
+    val camara = rememberLanzadorCamara { archivo -> if (archivo != null) alElegirFotos(listOf(archivo)) }
 
     Scaffold(topBar = { BarraSecundaria(stringResource(tipo.tituloFormulario()), alVolver) }) { margenes ->
         Column(
@@ -164,7 +164,7 @@ fun PantallaReportar(
                 alQuitar = viewModel::quitarFoto,
                 alGirar = { foto -> ambito.launch { girarFotoDerecha(foto.bytes)?.let { viewModel.cambiarFoto(foto, it) } } },
                 alAbrirGaleria = { galeria.launch() },
-                alAbrirCamara = { camara.launch() },
+                alAbrirCamara = camara,
             )
             estado.error?.let { Aviso(it.texto(), esError = true) }
             BotonPrincipal(texto = stringResource(Res.string.boton_enviar), alPulsar = viewModel::enviar, cargando = estado.enviando)
@@ -179,7 +179,8 @@ private fun FotosReporte(
     alQuitar: (FotoReporte) -> Unit,
     alGirar: (FotoReporte) -> Unit,
     alAbrirGaleria: () -> Unit,
-    alAbrirCamara: () -> Unit,
+    // Null si no hay cámara (en el ordenador): entonces no se enseña su botón
+    alAbrirCamara: (() -> Unit)?,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(Res.string.fotos_titulo, fotos.size, MAXIMO_FOTOS_REPORTE), style = MaterialTheme.typography.titleSmall)
@@ -215,7 +216,7 @@ private fun FotosReporte(
                 Icon(Icons.Outlined.PhotoLibrary, contentDescription = null)
                 Text(stringResource(Res.string.boton_galeria), modifier = Modifier.padding(start = 8.dp))
             }
-            OutlinedButton(onClick = alAbrirCamara, enabled = hayHueco, modifier = Modifier.weight(1f)) {
+            if (alAbrirCamara != null) OutlinedButton(onClick = alAbrirCamara, enabled = hayHueco, modifier = Modifier.weight(1f)) {
                 Icon(Icons.Outlined.PhotoCamera, contentDescription = null)
                 Text(stringResource(Res.string.boton_camara), modifier = Modifier.padding(start = 8.dp))
             }

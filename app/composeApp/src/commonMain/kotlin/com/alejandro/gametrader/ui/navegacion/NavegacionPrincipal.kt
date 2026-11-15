@@ -180,13 +180,13 @@ fun NavegacionPrincipal() {
             composable<RutaMisReportes> {
                 PantallaMisReportes(
                     alVolver = { navegador.popBackStack() },
-                    alReportarApp = { navegador.navigate(RutaReportar(TipoReporte.APP)) },
+                    alReportarApp = { navegador.navigate(RutaReportar(TipoReporte.APP.name)) },
                 )
             }
             composable<RutaReportar> { entrada ->
                 val ruta = entrada.toRoute<RutaReportar>()
                 PantallaReportar(
-                    tipo = ruta.tipo,
+                    tipo = TipoReporte.valueOf(ruta.tipo),
                     anuncioId = ruta.anuncioId,
                     usuarioId = ruta.usuarioId,
                     alVolver = { navegador.popBackStack() },
@@ -202,7 +202,7 @@ fun NavegacionPrincipal() {
                     alEditar = { navegador.navigate(RutaEditarAnuncio(it)) },
                     alAbrirVendedor = { navegador.navigate(RutaPerfilPublico(it)) },
                     alAbrirChat = { id, nombre -> navegador.navigate(RutaChat(id, nombre)) },
-                    alReportar = { navegador.navigate(RutaReportar(TipoReporte.ANUNCIO, anuncioId = it)) },
+                    alReportar = { navegador.navigate(RutaReportar(TipoReporte.ANUNCIO.name, anuncioId = it)) },
                 )
             }
             composable<RutaMiBiblioteca> {
@@ -239,7 +239,7 @@ fun NavegacionPrincipal() {
                     alAbrirResenas = { id, nombre -> navegador.navigate(RutaResenas(id, nombre)) },
                     alAbrirDeseos = { id, nombre -> navegador.navigate(RutaDeseos(id, nombre)) },
                     alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
-                    alReportar = { navegador.navigate(RutaReportar(TipoReporte.USUARIO, usuarioId = it)) },
+                    alReportar = { navegador.navigate(RutaReportar(TipoReporte.USUARIO.name, usuarioId = it)) },
                 )
             }
             composable<RutaBibliotecaUsuario> { entrada ->

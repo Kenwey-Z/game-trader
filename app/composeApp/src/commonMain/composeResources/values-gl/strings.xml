@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Textos da app en galego -->
 <resources>
+    <string name="app_nombre">Game Trader</string>
     <string name="app_name">Game Trader</string>
 
     <!-- Menú inferior -->

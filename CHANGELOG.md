@@ -2,6 +2,17 @@
 
 Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Git.
 
+## [Sin publicar]
+
+### Versión para el ordenador
+
+- **Game Trader para Windows:** la misma app en una ventana, con su instalador (`Game Trader-1.3.0.exe`). Lleva su propio Java, se instala sin permisos de administrador y crea accesos directos en el escritorio y en el menú Inicio.
+- En el ordenador las fotos se eligen de los archivos (no hay botón de cámara), la sesión se guarda cifrada con el cifrado de Windows y la app se adapta al tamaño de la ventana, como en una tablet.
+
+### Arreglos
+
+- La app se caía en iOS (y en el ordenador) al iniciar sesión, por la ruta de reportar, que pasaba un enum que la navegación solo sabe pasar en Android.
+
 ## [1.3.0] · 2026-11-15
 
 Versión hecha con lo que pidió el uso real de la app con amigos: correo, reportes, panel del servidor y muchas mejoras de uso. La base de datos cambia, así que al actualizar un servidor hay que pasar antes `database/migraciones/1.3.0.sql`, que la cambia sin perder datos (ver `database/README.md`).
