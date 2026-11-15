@@ -8,9 +8,6 @@ import kotlinx.serialization.Serializable
 // Puntuación máxima de una reseña: 5 estrellas guardadas en medias estrellas
 const val PUNTUACION_MAXIMA_RESENA = 10
 
-// Longitud máxima del texto de una reseña, la misma que en la API
-const val LONGITUD_MAXIMA_RESENA = 2000
-
 // Reseña de un juego: puntuación de 1 a 10 (medias estrellas) y un texto opcional
 @Serializable
 data class Resena(
@@ -28,9 +25,6 @@ data class Resena(
     val meGustaAMi: Boolean = false,
     val numeroComentarios: Long = 0,
 )
-
-// Longitud máxima de un comentario, la misma que en la API
-const val LONGITUD_MAXIMA_COMENTARIO = 500
 
 // Un comentario a una reseña
 @Serializable

@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
+import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.modelo.EstadoOferta
 import com.alejandro.gametrader.modelo.MensajeChat
 import com.alejandro.gametrader.modelo.Oferta
@@ -156,6 +157,7 @@ fun PantallaChat(usuarioId: Long, nombre: String, alVolver: () -> Unit) {
                 error = estado.errorEnvio?.texto() ?: estado.errorTexto?.let { stringResource(it.texto()) },
                 alCambiar = viewModel::cambiarTexto,
                 alEnviar = viewModel::enviar,
+                maximo = Limites.MENSAJE,
             )
         }
     }

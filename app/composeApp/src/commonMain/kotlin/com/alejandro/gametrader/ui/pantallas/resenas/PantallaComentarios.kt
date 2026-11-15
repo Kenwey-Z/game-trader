@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
+import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.modelo.ComentarioResena
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.accion_borrar
@@ -108,6 +109,7 @@ fun PantallaComentarios(resenaId: Long, alVolver: () -> Unit, alAbrirPerfil: (Lo
                     error = estado.errorTexto?.let { stringResource(it.texto()) },
                     alCambiar = viewModel::cambiarTexto,
                     alEnviar = viewModel::enviar,
+                    maximo = Limites.COMENTARIO_RESENA,
                 )
             }
         }

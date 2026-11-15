@@ -43,6 +43,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.modelo.Plataforma
 import com.alejandro.gametrader.modelo.Resena
@@ -212,7 +213,7 @@ internal fun DialogoResena(formulario: FormularioResena, plataformas: List<Plata
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (nueva) {
                     Text(stringResource(Res.string.resena_explicacion), style = MaterialTheme.typography.bodyMedium)
-                    CampoTexto(formulario.titulo, viewModel::cambiarTitulo, stringResource(Res.string.campo_titulo), formulario.errorTitulo)
+                    CampoTexto(formulario.titulo, viewModel::cambiarTitulo, stringResource(Res.string.campo_titulo), formulario.errorTitulo, maximo = Limites.TITULO)
                     Desplegable(
                         etiqueta = stringResource(Res.string.filtro_plataforma),
                         opciones = opcionesPlataformas(plataformas),
@@ -237,6 +238,7 @@ internal fun DialogoResena(formulario: FormularioResena, plataformas: List<Plata
                     valor = formulario.texto,
                     alCambiar = viewModel::cambiarTexto,
                     etiqueta = stringResource(Res.string.campo_opcional, stringResource(Res.string.campo_texto_resena)),
+                    maximo = Limites.RESENA,
                     error = formulario.errorTexto,
                     unaLinea = false,
                     lineasMinimas = 3,

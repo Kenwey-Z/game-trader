@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.alejandro.gametrader.datos.AnuncioRepository
 import com.alejandro.gametrader.datos.BibliotecaRepository
 import com.alejandro.gametrader.datos.remoto.ElementoBibliotecaPeticion
+import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.modelo.EstadoConservacion
 import com.alejandro.gametrader.modelo.Plataforma
@@ -88,7 +89,7 @@ class ElementoViewModel(
             errorTipo = if (actual.tipo == null) ErrorCampo.OBLIGATORIO else null,
             errorPlataforma = if (actual.plataformaId == null) ErrorCampo.OBLIGATORIO else null,
             errorConservacion = if (actual.conservacion == null) ErrorCampo.OBLIGATORIO else null,
-            errorComentario = Validacion.opcional(actual.comentario, 500),
+            errorComentario = Validacion.opcional(actual.comentario, Limites.COMENTARIO_BIBLIOTECA),
         )
         if (listOf(validado.errorTitulo, validado.errorTipo, validado.errorPlataforma, validado.errorConservacion, validado.errorComentario).any { it != null }) {
             _estado.value = validado

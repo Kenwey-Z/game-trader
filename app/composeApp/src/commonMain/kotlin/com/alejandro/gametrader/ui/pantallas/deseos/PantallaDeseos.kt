@@ -48,6 +48,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.modelo.Deseo
 import com.alejandro.gametrader.modelo.Plataforma
@@ -213,7 +214,7 @@ private fun DialogoDeseo(formulario: FormularioDeseo, plataformas: List<Platafor
         title = { Text(stringResource(Res.string.anadir_deseo_titulo)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                CampoTexto(formulario.titulo, viewModel::cambiarTitulo, stringResource(Res.string.campo_titulo), formulario.errorTitulo)
+                CampoTexto(formulario.titulo, viewModel::cambiarTitulo, stringResource(Res.string.campo_titulo), formulario.errorTitulo, maximo = Limites.TITULO)
                 GrupoChips(stringResource(Res.string.filtro_tipo)) {
                     TipoProducto.entries.forEach { tipo ->
                         Chip(stringResource(tipo.texto()), formulario.tipo == tipo) { viewModel.cambiarTipo(tipo) }

@@ -41,6 +41,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.modelo.ElementoBiblioteca
 import com.alejandro.gametrader.modelo.Valoracion
 import com.alejandro.gametrader.recursos.Res
@@ -195,7 +196,8 @@ fun DialogoValoracion(
                     valor = comentario,
                     alCambiar = { comentario = it },
                     etiqueta = stringResource(Res.string.campo_opcional, stringResource(Res.string.campo_comentario_valoracion)),
-                    error = com.alejandro.gametrader.modelo.Validacion.opcional(comentario, 500),
+                    maximo = Limites.VALORACION,
+                    error = com.alejandro.gametrader.modelo.Validacion.opcional(comentario, Limites.VALORACION),
                     unaLinea = false,
                     lineasMinimas = 2,
                     accionTeclado = ImeAction.Default,

@@ -10,6 +10,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.boton_registrarse
@@ -49,6 +50,7 @@ fun PantallaRegistro(alIrALogin: () -> Unit, alIrAAjustes: () -> Unit, alConfirm
             valor = estado.nombre,
             alCambiar = viewModel::cambiarNombre,
             etiqueta = stringResource(Res.string.campo_nombre),
+            maximo = Limites.NOMBRE,
             error = estado.errorNombre,
         )
         CampoTexto(
@@ -76,6 +78,7 @@ fun PantallaRegistro(alIrALogin: () -> Unit, alIrAAjustes: () -> Unit, alConfirm
             valor = estado.ciudad,
             alCambiar = viewModel::cambiarCiudad,
             etiqueta = stringResource(Res.string.campo_opcional, stringResource(Res.string.campo_ciudad)),
+            maximo = Limites.CIUDAD,
             error = estado.errorCiudad,
             accionTeclado = ImeAction.Done,
         )

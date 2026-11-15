@@ -3,6 +3,7 @@ package com.alejandro.gametrader.ui.pantallas.acceso
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alejandro.gametrader.datos.SesionRepository
+import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.modelo.Validacion
 import com.alejandro.gametrader.recursos.Res
@@ -59,7 +60,7 @@ class RegistroViewModel(private val sesion: SesionRepository) : ViewModel() {
             errorEmail = Validacion.email(actual.email),
             errorContrasena = Validacion.contrasenaNueva(actual.contrasena),
             errorRepetir = Validacion.repetirContrasena(actual.contrasena, actual.repetirContrasena),
-            errorCiudad = Validacion.opcional(actual.ciudad, 100),
+            errorCiudad = Validacion.opcional(actual.ciudad, Limites.CIUDAD),
         )
         val hayErrores = listOf(
             validado.errorNombre, validado.errorEmail, validado.errorContrasena, validado.errorRepetir, validado.errorCiudad,

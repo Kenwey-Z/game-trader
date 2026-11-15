@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.alejandro.gametrader.datos.EstadoSesion
 import com.alejandro.gametrader.datos.SesionRepository
 import com.alejandro.gametrader.datos.UsuarioRepository
+import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.modelo.Validacion
 import com.alejandro.gametrader.recursos.Res
@@ -52,7 +53,7 @@ class EditarPerfilViewModel(
         val actual = _estado.value
         if (actual.enviando) return
         val errorNombre = Validacion.nombre(actual.nombre)
-        val errorCiudad = Validacion.opcional(actual.ciudad, 100)
+        val errorCiudad = Validacion.opcional(actual.ciudad, Limites.CIUDAD)
         if (errorNombre != null || errorCiudad != null) {
             _estado.update { it.copy(errorNombre = errorNombre, errorCiudad = errorCiudad) }
             return
