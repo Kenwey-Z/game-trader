@@ -90,11 +90,26 @@ public class UsuarioDAO {
                 SET bloqueado = ?, tokens_validos_desde = IF(?, NOW(), tokens_validos_desde)
                 WHERE id = ? AND rol <> 'ADMIN'
                 """;
-        try (Connection c = conexion.abrir(); PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setBoolean(1, bloquear);
-            ps.setBoolean(2, bloquear);
-            ps.setLong(3, id);
-            if (ps.executeUpdate() == 0) throw new SQLException("El usuario " + id + " no existe o es administrador");
+        // Al desbloquear, su petición de desbloqueo pendiente (si la hay) queda aceptada, en la misma transacción
+        String aceptarPeticion = "UPDATE peticion_desbloqueo SET estado = 'ACEPTADA', fecha_respuesta = NOW() WHERE usuario_id = ? AND estado = 'PENDIENTE'";
+        try (Connection c = conexion.abrir()) {
+            c.setAutoCommit(false);
+            try (PreparedStatement ps = c.prepareStatement(sql)) {
+                ps.setBoolean(1, bloquear);
+                ps.setBoolean(2, bloquear);
+                ps.setLong(3, id);
+                if (ps.executeUpdate() == 0) throw new SQLException("El usuario " + id + " no existe o es administrador");
+                if (!bloquear) {
+                    try (PreparedStatement peticion = c.prepareStatement(aceptarPeticion)) {
+                        peticion.setLong(1, id);
+                        peticion.executeUpdate();
+                    }
+                }
+                c.commit();
+            } catch (SQLException e) {
+                c.rollback();
+                throw e;
+            }
         }
     }
 
