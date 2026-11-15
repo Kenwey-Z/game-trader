@@ -1,0 +1,13 @@
+# Servicios auxiliares para desarrollo y para la demo. Por ahora, solo Mailpit: un servidor de correo de
+# pruebas que recibe los emails de la API sin enviarlos a internet y los enseña en http://localhost:8025.
+# Arrancar:  docker compose up -d      Parar:  docker compose down
+# Para que la API lo use, en api/.env: CORREO_HOST=localhost, CORREO_PUERTO=1025, CORREO_AUTENTICACION=false
+# y CORREO_STARTTLS=false (ver api/.env.example)
+services:
+  mailpit:
+    image: axllent/mailpit:v1.27
+    container_name: gametrader-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"   # SMTP: aquí envía la API
+      - "8025:8025"   # Web para ver los correos
