@@ -1,9 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.biblioteca
 
 import com.alejandro.gametrader.recursos.reportar_usuario
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Icon
-import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,6 +48,7 @@ import com.alejandro.gametrader.recursos.valoraciones
 import com.alejandro.gametrader.ui.componentes.Avatar
 import com.alejandro.gametrader.ui.componentes.Aviso
 import com.alejandro.gametrader.ui.componentes.BarraSecundaria
+import com.alejandro.gametrader.ui.componentes.MenuReportar
 import com.alejandro.gametrader.ui.componentes.DialogoValoracion
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
@@ -90,9 +88,7 @@ fun PantallaPerfilPublico(
             BarraSecundaria(stringResource(Res.string.perfil_publico), alVolver) {
                 // A los demás se les puede reportar; a uno mismo, no
                 if (!viewModel.esMiPerfil && alReportar != null) {
-                    IconButton(onClick = { alReportar(usuarioId) }) {
-                        Icon(Icons.Outlined.Flag, contentDescription = stringResource(Res.string.reportar_usuario))
-                    }
+                    MenuReportar(stringResource(Res.string.reportar_usuario)) { alReportar(usuarioId) }
                 }
             }
         },

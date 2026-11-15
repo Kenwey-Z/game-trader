@@ -872,3 +872,12 @@ Las reseñas y los favoritos estaban en la fase 14 (versión 1.5) y la lista de 
 | Ramas fusionadas, etiqueta y *release* con el APK | Nueva versión | Falta la etiqueta `v1.3.0`, cuando se dé el visto bueno |
 
 No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisitos de la plantilla": ya estaban cumplidos y la 1.3 solo añade.
+
+---
+
+## Arreglo · Botones de la barra amontonados
+
+**Rama:** `fix/menu-reportar`.
+
+- En el detalle de un anuncio, el corazón de favoritos y la bandera de reportar salían pegados a la izquierda, uno encima del otro, y sin el título. La causa: `BarraSecundaria(...) { ... }` pasaba el bloque al último parámetro, que era `cabecera` (el título), y no a `acciones`. Ahora `acciones` es el último parámetro, y el título y los botones vuelven a su sitio. Pasaba también en el perfil público.
+- Además, "Reportar" va ahora dentro de un menú "⋮", a la derecha del corazón, para no pulsarlo sin querer.

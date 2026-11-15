@@ -48,9 +48,10 @@ fun DialogoConfirmacion(
 fun BarraSecundaria(
     titulo: String,
     alVolver: () -> Unit,
-    acciones: @Composable RowScope.() -> Unit = {},
     // Para poner algo más que el texto en el título (por ejemplo, la foto y el nombre en el chat)
     cabecera: (@Composable () -> Unit)? = null,
+    // Botones de la derecha. Va el último para poder pasarlo como bloque al final: BarraSecundaria(...) { ... }
+    acciones: @Composable RowScope.() -> Unit = {},
 ) {
     TopAppBar(
         title = { if (cabecera != null) cabecera() else Text(titulo) },

@@ -1,7 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.detalle
 
 import com.alejandro.gametrader.recursos.reportar_anuncio
-import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -88,6 +87,7 @@ import com.alejandro.gametrader.ui.componentes.EtiquetaEstado
 import com.alejandro.gametrader.ui.componentes.FotoRemota
 import com.alejandro.gametrader.ui.componentes.FotoSinImagen
 import com.alejandro.gametrader.ui.componentes.MenuAccionesAnuncio
+import com.alejandro.gametrader.ui.componentes.MenuReportar
 import com.alejandro.gametrader.ui.componentes.VisorFotos
 import com.alejandro.gametrader.ui.componentes.formatearFecha
 import com.alejandro.gametrader.ui.componentes.formatearImporte
@@ -145,12 +145,6 @@ fun PantallaDetalle(
                         alBorrar = viewModel::borrar,
                     )
                 }
-                // Los anuncios de otros se pueden reportar
-                if (cargado != null && !viewModel.esMio(cargado) && alReportar != null) {
-                    IconButton(onClick = { alReportar(cargado.id) }) {
-                        Icon(Icons.Outlined.Flag, contentDescription = stringResource(Res.string.reportar_anuncio))
-                    }
-                }
                 if (estado is EstadoCarga.Contenido) {
                     IconButton(onClick = viewModel::alternarFavorito) {
                         Icon(
@@ -160,6 +154,10 @@ fun PantallaDetalle(
                             ),
                         )
                     }
+                }
+                // Los anuncios de otros se pueden reportar, desde el menú "⋮" (a la derecha del corazón)
+                if (cargado != null && !viewModel.esMio(cargado) && alReportar != null) {
+                    MenuReportar(stringResource(Res.string.reportar_anuncio)) { alReportar(cargado.id) }
                 }
             }
         },
