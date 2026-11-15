@@ -43,7 +43,13 @@ class SecurityConfig(
                     // "/api/usuarios/{id}" también encajaría con "/api/usuarios/me"
                     .requestMatchers("/api/usuarios/me", "/api/usuarios/me/**").authenticated()
                     // Público: registro, login, catálogo, fotos (también las de perfil), versión, perfiles y bibliotecas
-                    .requestMatchers(HttpMethod.POST, "/api/auth/registro", "/api/auth/login").permitAll()
+                    .requestMatchers(
+                        HttpMethod.POST,
+                        "/api/auth/registro",
+                        "/api/auth/login",
+                        "/api/auth/confirmar",
+                        "/api/auth/reenviar-codigo",
+                    ).permitAll()
                     .requestMatchers(
                         HttpMethod.GET,
                         "/api/anuncios",

@@ -28,7 +28,8 @@ class AuthServiceTest {
     private val usuarioRepository = mock(UsuarioRepository::class.java)
     private val codificador = BCryptPasswordEncoder(4)
     private val jwt = JwtService("una-clave-de-pruebas-con-al-menos-32-caracteres", 72)
-    private val servicio = AuthService(usuarioRepository, codificador, jwt, LimiteIntentosLogin())
+    private val correo = mock(CorreoService::class.java)
+    private val servicio = AuthService(usuarioRepository, codificador, jwt, LimiteIntentosLogin(), correo)
 
     private val usuario = Usuario(nombre = "Laura", email = "laura@test.com", contrasenaHash = codificador.encode("antigua123"), id = 2)
 

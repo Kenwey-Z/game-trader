@@ -463,3 +463,22 @@ data class NotificacionesResponse(
     val contraofertas: Long,
     val solicitudesAmistad: Long,
 )
+
+// ---------- Confirmación del email ----------
+
+// Respuesta del registro: todavía sin token, porque hay que confirmar el email con el código que le llega
+data class RegistroResponse(val email: String)
+
+data class ConfirmarEmailRequest(
+    @field:NotBlank(message = "El email es obligatorio")
+    val email: String?,
+
+    @field:NotBlank(message = "Escribe el código")
+    @field:Pattern(regexp = "^[0-9]{6}$", message = "El código tiene 6 cifras")
+    val codigo: String?,
+)
+
+data class ReenviarCodigoRequest(
+    @field:NotBlank(message = "El email es obligatorio")
+    val email: String?,
+)
