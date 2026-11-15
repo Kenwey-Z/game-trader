@@ -23,6 +23,7 @@ public class PanelUsuarios extends JPanel {
     private final ModeloTabla<Usuario> modelo = new ModeloTabla<>(List.of(
             new ModeloTabla.Columna<>("columna.id", Long.class, Usuario::id),
             new ModeloTabla.Columna<>("columna.nombre", String.class, Usuario::nombre),
+            new ModeloTabla.Columna<>("columna.usuario", String.class, u -> "@" + u.nombreUsuario()),
             new ModeloTabla.Columna<>("columna.email", String.class, Usuario::email),
             new ModeloTabla.Columna<>("columna.ciudad", String.class, Usuario::ciudad),
             new ModeloTabla.Columna<>("columna.rol", String.class, Usuario::rol),

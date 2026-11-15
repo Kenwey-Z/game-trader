@@ -1,0 +1,31 @@
+package com.alejandro.gametrader.admin.servidor;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+/** Panel del servidor: la dirección que se comprueba, los comandos de arranque y las últimas líneas del log. */
+class ServidorApiTest {
+
+    @Test
+    void laComprobacionVaA_apiVersion_aunqueLaDireccionAcabeEnBarra() {
+        assertEquals("http://localhost:8080/api/version", ServidorApi.urlVersion("http://localhost:8080/"));
+        assertEquals("https://x.ngrok-free.app/api/version", ServidorApi.urlVersion(" https://x.ngrok-free.app "));
+    }
+
+    @Test
+    void losComandosDeArranque() {
+        assertEquals(List.of("java", "-jar", "api.jar"), ServidorApi.comandoJar("java", "api.jar"));
+        assertEquals(List.of("docker", "compose", "up", "-d"), ServidorApi.comandoDocker("up", "-d"));
+    }
+
+    @Test
+    void delLogSeEnsenanSoloLasUltimasLineas() {
+        List<String> log = List.of("1", "2", "3", "4", "5");
+
+        assertEquals(List.of("4", "5"), ServidorApi.ultimas(log, 2));
+        assertEquals(log, ServidorApi.ultimas(log, 300));
+    }
+}
