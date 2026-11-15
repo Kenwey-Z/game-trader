@@ -1,6 +1,7 @@
 package com.alejandro.gametrader.ui.pantallas.biblioteca
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -62,6 +64,8 @@ import com.alejandro.gametrader.ui.componentes.Desplegable
 import com.alejandro.gametrader.ui.componentes.GrupoChips
 import com.alejandro.gametrader.ui.componentes.opcionesPlataformas
 import com.alejandro.gametrader.recursos.elegir_opcion
+import com.alejandro.gametrader.ui.componentes.BotonGirarFoto
+import com.alejandro.gametrader.ui.componentes.girarFotoDerecha
 import com.alejandro.gametrader.ui.componentes.prepararFoto
 import com.alejandro.gametrader.ui.componentes.texto
 import io.github.vinceglb.filekit.dialogs.FileKitType
@@ -107,12 +111,21 @@ fun PantallaElemento(elementoId: Long?, alVolver: () -> Unit) {
                 Text(stringResource(Res.string.foto_objeto), style = MaterialTheme.typography.titleSmall)
                 val modelo: Any? = estado.fotoNueva ?: estado.urlFoto?.let(viewModel::urlFoto)
                 if (modelo != null) {
-                    AsyncImage(
-                        model = modelo,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(140.dp).clip(RoundedCornerShape(12.dp)),
-                    )
+                    Box(Modifier.size(140.dp)) {
+                        AsyncImage(
+                            model = modelo,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(140.dp).clip(RoundedCornerShape(12.dp)),
+                        )
+                        // Solo la foto nueva, que aún no se ha subido
+                        estado.fotoNueva?.let { bytes ->
+                            BotonGirarFoto(
+                                { ambito.launch { girarFotoDerecha(bytes)?.let(viewModel::elegirFoto) } },
+                                Modifier.align(Alignment.BottomEnd),
+                            )
+                        }
+                    }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { galeria.launch() }, modifier = Modifier.weight(1f)) {

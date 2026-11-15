@@ -85,6 +85,8 @@ import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
 import com.alejandro.gametrader.ui.componentes.FilaInterruptor
+import com.alejandro.gametrader.ui.componentes.BotonGirarFoto
+import com.alejandro.gametrader.ui.componentes.girarFotoDerecha
 import com.alejandro.gametrader.ui.componentes.prepararFoto
 import com.alejandro.gametrader.ui.componentes.Desplegable
 import com.alejandro.gametrader.ui.componentes.GrupoChips
@@ -270,7 +272,7 @@ private fun Formulario(
     }
 }
 
-// Fotos del anuncio: miniaturas con un botón para quitarlas y botones para añadir de la galería o la cámara
+// Fotos del anuncio: miniaturas con botones para quitarlas y para girar las nuevas, y botones para añadir de la galería o la cámara
 @Composable
 private fun SeccionFotos(
     estado: VenderUiState,
@@ -278,6 +280,7 @@ private fun SeccionFotos(
     alAbrirGaleria: () -> Unit,
     alAbrirCamara: () -> Unit,
 ) {
+    val ambito = rememberCoroutineScope()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(Res.string.fotos_titulo, estado.fotos.size, MAXIMO_FOTOS), style = MaterialTheme.typography.titleSmall)
         Text(
@@ -298,6 +301,8 @@ private fun SeccionFotos(
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)),
                         )
+                        // Solo las nuevas: las ya subidas no se pueden cambiar
+                        if (foto is FotoFormulario.Nueva) BotonGirarFoto({ ambito.launch { girarFotoDerecha(foto.bytes)?.let { viewModel.cambiarFotoNueva(foto, it) } } }, Modifier.align(Alignment.BottomEnd))
                         IconButton(onClick = { viewModel.quitarFoto(foto) }, modifier = Modifier.align(Alignment.TopEnd)) {
                             Icon(
                                 Icons.Outlined.Close,

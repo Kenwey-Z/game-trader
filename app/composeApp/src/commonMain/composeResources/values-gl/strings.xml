@@ -174,6 +174,9 @@
     <string name="boton_galeria">Galería</string>
     <string name="boton_camara">Cámara</string>
     <string name="quitar_foto">Quitar foto</string>
+    <string name="girar_foto">Xirar</string>
+    <string name="foto_nueva_titulo">Foto de perfil</string>
+    <string name="usar_foto">Usar foto</string>
     <string name="error_maximo_fotos">Un anuncio pode ter como moito 5 fotos</string>
     <string name="error_foto_no_valida">Non se puido ler a foto. Proba con outra.</string>
     <string name="error_subir_fotos">O anuncio gardouse, pero non se puideron subir todas as fotos. Preme de novo para tentalo outra vez.</string>

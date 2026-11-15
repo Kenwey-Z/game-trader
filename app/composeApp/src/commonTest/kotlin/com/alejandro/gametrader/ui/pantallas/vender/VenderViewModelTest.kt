@@ -120,6 +120,19 @@ class VenderViewModelTest {
     }
 
     @Test
+    fun `una foto girada sustituye a la original sin cambiar de sitio`() = runTest(UnconfinedTestDispatcher()) {
+        val (_, viewModel) = crear()
+        viewModel.anadirFotos(listOf(byteArrayOf(1), byteArrayOf(2), byteArrayOf(3)))
+        val segunda = viewModel.estado.value.fotos[1] as FotoFormulario.Nueva
+
+        viewModel.cambiarFotoNueva(segunda, byteArrayOf(9))
+
+        val fotos = viewModel.estado.value.fotos.map { (it as FotoFormulario.Nueva).bytes.single() }
+        assertEquals(listOf<Byte>(1, 9, 3), fotos)
+        assertEquals(segunda.clave, (viewModel.estado.value.fotos[1] as FotoFormulario.Nueva).clave)
+    }
+
+    @Test
     fun `no se pueden anadir mas de 5 fotos`() = runTest(UnconfinedTestDispatcher()) {
         val (_, viewModel) = crear()
 
