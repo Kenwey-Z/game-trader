@@ -8,38 +8,84 @@ import org.springframework.mail.javamail.JavaMailSender
 import org.springframework.stereotype.Service
 
 // Envía los emails de la API desde la cuenta configurada con las variables CORREO_* del .env (Gmail o Mailpit).
-// Si no se puede enviar, lanza la excepción para que quien lo llama lo trate
+// Si no se puede enviar, lanza la excepción para que quien lo llama lo trate. Los textos van en castellano y en
+// gallego, igual que la app, porque la API no sabe en qué idioma la usa cada uno
 @Service
 class CorreoService(
     private val enviador: JavaMailSender,
     @param:Value("\${app.correo.remitente:}") private val remitente: String,
+    @param:Value("\${app.correo.soporte:}") private val soporte: String,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
-    // En castellano y en gallego, igual que la app, porque la API no sabe en qué idioma la usa cada uno
-    fun enviarCodigo(destinatario: String, nombre: String, codigo: String, minutosValidez: Long) {
+    // Código para confirmar la cuenta recién creada
+    fun enviarCodigo(destinatario: String, nombre: String, codigo: String, minutosValidez: Long) = enviar(
+        destinatario,
+        "Tu código de Game Trader: $codigo",
+        """
+            Hola, $nombre:
+
+            Tu código para confirmar tu cuenta de Game Trader es: $codigo
+            Caduca en $minutosValidez minutos. Si no has creado tú la cuenta, ignora este correo.
+
+            ---
+
+            Ola, $nombre:
+
+            O teu código para confirmar a túa conta de Game Trader é: $codigo
+            Caduca en $minutosValidez minutos. Se non creaches ti a conta, ignora este correo.
+        """.trimIndent(),
+    )
+
+    // Código para confirmar el email nuevo. Llega al email nuevo, para comprobar que es suyo
+    fun enviarCodigoCambioEmail(destinatario: String, nombre: String, codigo: String, minutosValidez: Long) = enviar(
+        destinatario,
+        "Tu código de Game Trader: $codigo",
+        """
+            Hola, $nombre:
+
+            Has pedido usar este email en tu cuenta de Game Trader. Tu código es: $codigo
+            Caduca en $minutosValidez minutos. Si no lo has pedido tú, ignora este correo.
+
+            ---
+
+            Ola, $nombre:
+
+            Pediches usar este email na túa conta de Game Trader. O teu código é: $codigo
+            Caduca en $minutosValidez minutos. Se non o pediches ti, ignora este correo.
+        """.trimIndent(),
+    )
+
+    // Aviso al email antiguo de que la cuenta ya usa otro, por si el cambio no lo ha hecho su dueño
+    fun avisarCambioEmail(destinatario: String, nombre: String, emailNuevo: String) = enviar(
+        destinatario,
+        "Has cambiado el email de Game Trader",
+        """
+            Hola, $nombre:
+
+            Tu cuenta de Game Trader ya no usa este email: a partir de ahora usa $emailNuevo.
+            Si no has sido tú, escríbenos cuanto antes a $soporte.
+
+            ---
+
+            Ola, $nombre:
+
+            A túa conta de Game Trader xa non usa este email: a partir de agora usa $emailNuevo.
+            Se non fuches ti, escríbenos canto antes a $soporte.
+        """.trimIndent(),
+    )
+
+    private fun enviar(destinatario: String, asunto: String, texto: String) {
         val correo = SimpleMailMessage().apply {
             from = "Game Trader <$remitente>"
             setTo(destinatario)
-            subject = "Tu código de Game Trader: $codigo"
-            text = """
-                Hola, $nombre:
-
-                Tu código para confirmar tu cuenta de Game Trader es: $codigo
-                Caduca en $minutosValidez minutos. Si no has creado tú la cuenta, ignora este correo.
-
-                ---
-
-                Ola, $nombre:
-
-                O teu código para confirmar a túa conta de Game Trader é: $codigo
-                Caduca en $minutosValidez minutos. Se non creaches ti a conta, ignora este correo.
-            """.trimIndent()
+            subject = asunto
+            text = texto
         }
         try {
             enviador.send(correo)
         } catch (e: MailException) {
-            log.error("No se pudo enviar el código de confirmación a {}: {}", destinatario, e.message)
+            log.error("No se pudo enviar el correo \"{}\" a {}: {}", asunto, destinatario, e.message)
             throw e
         }
     }

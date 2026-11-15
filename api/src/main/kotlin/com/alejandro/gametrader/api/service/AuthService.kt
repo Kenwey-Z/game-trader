@@ -2,11 +2,14 @@ package com.alejandro.gametrader.api.service
 
 import com.alejandro.gametrader.api.dto.AuthResponse
 import com.alejandro.gametrader.api.dto.CambioContrasenaRequest
+import com.alejandro.gametrader.api.dto.CambioEmailRequest
+import com.alejandro.gametrader.api.dto.ConfirmarCambioEmailRequest
 import com.alejandro.gametrader.api.dto.ConfirmarEmailRequest
 import com.alejandro.gametrader.api.dto.LoginRequest
 import com.alejandro.gametrader.api.dto.ReenviarCodigoRequest
 import com.alejandro.gametrader.api.dto.RegistroResponse
 import com.alejandro.gametrader.api.dto.RegistroRequest
+import com.alejandro.gametrader.api.dto.UsuarioResponse
 import com.alejandro.gametrader.api.dto.toResponse
 import com.alejandro.gametrader.api.exception.ApiException
 import com.alejandro.gametrader.api.model.Usuario
@@ -28,8 +31,8 @@ private const val MINUTOS_VALIDEZ_CODIGO = 15L
 private const val MAXIMO_FALLOS_CODIGO = 5
 private const val SEGUNDOS_ENTRE_ENVIOS = 60L
 
-// Registro con confirmación del email, inicio de sesión y cambio de contraseña. Las contraseñas y los códigos
-// se guardan con BCrypt, y al entrar se genera el token JWT
+// Registro con confirmación del email, inicio de sesión y cambios de contraseña y de email. Las contraseñas y
+// los códigos se guardan con BCrypt, y al entrar se genera el token JWT
 @Service
 class AuthService(
     private val usuarioRepository: UsuarioRepository,
@@ -102,24 +105,12 @@ class AuthService(
     @Transactional(noRollbackFor = [ApiException::class])
     fun confirmarEmail(peticion: ConfirmarEmailRequest): AuthResponse {
         val usuario = usuarioRepository.findByEmailIgnoreCase(peticion.email!!.trim())
-        val hash = usuario?.codigoConfirmacion
-        if (usuario == null || usuario.emailConfirmado || hash == null) {
+        if (usuario == null || usuario.emailConfirmado) {
             throw codigoIncorrecto()
         }
-        if (usuario.intentosCodigo >= MAXIMO_FALLOS_CODIGO) {
-            throw ApiException(HttpStatus.TOO_MANY_REQUESTS, "Has fallado demasiadas veces. Pide un código nuevo", mapOf("codigo" to "demasiados_intentos"))
-        }
-        if (usuario.codigoCaduca?.isBefore(LocalDateTime.now()) != false) {
-            throw ApiException(HttpStatus.BAD_REQUEST, "El código ha caducado. Pide uno nuevo", mapOf("codigo" to "caducado"))
-        }
-        if (!passwordEncoder.matches(peticion.codigo!!, hash)) {
-            usuario.intentosCodigo++
-            throw codigoIncorrecto()
-        }
+        comprobarCodigo(usuario, peticion.codigo!!)
         usuario.emailConfirmado = true
-        usuario.codigoConfirmacion = null
-        usuario.codigoCaduca = null
-        usuario.intentosCodigo = 0
+        borrarCodigo(usuario)
         return AuthResponse(jwtService.generarToken(usuario), usuario.toResponse())
     }
 
@@ -129,38 +120,81 @@ class AuthService(
     fun reenviarCodigo(peticion: ReenviarCodigoRequest) {
         val usuario = usuarioRepository.findByEmailIgnoreCase(peticion.email!!.trim()) ?: return
         if (usuario.emailConfirmado) return
-        val enviadoHace = usuario.codigoCaduca?.minusMinutes(MINUTOS_VALIDEZ_CODIGO)
-        if (enviadoHace != null && enviadoHace.plusSeconds(SEGUNDOS_ENTRE_ENVIOS).isAfter(LocalDateTime.now())) {
-            throw ApiException(HttpStatus.TOO_MANY_REQUESTS, "Espera un minuto antes de pedir otro código", mapOf("codigo" to "espera"))
-        }
+        comprobarEspera(usuario)
         enviarCodigoNuevo(usuario)
     }
 
-    // Genera un código de 6 cifras al azar, guarda su hash con su caducidad y lo envía por correo
-    private fun enviarCodigoNuevo(usuario: Usuario) {
-        val codigo = (aleatorio.nextInt(1_000_000)).toString().padStart(6, '0')
-        usuario.codigoConfirmacion = passwordEncoder.encode(codigo)
-        usuario.codigoCaduca = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS).plusMinutes(MINUTOS_VALIDEZ_CODIGO)
-        usuario.intentosCodigo = 0
-        try {
-            correo.enviarCodigo(usuario.email, usuario.nombre, codigo, MINUTOS_VALIDEZ_CODIGO)
-        } catch (e: MailException) {
-            throw ApiException(HttpStatus.SERVICE_UNAVAILABLE, "No se ha podido enviar el correo. Inténtalo en unos minutos", mapOf("correo" to "no_enviado"))
-        }
-    }
-
-    private fun codigoIncorrecto() =
-        ApiException(HttpStatus.BAD_REQUEST, "El código no es correcto", mapOf("codigo" to "incorrecto"))
-
     // Cambia la contraseña si la actual es correcta. Los tokens anteriores dejan de valer (se cierra la sesión
-    // en los demás móviles) y se devuelve uno nuevo para seguir conectado en este. Los fallos cuentan para
-    // el bloqueo por intentos, igual que en el login, para que no se pueda adivinar la contraseña desde aquí
+    // en los demás móviles) y se devuelve uno nuevo para seguir conectado en este
     @Transactional
     fun cambiarContrasena(usuarioId: Long, peticion: CambioContrasenaRequest): AuthResponse {
-        val usuario = usuarioRepository.findById(usuarioId)
-            .orElseThrow { ApiException.noEncontrado("El usuario no existe") }
+        val usuario = buscar(usuarioId)
+        comprobarContrasena(usuario, peticion.contrasenaActual!!)
+        usuario.contrasenaHash = passwordEncoder.encode(peticion.contrasenaNueva!!)
+        usuario.tokensValidosDesde = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS)
+        return AuthResponse(jwtService.generarToken(usuario), usuario.toResponse())
+    }
+
+    // Primer paso del cambio de email: con la contraseña actual, guarda el email nuevo como pendiente y le envía
+    // un código. La cuenta sigue con el email antiguo hasta que se confirma. Volver a pedirlo envía otro código
+    @Transactional
+    fun pedirCambioEmail(usuarioId: Long, peticion: CambioEmailRequest) {
+        val usuario = buscar(usuarioId)
+        comprobarContrasena(usuario, peticion.contrasenaActual!!)
+        val emailNuevo = peticion.emailNuevo!!.trim().lowercase()
+        if (emailNuevo.equals(usuario.email, ignoreCase = true)) {
+            throw ApiException(HttpStatus.BAD_REQUEST, "Ese ya es tu email", mapOf("emailNuevo" to "igual"))
+        }
+        if (usuarioRepository.existsByEmailIgnoreCase(emailNuevo)) {
+            throw ApiException(HttpStatus.CONFLICT, "Ya existe una cuenta con ese email", mapOf("emailNuevo" to "repetido"))
+        }
+        comprobarEspera(usuario)
+        usuario.emailPendiente = emailNuevo
+        enviarCodigoNuevo(usuario, cambioEmail = true)
+    }
+
+    // Segundo paso: con el código bueno, el email nuevo pasa a ser el de la cuenta y al antiguo le llega un aviso,
+    // por si no lo ha pedido su dueño. Igual que al confirmar el registro, los fallos se guardan aunque haya error
+    @Transactional(noRollbackFor = [ApiException::class])
+    fun confirmarCambioEmail(usuarioId: Long, peticion: ConfirmarCambioEmailRequest): UsuarioResponse {
+        val usuario = buscar(usuarioId)
+        val emailNuevo = usuario.emailPendiente
+            ?: throw ApiException(HttpStatus.BAD_REQUEST, "No has pedido cambiar el email", mapOf("codigo" to "sin_cambio"))
+        comprobarCodigo(usuario, peticion.codigo!!)
+        // Alguien ha podido registrarse con ese email mientras tanto
+        if (usuarioRepository.existsByEmailIgnoreCase(emailNuevo)) {
+            usuario.emailPendiente = null
+            borrarCodigo(usuario)
+            throw ApiException(HttpStatus.CONFLICT, "Ya existe una cuenta con ese email", mapOf("emailNuevo" to "repetido"))
+        }
+        val emailAntiguo = usuario.email
+        usuario.email = emailNuevo
+        usuario.emailPendiente = null
+        borrarCodigo(usuario)
+        // El cambio ya está hecho: si el aviso no sale, se apunta en el log pero no se deshace
+        try {
+            correo.avisarCambioEmail(emailAntiguo, usuario.nombre, emailNuevo)
+        } catch (e: MailException) {
+            log.warn("No se pudo avisar del cambio de email a {}: {}", emailAntiguo, e.message)
+        }
+        return usuario.toResponse()
+    }
+
+    // Cierra la sesión en el servidor: todos los tokens del usuario emitidos hasta ahora dejan de valer.
+    // Así, si alguien hubiera copiado el token, ya no le sirve
+    @Transactional
+    fun cerrarSesion(usuarioId: Long) {
+        buscar(usuarioId).tokensValidosDesde = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS)
+    }
+
+    private fun buscar(usuarioId: Long): Usuario =
+        usuarioRepository.findById(usuarioId).orElseThrow { ApiException.noEncontrado("El usuario no existe") }
+
+    // Comprueba la contraseña actual antes de un cambio importante. Los fallos cuentan para el bloqueo por
+    // intentos, igual que en el login, para que no se pueda adivinar la contraseña desde aquí
+    private fun comprobarContrasena(usuario: Usuario, contrasena: String) {
         limiteIntentos.comprobar(usuario.email)
-        if (!passwordEncoder.matches(peticion.contrasenaActual!!, usuario.contrasenaHash)) {
+        if (!passwordEncoder.matches(contrasena, usuario.contrasenaHash)) {
             limiteIntentos.registrarFallo(usuario.email)
             throw ApiException(
                 HttpStatus.BAD_REQUEST,
@@ -169,17 +203,56 @@ class AuthService(
             )
         }
         limiteIntentos.registrarAcierto(usuario.email)
-        usuario.contrasenaHash = passwordEncoder.encode(peticion.contrasenaNueva!!)
-        usuario.tokensValidosDesde = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS)
-        return AuthResponse(jwtService.generarToken(usuario), usuario.toResponse())
     }
 
-    // Cierra la sesión en el servidor: todos los tokens del usuario emitidos hasta ahora dejan de valer.
-    // Así, si alguien hubiera copiado el token, ya no le sirve
-    @Transactional
-    fun cerrarSesion(usuarioId: Long) {
-        val usuario = usuarioRepository.findById(usuarioId)
-            .orElseThrow { ApiException.noEncontrado("El usuario no existe") }
-        usuario.tokensValidosDesde = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS)
+    // Genera un código de 6 cifras al azar, guarda su hash con su caducidad y lo envía por correo: al email de
+    // la cuenta al registrarse, o al email nuevo al cambiarlo
+    private fun enviarCodigoNuevo(usuario: Usuario, cambioEmail: Boolean = false) {
+        val codigo = (aleatorio.nextInt(1_000_000)).toString().padStart(6, '0')
+        usuario.codigoConfirmacion = passwordEncoder.encode(codigo)
+        usuario.codigoCaduca = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS).plusMinutes(MINUTOS_VALIDEZ_CODIGO)
+        usuario.intentosCodigo = 0
+        try {
+            if (cambioEmail) {
+                correo.enviarCodigoCambioEmail(usuario.emailPendiente!!, usuario.nombre, codigo, MINUTOS_VALIDEZ_CODIGO)
+            } else {
+                correo.enviarCodigo(usuario.email, usuario.nombre, codigo, MINUTOS_VALIDEZ_CODIGO)
+            }
+        } catch (e: MailException) {
+            throw ApiException(HttpStatus.SERVICE_UNAVAILABLE, "No se ha podido enviar el correo. Inténtalo en unos minutos", mapOf("correo" to "no_enviado"))
+        }
     }
+
+    // Como mucho un código por minuto: la hora del último envío se saca de su caducidad
+    private fun comprobarEspera(usuario: Usuario) {
+        val enviado = usuario.codigoCaduca?.minusMinutes(MINUTOS_VALIDEZ_CODIGO) ?: return
+        if (enviado.plusSeconds(SEGUNDOS_ENTRE_ENVIOS).isAfter(LocalDateTime.now())) {
+            throw ApiException(HttpStatus.TOO_MANY_REQUESTS, "Espera un minuto antes de pedir otro código", mapOf("codigo" to "espera"))
+        }
+    }
+
+    // Comprueba el código guardado: que no se haya fallado demasiadas veces, que no haya caducado y que sea el
+    // bueno. Cada fallo suma un intento. Vale para el registro y para el cambio de email
+    private fun comprobarCodigo(usuario: Usuario, codigo: String) {
+        val hash = usuario.codigoConfirmacion ?: throw codigoIncorrecto()
+        if (usuario.intentosCodigo >= MAXIMO_FALLOS_CODIGO) {
+            throw ApiException(HttpStatus.TOO_MANY_REQUESTS, "Has fallado demasiadas veces. Pide un código nuevo", mapOf("codigo" to "demasiados_intentos"))
+        }
+        if (usuario.codigoCaduca?.isBefore(LocalDateTime.now()) != false) {
+            throw ApiException(HttpStatus.BAD_REQUEST, "El código ha caducado. Pide uno nuevo", mapOf("codigo" to "caducado"))
+        }
+        if (!passwordEncoder.matches(codigo, hash)) {
+            usuario.intentosCodigo++
+            throw codigoIncorrecto()
+        }
+    }
+
+    private fun borrarCodigo(usuario: Usuario) {
+        usuario.codigoConfirmacion = null
+        usuario.codigoCaduca = null
+        usuario.intentosCodigo = 0
+    }
+
+    private fun codigoIncorrecto() =
+        ApiException(HttpStatus.BAD_REQUEST, "El código no es correcto", mapOf("codigo" to "incorrecto"))
 }

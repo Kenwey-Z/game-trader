@@ -2,11 +2,14 @@ package com.alejandro.gametrader.api.controller
 
 import com.alejandro.gametrader.api.dto.AuthResponse
 import com.alejandro.gametrader.api.dto.CambioContrasenaRequest
+import com.alejandro.gametrader.api.dto.CambioEmailRequest
+import com.alejandro.gametrader.api.dto.ConfirmarCambioEmailRequest
 import com.alejandro.gametrader.api.dto.ConfirmarEmailRequest
 import com.alejandro.gametrader.api.dto.LoginRequest
 import com.alejandro.gametrader.api.dto.ReenviarCodigoRequest
 import com.alejandro.gametrader.api.dto.RegistroRequest
 import com.alejandro.gametrader.api.dto.RegistroResponse
+import com.alejandro.gametrader.api.dto.UsuarioResponse
 import com.alejandro.gametrader.api.security.UsuarioAutenticado
 import com.alejandro.gametrader.api.service.AuthService
 import jakarta.validation.Valid
@@ -19,7 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
-// Registro con confirmación del email, inicio y cierre de sesión, y cambio de contraseña. Son las únicas
+// Registro con confirmación del email, inicio y cierre de sesión, y cambios de contraseña y de email. Son las únicas
 // rutas que devuelven un token
 @RestController
 @RequestMapping("/api/auth")
@@ -47,6 +50,21 @@ class AuthController(private val authService: AuthService) {
         @AuthenticationPrincipal usuario: UsuarioAutenticado,
         @Valid @RequestBody peticion: CambioContrasenaRequest,
     ): AuthResponse = authService.cambiarContrasena(usuario.id, peticion)
+
+    // Pide cambiar el email: envía un código al email nuevo. Necesita token y la contraseña actual
+    @PostMapping("/email")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun pedirCambioEmail(
+        @AuthenticationPrincipal usuario: UsuarioAutenticado,
+        @Valid @RequestBody peticion: CambioEmailRequest,
+    ) = authService.pedirCambioEmail(usuario.id, peticion)
+
+    // Confirma el email nuevo con el código y devuelve el perfil ya con él. Necesita token
+    @PostMapping("/email/confirmar")
+    fun confirmarCambioEmail(
+        @AuthenticationPrincipal usuario: UsuarioAutenticado,
+        @Valid @RequestBody peticion: ConfirmarCambioEmailRequest,
+    ): UsuarioResponse = authService.confirmarCambioEmail(usuario.id, peticion)
 
     // Cierra la sesión en el servidor: el token deja de valer aunque no haya caducado. Necesita token
     @PostMapping("/logout")

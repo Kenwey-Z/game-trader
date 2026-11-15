@@ -49,6 +49,11 @@ class Usuario(
     @Column(name = "email_confirmado", nullable = false)
     var emailConfirmado: Boolean = true,
 
+    // Email nuevo que el usuario ha pedido poner y que aún no ha confirmado con el código. Mientras tanto, la
+    // cuenta sigue con el email de siempre. El código usa los mismos campos que la confirmación del registro
+    @Column(name = "email_pendiente", length = 150)
+    var emailPendiente: String? = null,
+
     // Del código de confirmación solo se guarda el hash BCrypt, igual que la contraseña
     @Column(name = "codigo_confirmacion")
     var codigoConfirmacion: String? = null,
