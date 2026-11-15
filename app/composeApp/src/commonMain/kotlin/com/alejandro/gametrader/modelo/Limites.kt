@@ -16,4 +16,5 @@ object Limites {
     const val MOTIVO_CANCELACION = 300
     const val ASUNTO_REPORTE = 100
     const val DESCRIPCION_REPORTE = 1000
+    const val MENSAJE_DESBLOQUEO = 1000
 }

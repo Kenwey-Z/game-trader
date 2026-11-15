@@ -7,6 +7,7 @@ import com.alejandro.gametrader.datos.remoto.CambioContrasenaPeticion
 import com.alejandro.gametrader.datos.remoto.CambioEmailPeticion
 import com.alejandro.gametrader.datos.remoto.ConfirmarCambioEmailPeticion
 import com.alejandro.gametrader.datos.remoto.ConfirmarEmailPeticion
+import com.alejandro.gametrader.datos.remoto.DesbloqueoPeticion
 import com.alejandro.gametrader.datos.remoto.ClienteApi
 import com.alejandro.gametrader.datos.remoto.LoginPeticion
 import com.alejandro.gametrader.datos.remoto.MotivoCierreSesion
@@ -78,6 +79,10 @@ class SesionRepository(
         val respuesta: AuthDto = api.put("/api/auth/contrasena", CambioContrasenaPeticion(actual, nueva))
         guardar(respuesta)
     }
+
+    // Un usuario bloqueado pide que le desbloqueen. Se responde desde el panel de escritorio
+    suspend fun pedirDesbloqueo(email: String, contrasena: String, mensaje: String) =
+        api.postSinRespuesta("/api/auth/desbloqueo", DesbloqueoPeticion(email.trim(), contrasena, mensaje.trim()))
 
     // Primer paso para cambiar el email: la API envía un código al email nuevo. Volver a llamarlo envía otro
     suspend fun pedirCambioEmail(emailNuevo: String, contrasenaActual: String) =

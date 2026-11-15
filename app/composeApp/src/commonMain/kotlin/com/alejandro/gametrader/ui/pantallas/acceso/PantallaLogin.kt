@@ -109,6 +109,18 @@ fun PantallaLogin(
             alConfirmar = viewModel::entrar,
         )
         estado.error?.let { Aviso(it.texto(), esError = true) }
+        estado.bloqueo?.let { TarjetaCuentaBloqueada(it, alPedirDesbloqueo = viewModel::abrirDesbloqueo) }
+        if (estado.pidiendoDesbloqueo) {
+            DialogoDesbloqueo(
+                mensaje = estado.mensajeDesbloqueo,
+                error = estado.errorMensajeDesbloqueo,
+                errorEnvio = estado.errorDesbloqueo,
+                enviando = estado.enviandoDesbloqueo,
+                alCambiar = viewModel::cambiarMensajeDesbloqueo,
+                alEnviar = viewModel::pedirDesbloqueo,
+                alCancelar = viewModel::cerrarDesbloqueo,
+            )
+        }
 
         BotonPrincipal(
             texto = stringResource(Res.string.boton_entrar),
