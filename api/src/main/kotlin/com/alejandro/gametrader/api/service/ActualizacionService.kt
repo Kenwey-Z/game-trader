@@ -19,6 +19,13 @@ const val PREFIJO_ETIQUETA_APK = "apk-"
 // Cuánto tiempo se guarda en memoria la última versión, para no preguntar a GitHub en cada petición
 private val TIEMPO_CACHE: Duration = Duration.ofMinutes(10)
 
+// Para qué plataforma es el archivo: el APK de Android o el instalador de Windows de la versión de escritorio. Los
+// dos van en la misma versión de GitHub
+enum class PlataformaActualizacion(val extension: String, val tipoContenido: String) {
+    ANDROID(".apk", "application/vnd.android.package-archive"),
+    ESCRITORIO(".exe", "application/vnd.microsoft.portable-executable"),
+}
+
 // La última versión de la app publicada en GitHub
 data class VersionApp(
     val codigo: Long,
@@ -28,8 +35,8 @@ data class VersionApp(
     val tamano: Long,
 )
 
-// Actualizaciones de la app. Cada vez que se sube algo a main, la acción de GitHub compila el APK firmado y lo
-// publica como versión del repositorio. El repositorio es privado, así que la app no puede descargarlo: se lo
+// Actualizaciones de la app. Cada vez que se sube algo a main, la acción de GitHub compila el APK firmado y el
+// instalador de Windows, y los publica como versión del repositorio. El repositorio es privado, así que la app no puede descargarlo: se lo
 // pide a la API, que tiene el token de GitHub. Así el token nunca sale del servidor
 @Service
 class ActualizacionService(
@@ -43,27 +50,29 @@ class ActualizacionService(
         .followRedirects(HttpClient.Redirect.NEVER)
         .build()
 
-    private var enMemoria: VersionApp? = null
+    // La respuesta de GitHub sobre la última versión (null si no hay ninguna), con los archivos de las dos plataformas
+    private var enMemoria: String? = null
     private var consultadaEn: Instant = Instant.EPOCH
 
     val configurada: Boolean get() = token.isNotBlank()
 
-    // Null si no hay token configurado o si todavía no se ha publicado ningún APK
+    // La última versión con archivo para esa plataforma. Null si no hay token configurado, si todavía no se ha
+    // publicado nada o si la última versión no trae archivo para esa plataforma
     @Synchronized
-    fun ultimaVersion(): VersionApp? {
+    fun ultimaVersion(plataforma: PlataformaActualizacion = PlataformaActualizacion.ANDROID): VersionApp? {
         if (!configurada) return null
-        if (Duration.between(consultadaEn, Instant.now()) < TIEMPO_CACHE) return enMemoria
+        if (Duration.between(consultadaEn, Instant.now()) < TIEMPO_CACHE) return enMemoria?.let { leerVersion(it, plataforma) }
         val respuesta = enviar(peticionGitHub("https://api.github.com/repos/$repositorio/releases/latest"), HttpResponse.BodyHandlers.ofString())
         enMemoria = when (respuesta.statusCode()) {
-            200 -> leerVersion(respuesta.body())
+            200 -> respuesta.body()
             404 -> null
             else -> throw ApiException(HttpStatus.BAD_GATEWAY, "GitHub no responde. Inténtalo más tarde")
         }
         consultadaEn = Instant.now()
-        return enMemoria
+        return enMemoria?.let { leerVersion(it, plataforma) }
     }
 
-    // Abre la descarga del APK en GitHub y devuelve el flujo de bytes, para irlo pasando al móvil sin guardarlo
+    // Abre la descarga del archivo (APK o instalador) en GitHub y devuelve el flujo de bytes, para irlo pasando al móvil sin guardarlo
     // entero en memoria. Se abre antes de empezar a responder: así, si GitHub falla, el móvil recibe un error
     // normal en vez de un APK cortado. Quien lo llama tiene que cerrar el flujo
     fun abrirDescarga(version: VersionApp): InputStream {
@@ -82,17 +91,18 @@ class ActualizacionService(
         return archivo.body()
     }
 
-    // Lee la respuesta de GitHub. Si la versión no tiene un APK o su etiqueta no es "apk-<número>", se ignora
-    fun leerVersion(cuerpo: String): VersionApp? {
+    // Lee la respuesta de GitHub. Si la versión no tiene archivo para esa plataforma o su etiqueta no es
+    // "apk-<número>", se ignora
+    fun leerVersion(cuerpo: String, plataforma: PlataformaActualizacion = PlataformaActualizacion.ANDROID): VersionApp? {
         val version = json.readTree(cuerpo)
         val codigo = codigoDeEtiqueta(version.path("tag_name").asText()) ?: return null
-        val apk = version.path("assets").firstOrNull { it.path("name").asText().endsWith(".apk") } ?: return null
+        val archivo = version.path("assets").firstOrNull { it.path("name").asText().endsWith(plataforma.extension) } ?: return null
         return VersionApp(
             codigo = codigo,
             nombre = version.path("name").asText().ifBlank { "$codigo" },
             notas = version.path("body").asText().ifBlank { null },
-            idArchivo = apk.path("id").asLong(),
-            tamano = apk.path("size").asLong(),
+            idArchivo = archivo.path("id").asLong(),
+            tamano = archivo.path("size").asLong(),
         )
     }
 

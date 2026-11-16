@@ -14,6 +14,7 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 - Al instalar, si se elige una carpeta, la app va dentro de una subcarpeta `GameTrader`; la carpeta que propone es `%LOCALAPPDATA%\GameTrader`.
 - En el ordenador las fotos se eligen de los archivos (no hay botón de cámara), la sesión se guarda cifrada con el cifrado de Windows y la app se adapta al tamaño de la ventana, como en una tablet.
 - A pantalla completa, el contenido va en una columna centrada de 1200 dp como mucho, en vez de estirarse de borde a borde.
+- **Se actualiza sola**, como la de Android: cada cambio en `main` crea también el instalador de Windows, y la app avisa, lo descarga, lo abre y se cierra para instalar la versión nueva.
 - Las fotos de los anuncios se pasan con flechas a los lados de la foto, y en el visor a pantalla completa también con las teclas ← y →.
 
 ### Arreglos

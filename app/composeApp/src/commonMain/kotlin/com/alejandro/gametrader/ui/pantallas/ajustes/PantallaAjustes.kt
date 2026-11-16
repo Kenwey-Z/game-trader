@@ -152,7 +152,7 @@ fun PantallaAjustes(
                 estado.errorBiblioteca?.let { Aviso(it.texto(), esError = true) }
             }
 
-            // Solo con la sesión iniciada y en Android: en iOS la app se actualiza desde la App Store
+            // Solo con la sesión iniciada, en Android y en el ordenador: en iOS la app se actualiza desde la App Store
             alBuscarActualizaciones?.let { buscar ->
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 TituloSeccion(Res.string.ajustes_actualizaciones)

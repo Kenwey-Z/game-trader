@@ -80,7 +80,7 @@ La versión release pasa por **R8**, que quita el código y los recursos que no 
 
 ### Actualizaciones de la app
 
-La app Android se actualiza sola con lo que haya en `main`:
+La app Android y la de escritorio se actualizan solas con lo que haya en `main`:
 
 1. Al subir a `main` un cambio de la app, la acción de GitHub `.github/workflows/apk.yml` compila el APK firmado y lo publica como versión del repositorio. Su `versionCode` es 100 más el número de la ejecución, así que siempre crece.
 2. Al abrir la app (con la sesión iniciada) se le pregunta a la API si hay una versión más nueva que la instalada. También se puede buscar a mano en **Ajustes > Actualizaciones**.
@@ -94,6 +94,8 @@ La app Android se actualiza sola con lo que haya en `main`:
 - En el servidor, la variable `GITHUB_TOKEN` (explicada en `api/README.md`).
 
 Una app *debug* instalada desde Android Studio no se puede actualizar así, porque está firmada con otra clave. En iOS no hay actualizaciones por APK: la app se actualiza desde la App Store.
+
+**La versión de escritorio se actualiza igual.** En la misma ejecución, un segundo trabajo en Windows crea el instalador con la versión `1.3.<versionCode>` y lo añade a esa misma versión de GitHub. La app de escritorio saca su código de ese número, pregunta con `GET /api/actualizacion?plataforma=escritorio`, descarga el instalador con `GET /api/actualizacion/escritorio`, lo abre y se cierra para que pueda sustituirla. El número tiene que subir en cada versión porque Windows Installer solo sustituye una instalación por otra más nueva. Arrancada con `gradlew run`, sin instalar, no busca actualizaciones.
 
 ## Versión para el ordenador (Windows)
 

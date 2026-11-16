@@ -9,3 +9,6 @@ actual fun abrirInstalador(apk: ByteArray) = Unit
 
 actual fun nombreVersionInstalada(): String? =
     NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String
+
+// No se usa: en iOS no se buscan actualizaciones (versionInstalada es null)
+actual val PLATAFORMA_ACTUALIZACION: String = "ios"

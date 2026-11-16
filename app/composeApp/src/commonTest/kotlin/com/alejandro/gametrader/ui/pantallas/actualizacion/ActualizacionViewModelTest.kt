@@ -18,6 +18,7 @@ import kotlinx.coroutines.test.setMain
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -44,7 +45,32 @@ class ActualizacionViewModelTest {
                 json("""{"versionCode":105,"versionName":"Game Trader 1.1.0 (105)","notas":"Comentarios","tamano":4}""")
             }
         }
-        return ActualizacionViewModel(ActualizacionRepository(entorno.api, versionActual = { instalada }), alInstalar)
+        return ActualizacionViewModel(ActualizacionRepository(entorno.api, versionActual = { instalada }, plataforma = "android"), alInstalar)
+    }
+
+    @Test
+    fun `en el ordenador se pide la version de escritorio y se descarga el instalador`() = runTest(UnconfinedTestDispatcher()) {
+        var instalado: ByteArray? = null
+        val entorno = EntornoPrueba(backgroundScope) { peticion ->
+            if (peticion.url.encodedPath == "/api/actualizacion/escritorio") {
+                respond(apk, HttpStatusCode.OK, headersOf(HttpHeaders.ContentLength, apk.size.toString()))
+            } else {
+                json("""{"versionCode":105,"versionName":"Game Trader 1.3.0 (105)","notas":null,"tamano":4}""")
+            }
+        }
+        val viewModel = ActualizacionViewModel(
+            ActualizacionRepository(entorno.api, versionActual = { 102 }, plataforma = "escritorio"),
+            instalar = { instalado = it },
+        )
+
+        viewModel.buscar()
+        esperarA { viewModel.estado.value.disponible != null }
+        viewModel.actualizar()
+        esperarA { instalado != null }
+
+        assertEquals("escritorio", entorno.peticiones.first().url.parameters["plataforma"])
+        assertEquals("/api/actualizacion/escritorio", entorno.peticiones.last().url.encodedPath)
+        assertContentEquals(apk, instalado)
     }
 
     @Test

@@ -35,3 +35,5 @@ actual fun nombreVersionInstalada(): String? {
     val contexto = ContextoAndroid.aplicacion
     return contexto.packageManager.getPackageInfo(contexto.packageName, 0).versionName
 }
+
+actual val PLATAFORMA_ACTUALIZACION: String = "android"
