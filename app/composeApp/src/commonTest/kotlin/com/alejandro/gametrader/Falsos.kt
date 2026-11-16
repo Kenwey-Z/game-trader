@@ -1,5 +1,6 @@
 package com.alejandro.gametrader
 
+import kotlinx.coroutines.flow.update
 import com.alejandro.gametrader.datos.AlmacenSeguro
 import com.alejandro.gametrader.datos.PreferenciasRepository
 import com.alejandro.gametrader.datos.SesionRepository
@@ -74,13 +75,16 @@ class EntornoPrueba(
     hayInternet: Boolean = true,
     responder: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
 ) {
-    val peticiones = mutableListOf<HttpRequestData>()
+    // Las peticiones llegan desde los hilos de la API falsa mientras la prueba las lee: se guardan en una lista
+    // inmutable que se sustituye entera (update es atómico), y cada lectura ve una copia fija
+    private val recibidas = MutableStateFlow<List<HttpRequestData>>(emptyList())
+    val peticiones: List<HttpRequestData> get() = recibidas.value
     val favoritoDao = FavoritoDaoFalso()
     val almacenSeguro = AlmacenSeguroFalso()
     val preferencias = PreferenciasRepository(PreferenciaDaoFalso(), almacenSeguro, ambito)
     val api = ClienteApi(
         motor = MockEngine { peticion ->
-            peticiones += peticion
+            recibidas.update { it + peticion }
             responder(peticion)
         },
         urlServidor = { "http://servidor" },
