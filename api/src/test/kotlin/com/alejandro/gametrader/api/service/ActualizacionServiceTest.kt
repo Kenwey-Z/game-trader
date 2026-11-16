@@ -7,7 +7,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 // Cómo se lee la última versión que devuelve GitHub: el versionCode sale de la etiqueta "apk-<número>"
-// y el archivo tiene que ser un APK. Sin token, no se consulta GitHub
+// y el archivo es el APK para Android o el instalador .exe para el escritorio. Sin token, no se consulta GitHub
 class ActualizacionServiceTest {
 
     private val servicio = ActualizacionService("usuario/repositorio", token = "", ObjectMapper())
@@ -36,6 +36,29 @@ class ActualizacionServiceTest {
     @Test
     fun `una version sin APK se ignora`() {
         assertNull(servicio.leerVersion("""{"tag_name":"apk-105","name":"x","assets":[]}"""))
+    }
+
+    @Test
+    fun `la misma version da el APK a Android y el instalador al escritorio`() {
+        val respuesta = """
+            {"tag_name":"apk-120","name":"Game Trader 1.3.0 (120)",
+             "assets":[{"id":8,"name":"game-trader.apk","size":15000000},{"id":9,"name":"game-trader-instalador.exe","size":155000000}]}
+        """.trimIndent()
+
+        val android = servicio.leerVersion(respuesta, PlataformaActualizacion.ANDROID)!!
+        val escritorio = servicio.leerVersion(respuesta, PlataformaActualizacion.ESCRITORIO)!!
+
+        assertEquals(8, android.idArchivo)
+        assertEquals(9, escritorio.idArchivo)
+        assertEquals(155_000_000, escritorio.tamano)
+        assertEquals(120, escritorio.codigo)
+    }
+
+    @Test
+    fun `una version sin instalador no se ofrece al escritorio`() {
+        val soloApk = """{"tag_name":"apk-120","name":"x","assets":[{"id":8,"name":"game-trader.apk","size":1}]}"""
+
+        assertNull(servicio.leerVersion(soloApk, PlataformaActualizacion.ESCRITORIO))
     }
 
     @Test
