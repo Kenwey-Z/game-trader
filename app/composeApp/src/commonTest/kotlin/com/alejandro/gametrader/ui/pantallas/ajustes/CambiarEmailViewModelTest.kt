@@ -64,6 +64,8 @@ class CambiarEmailViewModelTest {
         assertEquals("123456", viewModel.estado.value.codigo)
         viewModel.confirmar()
         esperarA { viewModel.estado.value.paso == PasoCambioEmail.HECHO }
+        // Las preferencias guardadas se ven un instante después: se espera a ellas, no se supone cuándo llegan
+        esperarA { entorno.preferencias.actuales.usuario?.email == "nueva@test.com" }
 
         assertEquals(listOf("/api/auth/email", "/api/auth/email/confirmar"), entorno.peticiones.map { it.url.encodedPath })
         assertEquals("nueva@test.com", entorno.preferencias.actuales.usuario?.email)

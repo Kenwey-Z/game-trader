@@ -84,6 +84,7 @@ import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
 import com.alejandro.gametrader.ui.componentes.EtiquetaEstado
+import com.alejandro.gametrader.ui.componentes.FlechasFotos
 import com.alejandro.gametrader.ui.componentes.FotoRemota
 import com.alejandro.gametrader.ui.componentes.FotoSinImagen
 import com.alejandro.gametrader.ui.componentes.MenuAccionesAnuncio
@@ -212,13 +213,17 @@ private fun CarruselFotos(urls: List<String>, titulo: String) {
     }
     val estadoPaginas = rememberPagerState { urls.size }
     Column {
-        HorizontalPager(state = estadoPaginas, modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f)) { pagina ->
-            val descripcion = stringResource(Res.string.detalle_foto, pagina + 1, urls.size)
-            FotoRemota(
-                url = urls[pagina],
-                descripcion = "$titulo. $descripcion",
-                modifier = Modifier.fillMaxSize().clickable(onClickLabel = stringResource(Res.string.ver_foto)) { ampliada = pagina },
-            )
+        Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f)) {
+            HorizontalPager(state = estadoPaginas, modifier = Modifier.fillMaxSize()) { pagina ->
+                val descripcion = stringResource(Res.string.detalle_foto, pagina + 1, urls.size)
+                FotoRemota(
+                    url = urls[pagina],
+                    descripcion = "$titulo. $descripcion",
+                    modifier = Modifier.fillMaxSize().clickable(onClickLabel = stringResource(Res.string.ver_foto)) { ampliada = pagina },
+                )
+            }
+            // En el ordenador, flechas para pasar las fotos con el ratón
+            FlechasFotos(estadoPaginas)
         }
         if (urls.size > 1) {
             Row(

@@ -17,3 +17,7 @@ expect fun girarFoto(bytes: ByteArray, grados: Int): ByteArray?
 // y devuelve null: entonces las pantallas no enseñan el botón de la cámara
 @Composable
 expect fun rememberLanzadorCamara(alHacerFoto: (PlatformFile?) -> Unit): (() -> Unit)?
+
+// En el ordenador la app se maneja con ratón, que no desliza las fotos como un dedo: entonces se enseñan flechas
+// para pasarlas. En el móvil, false
+expect val CON_RATON: Boolean

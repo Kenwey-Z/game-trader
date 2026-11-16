@@ -90,6 +90,13 @@ kotlin {
             implementation(libs.kotlinx.corrutinas.test)
             implementation(libs.ktor.motor.prueba)
         }
+        // Pruebas de interfaz de la versión de escritorio: Compose dibuja sin ventana y se pulsa como un usuario
+        val escritorioTest by getting {
+            dependencies {
+                implementation(compose.desktop.uiTestJUnit4)
+                implementation(compose.desktop.currentOs)
+            }
+        }
     }
 }
 

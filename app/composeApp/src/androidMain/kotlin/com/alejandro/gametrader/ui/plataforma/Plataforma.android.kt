@@ -44,3 +44,6 @@ actual fun rememberLanzadorCamara(alHacerFoto: (PlatformFile?) -> Unit): (() -> 
     val lanzador = rememberCameraPickerLauncher(onResult = alHacerFoto)
     return { lanzador.launch() }
 }
+
+// Con el dedo se pasan las fotos deslizando: no hacen falta flechas
+actual val CON_RATON: Boolean = false

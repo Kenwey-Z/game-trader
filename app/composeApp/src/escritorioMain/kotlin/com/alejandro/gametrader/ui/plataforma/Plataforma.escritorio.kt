@@ -44,3 +44,6 @@ actual fun girarFoto(bytes: ByteArray, grados: Int): ByteArray? {
 // En el ordenador no se usa la cámara: las fotos se eligen de los archivos
 @Composable
 actual fun rememberLanzadorCamara(alHacerFoto: (PlatformFile?) -> Unit): (() -> Unit)? = null
+
+// Con ratón: el carrusel de fotos enseña flechas para pasarlas
+actual val CON_RATON: Boolean = true

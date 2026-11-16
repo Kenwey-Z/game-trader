@@ -1,5 +1,16 @@
 package com.alejandro.gametrader.ui.componentes
 
+import kotlinx.coroutines.launch
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -48,14 +59,37 @@ private const val ZOOM_DOBLE_TOQUE = 2.5f
 @Composable
 fun VisorFoto(url: String, alCerrar: () -> Unit) = VisorFotos(listOf(url), inicial = 0, alCerrar = alCerrar)
 
-// Fotos a pantalla completa sobre fondo negro: se pasa de una a otra deslizando, se amplían pellizcando o
+// Fotos a pantalla completa sobre fondo negro: se pasa de una a otra deslizando (o con flechas y con el teclado en el
+// ordenador), se amplían pellizcando o
 // tocando dos veces, y ampliadas se mueven con el dedo. Se cierra con la X o con el botón de volver
 @Composable
 fun VisorFotos(urls: List<String>, inicial: Int, alCerrar: () -> Unit) {
     val paginas = rememberPagerState(initialPage = inicial) { urls.size }
+    val ambito = rememberCoroutineScope()
+    // Con teclado (en el ordenador), las flechas ← y → pasan de foto
+    val foco = remember { FocusRequester() }
+    LaunchedEffect(Unit) { foco.requestFocus() }
     Dialog(onDismissRequest = alCerrar, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Box(Modifier.fillMaxSize().background(Color.Black)) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+                .focusRequester(foco)
+                .focusable()
+                .onKeyEvent { evento ->
+                    val destino = when {
+                        evento.type != KeyEventType.KeyDown -> null
+                        evento.key == Key.DirectionLeft -> paginas.currentPage - 1
+                        evento.key == Key.DirectionRight -> paginas.currentPage + 1
+                        else -> null
+                    }
+                    if (destino == null || destino !in 0 until paginas.pageCount) return@onKeyEvent false
+                    ambito.launch { paginas.animateScrollToPage(destino) }
+                    true
+                },
+        ) {
             HorizontalPager(state = paginas, modifier = Modifier.fillMaxSize()) { pagina -> FotoAmpliable(urls[pagina]) }
+            FlechasFotos(paginas)
             // Con varias fotos, cuál se está viendo ("2/5")
             if (urls.size > 1) {
                 Text(
