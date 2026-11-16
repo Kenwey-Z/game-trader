@@ -45,8 +45,8 @@ public class PanelDesbloqueos extends JPanel {
     private final JComboBox<String> filtroEstado = new JComboBox<>();
     private final JLabel estado = new JLabel(" ");
     private final JTextArea mensaje = new JTextArea();
-    private final JButton botonDesbloquear = new JButton(Textos.t("desbloqueos.desbloquear"));
-    private final JButton botonRechazar = new JButton(Textos.t("desbloqueos.rechazar"));
+    private final JButton botonDesbloquear = Estilo.principal(new JButton(Textos.t("desbloqueos.desbloquear")));
+    private final JButton botonRechazar = Estilo.peligro(new JButton(Textos.t("desbloqueos.rechazar")));
     private PeticionDesbloqueo elegida;
 
     public PanelDesbloqueos(ConexionBD conexion, Usuario admin) {
@@ -54,7 +54,7 @@ public class PanelDesbloqueos extends JPanel {
         this.conexion = conexion;
         this.admin = admin;
         this.peticiones = new PeticionDesbloqueoDAO(conexion);
-        setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        setBorder(BorderFactory.createEmptyBorder(16, 18, 14, 18));
 
         // Filtro por estado; la primera opción (vacía) es "todas"
         filtroEstado.addItem("");
@@ -88,7 +88,7 @@ public class PanelDesbloqueos extends JPanel {
         derecha.add(botones, BorderLayout.SOUTH);
 
         JSplitPane division = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, izquierda, derecha);
-        division.setResizeWeight(0.55);
+        Estilo.dividir(division, 0.6);
         add(division, BorderLayout.CENTER);
 
         filtroEstado.addActionListener(e -> cargar());

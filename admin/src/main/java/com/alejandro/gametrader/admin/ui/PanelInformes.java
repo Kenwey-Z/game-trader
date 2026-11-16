@@ -52,7 +52,7 @@ public class PanelInformes extends JPanel {
         nombre.setFont(nombre.getFont().deriveFont(Font.BOLD, 14f));
         textos.add(nombre, BorderLayout.NORTH);
         textos.add(new JLabel(Textos.t(tipo.claveTexto() + ".detalle")), BorderLayout.SOUTH);
-        JButton generar = new JButton(Textos.t("informes.generar"));
+        JButton generar = Estilo.principal(new JButton(Textos.t("informes.generar")));
         generar.addActionListener(e -> generar(tipo, generar));
         fila.add(textos, BorderLayout.CENTER);
         fila.add(generar, BorderLayout.EAST);

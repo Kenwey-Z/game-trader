@@ -82,9 +82,9 @@ public class PanelTickets extends JPanel {
     private final JPanel detalleFotos = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
     private final JComboBox<String> comboEstado = combo(ReporteDAO.ESTADOS, "reporte.estado.", null);
     private final JTextArea campoNota = areaTexto(true);
-    private final JButton botonGuardar = new JButton(Textos.t("tickets.guardar"));
-    private final JButton botonBloquear = new JButton(Textos.t("tickets.bloquear"));
-    private final JButton botonRetirar = new JButton(Textos.t("tickets.retirar"));
+    private final JButton botonGuardar = Estilo.principal(new JButton(Textos.t("tickets.guardar")));
+    private final JButton botonBloquear = Estilo.peligro(new JButton(Textos.t("tickets.bloquear")));
+    private final JButton botonRetirar = Estilo.peligro(new JButton(Textos.t("tickets.retirar")));
     private final JButton botonVerAnuncio = new JButton(Textos.t("anuncios.ver"));
     private final JButton botonVerUsuario = new JButton(Textos.t("usuarios.ver"));
     private Reporte elegido;
@@ -97,7 +97,7 @@ public class PanelTickets extends JPanel {
         this.anuncios = new AnuncioDAO(conexion);
         this.usuarios = new UsuarioDAO(conexion);
         this.directorioFotos = conexion.configuracion().directorioFotos();
-        setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        setBorder(BorderFactory.createEmptyBorder(16, 18, 14, 18));
 
         JPanel filtros = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         campoBuscar.putClientProperty("JTextField.placeholderText", Textos.t("tickets.buscar"));
@@ -112,7 +112,7 @@ public class PanelTickets extends JPanel {
         izquierda.add(new JScrollPane(tabla), BorderLayout.CENTER);
         izquierda.add(estado, BorderLayout.SOUTH);
         JSplitPane division = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, izquierda, crearDetalle());
-        division.setResizeWeight(0.55);
+        Estilo.dividir(division, 0.62);
         add(division, BorderLayout.CENTER);
 
         botonBuscar.addActionListener(e -> cargar());

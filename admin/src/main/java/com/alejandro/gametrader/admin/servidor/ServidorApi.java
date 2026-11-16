@@ -19,14 +19,18 @@ import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Arranca y para la API desde el panel, comprueba si responde y lee su log. Hay dos modos: "jar" lanza
- * java -jar con el .jar de la API (la salida va a logs/api.log y el número de proceso a logs/api.pid, para poder
- * pararla aunque el panel se haya cerrado entre medias) y "docker" usa docker compose.
+ * Arranca y para el servidor desde el panel: la API y, si está configurado, ngrok, que la publica en internet para
+ * que la app funcione desde cualquier red. Comprueba si responden y lee sus logs.
+ * La API tiene dos modos: "jar" lanza java -jar con el .jar de la API y "docker" usa docker compose. Lo que arranca
+ * el panel guarda su salida en logs/*.log y su número de proceso en logs/*.pid, para poder pararlo aunque el panel
+ * se haya cerrado entre medias.
  */
 public class ServidorApi {
 
     public static final String MODO_DOCKER = "docker";
     private static final Duration ESPERA_COMPROBACION = Duration.ofSeconds(3);
+    // Lo que contesta ngrok cuando la dirección no tiene ningún túnel abierto
+    static final String NGROK_SIN_TUNEL = "ERR_NGROK_3200";
 
     private final Configuracion configuracion;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(ESPERA_COMPROBACION).build();
@@ -39,70 +43,62 @@ public class ServidorApi {
         return MODO_DOCKER.equalsIgnoreCase(configuracion.modoServidor());
     }
 
-    /** Si la API contesta en /api/version. Con cualquier fallo (apagada, sin red...) se considera apagada. */
-    public boolean responde() {
-        try {
-            HttpRequest peticion = HttpRequest.newBuilder(URI.create(urlVersion(configuracion.urlApi())))
-                    .timeout(ESPERA_COMPROBACION)
-                    .GET()
-                    .build();
-            return http.send(peticion, HttpResponse.BodyHandlers.discarding()).statusCode() == 200;
-        } catch (IOException | IllegalArgumentException e) {
-            return false;
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return false;
-        }
+    /** Si el panel se encarga de ngrok: solo cuando hay una dirección de ngrok en la configuración. */
+    public boolean usaNgrok() {
+        return !configuracion.ngrokUrl().isBlank();
     }
 
-    public void arrancar() throws IOException {
-        if (esDocker()) {
-            ejecutarYEsperar(comandoDocker("up", "-d"), Path.of(configuracion.carpetaDocker()));
-            return;
-        }
-        Path jar = Path.of(configuracion.jarApi()).toAbsolutePath().normalize();
-        if (!Files.isRegularFile(jar)) throw new IOException("No existe el .jar de la API: " + jar);
-        Path carpeta = Path.of(configuracion.carpetaApi()).toAbsolutePath().normalize();
-        Files.createDirectories(carpeta.resolve("logs"));
-        Process proceso = new ProcessBuilder(comandoJar(javaActual(), jar.toString()))
-                .directory(carpeta.toFile())
-                .redirectErrorStream(true)
-                .redirectOutput(ProcessBuilder.Redirect.to(archivoLog().toFile()))
-                .start();
-        Files.writeString(archivoPid(), Long.toString(proceso.pid()));
+    /** Si la API contesta en /api/version. Con cualquier fallo (apagada, sin red...) se considera apagada. */
+    public boolean responde() {
+        return consultar(configuracion.urlApi()).map(r -> r.statusCode() == 200).orElse(false);
     }
 
     /**
-     * Para la API. En modo jar, solo la que arrancó el panel (la del archivo api.pid): si se arrancó de otra
-     * forma, hay que pararla desde allí. Devuelve false si no había nada que parar.
+     * Si el túnel de ngrok está abierto. Se mira la cabecera de error de ngrok y no solo el 200: con la API parada,
+     * el túnel sigue abierto (ngrok contesta con otro error) y no hay que arrancar un segundo ngrok.
+     */
+    public boolean tunelAbierto() {
+        if (!usaNgrok()) return false;
+        return consultar(configuracion.ngrokUrl())
+                .map(r -> tunelAbierto(r.headers().firstValue("Ngrok-Error-Code").orElse(null)))
+                .orElse(false);
+    }
+
+    /** Si la app llega a la API desde internet: el túnel está abierto y la API contesta a través de él. */
+    public boolean respondeDesdeInternet() {
+        return usaNgrok() && consultar(configuracion.ngrokUrl()).map(r -> r.statusCode() == 200).orElse(false);
+    }
+
+    /** Arranca lo que esté parado: la API y, si se usa, ngrok. Lo que ya funciona no se toca. */
+    public void arrancar() throws IOException {
+        if (!responde()) arrancarApi();
+        if (usaNgrok() && !tunelAbierto()) arrancarNgrok();
+    }
+
+    /**
+     * Para la API y ngrok. En modo jar, solo lo que arrancó el panel (lo de los archivos .pid): lo que se arrancó
+     * de otra forma hay que pararlo desde allí. Devuelve false si no había nada que parar.
      */
     public boolean parar() throws IOException {
+        boolean ngrok = pararProceso(archivo("ngrok.pid"));
         if (esDocker()) {
             ejecutarYEsperar(comandoDocker("down"), Path.of(configuracion.carpetaDocker()));
             return true;
         }
-        Optional<ProcessHandle> proceso = procesoArrancado();
-        Files.deleteIfExists(archivoPid());
-        if (proceso.isEmpty()) return false;
-        ProcessHandle api = proceso.get();
-        api.destroy();
-        try {
-            api.onExit().get(15, TimeUnit.SECONDS);
-        } catch (Exception e) {
-            api.destroyForcibly();
-        }
-        return true;
+        return pararProceso(archivo("api.pid")) || ngrok;
     }
 
-    /** Las últimas líneas del log: el archivo de la API en modo jar, o docker compose logs. */
+    /** Las últimas líneas del log de la API: el archivo de la API en modo jar, o docker compose logs. */
     public List<String> ultimasLineas(int cuantas) throws IOException {
         if (esDocker()) {
             return ultimas(ejecutarYLeer(comandoDocker("logs", "--tail=" + cuantas), Path.of(configuracion.carpetaDocker())), cuantas);
         }
-        Path log = archivoLog();
-        if (!Files.exists(log)) return List.of();
-        String texto = new String(Files.readAllBytes(log), StandardCharsets.UTF_8);
-        return ultimas(Arrays.asList(texto.split("\\R")), cuantas);
+        return ultimasDe(archivo("api.log"), cuantas);
+    }
+
+    /** Las últimas líneas del log de ngrok (solo existe si lo arrancó el panel). */
+    public List<String> ultimasLineasNgrok(int cuantas) throws IOException {
+        return ultimasDe(archivo("ngrok.log"), cuantas);
     }
 
     // ---------- Partes separadas para poder probarlas ----------
@@ -123,14 +119,92 @@ public class ServidorApi {
         return comando;
     }
 
+    /** ngrok http <puerto> --url <dirección>, con el log en la salida para guardarlo en logs/ngrok.log. */
+    static List<String> comandoNgrok(String ngrok, int puerto, String url) {
+        return List.of(ngrok, "http", Integer.toString(puerto), "--url", url.trim(), "--log", "stdout");
+    }
+
+    /** El puerto de la API local, sacado de su dirección (http://localhost:8080 → 8080). */
+    static int puertoDe(String urlApi) {
+        try {
+            URI uri = URI.create(urlApi.trim());
+            if (uri.getPort() > 0) return uri.getPort();
+            return "https".equalsIgnoreCase(uri.getScheme()) ? 443 : 80;
+        } catch (IllegalArgumentException e) {
+            return 8080;
+        }
+    }
+
+    static boolean tunelAbierto(String codigoErrorNgrok) {
+        return !NGROK_SIN_TUNEL.equals(codigoErrorNgrok);
+    }
+
     static List<String> ultimas(List<String> lineas, int cuantas) {
         return lineas.subList(Math.max(0, lineas.size() - cuantas), lineas.size());
     }
 
     // ---------- Ayudas ----------
 
-    private Optional<ProcessHandle> procesoArrancado() throws IOException {
-        Path pid = archivoPid();
+    private void arrancarApi() throws IOException {
+        if (esDocker()) {
+            ejecutarYEsperar(comandoDocker("up", "-d"), Path.of(configuracion.carpetaDocker()));
+            return;
+        }
+        Path jar = Path.of(configuracion.jarApi()).toAbsolutePath().normalize();
+        if (!Files.isRegularFile(jar)) throw new IOException("No existe el .jar de la API: " + jar);
+        lanzar(comandoJar(javaActual(), jar.toString()), carpetaApi(), "api");
+    }
+
+    private void arrancarNgrok() throws IOException {
+        List<String> comando = comandoNgrok(configuracion.ngrokComando(), puertoDe(configuracion.urlApi()), configuracion.ngrokUrl());
+        try {
+            lanzar(comando, carpetaApi(), "ngrok");
+        } catch (IOException e) {
+            throw new IOException("No se pudo arrancar ngrok (" + configuracion.ngrokComando() + "): " + e.getMessage(), e);
+        }
+    }
+
+    // Lanza un proceso que sigue funcionando aunque se cierre el panel, con su salida en logs/<nombre>.log
+    private void lanzar(List<String> comando, Path carpeta, String nombre) throws IOException {
+        Files.createDirectories(archivo(nombre + ".log").getParent());
+        Process proceso = new ProcessBuilder(comando)
+                .directory(carpeta.toFile())
+                .redirectErrorStream(true)
+                .redirectOutput(ProcessBuilder.Redirect.to(archivo(nombre + ".log").toFile()))
+                .start();
+        Files.writeString(archivo(nombre + ".pid"), Long.toString(proceso.pid()));
+    }
+
+    private Optional<HttpResponse<Void>> consultar(String url) {
+        try {
+            HttpRequest peticion = HttpRequest.newBuilder(URI.create(urlVersion(url)))
+                    .timeout(ESPERA_COMPROBACION)
+                    .GET()
+                    .build();
+            return Optional.of(http.send(peticion, HttpResponse.BodyHandlers.discarding()));
+        } catch (IOException | IllegalArgumentException e) {
+            return Optional.empty();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return Optional.empty();
+        }
+    }
+
+    private static boolean pararProceso(Path pid) throws IOException {
+        Optional<ProcessHandle> proceso = procesoDe(pid);
+        Files.deleteIfExists(pid);
+        if (proceso.isEmpty()) return false;
+        ProcessHandle handle = proceso.get();
+        handle.destroy();
+        try {
+            handle.onExit().get(15, TimeUnit.SECONDS);
+        } catch (Exception e) {
+            handle.destroyForcibly();
+        }
+        return true;
+    }
+
+    private static Optional<ProcessHandle> procesoDe(Path pid) throws IOException {
         if (!Files.exists(pid)) return Optional.empty();
         try {
             return ProcessHandle.of(Long.parseLong(Files.readString(pid).trim())).filter(ProcessHandle::isAlive);
@@ -139,12 +213,18 @@ public class ServidorApi {
         }
     }
 
-    private Path archivoLog() {
-        return Path.of(configuracion.carpetaApi()).toAbsolutePath().normalize().resolve("logs").resolve("api.log");
+    private static List<String> ultimasDe(Path log, int cuantas) throws IOException {
+        if (!Files.exists(log)) return List.of();
+        String texto = new String(Files.readAllBytes(log), StandardCharsets.UTF_8);
+        return ultimas(Arrays.asList(texto.split("\\R")), cuantas);
     }
 
-    private Path archivoPid() {
-        return Path.of(configuracion.carpetaApi()).toAbsolutePath().normalize().resolve("logs").resolve("api.pid");
+    private Path carpetaApi() {
+        return Path.of(configuracion.carpetaApi()).toAbsolutePath().normalize();
+    }
+
+    private Path archivo(String nombre) {
+        return carpetaApi().resolve("logs").resolve(nombre);
     }
 
     // El mismo Java con el que funciona el panel (JDK 21 o más nuevo, que también vale para la API)

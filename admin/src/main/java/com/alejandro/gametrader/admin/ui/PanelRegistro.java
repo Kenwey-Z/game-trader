@@ -57,7 +57,7 @@ public class PanelRegistro extends JPanel {
         this.conexion = conexion;
         this.admin = admin;
         this.registro = new RegistroDAO(conexion);
-        setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        setBorder(BorderFactory.createEmptyBorder(16, 18, 14, 18));
 
         filtroAccion.addItem("");
         RegistroDAO.ACCIONES.forEach(filtroAccion::addItem);
@@ -78,7 +78,7 @@ public class PanelRegistro extends JPanel {
         add(new JScrollPane(tabla), BorderLayout.CENTER);
 
         JPanel pie = new JPanel(new BorderLayout());
-        JButton botonVer = new JButton(Textos.t("registro.ver"));
+        JButton botonVer = Estilo.principal(new JButton(Textos.t("registro.ver")));
         pie.add(estado, BorderLayout.WEST);
         pie.add(botonVer, BorderLayout.EAST);
         add(pie, BorderLayout.SOUTH);

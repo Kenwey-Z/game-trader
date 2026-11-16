@@ -19,6 +19,8 @@ dependencies {
     implementation("net.sf.jasperreports:jasperreports:6.21.3")
     // Aspecto moderno para Swing, en claro y en oscuro
     implementation("com.formdev:flatlaf:3.5.4")
+    // Para guardar la sesión cifrada con la cuenta de Windows (DPAPI), igual que la app de escritorio
+    implementation("net.java.dev.jna:jna-platform:5.17.0")
 
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
