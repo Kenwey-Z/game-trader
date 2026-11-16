@@ -118,8 +118,10 @@ compose.resources {
     packageOfResClass = "com.alejandro.gametrader.recursos"
 }
 
-// Versión de la app de escritorio (la misma que la del móvil)
-val versionEscritorio = "1.3.0"
+// Versión de la app de escritorio: "1.3.<código>". El código es el mismo versionCode que el del APK (la acción de
+// GitHub lo pasa con -PcodigoVersion), y con él la app sabe si hay una versión más nueva. Windows Installer solo
+// sustituye una instalación por otra si el número sube, así que no puede ir siempre el mismo. Sin código, 0
+val versionEscritorio = "1.3." + (providers.gradleProperty("codigoVersion").orNull ?: "0")
 
 // Versión de escritorio: "run" la abre en una ventana y "createDistributable" la prepara con su propio Java, así que
 // no hace falta tenerlo instalado. El instalador lo crea la tarea instaladorWindows, más abajo
