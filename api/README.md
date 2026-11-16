@@ -276,6 +276,7 @@ Los reportes se revisan en el panel de escritorio. Al cerrarlos como resueltos o
 | --- | --- | --- | --- |
 | GET | `/api/actualizacion` | Token | Última versión de la app publicada en GitHub (`versionCode`, `versionName`, `notas`, `tamano`). 204 si no hay ninguna o si no está configurado `GITHUB_TOKEN` |
 | GET | `/api/actualizacion/apk` | Token | Descarga el APK de esa versión. La API lo va pasando al móvil a medida que llega de GitHub |
+| GET | `/api/actualizacion/escritorio` | Token | Descarga el instalador de Windows de la versión de escritorio. La última versión para el escritorio se pide con `GET /api/actualizacion?plataforma=escritorio` (sin el parámetro, Android) |
 
 La acción `.github/workflows/apk.yml` compila el APK firmado en cada cambio de la app en `main` y lo publica como versión del repositorio, con la etiqueta `apk-<versionCode>`. Como el repositorio es privado, el móvil no puede descargarlo: la API lo pide a GitHub con un **token de solo lectura** que está solo en el servidor (`GITHUB_TOKEN`). La API guarda la última versión en memoria 10 minutos para no preguntar a GitHub en cada petición.
 

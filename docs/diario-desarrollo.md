@@ -999,3 +999,20 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | --- | --- | --- |
 | Flechas solo en el ordenador | Flechas en todas las plataformas | En el móvil se desliza con el dedo y las flechas taparían la foto |
 | Prueba de interfaz sin ventana | Probarlo a mano moviendo el ratón | No depende de que nadie esté usando el ordenador y queda como prueba |
+
+---
+
+## La versión de escritorio se actualiza sola
+
+**Rama:** `feature/actualizacion-escritorio`.
+
+- **GitHub Actions:** un segundo trabajo en `windows-latest` (jpackage solo crea instaladores de Windows en Windows), después del APK, crea el instalador con `-PcodigoVersion` y lo sube a la misma versión `apk-<código>` con `gh release upload`.
+- **Versión:** el instalador pasa a ser `1.3.<código>`, con el mismo código que el APK. Windows Installer solo sustituye una instalación por otra si el número sube, así que no podía ir siempre `1.3.0`. La app lo lee de la propiedad `jpackage.app-version` (comprobado en el `.cfg` del lanzador) y saca el código del último número.
+- **API:** `PlataformaActualizacion` (ANDROID con `.apk`, ESCRITORIO con `.exe`); `GET /api/actualizacion?plataforma=escritorio` y `GET /api/actualizacion/escritorio`. Sin el parámetro sigue siendo Android, para no romper las apps que ya están instaladas. Se guarda en memoria la respuesta de GitHub y se lee para cada plataforma.
+- **App:** `PLATAFORMA_ACTUALIZACION` (expect\/actual) dice qué pedir; en el ordenador, `abrirInstalador` guarda el `.exe` en la carpeta temporal, lo abre y cierra la app.
+- **Pruebas:** 2 en la API y 1 en la app. Además, dos arreglos de pruebas que fallaban a veces al haber más pruebas en paralelo: la lista de peticiones de la API falsa (`Falsos.kt`) se leía mientras otro hilo la llenaba, y ahora es una lista inmutable que se sustituye entera.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| El instalador en la misma versión de GitHub que el APK | Versiones aparte para el escritorio | Un solo número para las dos, y la API ya sabe leer esa versión |
+| Abrir el instalador y cerrar la app | Instalar en silencio | El usuario ve lo que pasa, y es lo mismo que hace Android con su instalador |
