@@ -298,3 +298,21 @@ CREATE TABLE peticion_desbloqueo (
     INDEX idx_peticion_usuario (usuario_id, fecha),
     FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE CASCADE
 );
+
+-- Registro de moderación: lo que hace el administrador desde el panel (bloquear o desbloquear a un usuario, retirar
+-- o borrar un anuncio, cerrar un ticket), quién lo hizo, cuándo, sobre qué y por qué. "descripcion" guarda cómo se
+-- llamaba lo afectado en ese momento ("@marcos", "Zelda (anuncio 10)"), porque el anuncio puede borrarse después
+CREATE TABLE registro_moderacion (
+    id           BIGINT AUTO_INCREMENT PRIMARY KEY,
+    admin_id     BIGINT,
+    accion       ENUM('BLOQUEAR_USUARIO', 'DESBLOQUEAR_USUARIO', 'RETIRAR_ANUNCIO', 'BORRAR_ANUNCIO', 'CERRAR_TICKET') NOT NULL,
+    usuario_id   BIGINT,
+    anuncio_id   BIGINT,
+    descripcion  VARCHAR(300) NOT NULL,
+    motivo       VARCHAR(500),
+    fecha        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_registro_fecha (fecha),
+    INDEX idx_registro_usuario (usuario_id),
+    FOREIGN KEY (admin_id) REFERENCES usuario(id) ON DELETE SET NULL,
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE SET NULL
+);
