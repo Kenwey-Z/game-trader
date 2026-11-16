@@ -947,3 +947,17 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | Decisión | Alternativa descartada | Por qué |
 | --- | --- | --- |
 | Plantilla de WiX propia con jpackage | Cambiar a Inno Setup, que lo hace solo | Habría que instalar otra herramienta; con cuatro líneas de WiX basta |
+
+---
+
+## Arreglo · La app de escritorio a pantalla completa
+
+**Rama:** `fix/escritorio-pantalla-completa`.
+
+- Maximizada en un monitor ancho (2576 px), las pantallas, pensadas para móvil y tablet, se estiraban de borde a borde: interruptores pegados a la derecha, líneas que cruzaban toda la pantalla y textos perdidos en una esquina.
+- En `App.kt`, todo el contenido va ahora en una columna centrada de 1200 dp como mucho, y el fondo cubre el resto de la ventana. Se hace una sola vez en la raíz, en vez de pantalla por pantalla. En el móvil y en la tablet no cambia nada, porque no llegan a ese ancho.
+- **Probado** maximizando la ventana: el perfil, el formulario de reportar y el catálogo (seis columnas de tarjetas) se ven centrados.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Ancho máximo en la raíz de la app | Adaptar cada pantalla | Un solo cambio arregla todas, también las que se añadan después |
