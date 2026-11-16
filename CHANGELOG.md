@@ -4,6 +4,10 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 
 ## [Sin publicar]
 
+### Ajustes
+
+- La sección **Avanzado** (dirección, usuario y contraseña del servidor) ya no se ve en ninguna plataforma: aparece al tocar 7 veces el número de versión, que ahora sale al final de Ajustes. Si alguien tenía puesta otra dirección, la sigue viendo para poder volver a la de siempre.
+
 ### Versión para el ordenador
 
 - **Game Trader para Windows:** la misma app en una ventana, con su instalador (`Game Trader-1.3.0.exe`). Lleva su propio Java, se instala sin permisos de administrador y crea accesos directos en el escritorio y en el menú Inicio.

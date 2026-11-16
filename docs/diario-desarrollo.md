@@ -969,3 +969,17 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 **Rama:** `fix/instalador-regenerar`.
 
 - La tarea `instaladorWindows` fallaba la segunda vez (`AccessDeniedException`): jpackage deja el instalador de solo lectura y la tarea no podía borrarlo antes de crear el nuevo. Ahora le quita ese atributo antes de borrarlo.
+
+---
+
+## Avanzado, escondido
+
+**Rama:** `feature/avanzado-oculto`.
+
+- La sección **Avanzado** de Ajustes (URL, usuario y contraseña del servidor) confundía a quien solo usa la app, que ya trae la dirección del servidor. Se pidió quitarla, pero es un requisito de la plantilla ("preferencias de conexión"), así que se esconde en vez de borrarla: aparece al tocar 7 veces el número de versión, como las opciones de desarrollador de Android. También se ve si ya había otra dirección guardada, para poder volver a la de siempre.
+- El número de versión sale al final de Ajustes con una función `expect` nueva, `nombreVersionInstalada()`: el `versionName` en Android, `CFBundleShortVersionString` en iOS y la propiedad `jpackage.app-version` en el ordenador.
+- **Probado** en el emulador: sin tocar la versión no aparece "Avanzado"; tras 7 toques, sí.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Esconderla tras 7 toques en la versión | Borrarla | Es un requisito de la plantilla: así se cumple y se puede enseñar en la defensa, pero los usuarios no la ven |
