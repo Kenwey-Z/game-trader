@@ -43,7 +43,7 @@ Desde la terminal, en la carpeta `app`:
 ./gradlew build                      # compila todo y pasa las pruebas
 ```
 
-La app necesita la API en marcha (ver [`api/README.md`](../api/README.md)). Por defecto se conecta a la API publicada con ngrok (`URL_SERVIDOR_POR_DEFECTO`, en `datos/Plataforma.kt`), que funciona desde cualquier red: en el ordenador del servidor tienen que estar abiertos la API y `ngrok http 8080`. Para usar la API del propio ordenador sin ngrok, cámbialo en **Ajustes > Avanzado**: desde el emulador, el ordenador es `http://10.0.2.2:8080`.
+La app necesita la API en marcha (ver [`api/README.md`](../api/README.md)). Por defecto se conecta a la API publicada con ngrok (`URL_SERVIDOR_POR_DEFECTO`, en `datos/Plataforma.kt`), que funciona desde cualquier red: en el ordenador del servidor tienen que estar abiertos la API y `ngrok http 8080`. Para usar la API del propio ordenador sin ngrok, cámbialo en **Ajustes > Avanzado** (está escondida: aparece al tocar 7 veces el número de versión, al final de Ajustes): desde el emulador, el ordenador es `http://10.0.2.2:8080`.
 
 ### APK firmado (versión release)
 

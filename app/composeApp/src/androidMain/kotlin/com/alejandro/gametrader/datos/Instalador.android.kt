@@ -30,3 +30,8 @@ actual fun abrirInstalador(apk: ByteArray) {
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
     contexto.startActivity(intent)
 }
+
+actual fun nombreVersionInstalada(): String? {
+    val contexto = ContextoAndroid.aplicacion
+    return contexto.packageManager.getPackageInfo(contexto.packageName, 0).versionName
+}

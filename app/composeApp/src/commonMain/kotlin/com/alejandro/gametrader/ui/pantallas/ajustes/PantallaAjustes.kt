@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -47,6 +48,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.datos.Idioma
 import com.alejandro.gametrader.datos.Tema
+import com.alejandro.gametrader.datos.URL_SERVIDOR_POR_DEFECTO
+import com.alejandro.gametrader.datos.nombreVersionInstalada
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.ajustes_aceptar_ofertas
 import com.alejandro.gametrader.recursos.ajustes_aceptar_ofertas_explicacion
@@ -64,6 +67,7 @@ import com.alejandro.gametrader.recursos.ajustes_guardados
 import com.alejandro.gametrader.recursos.ajustes_idioma
 import com.alejandro.gametrader.recursos.ajustes_tema
 import com.alejandro.gametrader.recursos.ajustes_titulo
+import com.alejandro.gametrader.recursos.ajustes_version
 import com.alejandro.gametrader.recursos.boton_restablecer
 import com.alejandro.gametrader.recursos.campo_contrasena_conexion
 import com.alejandro.gametrader.recursos.campo_url_servidor
@@ -75,6 +79,7 @@ import com.alejandro.gametrader.recursos.idioma_sistema
 import com.alejandro.gametrader.recursos.tema_claro
 import com.alejandro.gametrader.recursos.tema_oscuro
 import com.alejandro.gametrader.recursos.tema_sistema
+import com.alejandro.gametrader.recursos.version_desarrollo
 import com.alejandro.gametrader.ui.componentes.Aviso
 import com.alejandro.gametrader.ui.componentes.BarraSecundaria
 import com.alejandro.gametrader.ui.componentes.BotonPrincipal
@@ -84,6 +89,9 @@ import com.alejandro.gametrader.ui.componentes.FilaInterruptor
 import com.alejandro.gametrader.ui.componentes.texto
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+
+// Toques en el número de versión que enseñan la sección "Avanzado"
+private const val TOQUES_PARA_AVANZADO = 7
 
 // Pantalla de ajustes: apariencia y conexión con el servidor. Se puede abrir también sin sesión,
 // desde el login, para configurar la dirección del servidor antes de entrar
@@ -151,10 +159,13 @@ fun PantallaAjustes(
                 OutlinedButton(onClick = buscar) { Text(stringResource(Res.string.buscar_actualizaciones)) }
             }
 
+            // La conexión con el servidor está escondida: los usuarios no la necesitan, porque la app ya trae la
+            // dirección del servidor. Aparece al tocar 7 veces la versión (como las opciones de desarrollador de
+            // Android) o si ya se había puesto otra dirección, para poder volver a la de siempre
+            var toquesVersion by rememberSaveable { mutableIntStateOf(0) }
+            val avanzadoVisible = toquesVersion >= TOQUES_PARA_AVANZADO || estado.urlServidor != URL_SERVIDOR_POR_DEFECTO
+            if (avanzadoVisible) {
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
-
-            // La conexión con el servidor solo hace falta al instalar la app o al cambiar de servidor, así que
-            // va plegada dentro de "Avanzado" para no confundir a quien solo quiere usar la app
             var avanzadoAbierto by rememberSaveable { mutableStateOf(false) }
             FilaDesplegable(Res.string.ajustes_avanzado, avanzadoAbierto) { avanzadoAbierto = !avanzadoAbierto }
             AnimatedVisibility(avanzadoAbierto) {
@@ -194,6 +205,19 @@ fun PantallaAjustes(
             }
                 }
             }
+            }
+            Spacer(Modifier.height(8.dp))
+            // Número de versión, abajo y discreto. Cada toque cuenta para enseñar "Avanzado"
+            Text(
+                stringResource(Res.string.ajustes_version, nombreVersionInstalada() ?: stringResource(Res.string.version_desarrollo)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable { toquesVersion++ }
+                    .padding(8.dp),
+            )
             Spacer(Modifier.height(16.dp))
         }
     }
