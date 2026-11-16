@@ -4,7 +4,7 @@ App de escritorio para el **administrador**, hecha con **Java Swing**. Es un pan
 
 | Sección | Qué se hace |
 | --- | --- |
-| **Servidor** | Piloto verde o rojo según responda la API (`/api/version`, cada 5 segundos), botones para **arrancarla y pararla** (con el `.jar` o con Docker Compose) y las últimas líneas de su **log** |
+| **Servidor** | Dos tarjetas con el estado de la **API** en este ordenador y de su publicación en **internet con ngrok** (cada 5 segundos), un botón para **arrancar las dos cosas** a la vez (la API con el `.jar` o con Docker Compose, y `ngrok http 8080 --url …`) y otro para pararlas, y los **logs** de la API y de ngrok |
 | **Tickets** | Los **reportes** de los usuarios, con filtros por estado, tipo y texto. Se ven la descripción y las fotos, se cambia el estado con una **nota interna** y hay acciones rápidas: **bloquear** al usuario (el reportado o el vendedor), **retirar** el anuncio y abrir la **ficha** del anuncio o del usuario. Al cerrar un reporte, se crea el aviso para su autor |
 | **Registro** | Todo lo que se hace desde el panel: **bloqueos y desbloqueos**, anuncios **retirados o borrados** y tickets cerrados, con el administrador, la fecha, sobre qué y el **motivo**. Se filtra por acción y se busca por texto; doble clic abre el anuncio o el usuario afectado |
 | **Desbloqueos** | Las **peticiones de desbloqueo** de los usuarios bloqueados, las pendientes primero. Se lee su mensaje y se **desbloquea** al usuario (la petición queda aceptada) o se **rechaza** con una respuesta opcional, que el usuario ve en la app al intentar entrar. Desbloquear desde Usuarios también da por aceptada su petición pendiente |
@@ -16,6 +16,8 @@ App de escritorio para el **administrador**, hecha con **Java Swing**. Es un pan
 - **Usuario:** sus datos, sus anuncios (doble clic abre uno) y su **historial de moderación**, con el botón de bloquear o desbloquear.
 
 Al bloquear, desbloquear, retirar o borrar se pide un **motivo** opcional, que queda en el registro.
+
+**Sesión de 3 días.** Con *Mantener la sesión iniciada 3 días* marcado (lo está por defecto), el panel no vuelve a pedir la contraseña durante 3 días. Solo guarda qué administrador entró y cuándo, en `%APPDATA%\GameTrader\gestion-sesion.dat`, **cifrado con la cuenta de Windows (DPAPI)**, como la app de escritorio. Al abrirse, comprueba en la base de datos que sigue siendo administrador, que no está bloqueado y que no ha cambiado la contraseña desde entonces. *Cerrar sesión* la borra.
 
 Solo pueden entrar los usuarios con rol `ADMIN`. En los datos de prueba: `admin@gametrader.com`, contraseña `1234`.
 
@@ -46,6 +48,8 @@ Para llevarla a otro ordenador sin crear el `.exe`: `./gradlew installDist` crea
 | `servidor.jar` | El `.jar` de la API (se crea con `./gradlew bootJar` en `api/`) | `../api/build/libs/gametrader-api-1.3.0.jar` |
 | `servidor.carpeta` | Carpeta desde la que se arranca la API, donde están `config/` y `.env`. El log queda en `logs/api.log` y el número de proceso en `logs/api.pid` | `../api` |
 | `servidor.docker` | Carpeta con el `docker-compose.yml` | `..` (la raíz del repositorio) |
+| `ngrok.url` | Dirección pública de ngrok, la misma que usa la app. Si está, *Arrancar servidor* abre también `ngrok http <puerto de api.url> --url <dirección>`, con su log en `logs/ngrok.log` | vacía: el panel no se encarga de ngrok |
+| `ngrok.comando` | El comando de ngrok, si no está en el `PATH` | `ngrok` |
 
 ## Estructura
 
@@ -71,6 +75,8 @@ Los textos están en `src/main/resources/textos.properties` (castellano) y `text
 | Las fotos se borran del disco después de confirmar el borrado en la base de datos | Borrarlas antes | Si algo falla, nunca queda un anuncio sin sus fotos; como mucho, una foto sin usar en el disco |
 | Al arrancar la API se guarda su número de proceso en `logs/api.pid` | Guardar solo el `Process` en memoria | Así se puede parar aunque el panel se haya cerrado y vuelto a abrir |
 | El aviso de reporte cerrado lo crea el panel, en la misma transacción | Que lo cree la API | El panel trabaja con JDBC y no pasa por la API; con la transacción, o se guardan el estado y el aviso o ninguno |
+| Sesión guardada cifrada con DPAPI y comprobada en la base de datos | Guardar la contraseña, o no recordar la sesión | Nunca se guarda la contraseña, el archivo no sirve en otra cuenta de Windows, y un bloqueo o un cambio de contraseña la anulan |
+| Antes de abrir ngrok se mira si el túnel ya está abierto (cabecera `Ngrok-Error-Code`) | Lanzarlo siempre | Un segundo ngrok con la misma dirección falla; así, si ya se abrió a mano, no se toca |
 | Retirar el anuncio reportado en vez de borrarlo | Borrarlo | Queda como prueba del reporte, y se puede volver a publicar si fue un error |
 | Cada acción se apunta en `registro_moderacion` en la misma transacción que la acción | Un archivo de log | O se guardan la acción y su apunte o ninguno, y se puede buscar y abrir desde el panel |
 | El registro guarda el título y el @usuario como texto | Solo los ids | Si el anuncio se borra, el registro sigue diciendo cuál era |
@@ -82,4 +88,4 @@ Los textos están en `src/main/resources/textos.properties` (castellano) y `text
 ./gradlew test
 ```
 
-Prueban la regla de acceso (solo un administrador sin bloquear y con su contraseña), la lectura de la configuración, cuándo se avisa al cerrar un ticket y a quién bloquea la acción rápida, cómo se guarda el motivo del registro y que sus acciones son las mismas que en MySQL, los comandos de arranque del servidor, que las tres plantillas compilan y que el gallego tiene los mismos textos que el castellano.
+Prueban la regla de acceso (solo un administrador sin bloquear y con su contraseña), la lectura de la configuración, cuándo se avisa al cerrar un ticket y a quién bloquea la acción rápida, cómo se guarda el motivo del registro y que sus acciones son las mismas que en MySQL, cuánto dura la sesión guardada y cuándo deja de valer, el comando de ngrok y cuándo está abierto el túnel, los comandos de arranque del servidor, que las tres plantillas compilan y que el gallego tiene los mismos textos que el castellano.

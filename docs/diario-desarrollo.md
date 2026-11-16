@@ -1035,3 +1035,20 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | El apunte va en la misma transacción que la acción | Apuntarlo después | O quedan las dos cosas o ninguna: no puede haber un bloqueo sin apunte |
 | Guardar el título y el @usuario como texto | Guardar solo los ids | Si el anuncio o el usuario se borran, el registro sigue diciendo de quién era |
 | Fichas en ventanas (`JDialog`) | Otra pestaña | Se abren desde cualquier sección y se cierran al terminar, sin perder lo que se estaba mirando |
+
+---
+
+## Sesión de 3 días, ngrok y aspecto nuevo del panel
+
+**Rama:** `feature/panel-sesion-ngrok`.
+
+- **Sesión (`SesionGuardada`):** al entrar con *Mantener la sesión iniciada 3 días* se guarda `id;segundos` cifrado con DPAPI (JNA, `Crypt32Util`, igual que la app de escritorio) en `%APPDATA%\GameTrader\gestion-sesion.dat`. Al arrancar, `Main` lo lee y `UsuarioDAO.recuperarSesion` comprueba que sigue siendo ADMIN, que no está bloqueado y que `tokens_validos_desde` es anterior a la sesión (un bloqueo o un cambio de contraseña la anulan). Un archivo estropeado, caducado o de otra cuenta de Windows se borra y se pide entrar.
+- **ngrok (`ServidorApi`):** con `ngrok.url` en `config.properties`, *Arrancar servidor* abre lo que falte: la API y `ngrok http 8080 --url … --log stdout`, con su log y su `.pid` en `logs/`. Antes mira si el túnel ya está abierto: ngrok contesta con la cabecera `Ngrok-Error-Code: ERR_NGROK_3200` solo cuando no hay túnel, y con otro error si el túnel está abierto pero la API parada. *Parar* cierra lo que arrancó el panel.
+- **Aspecto (`Estilo`):** la paleta de la app (negro, blanco y grises, rojo solo para lo peligroso) en FlatLaf: menú lateral oscuro, login en una tarjeta, la sección Servidor con dos tarjetas de estado y los logs como consola, tablas con más aire, botones principales en negro y peligrosos en rojo. Las divisiones de Tickets y Desbloqueos se colocan en proporción al tener tamaño (antes la tabla salía estrecha). Comprobado dibujando cada sección en PNG, sin mover el ratón.
+- **Pruebas:** 5 nuevas (22 en total). Además se probó el cifrado de verdad, la recuperación de la sesión en la base de datos (solo lectura) y que el panel encuentra ngrok y ve el túnel abierto.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Guardar la sesión cifrada con DPAPI | Guardar la contraseña o un archivo sin cifrar | Sin la contraseña, y nadie puede fabricar el archivo para entrar sin ella |
+| Comprobar `tokens_validos_desde` al recuperar la sesión | Fiarse del archivo durante los 3 días | Igual que la API: un bloqueo o un cambio de contraseña cierran las sesiones abiertas |
+| Mirar la cabecera de error de ngrok | Mirar solo si la API contesta por internet | Con la API parada el túnel sigue abierto, y lanzar otro ngrok fallaría |
