@@ -81,7 +81,7 @@ public class ReporteDAO {
      * Guarda el estado y la nota interna. Si con esto el reporte se cierra (pasa a resuelto o descartado), en la
      * misma transacción se crea el aviso para su autor: o se guardan las dos cosas o ninguna.
      */
-    public void guardar(Reporte reporte, String estadoNuevo, String nota) throws SQLException {
+    public void guardar(Reporte reporte, String estadoNuevo, String nota, long adminId) throws SQLException {
         String tipoAviso = tipoAviso(reporte.estado(), estadoNuevo);
         try (Connection c = conexion.abrir()) {
             c.setAutoCommit(false);
@@ -99,21 +99,14 @@ public class ReporteDAO {
                         ps.setString(3, recortar(reporte.asunto(), MAXIMO_TITULO_AVISO));
                         ps.executeUpdate();
                     }
+                    // Cerrar un ticket queda en el registro de moderación, con la nota como motivo
+                    RegistroDAO.apuntarTicket(c, adminId, reporte.id(), reporte.asunto(), nota);
                 }
                 c.commit();
             } catch (SQLException e) {
                 c.rollback();
                 throw e;
             }
-        }
-    }
-
-    /** Retira un anuncio reportado: deja de verse en el catálogo, pero no se borra (queda como prueba). */
-    public void retirarAnuncio(long anuncioId) throws SQLException {
-        try (Connection c = conexion.abrir();
-             PreparedStatement ps = c.prepareStatement("UPDATE anuncio SET estado = 'RETIRADO' WHERE id = ?")) {
-            ps.setLong(1, anuncioId);
-            if (ps.executeUpdate() == 0) throw new SQLException("El anuncio " + anuncioId + " ya no existe");
         }
     }
 
