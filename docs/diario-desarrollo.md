@@ -983,3 +983,19 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | Decisión | Alternativa descartada | Por qué |
 | --- | --- | --- |
 | Esconderla tras 7 toques en la versión | Borrarla | Es un requisito de la plantilla: así se cumple y se puede enseñar en la defensa, pero los usuarios no la ven |
+
+---
+
+## Pasar las fotos en el ordenador
+
+**Rama:** `feature/fotos-escritorio`.
+
+- En el ordenador no se podían pasar las fotos de un anuncio: el carrusel se desliza con el dedo, y con el ratón no responde igual. Ahora salen flechas a los lados de la foto (`FlechasFotos`), en el detalle y en el visor a pantalla completa, y en el visor también funcionan las teclas ← y →. La izquierda no sale en la primera foto ni la derecha en la última.
+- Las flechas solo salen en el ordenador, con una constante `expect` nueva, `CON_RATON`: en el móvil se siguen pasando deslizando, sin nada encima de la foto.
+- **Pruebas de interfaz de escritorio:** `escritorioTest` tiene ahora `compose.desktop.uiTestJUnit4`, con el que Compose dibuja sin ventana y se pulsa como un usuario. 3 pruebas de las flechas, sin tener que mover el ratón del ordenador.
+- **Dos pruebas intermitentes arregladas** (`CambiarEmail` y `CambiarContrasena`): comprobaban las preferencias justo al acabar el ViewModel, pero se ven un instante después. Ahora esperan a que lleguen.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Flechas solo en el ordenador | Flechas en todas las plataformas | En el móvil se desliza con el dedo y las flechas taparían la foto |
+| Prueba de interfaz sin ventana | Probarlo a mano moviendo el ratón | No depende de que nadie esté usando el ordenador y queda como prueba |

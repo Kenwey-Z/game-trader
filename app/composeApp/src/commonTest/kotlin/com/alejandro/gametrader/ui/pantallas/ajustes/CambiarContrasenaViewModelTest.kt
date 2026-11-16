@@ -60,6 +60,8 @@ class CambiarContrasenaViewModelTest {
         viewModel.escribir("antigua123", "nueva4567", "nueva4567")
         viewModel.guardar()
         esperarA { viewModel.estado.value.cambiada }
+        // Las preferencias guardadas se ven un instante después: se espera a ellas, no se supone cuándo llegan
+        esperarA { entorno.preferencias.actuales.token == "nuevo" }
 
         assertEquals("nuevo", entorno.preferencias.actuales.token)
         assertEquals("", viewModel.estado.value.nueva)

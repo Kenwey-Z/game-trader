@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Textos de la app en castellano. Cada texto tiene su traducción en values-gl/strings.xml -->
 <resources>
+    <string name="foto_anterior">Foto anterior</string>
+    <string name="foto_siguiente">Foto siguiente</string>
     <string name="app_nombre">Game Trader</string>
     <string name="app_name">Game Trader</string>
 
