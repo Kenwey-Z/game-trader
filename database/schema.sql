@@ -18,6 +18,14 @@ CREATE TABLE usuario (
     foto             VARCHAR(255),
     rol              ENUM('USUARIO', 'ADMIN') NOT NULL DEFAULT 'USUARIO',
     bloqueado        BOOLEAN NOT NULL DEFAULT FALSE,
+    -- Sanciones. Bloqueado: no puede entrar; sin publicar: entra, pero no puede publicar anuncios. Con fecha "hasta"
+    -- la sanción es temporal y se acaba sola al pasar esa fecha (NULL: hasta que el administrador la quite). El
+    -- motivo lo ve el usuario sancionado
+    bloqueado_hasta       DATETIME,
+    motivo_bloqueo        VARCHAR(500),
+    sin_publicar          BOOLEAN NOT NULL DEFAULT FALSE,
+    sin_publicar_hasta    DATETIME,
+    motivo_sin_publicar   VARCHAR(500),
     -- Confirmación del email al registrarse: hasta que se escribe el código que llega por correo no se puede
     -- entrar. Del código solo se guarda su hash BCrypt, cuándo caduca y cuántas veces se ha fallado.
     -- Por defecto TRUE para las cuentas que ya existían antes de la confirmación
@@ -243,9 +251,10 @@ CREATE TABLE comentario_resena (
 CREATE TABLE aviso (
     id           BIGINT AUTO_INCREMENT PRIMARY KEY,
     usuario_id   BIGINT NOT NULL,
-    tipo         ENUM('RESERVA_CANCELADA', 'DESEO_EN_VENTA', 'REPORTE_RESUELTO', 'REPORTE_DESCARTADO') NOT NULL,
+    tipo         ENUM('RESERVA_CANCELADA', 'DESEO_EN_VENTA', 'REPORTE_RESUELTO', 'REPORTE_DESCARTADO',
+                      'ANUNCIO_RETIRADO', 'ANUNCIO_BORRADO', 'SIN_PUBLICAR') NOT NULL,
     titulo       VARCHAR(150) NOT NULL,
-    detalle      VARCHAR(300),
+    detalle      VARCHAR(1000),
     anuncio_id   BIGINT,
     leido        BOOLEAN NOT NULL DEFAULT FALSE,
     fecha        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -269,6 +278,8 @@ CREATE TABLE reporte (
     descripcion           VARCHAR(1000),
     estado                ENUM('ABIERTO', 'EN_REVISION', 'RESUELTO', 'DESCARTADO') NOT NULL DEFAULT 'ABIERTO',
     nota_interna          VARCHAR(1000),
+    -- Respuesta del soporte para quien lo reportó: la ve en "Mis reportes" y en el aviso al cerrarse
+    respuesta             VARCHAR(1000),
     fecha                 DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_reporte_autor (autor_id, fecha),
     INDEX idx_reporte_estado (estado),
@@ -305,7 +316,8 @@ CREATE TABLE peticion_desbloqueo (
 CREATE TABLE registro_moderacion (
     id           BIGINT AUTO_INCREMENT PRIMARY KEY,
     admin_id     BIGINT,
-    accion       ENUM('BLOQUEAR_USUARIO', 'DESBLOQUEAR_USUARIO', 'RETIRAR_ANUNCIO', 'BORRAR_ANUNCIO', 'CERRAR_TICKET') NOT NULL,
+    accion       ENUM('BLOQUEAR_USUARIO', 'DESBLOQUEAR_USUARIO', 'LIMITAR_PUBLICAR', 'PERMITIR_PUBLICAR', 'RETIRAR_ANUNCIO',
+                      'BORRAR_ANUNCIO', 'CERRAR_TICKET') NOT NULL,
     usuario_id   BIGINT,
     anuncio_id   BIGINT,
     descripcion  VARCHAR(300) NOT NULL,

@@ -14,6 +14,14 @@ ALTER TABLE usuario
     ADD COLUMN codigo_caduca DATETIME AFTER codigo_confirmacion,
     ADD COLUMN intentos_codigo TINYINT NOT NULL DEFAULT 0 AFTER codigo_caduca;
 
+-- ---------- Usuarios: sanciones por tiempo (sin entrar o sin publicar) ----------
+ALTER TABLE usuario
+    ADD COLUMN bloqueado_hasta       DATETIME,
+    ADD COLUMN motivo_bloqueo        VARCHAR(500),
+    ADD COLUMN sin_publicar          BOOLEAN NOT NULL DEFAULT FALSE,
+    ADD COLUMN sin_publicar_hasta    DATETIME,
+    ADD COLUMN motivo_sin_publicar   VARCHAR(500);
+
 -- A los usuarios que ya existían se les da un @usuario a partir de su email (solo letras, números, punto y guion
 -- bajo, en minúsculas). Si sale repetido o demasiado corto, "usuario" y su id. Luego lo pueden cambiar en la app
 UPDATE usuario
@@ -44,9 +52,10 @@ ALTER TABLE mensaje
 CREATE TABLE aviso (
     id           BIGINT AUTO_INCREMENT PRIMARY KEY,
     usuario_id   BIGINT NOT NULL,
-    tipo         ENUM('RESERVA_CANCELADA', 'DESEO_EN_VENTA', 'REPORTE_RESUELTO', 'REPORTE_DESCARTADO') NOT NULL,
+    tipo         ENUM('RESERVA_CANCELADA', 'DESEO_EN_VENTA', 'REPORTE_RESUELTO', 'REPORTE_DESCARTADO',
+                      'ANUNCIO_RETIRADO', 'ANUNCIO_BORRADO', 'SIN_PUBLICAR') NOT NULL,
     titulo       VARCHAR(150) NOT NULL,
-    detalle      VARCHAR(300),
+    detalle      VARCHAR(1000),
     anuncio_id   BIGINT,
     leido        BOOLEAN NOT NULL DEFAULT FALSE,
     fecha        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -68,6 +77,8 @@ CREATE TABLE reporte (
     descripcion           VARCHAR(1000),
     estado                ENUM('ABIERTO', 'EN_REVISION', 'RESUELTO', 'DESCARTADO') NOT NULL DEFAULT 'ABIERTO',
     nota_interna          VARCHAR(1000),
+    -- Respuesta del soporte para quien lo reportó: la ve en "Mis reportes" y en el aviso al cerrarse
+    respuesta             VARCHAR(1000),
     fecha                 DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_reporte_autor (autor_id, fecha),
     INDEX idx_reporte_estado (estado),
@@ -103,7 +114,8 @@ CREATE TABLE peticion_desbloqueo (
 CREATE TABLE registro_moderacion (
     id           BIGINT AUTO_INCREMENT PRIMARY KEY,
     admin_id     BIGINT,
-    accion       ENUM('BLOQUEAR_USUARIO', 'DESBLOQUEAR_USUARIO', 'RETIRAR_ANUNCIO', 'BORRAR_ANUNCIO', 'CERRAR_TICKET') NOT NULL,
+    accion       ENUM('BLOQUEAR_USUARIO', 'DESBLOQUEAR_USUARIO', 'LIMITAR_PUBLICAR', 'PERMITIR_PUBLICAR', 'RETIRAR_ANUNCIO',
+                      'BORRAR_ANUNCIO', 'CERRAR_TICKET') NOT NULL,
     usuario_id   BIGINT,
     anuncio_id   BIGINT,
     descripcion  VARCHAR(300) NOT NULL,
