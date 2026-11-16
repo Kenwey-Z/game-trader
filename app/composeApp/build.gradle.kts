@@ -145,7 +145,8 @@ val instaladorWindows by tasks.registering(Exec::class) {
     val salida = layout.buildDirectory.dir("instalador").get().asFile
     val wix = rootProject.layout.buildDirectory.dir("wix311").get().asFile
     doFirst {
-        // jpackage no sobrescribe un instalador anterior
+        // jpackage no sobrescribe un instalador anterior, y lo deja de solo lectura: se le quita antes de borrarlo
+        salida.walkBottomUp().forEach { it.setWritable(true) }
         salida.deleteRecursively()
         environment("PATH", wix.absolutePath + File.pathSeparator + System.getenv("PATH"))
     }

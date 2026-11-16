@@ -961,3 +961,11 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | Decisión | Alternativa descartada | Por qué |
 | --- | --- | --- |
 | Ancho máximo en la raíz de la app | Adaptar cada pantalla | Un solo cambio arregla todas, también las que se añadan después |
+
+---
+
+## Arreglo · Volver a crear el instalador
+
+**Rama:** `fix/instalador-regenerar`.
+
+- La tarea `instaladorWindows` fallaba la segunda vez (`AccessDeniedException`): jpackage deja el instalador de solo lectura y la tarea no podía borrarlo antes de crear el nuevo. Ahora le quita ese atributo antes de borrarlo.
