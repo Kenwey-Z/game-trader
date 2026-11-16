@@ -1016,3 +1016,22 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | --- | --- | --- |
 | El instalador en la misma versión de GitHub que el APK | Versiones aparte para el escritorio | Un solo número para las dos, y la API ya sabe leer esa versión |
 | Abrir el instalador y cerrar la app | Instalar en silencio | El usuario ve lo que pasa, y es lo mismo que hace Android con su instalador |
+
+---
+
+## Fichas y registro de moderación en la app de gestión
+
+**Rama:** `feature/panel-moderacion`.
+
+- **Ficha del anuncio (`DialogoAnuncio`):** las fotos se leen de la carpeta de fotos de la API y se pasan con ‹ ›; al lado, los datos, la descripción y el vendedor. Acciones: ver al vendedor, bloquearlo o desbloquearlo, retirar y borrar. Se abre con doble clic en Anuncios, desde Tickets y desde el registro.
+- **Ficha del usuario (`DialogoUsuario`):** sus datos, sus anuncios (que abren su ficha) y su historial de moderación. Se abre desde Usuarios, Desbloqueos, Tickets y la ficha de un anuncio.
+- **Registro (`registro_moderacion`, `RegistroDAO`, `PanelRegistro`):** cada bloqueo, desbloqueo (también al aceptar una petición), anuncio retirado o borrado y ticket cerrado se apunta con el administrador, la fecha, el usuario o el anuncio, una descripción y el motivo. Se apunta con la misma conexión que la acción, dentro de su transacción. La tabla está en `schema.sql` y en la migración `1.3.0.sql`.
+- Al bloquear, retirar o borrar se pide un **motivo opcional** (`Avisos.pedirMotivo`) en lugar de la confirmación de antes.
+- La tabla de Anuncios tiene la columna del @usuario del vendedor y se puede buscar por él.
+- **Pruebas:** 3 nuevas (17 en total) del motivo, de cómo se nombra un anuncio y de que las acciones son las del `ENUM` de MySQL. Además, un programa aparte probó las consultas en una copia de la base de datos (`gt_moderacion_prueba`, que se borró al terminar): bloquear, desbloquear, retirar y borrar con su apunte, los filtros, y que si la acción falla no se apunta nada. En la base de datos real solo se leyó.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| El apunte va en la misma transacción que la acción | Apuntarlo después | O quedan las dos cosas o ninguna: no puede haber un bloqueo sin apunte |
+| Guardar el título y el @usuario como texto | Guardar solo los ids | Si el anuncio o el usuario se borran, el registro sigue diciendo de quién era |
+| Fichas en ventanas (`JDialog`) | Otra pestaña | Se abren desde cualquier sección y se cierran al terminar, sin perder lo que se estaba mirando |

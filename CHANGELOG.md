@@ -4,6 +4,13 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 
 ## [Sin publicar]
 
+### App de gestión
+
+- **Ficha del anuncio:** con doble clic en Anuncios (o desde Tickets y desde el registro) se ve el anuncio como en la app: sus fotos con flechas, sus datos, su descripción y su vendedor. Desde ella se va al vendedor, se le bloquea o desbloquea, y se retira o se borra el anuncio.
+- **Ficha del usuario:** sus datos, sus anuncios y su historial de moderación, con el botón de bloquear o desbloquear. Se abre desde Usuarios, desde Desbloqueos, desde Tickets y desde la ficha de un anuncio.
+- **Registro de moderación:** una sección nueva con todo lo que se hace desde el panel (bloqueos, desbloqueos, anuncios retirados o borrados y tickets cerrados), quién lo hizo, cuándo y por qué. Al bloquear, retirar o borrar se pide un motivo opcional.
+- La tabla de anuncios muestra el @usuario del vendedor, y se puede buscar por él.
+
 ### Ajustes
 
 - La sección **Avanzado** (dirección, usuario y contraseña del servidor) ya no se ve en ninguna plataforma: aparece al tocar 7 veces el número de versión, que ahora sale al final de Ajustes. Si alguien tenía puesta otra dirección, la sigue viendo para poder volver a la de siempre.
