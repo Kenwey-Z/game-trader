@@ -8,14 +8,15 @@ import com.alejandro.gametrader.api.dto.ConfirmarEmailRequest
 import com.alejandro.gametrader.api.dto.DesbloqueoRequest
 import com.alejandro.gametrader.api.dto.LoginRequest
 import com.alejandro.gametrader.api.dto.ReenviarCodigoRequest
-import com.alejandro.gametrader.api.dto.RegistroResponse
 import com.alejandro.gametrader.api.dto.RegistroRequest
+import com.alejandro.gametrader.api.dto.RegistroResponse
 import com.alejandro.gametrader.api.dto.UsuarioResponse
 import com.alejandro.gametrader.api.dto.toResponse
 import com.alejandro.gametrader.api.exception.ApiException
 import com.alejandro.gametrader.api.model.EstadoPeticion
 import com.alejandro.gametrader.api.model.PeticionDesbloqueo
 import com.alejandro.gametrader.api.model.Usuario
+import com.alejandro.gametrader.api.model.datosSancion
 import com.alejandro.gametrader.api.repository.PeticionDesbloqueoRepository
 import com.alejandro.gametrader.api.repository.UsuarioRepository
 import com.alejandro.gametrader.api.security.JwtService
@@ -124,7 +125,7 @@ class AuthService(
             // La app reconoce este caso por el campo "cuenta" y abre la pantalla del código
             throw ApiException(HttpStatus.FORBIDDEN, "Confirma tu email para entrar", mapOf("cuenta" to "sin_confirmar"))
         }
-        if (usuario.bloqueado) {
+        if (usuario.estaBloqueado()) {
             throw cuentaBloqueada(usuario)
         }
         return AuthResponse(jwtService.generarToken(usuario), usuario.toResponse())
@@ -143,7 +144,7 @@ class AuthService(
             throw ApiException(HttpStatus.UNAUTHORIZED, "Email o contraseña incorrectos")
         }
         limiteIntentos.registrarAcierto(email)
-        if (!usuario.bloqueado) {
+        if (!usuario.estaBloqueado()) {
             throw ApiException(HttpStatus.BAD_REQUEST, "Tu cuenta no está bloqueada", mapOf("cuenta" to "no_bloqueada"))
         }
         val ultima = peticionRepository.findFirstByUsuarioIdOrderByFechaDescIdDesc(usuario.id!!)
@@ -162,13 +163,15 @@ class AuthService(
         }
     }
 
-    // El 403 de una cuenta bloqueada lleva cómo va su última petición de desbloqueo, para que la app lo explique:
-    // "peticion" (PENDIENTE o RECHAZADA) y, si se rechazó con una respuesta, "respuesta"
+    // El 403 de una cuenta bloqueada lleva el motivo, hasta cuándo (si es temporal) y cómo va su última petición de
+    // desbloqueo, para que la app lo explique: "peticion" (PENDIENTE o RECHAZADA) y, si se rechazó con una respuesta,
+    // "respuesta"
     private fun cuentaBloqueada(usuario: Usuario): ApiException {
         val ultima = peticionRepository.findFirstByUsuarioIdOrderByFechaDescIdDesc(usuario.id!!)
             ?.takeIf { it.estado != EstadoPeticion.ACEPTADA }
         val errores = buildMap {
             put("cuenta", "bloqueada")
+            putAll(datosSancion(usuario.motivoBloqueo, usuario.bloqueadoHasta))
             ultima?.let { put("peticion", it.estado.name) }
             ultima?.respuesta?.let { put("respuesta", it) }
         }

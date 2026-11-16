@@ -2,15 +2,16 @@ package com.alejandro.gametrader.api.dto
 
 import com.alejandro.gametrader.api.model.Anuncio
 import com.alejandro.gametrader.api.model.ElementoBiblioteca
-import com.alejandro.gametrader.api.model.ValoracionBiblioteca
 import com.alejandro.gametrader.api.model.Foto
 import com.alejandro.gametrader.api.model.Oferta
 import com.alejandro.gametrader.api.model.OrigenOferta
 import com.alejandro.gametrader.api.model.Plataforma
 import com.alejandro.gametrader.api.model.Producto
 import com.alejandro.gametrader.api.model.Usuario
+import com.alejandro.gametrader.api.model.ValoracionBiblioteca
 import com.alejandro.gametrader.api.model.titulo
 import com.alejandro.gametrader.api.model.vendedor
+import java.time.LocalDateTime
 
 // Conversión de entidades a DTO. Se llaman siempre dentro de una transacción,
 // porque las relaciones se cargan bajo demanda (LAZY).
@@ -32,6 +33,11 @@ fun Usuario.toResponse() = UsuarioResponse(
     rol = rol,
     fechaRegistro = fechaRegistro,
     aceptaOfertasBiblioteca = aceptaOfertasBiblioteca,
+    sinPublicar = !puedePublicar(),
+    motivoSinPublicar = motivoSinPublicar.takeIf { !puedePublicar() },
+    sinPublicarHasta = sinPublicarHasta.takeIf { !puedePublicar() },
+    sinPublicarSegundos = sinPublicarHasta.takeIf { !puedePublicar() }
+        ?.let { java.time.Duration.between(LocalDateTime.now(), it).seconds.coerceAtLeast(0) },
 )
 
 fun Plataforma.toResponse() = PlataformaResponse(

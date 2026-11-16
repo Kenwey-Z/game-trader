@@ -9,13 +9,15 @@ import com.alejandro.gametrader.api.model.EstadoAnuncio
 import com.alejandro.gametrader.api.model.EstadoConservacion
 import com.alejandro.gametrader.api.model.Rol
 import com.alejandro.gametrader.api.model.TipoProducto
+import com.alejandro.gametrader.api.model.datosSancion
 import com.alejandro.gametrader.api.repository.AnuncioRepository
 import com.alejandro.gametrader.api.repository.UsuarioRepository
 import com.alejandro.gametrader.api.security.UsuarioAutenticado
-import org.springframework.stereotype.Service
-import org.springframework.transaction.annotation.Transactional
+import org.springframework.http.HttpStatus
 import java.math.BigDecimal
 import java.time.LocalDateTime
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 
 // Lógica de los anuncios: permisos del vendedor, reglas de edición y reutilización de productos
 @Service
@@ -62,6 +64,14 @@ class AnuncioService(
     fun crear(usuarioId: Long, peticion: AnuncioRequest): AnuncioResponse {
         val vendedor = usuarioRepository.findById(usuarioId)
             .orElseThrow { ApiException.noEncontrado("El usuario no existe") }
+        // Un usuario sancionado sin publicar no puede crear anuncios. La app lo reconoce por "publicar"
+        if (!vendedor.puedePublicar()) {
+            throw ApiException(
+                HttpStatus.FORBIDDEN,
+                "No puedes publicar anuncios",
+                mapOf("publicar" to "sancion") + datosSancion(vendedor.motivoSinPublicar, vendedor.sinPublicarHasta),
+            )
+        }
 
         val anuncio = anuncioRepository.save(
             Anuncio(

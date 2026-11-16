@@ -1,6 +1,7 @@
 package com.alejandro.gametrader.api.security
 
 import com.alejandro.gametrader.api.exception.EscritorErrores
+import com.alejandro.gametrader.api.model.datosSancion
 import com.alejandro.gametrader.api.repository.UsuarioRepository
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
@@ -38,13 +39,13 @@ class JwtAuthFilter(
 
             // Un usuario bloqueado por el administrador deja de poder usar la API al momento, aunque
             // su token siga siendo válido. Se responde 403 para que la app le diga que está bloqueado
-            if (usuario != null && usuario.bloqueado) {
+            if (usuario != null && usuario.estaBloqueado()) {
                 escritorErrores.escribir(
                     response,
                     HttpStatus.FORBIDDEN,
                     "Tu cuenta está bloqueada. Contacta con el administrador",
                     // La app reconoce este caso por el campo "cuenta" y cierra la sesión con un aviso
-                    mapOf("cuenta" to "bloqueada"),
+                    mapOf("cuenta" to "bloqueada") + datosSancion(usuario.motivoBloqueo, usuario.bloqueadoHasta),
                 )
                 return
             }

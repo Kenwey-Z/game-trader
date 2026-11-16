@@ -118,6 +118,7 @@ class ReporteService(
         estado = estado,
         fecha = fecha,
         numeroFotos = fotos.size,
+        respuesta = respuesta,
         sobre = when (tipo) {
             TipoReporte.ANUNCIO -> anuncio?.producto?.titulo
             TipoReporte.USUARIO -> usuarioReportado?.let { "@${it.nombreUsuario}" }
