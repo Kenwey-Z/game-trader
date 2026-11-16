@@ -56,10 +56,10 @@ public class DialogoAnuncio extends JDialog {
     private final JButton anterior = new JButton("‹");
     private final JButton siguiente = new JButton("›");
     private final JPanel datos = new JPanel(new GridBagLayout());
-    private final JButton botonVendedor = new JButton(Textos.t("ficha.ver.vendedor"));
-    private final JButton botonBloqueo = new JButton(Textos.t("ficha.bloquear.vendedor"));
-    private final JButton botonRetirar = new JButton(Textos.t("ficha.retirar"));
-    private final JButton botonBorrar = new JButton(Textos.t("ficha.borrar"));
+    private final JButton botonVendedor = Estilo.principal(new JButton(Textos.t("ficha.ver.vendedor")));
+    private final JButton botonBloqueo = Estilo.peligro(new JButton(Textos.t("ficha.bloquear.vendedor")));
+    private final JButton botonRetirar = Estilo.peligro(new JButton(Textos.t("ficha.retirar")));
+    private final JButton botonBorrar = Estilo.peligro(new JButton(Textos.t("ficha.borrar")));
     private final List<BufferedImage> imagenes = new ArrayList<>();
     private int fotoActual;
     private AnuncioDetalle anuncio;

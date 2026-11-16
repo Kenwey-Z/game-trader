@@ -8,6 +8,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -39,6 +40,33 @@ public class UsuarioDAO {
                 return puede ? Optional.of(usuario) : Optional.empty();
             }
         }
+    }
+
+    /**
+     * El administrador de una sesión guardada, si todavía puede entrar: sigue siendo ADMIN, no está bloqueado y no
+     * ha cambiado la contraseña (ni se le han invalidado los tokens) después de guardarla.
+     */
+    public Optional<Usuario> recuperarSesion(long id, Instant creada) throws SQLException {
+        String sql = """
+                SELECT id, nombre, nombre_usuario, email, ciudad, rol, bloqueado, fecha_registro, tokens_validos_desde, 0 AS anuncios
+                FROM usuario WHERE id = ?
+                """;
+        try (Connection c = conexion.abrir(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return Optional.empty();
+                Usuario usuario = leer(rs);
+                Timestamp desde = rs.getTimestamp("tokens_validos_desde");
+                boolean vale = sesionValida(usuario.rol(), usuario.bloqueado(), creada, desde == null ? null : desde.toInstant());
+                return vale ? Optional.of(usuario) : Optional.empty();
+            }
+        }
+    }
+
+    /** Regla de la sesión guardada, separada de la consulta para poder probarla sin base de datos. */
+    static boolean sesionValida(String rol, boolean bloqueado, Instant creada, Instant tokensValidosDesde) {
+        if (!Usuario.ROL_ADMIN.equals(rol) || bloqueado) return false;
+        return tokensValidosDesde == null || creada.isAfter(tokensValidosDesde);
     }
 
     /**

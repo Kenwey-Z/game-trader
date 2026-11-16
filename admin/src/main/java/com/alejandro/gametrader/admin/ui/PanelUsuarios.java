@@ -25,7 +25,7 @@ public class PanelUsuarios extends JPanel {
     private final ConexionBD conexion;
     private final Usuario admin;
     private final UsuarioDAO usuarios;
-    private final JButton botonVer = new JButton(Textos.t("usuarios.ver"));
+    private final JButton botonVer = Estilo.principal(new JButton(Textos.t("usuarios.ver")));
     private final ModeloTabla<Usuario> modelo = new ModeloTabla<>(List.of(
             new ModeloTabla.Columna<>("columna.id", Long.class, Usuario::id),
             new ModeloTabla.Columna<>("columna.nombre", String.class, Usuario::nombre),
@@ -38,7 +38,7 @@ public class PanelUsuarios extends JPanel {
             new ModeloTabla.Columna<>("columna.bloqueado", String.class, u -> Textos.t(u.bloqueado() ? "comun.si" : "comun.no"))));
     private final JTable tabla = modelo.crearTabla();
     private final JTextField campoBuscar = new JTextField(22);
-    private final JButton botonBloquear = new JButton(Textos.t("usuarios.bloquear"));
+    private final JButton botonBloquear = Estilo.peligro(new JButton(Textos.t("usuarios.bloquear")));
     private final JButton botonDesbloquear = new JButton(Textos.t("usuarios.desbloquear"));
     private final JLabel estado = new JLabel(" ");
 
@@ -47,7 +47,7 @@ public class PanelUsuarios extends JPanel {
         this.conexion = conexion;
         this.admin = admin;
         this.usuarios = new UsuarioDAO(conexion);
-        setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        setBorder(BorderFactory.createEmptyBorder(16, 18, 14, 18));
 
         JPanel busqueda = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         campoBuscar.putClientProperty("JTextField.placeholderText", Textos.t("usuarios.buscar"));

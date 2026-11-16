@@ -27,7 +27,10 @@ public record Configuracion(
         String jarApi,
         String carpetaApi,
         // Carpeta con el docker-compose.yml, para el modo docker
-        String carpetaDocker) {
+        String carpetaDocker,
+        // Dirección pública de ngrok (vacía: el panel no arranca ngrok) y el comando para lanzarlo
+        String ngrokUrl,
+        String ngrokComando) {
 
     public static final String ARCHIVO = "config.properties";
 
@@ -71,7 +74,9 @@ public record Configuracion(
                 valor(archivo, "servidor.modo", entorno, "SERVIDOR_MODO", "jar"),
                 valor(archivo, "servidor.jar", entorno, "SERVIDOR_JAR", "../api/build/libs/gametrader-api-1.3.0.jar"),
                 valor(archivo, "servidor.carpeta", entorno, "SERVIDOR_CARPETA", "../api"),
-                valor(archivo, "servidor.docker", entorno, "SERVIDOR_DOCKER", ".."));
+                valor(archivo, "servidor.docker", entorno, "SERVIDOR_DOCKER", ".."),
+                valor(archivo, "ngrok.url", entorno, "NGROK_URL", ""),
+                valor(archivo, "ngrok.comando", entorno, "NGROK_COMANDO", "ngrok"));
     }
 
     /** Dirección JDBC de la base de datos, siempre en utf8mb4 para que las tildes y la ñ lleguen bien. */

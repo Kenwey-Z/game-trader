@@ -10,6 +10,9 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 - **Ficha del usuario:** sus datos, sus anuncios y su historial de moderación, con el botón de bloquear o desbloquear. Se abre desde Usuarios, desde Desbloqueos, desde Tickets y desde la ficha de un anuncio.
 - **Registro de moderación:** una sección nueva con todo lo que se hace desde el panel (bloqueos, desbloqueos, anuncios retirados o borrados y tickets cerrados), quién lo hizo, cuándo y por qué. Al bloquear, retirar o borrar se pide un motivo opcional.
 - La tabla de anuncios muestra el @usuario del vendedor, y se puede buscar por él.
+- **Sesión de 3 días:** el panel no pide la contraseña cada vez que se abre. La sesión va cifrada con la cuenta de Windows, y deja de valer si el administrador es bloqueado o cambia la contraseña.
+- **Arranca también ngrok:** *Arrancar servidor* enciende la API y la publica en internet con ngrok, y la sección Servidor muestra el estado de las dos y sus logs.
+- **Aspecto nuevo**, con la paleta de la app: menú lateral oscuro, tarjetas, tablas más espaciosas y los botones principales en negro y los peligrosos en rojo.
 
 ### Ajustes
 

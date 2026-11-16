@@ -35,4 +35,15 @@ class UsuarioDAOTest {
     void unHashQueNoEsBcryptNoDejaEntrar() {
         assertFalse(UsuarioDAO.puedeEntrar("texto-plano", "ADMIN", false, "texto-plano"));
     }
+
+    @Test
+    void laSesionGuardadaSoloValeParaUnAdministradorQueNoHaCambiadoNada() {
+        java.time.Instant creada = java.time.Instant.parse("2026-11-16T10:00:00Z");
+        assertTrue(UsuarioDAO.sesionValida("ADMIN", false, creada, null));
+        assertTrue(UsuarioDAO.sesionValida("ADMIN", false, creada, creada.minusSeconds(3600)));
+        // Si cambió la contraseña (o se cerraron sus sesiones) después de guardarla, ya no vale
+        assertFalse(UsuarioDAO.sesionValida("ADMIN", false, creada, creada.plusSeconds(60)));
+        assertFalse(UsuarioDAO.sesionValida("ADMIN", true, creada, null));
+        assertFalse(UsuarioDAO.sesionValida("USUARIO", false, creada, null));
+    }
 }

@@ -48,7 +48,7 @@ public class DialogoUsuario extends JDialog {
 
     private final JLabel cabecera = new JLabel(Textos.t("comun.cargando"));
     private final JPanel datos = new JPanel(new GridBagLayout());
-    private final JButton botonBloqueo = new JButton(Textos.t("usuarios.bloquear"));
+    private final JButton botonBloqueo = Estilo.peligro(new JButton(Textos.t("usuarios.bloquear")));
     private final ModeloTabla<Anuncio> modeloAnuncios = new ModeloTabla<>(List.of(
             new ModeloTabla.Columna<>("columna.id", Long.class, Anuncio::id),
             new ModeloTabla.Columna<>("columna.titulo", String.class, Anuncio::titulo),
@@ -86,7 +86,7 @@ public class DialogoUsuario extends JDialog {
         contenido.add(pestanas, BorderLayout.CENTER);
 
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
-        JButton verAnuncio = new JButton(Textos.t("anuncios.ver"));
+        JButton verAnuncio = Estilo.principal(new JButton(Textos.t("anuncios.ver")));
         JButton cerrar = new JButton(Textos.t("ficha.cerrar"));
         botones.add(verAnuncio);
         botones.add(botonBloqueo);

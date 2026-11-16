@@ -32,7 +32,7 @@ public class PanelAnuncios extends JPanel {
     private final ConexionBD conexion;
     private final Usuario admin;
     private final AnuncioDAO anuncios;
-    private final JButton botonVer = new JButton(Textos.t("anuncios.ver"));
+    private final JButton botonVer = Estilo.principal(new JButton(Textos.t("anuncios.ver")));
     private final String directorioFotos;
     private final ModeloTabla<Anuncio> modelo = new ModeloTabla<>(List.of(
             new ModeloTabla.Columna<>("columna.id", Long.class, Anuncio::id),
@@ -47,7 +47,7 @@ public class PanelAnuncios extends JPanel {
     private final JTextField campoBuscar = new JTextField(22);
     // null es "todos los estados"
     private final JComboBox<String> filtroEstado;
-    private final JButton botonBorrar = new JButton(Textos.t("anuncios.borrar"));
+    private final JButton botonBorrar = Estilo.peligro(new JButton(Textos.t("anuncios.borrar")));
     private final JLabel estado = new JLabel(" ");
 
     public PanelAnuncios(ConexionBD conexion, Usuario admin) {
@@ -56,7 +56,7 @@ public class PanelAnuncios extends JPanel {
         this.admin = admin;
         this.anuncios = new AnuncioDAO(conexion);
         this.directorioFotos = conexion.configuracion().directorioFotos();
-        setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        setBorder(BorderFactory.createEmptyBorder(16, 18, 14, 18));
 
         List<String> estados = new ArrayList<>();
         estados.add(null);
