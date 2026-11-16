@@ -1,5 +1,7 @@
 package com.alejandro.gametrader.admin.ui;
 
+import javax.swing.SwingUtilities;
+import com.alejandro.gametrader.admin.modelo.Usuario;
 import com.alejandro.gametrader.admin.Textos;
 import com.alejandro.gametrader.admin.datos.ConexionBD;
 import com.alejandro.gametrader.admin.datos.PeticionDesbloqueoDAO;
@@ -29,7 +31,10 @@ import java.util.List;
  */
 public class PanelDesbloqueos extends JPanel {
 
+    private final ConexionBD conexion;
+    private final Usuario admin;
     private final PeticionDesbloqueoDAO peticiones;
+    private final JButton botonVerUsuario = new JButton(Textos.t("usuarios.ver"));
     private final ModeloTabla<PeticionDesbloqueo> modelo = new ModeloTabla<>(List.of(
             new ModeloTabla.Columna<>("columna.id", Long.class, PeticionDesbloqueo::id),
             new ModeloTabla.Columna<>("columna.fecha", String.class, p -> Avisos.fecha(p.fecha())),
@@ -44,8 +49,10 @@ public class PanelDesbloqueos extends JPanel {
     private final JButton botonRechazar = new JButton(Textos.t("desbloqueos.rechazar"));
     private PeticionDesbloqueo elegida;
 
-    public PanelDesbloqueos(ConexionBD conexion) {
+    public PanelDesbloqueos(ConexionBD conexion, Usuario admin) {
         super(new BorderLayout(0, 8));
+        this.conexion = conexion;
+        this.admin = admin;
         this.peticiones = new PeticionDesbloqueoDAO(conexion);
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
@@ -75,6 +82,7 @@ public class PanelDesbloqueos extends JPanel {
         derecha.add(new JLabel(Textos.t("desbloqueos.mensaje")), BorderLayout.NORTH);
         derecha.add(new JScrollPane(mensaje), BorderLayout.CENTER);
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        botones.add(botonVerUsuario);
         botones.add(botonDesbloquear);
         botones.add(botonRechazar);
         derecha.add(botones, BorderLayout.SOUTH);
@@ -88,6 +96,7 @@ public class PanelDesbloqueos extends JPanel {
             if (!e.getValueIsAdjusting()) mostrarElegida();
         });
         botonDesbloquear.addActionListener(e -> desbloquear());
+        botonVerUsuario.addActionListener(e -> new DialogoUsuario(SwingUtilities.getWindowAncestor(this), conexion, admin, elegida.usuarioId(), this::cargar).setVisible(true));
         botonRechazar.addActionListener(e -> rechazar());
         mostrar(null);
         cargar();
@@ -113,6 +122,7 @@ public class PanelDesbloqueos extends JPanel {
         elegida = peticion;
         boolean pendiente = peticion != null && peticion.pendiente();
         botonDesbloquear.setEnabled(pendiente);
+        botonVerUsuario.setEnabled(peticion != null);
         botonRechazar.setEnabled(pendiente);
         if (peticion == null) {
             mensaje.setText(Textos.t("desbloqueos.elige"));
@@ -127,7 +137,7 @@ public class PanelDesbloqueos extends JPanel {
         PeticionDesbloqueo peticion = elegida;
         if (!Avisos.confirmar(this, Textos.t("desbloqueos.confirmar", "@" + peticion.nombreUsuario()))) return;
         Avisos.enSegundoPlano(() -> {
-            peticiones.aceptar(peticion);
+            peticiones.aceptar(peticion, admin.id());
             return null;
         }, nada -> {
             Avisos.informacion(this, Textos.t("desbloqueos.desbloqueado"));

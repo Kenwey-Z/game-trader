@@ -3,6 +3,8 @@ package com.alejandro.gametrader.admin.ui;
 import com.alejandro.gametrader.admin.Textos;
 
 import javax.swing.JOptionPane;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.SwingWorker;
 import java.awt.Component;
 import java.sql.SQLException;
@@ -16,6 +18,7 @@ import java.util.function.Consumer;
 public final class Avisos {
 
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter FORMATO_FECHA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private Avisos() {
     }
@@ -42,6 +45,24 @@ public final class Avisos {
 
     public static String fecha(LocalDateTime fecha) {
         return fecha == null ? "" : FORMATO_FECHA.format(fecha);
+    }
+
+    public static String fechaHora(LocalDateTime fecha) {
+        return fecha == null ? "" : FORMATO_FECHA_HORA.format(fecha);
+    }
+
+    /**
+     * Confirma una acción de moderación pidiendo un motivo, que es opcional y queda en el registro. Devuelve el
+     * motivo (vacío si no se escribe nada) o null si se cancela.
+     */
+    public static String pedirMotivo(Component padre, String pregunta) {
+        JTextArea motivo = new JTextArea(3, 36);
+        motivo.setLineWrap(true);
+        motivo.setWrapStyleWord(true);
+        Object[] contenido = {pregunta, " ", Textos.t("motivo.pregunta"), new JScrollPane(motivo)};
+        int opcion = JOptionPane.showConfirmDialog(padre, contenido, Textos.t("app.titulo"),
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE);
+        return opcion == JOptionPane.OK_OPTION ? motivo.getText().trim() : null;
     }
 
     /**

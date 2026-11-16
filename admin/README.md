@@ -5,9 +5,17 @@ App de escritorio para el **administrador**, hecha con **Java Swing**. Es un pan
 | Sección | Qué se hace |
 | --- | --- |
 | **Servidor** | Piloto verde o rojo según responda la API (`/api/version`, cada 5 segundos), botones para **arrancarla y pararla** (con el `.jar` o con Docker Compose) y las últimas líneas de su **log** |
-| **Tickets** | Los **reportes** de los usuarios, con filtros por estado, tipo y texto. Se ven la descripción y las fotos, se cambia el estado con una **nota interna** y hay acciones rápidas: **bloquear** al usuario (el reportado o el vendedor) y **retirar** el anuncio. Al cerrar un reporte, se crea el aviso para su autor |
+| **Tickets** | Los **reportes** de los usuarios, con filtros por estado, tipo y texto. Se ven la descripción y las fotos, se cambia el estado con una **nota interna** y hay acciones rápidas: **bloquear** al usuario (el reportado o el vendedor), **retirar** el anuncio y abrir la **ficha** del anuncio o del usuario. Al cerrar un reporte, se crea el aviso para su autor |
+| **Registro** | Todo lo que se hace desde el panel: **bloqueos y desbloqueos**, anuncios **retirados o borrados** y tickets cerrados, con el administrador, la fecha, sobre qué y el **motivo**. Se filtra por acción y se busca por texto; doble clic abre el anuncio o el usuario afectado |
 | **Desbloqueos** | Las **peticiones de desbloqueo** de los usuarios bloqueados, las pendientes primero. Se lee su mensaje y se **desbloquea** al usuario (la petición queda aceptada) o se **rechaza** con una respuesta opcional, que el usuario ve en la app al intentar entrar. Desbloquear desde Usuarios también da por aceptada su petición pendiente |
-| **Administración** | Las pestañas de siempre. **Usuarios:** buscar por nombre, @usuario, email o ciudad y **bloquearlos o desbloquearlos**. **Anuncios:** buscar, filtrar por estado y **borrar**. **Informes:** usuarios registrados, anuncios por plataforma y ventas en PDF |
+| **Administración** | Las pestañas de siempre. **Usuarios:** buscar por nombre, @usuario, email o ciudad, abrir su **ficha** y **bloquearlos o desbloquearlos**. **Anuncios:** buscar por título, vendedor o @usuario, filtrar por estado, abrir su **ficha** y **borrar**. **Informes:** usuarios registrados, anuncios por plataforma y ventas en PDF |
+
+**Fichas.** Con doble clic (o *Ver anuncio* / *Ver usuario*) se abre la ficha:
+
+- **Anuncio:** sus fotos (se pasan con ‹ ›), sus datos, su descripción y su vendedor, con botones para ir al vendedor, bloquearlo o desbloquearlo, y retirar o borrar el anuncio.
+- **Usuario:** sus datos, sus anuncios (doble clic abre uno) y su **historial de moderación**, con el botón de bloquear o desbloquear.
+
+Al bloquear, desbloquear, retirar o borrar se pide un **motivo** opcional, que queda en el registro.
 
 Solo pueden entrar los usuarios con rol `ADMIN`. En los datos de prueba: `admin@gametrader.com`, contraseña `1234`.
 
@@ -44,10 +52,10 @@ Para llevarla a otro ordenador sin crear el `.exe`: `./gradlew installDist` crea
 | Paquete (`src/main/java/com/alejandro/gametrader/admin`) | Contenido |
 | --- | --- |
 | *(raíz)* | `Main` (arranque), `Configuracion` (lee `config.properties`) y `Textos` (castellano y gallego) |
-| `datos` | `ConexionBD` y los DAO con las consultas JDBC: `UsuarioDAO`, `AnuncioDAO` y `ReporteDAO` |
-| `modelo` | `Usuario`, `Anuncio` y `Reporte`, las filas de las tablas |
+| `datos` | `ConexionBD` y los DAO con las consultas JDBC: `UsuarioDAO`, `AnuncioDAO`, `ReporteDAO`, `PeticionDesbloqueoDAO` y `RegistroDAO` (el registro de moderación) |
+| `modelo` | `Usuario`, `Anuncio`, `AnuncioDetalle`, `Reporte`, `PeticionDesbloqueo` y `EntradaRegistro`, las filas de las tablas |
 | `servidor` | `ServidorApi`: arrancar y parar la API, comprobar si responde y leer su log |
-| `ui` | Login, la ventana principal con el menú lateral y cada sección: `PanelServidor`, `PanelTickets` y las pestañas de usuarios, anuncios e informes |
+| `ui` | Login, la ventana principal con el menú lateral y cada sección: `PanelServidor`, `PanelTickets`, `PanelDesbloqueos`, `PanelRegistro`, las fichas `DialogoAnuncio` y `DialogoUsuario`, y las pestañas de usuarios, anuncios e informes |
 | `informes` | `GeneradorInformes`, que compila, rellena y exporta a PDF las plantillas de `resources/informes/*.jrxml` |
 
 Los textos están en `src/main/resources/textos.properties` (castellano) y `textos_gl.properties` (gallego). Los informes también salen en el idioma elegido, porque usan esos mismos textos.
@@ -64,6 +72,9 @@ Los textos están en `src/main/resources/textos.properties` (castellano) y `text
 | Al arrancar la API se guarda su número de proceso en `logs/api.pid` | Guardar solo el `Process` en memoria | Así se puede parar aunque el panel se haya cerrado y vuelto a abrir |
 | El aviso de reporte cerrado lo crea el panel, en la misma transacción | Que lo cree la API | El panel trabaja con JDBC y no pasa por la API; con la transacción, o se guardan el estado y el aviso o ninguno |
 | Retirar el anuncio reportado en vez de borrarlo | Borrarlo | Queda como prueba del reporte, y se puede volver a publicar si fue un error |
+| Cada acción se apunta en `registro_moderacion` en la misma transacción que la acción | Un archivo de log | O se guardan la acción y su apunte o ninguno, y se puede buscar y abrir desde el panel |
+| El registro guarda el título y el @usuario como texto | Solo los ids | Si el anuncio se borra, el registro sigue diciendo cuál era |
+| El motivo es opcional | Obligatorio | Muchas acciones son evidentes (spam) y obligarlo invitaría a escribir cualquier cosa |
 
 ## Pruebas
 
@@ -71,4 +82,4 @@ Los textos están en `src/main/resources/textos.properties` (castellano) y `text
 ./gradlew test
 ```
 
-Prueban la regla de acceso (solo un administrador sin bloquear y con su contraseña), la lectura de la configuración, cuándo se avisa al cerrar un ticket y a quién bloquea la acción rápida, los comandos de arranque del servidor, que las tres plantillas compilan y que el gallego tiene los mismos textos que el castellano.
+Prueban la regla de acceso (solo un administrador sin bloquear y con su contraseña), la lectura de la configuración, cuándo se avisa al cerrar un ticket y a quién bloquea la acción rápida, cómo se guarda el motivo del registro y que sus acciones son las mismas que en MySQL, los comandos de arranque del servidor, que las tres plantillas compilan y que el gallego tiene los mismos textos que el castellano.

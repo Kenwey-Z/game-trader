@@ -50,13 +50,14 @@ public class VentanaPrincipal extends JFrame {
         menu.add(Box.createVerticalStrut(20));
 
         JTabbedPane administracion = new JTabbedPane();
-        administracion.addTab(Textos.t("pestana.usuarios"), new PanelUsuarios(conexion));
-        administracion.addTab(Textos.t("pestana.anuncios"), new PanelAnuncios(conexion));
+        administracion.addTab(Textos.t("pestana.usuarios"), new PanelUsuarios(conexion, admin));
+        administracion.addTab(Textos.t("pestana.anuncios"), new PanelAnuncios(conexion, admin));
         administracion.addTab(Textos.t("pestana.informes"), new PanelInformes(conexion));
 
         anadirSeccion("servidor", "menu.servidor", new PanelServidor(conexion.configuracion()));
-        anadirSeccion("tickets", "menu.tickets", new PanelTickets(conexion));
-        anadirSeccion("desbloqueos", "menu.desbloqueos", new PanelDesbloqueos(conexion));
+        anadirSeccion("tickets", "menu.tickets", new PanelTickets(conexion, admin));
+        anadirSeccion("desbloqueos", "menu.desbloqueos", new PanelDesbloqueos(conexion, admin));
+        anadirSeccion("registro", "menu.registro", new PanelRegistro(conexion, admin));
         anadirSeccion("administracion", "menu.administracion", administracion);
 
         menu.add(Box.createVerticalGlue());

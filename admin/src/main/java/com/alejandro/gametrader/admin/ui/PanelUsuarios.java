@@ -1,5 +1,8 @@
 package com.alejandro.gametrader.admin.ui;
 
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseAdapter;
+import javax.swing.SwingUtilities;
 import com.alejandro.gametrader.admin.Textos;
 import com.alejandro.gametrader.admin.datos.ConexionBD;
 import com.alejandro.gametrader.admin.datos.UsuarioDAO;
@@ -19,7 +22,10 @@ import java.util.List;
 /** Pestaña de usuarios: buscarlos, ver cuántos anuncios tienen y bloquearlos o desbloquearlos */
 public class PanelUsuarios extends JPanel {
 
+    private final ConexionBD conexion;
+    private final Usuario admin;
     private final UsuarioDAO usuarios;
+    private final JButton botonVer = new JButton(Textos.t("usuarios.ver"));
     private final ModeloTabla<Usuario> modelo = new ModeloTabla<>(List.of(
             new ModeloTabla.Columna<>("columna.id", Long.class, Usuario::id),
             new ModeloTabla.Columna<>("columna.nombre", String.class, Usuario::nombre),
@@ -36,8 +42,10 @@ public class PanelUsuarios extends JPanel {
     private final JButton botonDesbloquear = new JButton(Textos.t("usuarios.desbloquear"));
     private final JLabel estado = new JLabel(" ");
 
-    public PanelUsuarios(ConexionBD conexion) {
+    public PanelUsuarios(ConexionBD conexion, Usuario admin) {
         super(new BorderLayout(0, 8));
+        this.conexion = conexion;
+        this.admin = admin;
         this.usuarios = new UsuarioDAO(conexion);
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
@@ -52,6 +60,7 @@ public class PanelUsuarios extends JPanel {
 
         JPanel pie = new JPanel(new BorderLayout());
         JPanel acciones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        acciones.add(botonVer);
         acciones.add(botonBloquear);
         acciones.add(botonDesbloquear);
         pie.add(estado, BorderLayout.WEST);
@@ -62,6 +71,13 @@ public class PanelUsuarios extends JPanel {
         campoBuscar.addActionListener(e -> cargar());
         botonBloquear.addActionListener(e -> cambiarBloqueo(true));
         botonDesbloquear.addActionListener(e -> cambiarBloqueo(false));
+        botonVer.addActionListener(e -> verUsuario());
+        tabla.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2) verUsuario();
+            }
+        });
         cargar();
     }
 
@@ -87,12 +103,24 @@ public class PanelUsuarios extends JPanel {
             return;
         }
         String pregunta = Textos.t(bloquear ? "usuarios.confirmar.bloquear" : "usuarios.confirmar.desbloquear", usuario.nombre());
-        if (!Avisos.confirmar(this, pregunta)) return;
+        String motivo = Avisos.pedirMotivo(this, pregunta);
+        if (motivo == null) return;
         ocupado(true);
         Avisos.enSegundoPlano(() -> {
-            usuarios.cambiarBloqueo(usuario.id(), bloquear);
+            usuarios.cambiarBloqueo(usuario.id(), bloquear, admin.id(), motivo);
             return null;
         }, nada -> cargar(), this::mostrarError);
+    }
+
+    // Abre la ficha del usuario elegido: sus datos, sus anuncios y su historial de moderación
+    private void verUsuario() {
+        int fila = tabla.getSelectedRow();
+        if (fila < 0) {
+            Avisos.informacion(this, Textos.t("usuarios.elige"));
+            return;
+        }
+        Usuario usuario = modelo.fila(tabla.convertRowIndexToModel(fila));
+        new DialogoUsuario(SwingUtilities.getWindowAncestor(this), conexion, admin, usuario.id(), this::cargar).setVisible(true);
     }
 
     private void ocupado(boolean siONo) {

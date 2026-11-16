@@ -45,8 +45,11 @@ public class PeticionDesbloqueoDAO {
         }
     }
 
-    /** Acepta la petición y desbloquea al usuario, en la misma transacción: o las dos cosas o ninguna. */
-    public void aceptar(PeticionDesbloqueo peticion) throws SQLException {
+    /**
+     * Acepta la petición y desbloquea al usuario, en la misma transacción: o las dos cosas o ninguna. El desbloqueo
+     * queda en el registro de moderación.
+     */
+    public void aceptar(PeticionDesbloqueo peticion, long adminId) throws SQLException {
         try (Connection c = conexion.abrir()) {
             c.setAutoCommit(false);
             try {
@@ -55,6 +58,7 @@ public class PeticionDesbloqueoDAO {
                     ps.setLong(1, peticion.usuarioId());
                     ps.executeUpdate();
                 }
+                RegistroDAO.apuntarUsuario(c, adminId, "DESBLOQUEAR_USUARIO", peticion.usuarioId(), null);
                 c.commit();
             } catch (SQLException e) {
                 c.rollback();

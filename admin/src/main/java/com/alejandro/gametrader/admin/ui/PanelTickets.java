@@ -1,5 +1,7 @@
 package com.alejandro.gametrader.admin.ui;
 
+import com.alejandro.gametrader.admin.modelo.Usuario;
+import com.alejandro.gametrader.admin.datos.AnuncioDAO;
 import com.alejandro.gametrader.admin.Textos;
 import com.alejandro.gametrader.admin.datos.ConexionBD;
 import com.alejandro.gametrader.admin.datos.ReporteDAO;
@@ -51,7 +53,10 @@ public class PanelTickets extends JPanel {
     private static final int LADO_MINIATURA = 140;
     private static final int LADO_FOTO_GRANDE = 800;
 
+    private final ConexionBD conexion;
+    private final Usuario admin;
     private final ReporteDAO reportes;
+    private final AnuncioDAO anuncios;
     private final UsuarioDAO usuarios;
     private final String directorioFotos;
     private final ModeloTabla<Reporte> modelo = new ModeloTabla<>(List.of(
@@ -80,11 +85,16 @@ public class PanelTickets extends JPanel {
     private final JButton botonGuardar = new JButton(Textos.t("tickets.guardar"));
     private final JButton botonBloquear = new JButton(Textos.t("tickets.bloquear"));
     private final JButton botonRetirar = new JButton(Textos.t("tickets.retirar"));
+    private final JButton botonVerAnuncio = new JButton(Textos.t("anuncios.ver"));
+    private final JButton botonVerUsuario = new JButton(Textos.t("usuarios.ver"));
     private Reporte elegido;
 
-    public PanelTickets(ConexionBD conexion) {
+    public PanelTickets(ConexionBD conexion, Usuario admin) {
         super(new BorderLayout(0, 8));
+        this.conexion = conexion;
+        this.admin = admin;
         this.reportes = new ReporteDAO(conexion);
+        this.anuncios = new AnuncioDAO(conexion);
         this.usuarios = new UsuarioDAO(conexion);
         this.directorioFotos = conexion.configuracion().directorioFotos();
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
@@ -115,6 +125,8 @@ public class PanelTickets extends JPanel {
         botonGuardar.addActionListener(e -> guardar());
         botonBloquear.addActionListener(e -> bloquear());
         botonRetirar.addActionListener(e -> retirar());
+        botonVerAnuncio.addActionListener(e -> verAnuncio());
+        botonVerUsuario.addActionListener(e -> verUsuario());
         mostrar(null);
         cargar();
     }
@@ -135,6 +147,8 @@ public class PanelTickets extends JPanel {
         agregar(detalle, new JScrollPane(campoNota));
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         botones.add(botonGuardar);
+        botones.add(botonVerAnuncio);
+        botones.add(botonVerUsuario);
         botones.add(botonBloquear);
         botones.add(botonRetirar);
         agregar(detalle, botones);
@@ -178,6 +192,8 @@ public class PanelTickets extends JPanel {
         campoNota.setEnabled(hay);
         botonBloquear.setEnabled(hay && reporte.usuarioABloquear() != null);
         botonRetirar.setEnabled(hay && reporte.anuncioId() != null);
+        botonVerAnuncio.setEnabled(hay && reporte.anuncioId() != null);
+        botonVerUsuario.setEnabled(hay);
         if (!hay) {
             detalleTitulo.setText(Textos.t("tickets.elige"));
             detalleDatos.setText(" ");
@@ -242,7 +258,7 @@ public class PanelTickets extends JPanel {
         String nota = campoNota.getText();
         botonGuardar.setEnabled(false);
         Avisos.enSegundoPlano(() -> {
-            reportes.guardar(reporte, estadoNuevo, nota);
+            reportes.guardar(reporte, estadoNuevo, nota, admin.id());
             return null;
         }, nada -> {
             estado.setText(Textos.t("tickets.guardado"));
@@ -254,20 +270,32 @@ public class PanelTickets extends JPanel {
         Reporte reporte = elegido;
         Long id = reporte.usuarioABloquear();
         String quien = Reporte.TIPO_USUARIO.equals(reporte.tipo()) ? "@" + reporte.usuarioReportado() : Textos.t("tickets.vendedor");
-        if (!Avisos.confirmar(this, Textos.t("tickets.confirmar.bloquear", quien))) return;
+        String motivo = Avisos.pedirMotivo(this, Textos.t("tickets.confirmar.bloquear", quien));
+        if (motivo == null) return;
         Avisos.enSegundoPlano(() -> {
-            usuarios.cambiarBloqueo(id, true);
+            usuarios.cambiarBloqueo(id, true, admin.id(), motivo);
             return null;
         }, nada -> Avisos.informacion(this, Textos.t("tickets.bloqueado")), this::mostrarError);
     }
 
     private void retirar() {
         Reporte reporte = elegido;
-        if (!Avisos.confirmar(this, Textos.t("tickets.confirmar.retirar", reporte.anuncioTitulo()))) return;
+        String motivo = Avisos.pedirMotivo(this, Textos.t("tickets.confirmar.retirar", reporte.anuncioTitulo()));
+        if (motivo == null) return;
         Avisos.enSegundoPlano(() -> {
-            reportes.retirarAnuncio(reporte.anuncioId());
+            anuncios.retirar(reporte.anuncioId(), admin.id(), motivo);
             return null;
         }, nada -> Avisos.informacion(this, Textos.t("tickets.retirado")), this::mostrarError);
+    }
+
+    // Abre la ficha del anuncio reportado, o la del usuario reportado (o la del autor, en los reportes de la app)
+    private void verAnuncio() {
+        new DialogoAnuncio(SwingUtilities.getWindowAncestor(this), conexion, admin, elegido.anuncioId(), this::cargar).setVisible(true);
+    }
+
+    private void verUsuario() {
+        Long id = elegido.usuarioABloquear() != null ? elegido.usuarioABloquear() : elegido.autorId();
+        new DialogoUsuario(SwingUtilities.getWindowAncestor(this), conexion, admin, id, this::cargar).setVisible(true);
     }
 
     private void mostrarError(Exception e) {

@@ -1,5 +1,9 @@
 package com.alejandro.gametrader.admin.ui;
 
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseAdapter;
+import javax.swing.SwingUtilities;
+import com.alejandro.gametrader.admin.modelo.Usuario;
 import com.alejandro.gametrader.admin.Textos;
 import com.alejandro.gametrader.admin.datos.AnuncioDAO;
 import com.alejandro.gametrader.admin.datos.ConexionBD;
@@ -22,10 +26,13 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Pestaña de anuncios: buscarlos por título o vendedor, filtrarlos por estado y borrar los que no deben estar */
+/** Pestaña de anuncios: buscarlos por título, vendedor o @usuario, filtrarlos por estado, verlos enteros y borrar los que no deben estar */
 public class PanelAnuncios extends JPanel {
 
+    private final ConexionBD conexion;
+    private final Usuario admin;
     private final AnuncioDAO anuncios;
+    private final JButton botonVer = new JButton(Textos.t("anuncios.ver"));
     private final String directorioFotos;
     private final ModeloTabla<Anuncio> modelo = new ModeloTabla<>(List.of(
             new ModeloTabla.Columna<>("columna.id", Long.class, Anuncio::id),
@@ -34,6 +41,7 @@ public class PanelAnuncios extends JPanel {
             new ModeloTabla.Columna<>("columna.precio", BigDecimal.class, Anuncio::precio),
             new ModeloTabla.Columna<>("columna.estado", String.class, a -> Textos.t("estado." + a.estado())),
             new ModeloTabla.Columna<>("columna.vendedor", String.class, Anuncio::vendedor),
+            new ModeloTabla.Columna<>("columna.usuario", String.class, a -> "@" + a.vendedorUsuario()),
             new ModeloTabla.Columna<>("columna.publicado", String.class, a -> Avisos.fecha(a.fechaPublicacion()))));
     private final JTable tabla = modelo.crearTabla();
     private final JTextField campoBuscar = new JTextField(22);
@@ -42,8 +50,10 @@ public class PanelAnuncios extends JPanel {
     private final JButton botonBorrar = new JButton(Textos.t("anuncios.borrar"));
     private final JLabel estado = new JLabel(" ");
 
-    public PanelAnuncios(ConexionBD conexion) {
+    public PanelAnuncios(ConexionBD conexion, Usuario admin) {
         super(new BorderLayout(0, 8));
+        this.conexion = conexion;
+        this.admin = admin;
         this.anuncios = new AnuncioDAO(conexion);
         this.directorioFotos = conexion.configuracion().directorioFotos();
         setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
@@ -72,6 +82,7 @@ public class PanelAnuncios extends JPanel {
 
         JPanel pie = new JPanel(new BorderLayout());
         JPanel acciones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        acciones.add(botonVer);
         acciones.add(botonBorrar);
         pie.add(estado, BorderLayout.WEST);
         pie.add(acciones, BorderLayout.EAST);
@@ -81,6 +92,13 @@ public class PanelAnuncios extends JPanel {
         campoBuscar.addActionListener(e -> cargar());
         filtroEstado.addActionListener(e -> cargar());
         botonBorrar.addActionListener(e -> borrar());
+        botonVer.addActionListener(e -> verAnuncio());
+        tabla.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2) verAnuncio();
+            }
+        });
         cargar();
     }
 
@@ -88,7 +106,7 @@ public class PanelAnuncios extends JPanel {
         String texto = campoBuscar.getText();
         String estadoElegido = (String) filtroEstado.getSelectedItem();
         ocupado(true);
-        Avisos.enSegundoPlano(() -> anuncios.listar(texto, estadoElegido), lista -> {
+        Avisos.enSegundoPlano(() -> anuncios.listar(texto, estadoElegido, null), lista -> {
             modelo.cambiarFilas(lista);
             ocupado(false);
             estado.setText(lista.isEmpty() ? Textos.t("comun.sin.resultados") : Textos.t("comun.resultados", lista.size()));
@@ -102,12 +120,24 @@ public class PanelAnuncios extends JPanel {
             return;
         }
         Anuncio anuncio = modelo.fila(tabla.convertRowIndexToModel(fila));
-        if (!Avisos.confirmar(this, Textos.t("anuncios.confirmar.borrar", anuncio.titulo()))) return;
+        String motivo = Avisos.pedirMotivo(this, Textos.t("anuncios.confirmar.borrar", anuncio.titulo()));
+        if (motivo == null) return;
         ocupado(true);
         Avisos.enSegundoPlano(() -> {
-            anuncios.borrar(anuncio.id(), directorioFotos);
+            anuncios.borrar(anuncio.id(), directorioFotos, admin.id(), motivo);
             return null;
         }, nada -> cargar(), this::mostrarError);
+    }
+
+    // Abre la ficha del anuncio elegido: sus fotos, sus datos y su vendedor
+    private void verAnuncio() {
+        int fila = tabla.getSelectedRow();
+        if (fila < 0) {
+            Avisos.informacion(this, Textos.t("anuncios.elige"));
+            return;
+        }
+        Anuncio anuncio = modelo.fila(tabla.convertRowIndexToModel(fila));
+        new DialogoAnuncio(SwingUtilities.getWindowAncestor(this), conexion, admin, anuncio.id(), this::cargar).setVisible(true);
     }
 
     private void ocupado(boolean siONo) {

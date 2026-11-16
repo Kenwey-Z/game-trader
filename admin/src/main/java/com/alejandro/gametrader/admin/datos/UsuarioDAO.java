@@ -80,11 +80,27 @@ public class UsuarioDAO {
         }
     }
 
+    /** Un usuario por su id, con cuántos anuncios tiene. Vacío si no existe. */
+    public Optional<Usuario> buscar(long id) throws SQLException {
+        String sql = """
+                SELECT u.id, u.nombre, u.nombre_usuario, u.email, u.ciudad, u.rol, u.bloqueado, u.fecha_registro,
+                       (SELECT COUNT(*) FROM anuncio a WHERE a.vendedor_id = u.id) AS anuncios
+                FROM usuario u WHERE u.id = ?
+                """;
+        try (Connection c = conexion.abrir(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(leer(rs)) : Optional.empty();
+            }
+        }
+    }
+
     /**
      * Bloquea o desbloquea a un usuario. A los administradores no se les puede bloquear desde aquí. Al bloquear,
-     * además, se invalidan sus tokens: la API ya lo echaría en la siguiente petición, pero así es inmediato.
+     * además, se invalidan sus tokens: la API ya lo echaría en la siguiente petición, pero así es inmediato. Queda
+     * apuntado en el registro de moderación, con quién lo hizo y el motivo (opcional), en la misma transacción.
      */
-    public void cambiarBloqueo(long id, boolean bloquear) throws SQLException {
+    public void cambiarBloqueo(long id, boolean bloquear, long adminId, String motivo) throws SQLException {
         String sql = """
                 UPDATE usuario
                 SET bloqueado = ?, tokens_validos_desde = IF(?, NOW(), tokens_validos_desde)
@@ -105,6 +121,7 @@ public class UsuarioDAO {
                         peticion.executeUpdate();
                     }
                 }
+                RegistroDAO.apuntarUsuario(c, adminId, bloquear ? "BLOQUEAR_USUARIO" : "DESBLOQUEAR_USUARIO", id, motivo);
                 c.commit();
             } catch (SQLException e) {
                 c.rollback();
