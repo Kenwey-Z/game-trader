@@ -1084,3 +1084,12 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | Decisión | Alternativa descartada | Por qué |
 | --- | --- | --- |
 | JDK 25 de Oracle para empaquetar | Pasar todo a JDK 21 | La plantilla del instalador (`escritorio/wix`) está hecha para el jpackage 25, y es el mismo JDK que en el PC |
+
+---
+
+## Campo de escribir del chat sin franja
+
+**Rama:** `fix/chat-campo-mensaje`.
+
+- La barra de escribir (chat y comentarios) tenía un fondo rectangular de lado a lado detrás de la caja redondeada. Ahora no tiene fondo: la caja es un bocadillo con relleno y una sombra con su misma forma, sin borde hasta que se escribe, y el botón de enviar es un círculo aparte con una sombra más marcada cuando hay texto.
+- Comprobado dibujándolo en claro y en oscuro, vacío y con texto.
