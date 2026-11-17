@@ -36,6 +36,7 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 
 ### Arreglos
 
+- El campo de escribir del chat y de los comentarios ya no tiene una franja rectangular detrás: la caja tiene forma de bocadillo, con su sombra, y el botón de enviar es un círculo aparte.
 - La app se caía en iOS (y en el ordenador) al iniciar sesión, por la ruta de reportar, que pasaba un enum que la navegación solo sabe pasar en Android.
 
 ## [1.3.0] · 2026-11-15
