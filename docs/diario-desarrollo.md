@@ -1093,3 +1093,11 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 
 - La barra de escribir (chat y comentarios) tenía un fondo rectangular de lado a lado detrás de la caja redondeada. Ahora no tiene fondo: la caja es un bocadillo con relleno y una sombra con su misma forma, sin borde hasta que se escribe, y el botón de enviar es un círculo aparte con una sombra más marcada cuando hay texto.
 - Comprobado dibujándolo en claro y en oscuro, vacío y con texto.
+
+---
+
+## Las actualizaciones de escritorio se ven antes
+
+**Rama:** `fix/actualizacion-cache`.
+
+- GitHub publica la versión con el APK y unos minutos después le añade el instalador de Windows. Si la API preguntaba a GitHub en medio, guardaba 10 minutos una versión sin instalador y los ordenadores no veían la actualización. Ahora, si a la última versión le falta el archivo de alguna plataforma, la API vuelve a preguntar al minuto (`tiempoCache`). 1 prueba nueva (151).

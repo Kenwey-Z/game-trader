@@ -19,6 +19,10 @@ const val PREFIJO_ETIQUETA_APK = "apk-"
 // Cuánto tiempo se guarda en memoria la última versión, para no preguntar a GitHub en cada petición
 private val TIEMPO_CACHE: Duration = Duration.ofMinutes(10)
 
+// Si a la última versión aún le falta el archivo de alguna plataforma (GitHub publica el APK unos minutos antes que el
+// instalador de Windows), se vuelve a preguntar mucho antes, para que los ordenadores no tarden 10 minutos en verla
+private val TIEMPO_CACHE_INCOMPLETA: Duration = Duration.ofMinutes(1)
+
 // Para qué plataforma es el archivo: el APK de Android o el instalador de Windows de la versión de escritorio. Los
 // dos van en la misma versión de GitHub
 enum class PlataformaActualizacion(val extension: String, val tipoContenido: String) {
@@ -53,6 +57,7 @@ class ActualizacionService(
     // La respuesta de GitHub sobre la última versión (null si no hay ninguna), con los archivos de las dos plataformas
     private var enMemoria: String? = null
     private var consultadaEn: Instant = Instant.EPOCH
+    private var tiempoCache: Duration = TIEMPO_CACHE
 
     val configurada: Boolean get() = token.isNotBlank()
 
@@ -61,7 +66,7 @@ class ActualizacionService(
     @Synchronized
     fun ultimaVersion(plataforma: PlataformaActualizacion = PlataformaActualizacion.ANDROID): VersionApp? {
         if (!configurada) return null
-        if (Duration.between(consultadaEn, Instant.now()) < TIEMPO_CACHE) return enMemoria?.let { leerVersion(it, plataforma) }
+        if (Duration.between(consultadaEn, Instant.now()) < tiempoCache) return enMemoria?.let { leerVersion(it, plataforma) }
         val respuesta = enviar(peticionGitHub("https://api.github.com/repos/$repositorio/releases/latest"), HttpResponse.BodyHandlers.ofString())
         enMemoria = when (respuesta.statusCode()) {
             200 -> respuesta.body()
@@ -69,6 +74,7 @@ class ActualizacionService(
             else -> throw ApiException(HttpStatus.BAD_GATEWAY, "GitHub no responde. Inténtalo más tarde")
         }
         consultadaEn = Instant.now()
+        tiempoCache = enMemoria?.let { tiempoCache(it) } ?: TIEMPO_CACHE
         return enMemoria?.let { leerVersion(it, plataforma) }
     }
 
@@ -104,6 +110,13 @@ class ActualizacionService(
             idArchivo = archivo.path("id").asLong(),
             tamano = archivo.path("size").asLong(),
         )
+    }
+
+    // Cuánto se puede guardar esta respuesta: poco si a la versión aún le falta el archivo de alguna plataforma
+    fun tiempoCache(cuerpo: String): Duration {
+        val nombres = json.readTree(cuerpo).path("assets").map { it.path("name").asText() }
+        val completa = PlataformaActualizacion.entries.all { plataforma -> nombres.any { it.endsWith(plataforma.extension) } }
+        return if (completa) TIEMPO_CACHE else TIEMPO_CACHE_INCOMPLETA
     }
 
     private fun peticionGitHub(url: String): HttpRequest.Builder =
