@@ -1,8 +1,5 @@
 package com.alejandro.gametrader.ui.pantallas.avisos
 
-import com.alejandro.gametrader.recursos.aviso_reporte_descartado
-import com.alejandro.gametrader.recursos.aviso_reporte_resuelto
-import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,6 +12,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.EventBusy
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material3.HorizontalDivider
@@ -36,22 +35,33 @@ import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.modelo.Aviso
 import com.alejandro.gametrader.modelo.TipoAviso
 import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.aviso_anuncio_borrado
+import com.alejandro.gametrader.recursos.aviso_anuncio_retirado
 import com.alejandro.gametrader.recursos.aviso_deseo_en_venta
+import com.alejandro.gametrader.recursos.aviso_reporte_descartado
+import com.alejandro.gametrader.recursos.aviso_reporte_resuelto
 import com.alejandro.gametrader.recursos.aviso_reserva_cancelada
+import com.alejandro.gametrader.recursos.aviso_respuesta_soporte
+import com.alejandro.gametrader.recursos.aviso_sin_publicar
+import com.alejandro.gametrader.recursos.aviso_sin_publicar_hasta
 import com.alejandro.gametrader.recursos.avisos_titulo
 import com.alejandro.gametrader.recursos.avisos_vacio
 import com.alejandro.gametrader.recursos.avisos_vacio_texto
+import com.alejandro.gametrader.recursos.sancion_motivo
 import com.alejandro.gametrader.ui.componentes.BarraSecundaria
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
 import com.alejandro.gametrader.ui.componentes.EstadoVacio
 import com.alejandro.gametrader.ui.componentes.formatearFecha
+import com.alejandro.gametrader.ui.componentes.formatearHora
 import com.alejandro.gametrader.ui.componentes.formatearImporte
+import kotlinx.datetime.LocalDateTime
 import org.jetbrains.compose.resources.stringResource
 
-// Lista de avisos: reservas que me han cancelado, anuncios nuevos de mi lista de deseos y reportes míos ya
-// cerrados, el más reciente arriba. Al tocar uno se abre el anuncio del que habla, o "Mis reportes"
+// Lista de avisos: reservas que me han cancelado, anuncios nuevos de mi lista de deseos, reportes míos ya cerrados
+// (con la respuesta del soporte) y lo que ha hecho el administrador con mis anuncios o mi cuenta (con el motivo), el
+// más reciente arriba. Al tocar uno se abre el anuncio del que habla, o "Mis reportes"
 @Composable
 fun PantallaAvisos(alVolver: () -> Unit, alAbrirAnuncio: (Long) -> Unit, alAbrirReportes: () -> Unit) {
     val contenedor = LocalContenedor.current
@@ -97,6 +107,20 @@ private fun FilaAviso(aviso: Aviso, alPulsar: (() -> Unit)?) {
             stringResource(Res.string.aviso_deseo_en_venta, aviso.titulo, formatearImporte(aviso.detalle?.toDoubleOrNull() ?: 0.0))
         TipoAviso.REPORTE_RESUELTO -> stringResource(Res.string.aviso_reporte_resuelto, aviso.titulo)
         TipoAviso.REPORTE_DESCARTADO -> stringResource(Res.string.aviso_reporte_descartado, aviso.titulo)
+        TipoAviso.ANUNCIO_RETIRADO -> stringResource(Res.string.aviso_anuncio_retirado, aviso.titulo)
+        TipoAviso.ANUNCIO_BORRADO -> stringResource(Res.string.aviso_anuncio_borrado, aviso.titulo)
+        // En este aviso el "título" es hasta cuándo dura (vacío: sin fecha)
+        TipoAviso.SIN_PUBLICAR -> aviso.titulo.takeIf { it.isNotBlank() }?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }
+            ?.let { stringResource(Res.string.aviso_sin_publicar_hasta, formatearFecha(it), formatearHora(it)) }
+            ?: stringResource(Res.string.aviso_sin_publicar)
+    }
+    // Lo que acompaña al aviso: la respuesta del soporte, o el motivo de la sanción
+    val explicacion = aviso.detalle?.let {
+        when (aviso.tipo) {
+            TipoAviso.REPORTE_RESUELTO, TipoAviso.REPORTE_DESCARTADO -> stringResource(Res.string.aviso_respuesta_soporte, it)
+            TipoAviso.ANUNCIO_RETIRADO, TipoAviso.ANUNCIO_BORRADO, TipoAviso.SIN_PUBLICAR -> stringResource(Res.string.sancion_motivo, it)
+            else -> null
+        }
     }
     Row(
         Modifier.fillMaxWidth().then(if (alPulsar != null) Modifier.clickable(onClick = alPulsar) else Modifier)
@@ -109,6 +133,7 @@ private fun FilaAviso(aviso: Aviso, alPulsar: (() -> Unit)?) {
                 TipoAviso.RESERVA_CANCELADA -> Icons.Outlined.EventBusy
                 TipoAviso.DESEO_EN_VENTA -> Icons.Outlined.Sell
                 TipoAviso.REPORTE_RESUELTO, TipoAviso.REPORTE_DESCARTADO -> Icons.Outlined.Flag
+                TipoAviso.ANUNCIO_RETIRADO, TipoAviso.ANUNCIO_BORRADO, TipoAviso.SIN_PUBLICAR -> Icons.Outlined.Gavel
             },
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
@@ -118,6 +143,7 @@ private fun FilaAviso(aviso: Aviso, alPulsar: (() -> Unit)?) {
             if (aviso.tipo == TipoAviso.RESERVA_CANCELADA) {
                 aviso.detalle?.let { Text("«$it»", style = MaterialTheme.typography.bodyMedium) }
             }
+            explicacion?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             Text(formatearFecha(aviso.fecha), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

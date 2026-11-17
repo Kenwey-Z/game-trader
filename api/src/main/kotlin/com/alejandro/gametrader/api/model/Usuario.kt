@@ -10,7 +10,9 @@ import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.time.LocalDateTime
 
-// Usuario de la app. El rol ADMIN lo usa la app de gestión; un usuario bloqueado no puede usar la API
+// Usuario de la app. El rol ADMIN lo usa la app de gestión. Puede tener dos sanciones, que pone el administrador desde
+// el panel: bloqueado (no puede usar la API) y sin publicar (la usa, pero no puede publicar anuncios). Con fecha
+// "hasta" son temporales y se acaban solas al pasar esa fecha
 @Entity
 @Table(name = "usuario")
 class Usuario(
@@ -39,6 +41,22 @@ class Usuario(
 
     @Column(nullable = false)
     var bloqueado: Boolean = false,
+
+    // Hasta cuándo dura el bloqueo (null: hasta que lo quite el administrador) y por qué. El motivo lo ve el usuario
+    @Column(name = "bloqueado_hasta")
+    var bloqueadoHasta: LocalDateTime? = null,
+
+    @Column(name = "motivo_bloqueo", length = 500)
+    var motivoBloqueo: String? = null,
+
+    @Column(name = "sin_publicar", nullable = false)
+    var sinPublicar: Boolean = false,
+
+    @Column(name = "sin_publicar_hasta")
+    var sinPublicarHasta: LocalDateTime? = null,
+
+    @Column(name = "motivo_sin_publicar", length = 500)
+    var motivoSinPublicar: String? = null,
 
     // Al cerrar sesión se guarda la hora: los tokens emitidos antes ya no valen, aunque no hayan caducado
     @Column(name = "tokens_validos_desde")
@@ -75,4 +93,21 @@ class Usuario(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
-)
+) {
+    // Una sanción temporal deja de valer al pasar su fecha, sin que nada tenga que quitarla
+    fun estaBloqueado(ahora: LocalDateTime = LocalDateTime.now()): Boolean =
+        bloqueado && (bloqueadoHasta == null || ahora.isBefore(bloqueadoHasta))
+
+    fun puedePublicar(ahora: LocalDateTime = LocalDateTime.now()): Boolean =
+        !(sinPublicar && (sinPublicarHasta == null || ahora.isBefore(sinPublicarHasta)))
+}
+
+// Lo que se le dice a la app de una sanción, en los "errores" de la respuesta: el motivo y, si es temporal, la fecha
+// y los segundos que faltan. Con los segundos la app hace la cuenta atrás aunque el reloj del móvil no esté en hora
+fun datosSancion(motivo: String?, hasta: LocalDateTime?, ahora: LocalDateTime = LocalDateTime.now()): Map<String, String> = buildMap {
+    motivo?.let { put("motivo", it) }
+    hasta?.let {
+        put("hasta", it.toString())
+        put("segundos", java.time.Duration.between(ahora, it).seconds.coerceAtLeast(0).toString())
+    }
+}

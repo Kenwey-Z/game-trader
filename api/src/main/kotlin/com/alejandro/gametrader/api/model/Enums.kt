@@ -29,7 +29,10 @@ enum class TipoMensaje { TEXTO, OFERTA, CONTRAOFERTA, OFERTA_ACEPTADA, OFERTA_RE
 
 // Tipos de aviso: una reserva que me han cancelado, un anuncio nuevo de algo de mi lista de deseos, o que el
 // administrador ha cerrado un reporte mío (resuelto o descartado)
-enum class TipoAviso { RESERVA_CANCELADA, DESEO_EN_VENTA, REPORTE_RESUELTO, REPORTE_DESCARTADO }
+// Los tres últimos se los crea el panel al usuario sancionado: anuncio retirado o borrado, y sin poder publicar
+enum class TipoAviso {
+    RESERVA_CANCELADA, DESEO_EN_VENTA, REPORTE_RESUELTO, REPORTE_DESCARTADO, ANUNCIO_RETIRADO, ANUNCIO_BORRADO, SIN_PUBLICAR,
+}
 
 // Motivos de un reporte. Cada tipo de reporte admite solo algunos (ver TipoReporte)
 enum class CategoriaReporte {

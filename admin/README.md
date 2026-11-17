@@ -8,7 +8,7 @@ App de escritorio para el **administrador**, hecha con **Java Swing**. Es un pan
 | **Tickets** | Los **reportes** de los usuarios, con filtros por estado, tipo y texto. Se ven la descripción y las fotos, se cambia el estado con una **nota interna** y hay acciones rápidas: **bloquear** al usuario (el reportado o el vendedor), **retirar** el anuncio y abrir la **ficha** del anuncio o del usuario. Al cerrar un reporte, se crea el aviso para su autor |
 | **Registro** | Todo lo que se hace desde el panel: **bloqueos y desbloqueos**, anuncios **retirados o borrados** y tickets cerrados, con el administrador, la fecha, sobre qué y el **motivo**. Se filtra por acción y se busca por texto; doble clic abre el anuncio o el usuario afectado |
 | **Desbloqueos** | Las **peticiones de desbloqueo** de los usuarios bloqueados, las pendientes primero. Se lee su mensaje y se **desbloquea** al usuario (la petición queda aceptada) o se **rechaza** con una respuesta opcional, que el usuario ve en la app al intentar entrar. Desbloquear desde Usuarios también da por aceptada su petición pendiente |
-| **Administración** | Las pestañas de siempre. **Usuarios:** buscar por nombre, @usuario, email o ciudad, abrir su **ficha** y **bloquearlos o desbloquearlos**. **Anuncios:** buscar por título, vendedor o @usuario, filtrar por estado, abrir su **ficha** y **borrar**. **Informes:** usuarios registrados, anuncios por plataforma y ventas en PDF |
+| **Administración** | Las pestañas de siempre. **Usuarios:** buscar por nombre, @usuario, email o ciudad, abrir su **ficha**, **sancionarlos** (sin entrar o sin publicar, con fecha o sin ella) y **quitarles la sanción**. **Anuncios:** buscar por título, vendedor o @usuario, filtrar por estado, abrir su **ficha** y **borrar**. **Informes:** usuarios registrados, anuncios por plataforma y ventas en PDF |
 
 **Fichas.** Con doble clic (o *Ver anuncio* / *Ver usuario*) se abre la ficha:
 
@@ -77,6 +77,8 @@ Los textos están en `src/main/resources/textos.properties` (castellano) y `text
 | El aviso de reporte cerrado lo crea el panel, en la misma transacción | Que lo cree la API | El panel trabaja con JDBC y no pasa por la API; con la transacción, o se guardan el estado y el aviso o ninguno |
 | Sesión guardada cifrada con DPAPI y comprobada en la base de datos | Guardar la contraseña, o no recordar la sesión | Nunca se guarda la contraseña, el archivo no sirve en otra cuenta de Windows, y un bloqueo o un cambio de contraseña la anulan |
 | Antes de abrir ngrok se mira si el túnel ya está abierto (cabecera `Ngrok-Error-Code`) | Lanzarlo siempre | Un segundo ngrok con la misma dirección falla; así, si ya se abrió a mano, no se toca |
+| Sanciones con fecha que se acaban solas | Una tarea que las quite | No depende de que nada se ejecute a tiempo: la API y el panel comparan la fecha con la hora |
+| Motivo obligatorio al sancionar, y el aviso en la misma transacción | Motivo opcional | El usuario lo ve en la app; sin motivo no entendería la sanción |
 | Retirar el anuncio reportado en vez de borrarlo | Borrarlo | Queda como prueba del reporte, y se puede volver a publicar si fue un error |
 | Cada acción se apunta en `registro_moderacion` en la misma transacción que la acción | Un archivo de log | O se guardan la acción y su apunte o ninguno, y se puede buscar y abrir desde el panel |
 | El registro guarda el título y el @usuario como texto | Solo los ids | Si el anuncio se borra, el registro sigue diciendo cuál era |

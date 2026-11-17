@@ -54,11 +54,11 @@ public class PeticionDesbloqueoDAO {
             c.setAutoCommit(false);
             try {
                 responder(c, peticion.id(), "ACEPTADA", null);
-                try (PreparedStatement ps = c.prepareStatement("UPDATE usuario SET bloqueado = FALSE WHERE id = ?")) {
+                try (PreparedStatement ps = c.prepareStatement("UPDATE usuario SET bloqueado = FALSE, bloqueado_hasta = NULL, motivo_bloqueo = NULL WHERE id = ?")) {
                     ps.setLong(1, peticion.usuarioId());
                     ps.executeUpdate();
                 }
-                RegistroDAO.apuntarUsuario(c, adminId, "DESBLOQUEAR_USUARIO", peticion.usuarioId(), null);
+                RegistroDAO.apuntarUsuario(c, adminId, "DESBLOQUEAR_USUARIO", peticion.usuarioId(), null, null);
                 c.commit();
             } catch (SQLException e) {
                 c.rollback();

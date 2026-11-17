@@ -120,7 +120,7 @@ public class PanelAnuncios extends JPanel {
             return;
         }
         Anuncio anuncio = modelo.fila(tabla.convertRowIndexToModel(fila));
-        String motivo = Avisos.pedirMotivo(this, Textos.t("anuncios.confirmar.borrar", anuncio.titulo()));
+        String motivo = Avisos.pedirMotivo(this, Textos.t("anuncios.confirmar.borrar", anuncio.titulo()), Textos.t("motivo.vendedor"));
         if (motivo == null) return;
         ocupado(true);
         Avisos.enSegundoPlano(() -> {

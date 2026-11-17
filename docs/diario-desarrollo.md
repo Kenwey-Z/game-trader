@@ -1052,3 +1052,21 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | Guardar la sesión cifrada con DPAPI | Guardar la contraseña o un archivo sin cifrar | Sin la contraseña, y nadie puede fabricar el archivo para entrar sin ella |
 | Comprobar `tokens_validos_desde` al recuperar la sesión | Fiarse del archivo durante los 3 días | Igual que la API: un bloqueo o un cambio de contraseña cierran las sesiones abiertas |
 | Mirar la cabecera de error de ngrok | Mirar solo si la API contesta por internet | Con la API parada el túnel sigue abierto, y lanzar otro ngrok fallaría |
+
+---
+
+## Sanciones por tiempo, avisos al sancionado y respuesta del soporte
+
+**Rama:** `feature/sanciones`.
+
+- **Base de datos:** en `usuario`, `bloqueado_hasta` y `motivo_bloqueo`, y `sin_publicar`, `sin_publicar_hasta` y `motivo_sin_publicar` (fecha NULL: sin fecha). `reporte.respuesta` para quien lo reportó. Avisos nuevos `ANUNCIO_RETIRADO`, `ANUNCIO_BORRADO` y `SIN_PUBLICAR`, y `aviso.detalle` pasa a 1000 caracteres para que quepa la respuesta. En el registro, `LIMITAR_PUBLICAR` y `PERMITIR_PUBLICAR`. Todo en `schema.sql` y en la migración `1.3.0.sql`, y aplicado a la base de datos real (solo añade columnas y valores).
+- **API:** `Usuario.estaBloqueado()` y `puedePublicar()`: una sanción con fecha deja de valer al pasarla, sin ninguna tarea programada. El 403 de una cuenta bloqueada lleva `motivo`, `hasta` y `segundos`; publicar estando sin publicar responde 403 con `publicar: sancion`; el perfil propio dice si se puede publicar. 6 pruebas nuevas (150).
+- **Panel:** `DialogoSancion` (qué no puede hacer, cuánto tiempo y el motivo, obligatorio porque lo ve el usuario), *Quitar sanción* (si tiene las dos, se elige cuál), la columna *Sanción* en Usuarios, el motivo en la ficha del usuario, y en Tickets la *Respuesta para quien lo reportó*. Al retirar o borrar un anuncio y al dejar sin publicar se crea el aviso en la misma transacción (`AvisoDAO`). 4 pruebas nuevas (26), y el flujo entero probado en una copia de la base de datos que se borró al terminar.
+- **App (Android, iOS y escritorio):** en el login, el motivo del bloqueo y una cuenta atrás (`segundosRestantes`, con el reloj monótono); en Vender, una tarjeta con el motivo y la cuenta atrás y el botón de publicar desactivado; los avisos nuevos con su motivo, y la respuesta del soporte en el aviso y en *Mis reportes*. 6 pruebas nuevas.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| La sanción actual en columnas de `usuario` y el historial en `registro_moderacion` | Una tabla de sanciones | Se comprueba en cada petición sin consultas de más, y el historial ya existía |
+| La sanción con fecha se acaba sola al compararla con la hora | Una tarea programada que la quite | No hay nada que pueda fallar o quedarse sin ejecutar si la API está parada |
+| La API manda los segundos que faltan | Mandar solo la fecha | La cuenta atrás sale bien aunque el reloj del móvil no esté en hora |
+| Motivo obligatorio al sancionar | Opcional, como en el registro | El usuario lo ve: una sanción sin explicación no se entiende |

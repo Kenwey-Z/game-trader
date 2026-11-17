@@ -56,6 +56,10 @@ class Reporte(
     @Column(name = "nota_interna", length = 1000)
     var notaInterna: String? = null,
 
+    // Respuesta del soporte para quien lo reportó (la nota interna no la ve)
+    @Column(length = 1000)
+    var respuesta: String? = null,
+
     @Column(nullable = false, updatable = false)
     var fecha: LocalDateTime = LocalDateTime.now(),
 

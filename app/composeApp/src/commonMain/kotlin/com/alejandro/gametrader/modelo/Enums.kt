@@ -29,7 +29,10 @@ enum class TipoMensaje { TEXTO, OFERTA, CONTRAOFERTA, OFERTA_ACEPTADA, OFERTA_RE
 // Tipos de aviso: una reserva que me han cancelado, un anuncio nuevo de algo de mi lista de deseos, o un reporte
 // mío que el administrador ha cerrado
 @Serializable
-enum class TipoAviso { RESERVA_CANCELADA, DESEO_EN_VENTA, REPORTE_RESUELTO, REPORTE_DESCARTADO }
+// Los tres últimos se los crea el administrador desde el panel: anuncio retirado o borrado, y sin poder publicar
+enum class TipoAviso {
+    RESERVA_CANCELADA, DESEO_EN_VENTA, REPORTE_RESUELTO, REPORTE_DESCARTADO, ANUNCIO_RETIRADO, ANUNCIO_BORRADO, SIN_PUBLICAR,
+}
 
 // Cómo va la petición de desbloqueo de una cuenta bloqueada (igual que en la API)
 @Serializable

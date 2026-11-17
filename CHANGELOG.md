@@ -4,6 +4,13 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 
 ## [Sin publicar]
 
+### Sanciones y respuestas del soporte
+
+- **Sanciones por tiempo:** el administrador puede **bloquear** a un usuario (no puede entrar) o **dejarlo sin publicar** (entra y compra, pero no publica), durante 1 día, 3 días, 1 semana, 1 mes, los días que elija o sin fecha. Una sanción temporal se acaba sola, y cualquiera se puede quitar al momento desde el panel.
+- **Cuenta atrás:** el usuario bloqueado ve en el login el motivo y cuánto le falta para volver a entrar; el que no puede publicar lo ve en Vender. Al llegar a cero, puede volver a hacerlo.
+- **Avisos al sancionado:** si le retiran o le borran un anuncio, o le dejan sin publicar, le llega un aviso con el motivo.
+- **Respuesta del soporte:** al cerrar un ticket se puede escribir un mensaje para quien lo reportó. Lo ve en el aviso y en *Mis reportes*.
+
 ### App de gestión
 
 - **Ficha del anuncio:** con doble clic en Anuncios (o desde Tickets y desde el registro) se ve el anuncio como en la app: sus fotos con flechas, sus datos, su descripción y su vendedor. Desde ella se va al vendedor, se le bloquea o desbloquea, y se retira o se borra el anuncio.

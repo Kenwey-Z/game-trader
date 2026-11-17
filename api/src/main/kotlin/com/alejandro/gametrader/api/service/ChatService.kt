@@ -38,7 +38,7 @@ class ChatService(
     fun abrir(usuarioId: Long, otroId: Long): ConversacionResponse {
         if (usuarioId == otroId) throw ApiException.peticionIncorrecta("No puedes escribirte a ti mismo")
         val otro = usuarioRepository.findById(otroId).orElseThrow { ApiException.noEncontrado("El usuario no existe") }
-        if (otro.bloqueado) throw ApiException.conflicto("Este usuario está bloqueado y no puede recibir mensajes")
+        if (otro.estaBloqueado()) throw ApiException.conflicto("Este usuario está bloqueado y no puede recibir mensajes")
         return conversacionEntre(usuarioId, otroId).aRespuesta(usuarioId)
     }
 

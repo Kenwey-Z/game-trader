@@ -31,7 +31,7 @@ class ReporteDAOTest {
     }
 
     private static Reporte reporte(String tipo, Long anuncioId, Long vendedorId, Long reportadoId) {
-        return new Reporte(1, tipo, "OTRO", "Asunto", null, "ABIERTO", null, null, 2, "laura",
+        return new Reporte(1, tipo, "OTRO", "Asunto", null, "ABIERTO", null, null, null, 2, "laura",
                 anuncioId, anuncioId == null ? null : "Zelda", vendedorId, reportadoId, reportadoId == null ? null : "marcos", 0);
     }
 }

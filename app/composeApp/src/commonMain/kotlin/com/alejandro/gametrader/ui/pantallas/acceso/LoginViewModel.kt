@@ -8,7 +8,9 @@ import com.alejandro.gametrader.datos.remoto.ErrorApi
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.modelo.EstadoPeticion
 import com.alejandro.gametrader.modelo.Limites
+import com.alejandro.gametrader.modelo.Sancion
 import com.alejandro.gametrader.modelo.Validacion
+import com.alejandro.gametrader.modelo.sancionDe
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.error_credenciales
 import com.alejandro.gametrader.recursos.error_cuenta_bloqueada
@@ -23,9 +25,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-// La cuenta está bloqueada: cómo va su petición de desbloqueo (null si no ha pedido ninguna) y, si se rechazó,
-// lo que contestó el administrador
-data class CuentaBloqueada(val peticion: EstadoPeticion? = null, val respuesta: String? = null)
+// La cuenta está bloqueada: cómo va su petición de desbloqueo (null si no ha pedido ninguna), si se rechazó, lo
+// que contestó el administrador, y el motivo del bloqueo y cuánto le falta (si es temporal)
+data class CuentaBloqueada(
+    val peticion: EstadoPeticion? = null,
+    val respuesta: String? = null,
+    val sancion: Sancion = Sancion(),
+)
 
 data class LoginUiState(
     val email: String = "",
@@ -92,7 +98,7 @@ class LoginViewModel(
                     "sin_confirmar" -> _estado.update { it.copy(emailPorConfirmar = actual.email.trim()) }
                     "bloqueada" -> _estado.update {
                         val peticion = EstadoPeticion.entries.firstOrNull { estado -> estado.name == errores["peticion"] }
-                        it.copy(bloqueo = CuentaBloqueada(peticion, errores["respuesta"]))
+                        it.copy(bloqueo = CuentaBloqueada(peticion, errores["respuesta"], sancionDe(errores)))
                     }
                     else -> {
                         val mensaje = e.aMensaje(
@@ -131,14 +137,14 @@ class LoginViewModel(
             try {
                 sesion.pedirDesbloqueo(actual.email, actual.contrasena, actual.mensajeDesbloqueo)
                 _estado.update {
-                    it.copy(pidiendoDesbloqueo = false, mensajeDesbloqueo = "", bloqueo = CuentaBloqueada(EstadoPeticion.PENDIENTE))
+                    it.copy(pidiendoDesbloqueo = false, mensajeDesbloqueo = "", bloqueo = it.bloqueoPendiente())
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 // 409: ya había una pendiente, así que se dice como si se acabara de enviar
                 if ((e as? ErrorApi)?.estado == 409) {
-                    _estado.update { it.copy(pidiendoDesbloqueo = false, bloqueo = CuentaBloqueada(EstadoPeticion.PENDIENTE)) }
+                    _estado.update { it.copy(pidiendoDesbloqueo = false, bloqueo = it.bloqueoPendiente()) }
                     return@launch
                 }
                 // Un 429 puede ser "ya lo pediste hoy" o demasiadas contraseñas mal: lo dice el campo "peticion"
@@ -156,3 +162,7 @@ class LoginViewModel(
         }
     }
 }
+
+// Tras pedir el desbloqueo, la petición queda pendiente, pero se sigue viendo el motivo y la cuenta atrás
+private fun LoginUiState.bloqueoPendiente() =
+    bloqueo?.copy(peticion = EstadoPeticion.PENDIENTE, respuesta = null) ?: CuentaBloqueada(EstadoPeticion.PENDIENTE)

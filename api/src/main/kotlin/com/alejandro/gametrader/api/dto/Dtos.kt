@@ -115,6 +115,12 @@ data class UsuarioResponse(
     val rol: Rol,
     val fechaRegistro: LocalDateTime,
     val aceptaOfertasBiblioteca: Boolean,
+    // Si ahora mismo no puede publicar: el motivo y, si es temporal, hasta cuándo y cuántos segundos faltan. Solo se
+    // lo devuelve a él mismo (esta respuesta lleva su email: nunca es la de otro usuario)
+    val sinPublicar: Boolean = false,
+    val motivoSinPublicar: String? = null,
+    val sinPublicarHasta: LocalDateTime? = null,
+    val sinPublicarSegundos: Long? = null,
 )
 
 data class AuthResponse(
@@ -597,4 +603,6 @@ data class ReporteResponse(
     val numeroFotos: Int,
     // De qué trata: el título del anuncio o el @usuario reportado (null en los de la app o si ya no existe)
     val sobre: String?,
+    // Lo que le contesta el soporte al cerrarlo
+    val respuesta: String? = null,
 )

@@ -14,6 +14,8 @@ public record Reporte(
         String descripcion,
         String estado,
         String notaInterna,
+        // Lo que le contesta el soporte a quien lo reportó (la nota interna no la ve)
+        String respuesta,
         LocalDateTime fecha,
         long autorId,
         String autor,

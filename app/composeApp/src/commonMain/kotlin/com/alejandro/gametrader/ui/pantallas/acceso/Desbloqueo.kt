@@ -20,24 +20,29 @@ import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.modelo.EstadoPeticion
 import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.bloqueo_cuenta_atras
 import com.alejandro.gametrader.recursos.bloqueo_explicacion
 import com.alejandro.gametrader.recursos.bloqueo_pendiente
 import com.alejandro.gametrader.recursos.bloqueo_rechazada
 import com.alejandro.gametrader.recursos.bloqueo_respuesta
+import com.alejandro.gametrader.recursos.bloqueo_terminado
 import com.alejandro.gametrader.recursos.bloqueo_titulo
 import com.alejandro.gametrader.recursos.boton_enviar
 import com.alejandro.gametrader.recursos.boton_pedir_desbloqueo
 import com.alejandro.gametrader.recursos.campo_mensaje_desbloqueo
 import com.alejandro.gametrader.recursos.cancelar
 import com.alejandro.gametrader.recursos.desbloqueo_explicacion
+import com.alejandro.gametrader.recursos.sancion_motivo
 import com.alejandro.gametrader.ui.componentes.Aviso
 import com.alejandro.gametrader.ui.componentes.CampoTexto
 import com.alejandro.gametrader.ui.componentes.Mensaje
+import com.alejandro.gametrader.ui.componentes.formatearCuentaAtras
+import com.alejandro.gametrader.ui.componentes.segundosRestantes
 import com.alejandro.gametrader.ui.componentes.texto
 import org.jetbrains.compose.resources.stringResource
 
-// Recuadro del login cuando la cuenta está bloqueada: qué pasa con su petición de desbloqueo y, si no tiene
-// una pendiente, el botón para pedirlo
+// Recuadro del login cuando la cuenta está bloqueada: el motivo, cuánto falta si el bloqueo es temporal (con una
+// cuenta atrás), qué pasa con su petición de desbloqueo y, si no tiene una pendiente, el botón para pedirlo
 @Composable
 fun TarjetaCuentaBloqueada(bloqueo: CuentaBloqueada, alPedirDesbloqueo: () -> Unit) {
     Card(
@@ -56,9 +61,23 @@ fun TarjetaCuentaBloqueada(bloqueo: CuentaBloqueada, alPedirDesbloqueo: () -> Un
                 EstadoPeticion.RECHAZADA -> Res.string.bloqueo_rechazada
                 else -> Res.string.bloqueo_explicacion
             }
-            Text(stringResource(texto), color = MaterialTheme.colorScheme.onErrorContainer)
+            val color = MaterialTheme.colorScheme.onErrorContainer
+            bloqueo.sancion.motivo?.let { Text(stringResource(Res.string.sancion_motivo, it), color = color) }
+            // Si es temporal, la cuenta atrás; al llegar a cero ya puede volver a entrar
+            val terminado = bloqueo.sancion.segundos?.let { segundos ->
+                val quedan = segundosRestantes(segundos)
+                Text(
+                    if (quedan > 0) stringResource(Res.string.bloqueo_cuenta_atras, formatearCuentaAtras(quedan))
+                    else stringResource(Res.string.bloqueo_terminado),
+                    color = color,
+                    fontWeight = FontWeight.Bold,
+                )
+                quedan == 0L
+            } ?: false
+            if (terminado) return@Column
+            Text(stringResource(texto), color = color)
             bloqueo.respuesta?.let {
-                Text(stringResource(Res.string.bloqueo_respuesta, it), color = MaterialTheme.colorScheme.onErrorContainer)
+                Text(stringResource(Res.string.bloqueo_respuesta, it), color = color)
             }
             if (bloqueo.peticion != EstadoPeticion.PENDIENTE) {
                 OutlinedButton(onClick = alPedirDesbloqueo) { Text(stringResource(Res.string.boton_pedir_desbloqueo)) }
