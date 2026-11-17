@@ -27,7 +27,7 @@ import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
 import com.alejandro.gametrader.ui.componentes.EstadoVacio
 import com.alejandro.gametrader.ui.componentes.TarjetaAnuncio
-import com.alejandro.gametrader.ui.pantallas.inicio.ANCHO_MINIMO_TARJETA
+import com.alejandro.gametrader.ui.pantallas.inicio.anchoMinimoTarjeta
 import org.jetbrains.compose.resources.stringResource
 
 // Anuncios a la venta de un juego de la lista de deseos, en la misma cuadrícula que el catálogo
@@ -48,7 +48,7 @@ fun PantallaAnunciosJuego(titulo: String, plataformaId: Long, alVolver: () -> Un
                     EstadoVacio(icono = Icons.Outlined.SearchOff, titulo = titulo, texto = stringResource(Res.string.anuncios_juego_vacio))
                 } else {
                     LazyVerticalGrid(
-                        columns = GridCells.Adaptive(ANCHO_MINIMO_TARJETA),
+                        columns = GridCells.Adaptive(anchoMinimoTarjeta()),
                         contentPadding = PaddingValues(16.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),

@@ -28,7 +28,9 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 ### Versión para el ordenador
 
 - **Menú lateral**, como en un programa de escritorio, en lugar del menú flotante del móvil cuando la ventana es ancha: las secciones con sus contadores, Ajustes y quién ha entrado. El contenido aprovecha el ancho.
-- **Buzón en dos paneles:** las conversaciones a la izquierda y el chat a la derecha, sin salir del Buzón.
+- **Buzón en dos paneles:** a todo el ancho mientras no hay ninguna conversación abierta; al abrir una, el Buzón a la izquierda y el chat a la derecha, sin salir del Buzón.
+- **Anuncios más grandes** en las cuadrículas (Inicio, Favoritos y los anuncios de un juego).
+- Al pulsar en tu nombre del menú lateral se abre siempre tu perfil.
 - **Barra de título** de Windows con los colores de la app (oscura en modo oscuro), en vez de la franja blanca.
 - **Instalador de la mitad de tamaño** (de 149 a 73 MB), con lo mismo: lleva solo los módulos de Java que usa la app y pasa por ProGuard.
 
