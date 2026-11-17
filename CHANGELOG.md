@@ -27,12 +27,22 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 
 ### Versión para el ordenador
 
+- **Menú lateral**, como en un programa de escritorio, en lugar del menú flotante del móvil cuando la ventana es ancha: las secciones con sus contadores, Ajustes y quién ha entrado. El contenido aprovecha el ancho.
+- **Buzón en dos paneles:** las conversaciones a la izquierda y el chat a la derecha, sin salir del Buzón.
+- **Barra de título** de Windows con los colores de la app (oscura en modo oscuro), en vez de la franja blanca.
+- **Instalador de la mitad de tamaño** (de 149 a 73 MB), con lo mismo: lleva solo los módulos de Java que usa la app y pasa por ProGuard.
+
 - **Game Trader para Windows:** la misma app en una ventana, con su instalador (`Game Trader-1.3.0.exe`). Lleva su propio Java, se instala sin permisos de administrador y crea accesos directos en el escritorio y en el menú Inicio.
 - Al instalar, si se elige una carpeta, la app va dentro de una subcarpeta `GameTrader`; la carpeta que propone es `%LOCALAPPDATA%\GameTrader`.
 - En el ordenador las fotos se eligen de los archivos (no hay botón de cámara), la sesión se guarda cifrada con el cifrado de Windows y la app se adapta al tamaño de la ventana, como en una tablet.
 - A pantalla completa, el contenido va en una columna centrada de 1200 dp como mucho, en vez de estirarse de borde a borde.
 - **Se actualiza sola**, como la de Android: cada cambio en `main` crea también el instalador de Windows, y la app avisa, lo descarga, lo abre y se cierra para instalar la versión nueva.
 - Las fotos de los anuncios se pasan con flechas a los lados de la foto, y en el visor a pantalla completa también con las teclas ← y →.
+
+### Emoticonos
+
+- **Selector de emoticonos** en el chat y en los comentarios, en todas las versiones: por grupos (caras, gestos, videojuegos, animales y comida, objetos y símbolos), y se ponen donde está el cursor.
+- Los textos se recortan sin partir un emoticono por la mitad al llegar al máximo, y la inicial del avatar puede ser un emoticono.
 
 ### Arreglos
 

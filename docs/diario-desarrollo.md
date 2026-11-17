@@ -1101,3 +1101,21 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 **Rama:** `fix/actualizacion-cache`.
 
 - GitHub publica la versión con el APK y unos minutos después le añade el instalador de Windows. Si la API preguntaba a GitHub en medio, guardaba 10 minutos una versión sin instalador y los ordenadores no veían la actualización. Ahora, si a la última versión le falta el archivo de alguna plataforma, la API vuelve a preguntar al minuto (`tiempoCache`). 1 prueba nueva (151).
+
+---
+
+## Emoticonos y versión de escritorio más profesional
+
+**Rama:** `feature/escritorio-profesional`.
+
+- **Emoticonos:** la base de datos ya era `utf8mb4` en todas las columnas, y la API pasa a decirlo en la conexión (`characterEncoding=UTF-8`). Selector propio (`SelectorEmoticonos`) en el campo de escribir, con unos 230 emoticonos por grupos y sin librerías: los dibuja la fuente de emoticonos del sistema, también en Windows (comprobado dibujándolo). Se ponen en el cursor (`insertarTexto`). `recortar` y `primerSimbolo` no parten un emoticono (pares sustitutos, tonos de piel, variantes y uniones de ancho cero). 9 pruebas nuevas.
+- **Barra de título:** se mantiene la de Windows (arrastrar, encajar, maximizar) y se pinta con DWM por JNA (`DwmSetWindowAttribute`: modo oscuro y colores de fondo, borde y texto), desde el `actual` de escritorio de `AjustarBarrasSistema`.
+- **Menú lateral y dos paneles:** con ratón y la ventana de 900 dp o más, `NavegacionPrincipal` pone `MenuLateral` a la izquierda en vez del menú flotante (`LocalMenuLateral` quita el hueco de abajo), y el Buzón se ve con `BuzonDosPaneles`. En el móvil no cambia nada. Comprobado abriendo la app de verdad y capturando la ventana, sin tocar el ratón.
+- **Optimización:** Android ya pasaba por R8 (APK de 7,7 MB). En el ordenador, el instalador llevaba todos los módulos de Java y las librerías enteras (149 MB). Ahora lleva solo los módulos que hacen falta (los de `suggestRuntimeModules` más HTTPS, codificaciones y accesibilidad) y pasa por ProGuard sin ofuscar ni optimizar: 73 MB. ProGuard quitaba una interfaz de las corrutinas y Java rechazaba la clase al arrancar (`VerifyError`), así que se mantienen las corrutinas y todas las interfaces.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Pintar la barra de Windows | Ventana sin marco con una barra dibujada por la app | Se pierden arrastrar a los lados, el menú de la ventana y el comportamiento de Windows |
+| Selector de emoticonos propio | Una librería de emoticonos | Una lista de texto basta y funciona igual en las tres plataformas |
+| Menú lateral solo con ratón y ventana ancha | Ponerlo también en tabletas | Lo pedido era el ordenador; en el móvil la app sigue igual |
+| ProGuard solo quitando lo que no se usa | Ofuscar y optimizar | Lo que más pesa son las librerías sin usar; ofuscar complica entender un fallo y no aporta en una app de escritorio |
