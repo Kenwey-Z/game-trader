@@ -66,4 +66,13 @@ class ActualizacionServiceTest {
         assertFalse(servicio.configurada)
         assertNull(servicio.ultimaVersion())
     }
+
+    @Test
+    fun `mientras falta el instalador de Windows se vuelve a preguntar a GitHub enseguida`() {
+        val soloApk = """{"tag_name":"apk-131","assets":[{"id":1,"name":"game-trader.apk","size":5}]}"""
+        val completa = """{"tag_name":"apk-131","assets":[{"id":1,"name":"game-trader.apk","size":5},{"id":2,"name":"game-trader-instalador.exe","size":9}]}"""
+
+        assertEquals(java.time.Duration.ofMinutes(1), servicio.tiempoCache(soloApk))
+        assertEquals(java.time.Duration.ofMinutes(10), servicio.tiempoCache(completa))
+    }
 }
