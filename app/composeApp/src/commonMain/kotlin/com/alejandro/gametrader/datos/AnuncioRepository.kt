@@ -5,8 +5,9 @@ import com.alejandro.gametrader.datos.remoto.CambioEstadoPeticion
 import com.alejandro.gametrader.datos.remoto.ClienteApi
 import com.alejandro.gametrader.modelo.Anuncio
 import com.alejandro.gametrader.modelo.EstadoAnuncio
-import com.alejandro.gametrader.modelo.FotoAnuncio
+import com.alejandro.gametrader.modelo.EstadoPublicar
 import com.alejandro.gametrader.modelo.FiltrosCatalogo
+import com.alejandro.gametrader.modelo.FotoAnuncio
 import com.alejandro.gametrader.modelo.Plataforma
 import com.alejandro.gametrader.modelo.Producto
 
@@ -41,6 +42,9 @@ class AnuncioRepository(private val api: ClienteApi) {
     suspend fun misAnuncios(): List<Anuncio> = api.get("/api/usuarios/me/anuncios")
 
     suspend fun publicar(peticion: AnuncioPeticion): Anuncio = api.post("/api/anuncios", peticion)
+
+    // Si ahora mismo puedo publicar o el administrador me lo ha quitado (lo dice mi propio perfil)
+    suspend fun estadoPublicar(): EstadoPublicar = api.get("/api/usuarios/me")
 
     suspend fun actualizar(id: Long, peticion: AnuncioPeticion): Anuncio = api.put("/api/anuncios/$id", peticion)
 

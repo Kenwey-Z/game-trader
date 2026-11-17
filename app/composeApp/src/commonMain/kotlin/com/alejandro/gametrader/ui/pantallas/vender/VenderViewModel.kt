@@ -5,15 +5,18 @@ import androidx.lifecycle.viewModelScope
 import com.alejandro.gametrader.datos.AnuncioRepository
 import com.alejandro.gametrader.datos.BibliotecaRepository
 import com.alejandro.gametrader.datos.remoto.AnuncioPeticion
-import com.alejandro.gametrader.modelo.Limites
+import com.alejandro.gametrader.datos.remoto.ErrorApi
 import com.alejandro.gametrader.modelo.Anuncio
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.modelo.EstadoAnuncio
 import com.alejandro.gametrader.modelo.EstadoConservacion
+import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.modelo.Plataforma
 import com.alejandro.gametrader.modelo.Producto
+import com.alejandro.gametrader.modelo.Sancion
 import com.alejandro.gametrader.modelo.TipoProducto
 import com.alejandro.gametrader.modelo.Validacion
+import com.alejandro.gametrader.modelo.sancionDe
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.error_anuncio_no_existe
 import com.alejandro.gametrader.recursos.error_foto_no_valida
@@ -69,6 +72,8 @@ data class VenderUiState(
     val error: Mensaje? = null,
     // Id del anuncio guardado: la pantalla lo usa para abrir su detalle
     val guardadoId: Long? = null,
+    // Si el administrador no le deja publicar: el motivo y cuánto falta. Null si puede publicar
+    val sinPublicar: Sancion? = null,
 )
 
 private const val ESPERA_SUGERENCIAS_MS = 300L
@@ -96,7 +101,7 @@ class VenderViewModel(
 
     init {
         cargarPlataformas()
-        if (anuncioId != null) cargarAnuncio(anuncioId)
+        if (anuncioId != null) cargarAnuncio(anuncioId) else comprobarSiPuedePublicar()
         if (elementoBibliotecaId != null) rellenarDesdeBiblioteca(elementoBibliotecaId)
     }
 
@@ -201,7 +206,13 @@ class VenderViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _estado.update { it.copy(error = e.aMensajeGuardado()) }
+                val errores = (e as? ErrorApi)?.errores
+                // Si le han quitado publicar mientras rellenaba el formulario, se le enseña el motivo como al abrirlo
+                if (errores?.get("publicar") == "sancion") {
+                    _estado.update { it.copy(sinPublicar = sancionDe(errores)) }
+                } else {
+                    _estado.update { it.copy(error = e.aMensajeGuardado()) }
+                }
             } finally {
                 _estado.update { it.copy(enviando = false) }
             }
@@ -240,6 +251,24 @@ class VenderViewModel(
     private fun Exception.aMensajeGuardado(): Mensaje =
         if (this is ErrorFotos) Mensaje.DeRecursos(Res.string.error_subir_fotos)
         else aMensaje(mapOf(409 to Res.string.error_vendido_no_editable))
+
+    // Al abrir el formulario de publicar se mira si puede. Si falla (sin conexión), se deja rellenar: al publicar,
+    // la API lo vuelve a comprobar
+    private fun comprobarSiPuedePublicar() {
+        viewModelScope.launch {
+            try {
+                val sancion = anuncios.estadoPublicar().sancion()
+                _estado.update { it.copy(sinPublicar = sancion) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _estado.update { it.copy(sinPublicar = null) }
+            }
+        }
+    }
+
+    // La cuenta atrás ha llegado a cero: ya puede publicar
+    fun sinPublicarTerminado() = _estado.update { it.copy(sinPublicar = null) }
 
     // Formulario listo para publicar otro anuncio, después de haber publicado uno
     fun reiniciar() {

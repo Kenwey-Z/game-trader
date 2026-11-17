@@ -30,6 +30,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.modelo.Reporte
 import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.aviso_respuesta_soporte
 import com.alejandro.gametrader.recursos.mis_reportes
 import com.alejandro.gametrader.recursos.mis_reportes_vacio
 import com.alejandro.gametrader.recursos.mis_reportes_vacio_texto
@@ -80,7 +81,7 @@ fun PantallaMisReportes(alVolver: () -> Unit, alReportarApp: () -> Unit) {
     }
 }
 
-// Un reporte: asunto y estado, de qué trata (tipo, motivo y el anuncio o el usuario) y la fecha
+// Un reporte: asunto y estado, de qué trata (tipo, motivo y el anuncio o el usuario), la respuesta del soporte y la fecha
 @Composable
 private fun FilaReporte(reporte: Reporte) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -96,6 +97,9 @@ private fun FilaReporte(reporte: Reporte) {
         }
         val detalle = listOfNotNull(stringResource(reporte.tipo.texto()), stringResource(reporte.categoria.texto()), reporte.sobre)
         Text(detalle.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+        reporte.respuesta?.let {
+            Text(stringResource(Res.string.aviso_respuesta_soporte, it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+        }
         Text(formatearFecha(reporte.fecha), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

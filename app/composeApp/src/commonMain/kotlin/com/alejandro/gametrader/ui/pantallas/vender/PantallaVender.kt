@@ -1,6 +1,5 @@
 package com.alejandro.gametrader.ui.pantallas.vender
 
-import com.alejandro.gametrader.ui.plataforma.rememberLanzadorCamara
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -44,15 +44,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
-import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.modelo.EstadoConservacion
+import com.alejandro.gametrader.modelo.Limites
+import com.alejandro.gametrader.modelo.Sancion
 import com.alejandro.gametrader.modelo.TipoProducto
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.boton_camara
@@ -66,35 +68,42 @@ import com.alejandro.gametrader.recursos.campo_opcional
 import com.alejandro.gametrader.recursos.campo_precio
 import com.alejandro.gametrader.recursos.campo_titulo
 import com.alejandro.gametrader.recursos.editar_anuncio
-import com.alejandro.gametrader.recursos.filtro_conservacion
-import com.alejandro.gametrader.recursos.filtro_plataforma
-import com.alejandro.gametrader.recursos.filtro_modelo
-import com.alejandro.gametrader.recursos.modelo_sin_indicar
 import com.alejandro.gametrader.recursos.elegir_opcion
+import com.alejandro.gametrader.recursos.filtro_conservacion
+import com.alejandro.gametrader.recursos.filtro_modelo
+import com.alejandro.gametrader.recursos.filtro_plataforma
 import com.alejandro.gametrader.recursos.filtro_tipo
 import com.alejandro.gametrader.recursos.fotos_explicacion
 import com.alejandro.gametrader.recursos.fotos_titulo
+import com.alejandro.gametrader.recursos.modelo_sin_indicar
 import com.alejandro.gametrader.recursos.nav_vender
 import com.alejandro.gametrader.recursos.quitar_foto
+import com.alejandro.gametrader.recursos.sancion_motivo
+import com.alejandro.gametrader.recursos.sin_publicar_cuenta_atras
+import com.alejandro.gametrader.recursos.sin_publicar_sin_fecha
+import com.alejandro.gametrader.recursos.sin_publicar_titulo
 import com.alejandro.gametrader.recursos.sugerencias_productos
 import com.alejandro.gametrader.ui.componentes.Aviso
 import com.alejandro.gametrader.ui.componentes.BarraSecundaria
+import com.alejandro.gametrader.ui.componentes.BotonGirarFoto
 import com.alejandro.gametrader.ui.componentes.BotonPrincipal
 import com.alejandro.gametrader.ui.componentes.CampoTexto
 import com.alejandro.gametrader.ui.componentes.Chip
+import com.alejandro.gametrader.ui.componentes.Desplegable
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
 import com.alejandro.gametrader.ui.componentes.FilaInterruptor
-import com.alejandro.gametrader.ui.componentes.BotonGirarFoto
-import com.alejandro.gametrader.ui.componentes.girarFotoDerecha
-import com.alejandro.gametrader.ui.componentes.prepararFoto
-import com.alejandro.gametrader.ui.componentes.Desplegable
 import com.alejandro.gametrader.ui.componentes.GrupoChips
 import com.alejandro.gametrader.ui.componentes.OpcionDesplegable
+import com.alejandro.gametrader.ui.componentes.formatearCuentaAtras
+import com.alejandro.gametrader.ui.componentes.girarFotoDerecha
 import com.alejandro.gametrader.ui.componentes.opcionesPlataformas
+import com.alejandro.gametrader.ui.componentes.prepararFoto
+import com.alejandro.gametrader.ui.componentes.segundosRestantes
 import com.alejandro.gametrader.ui.componentes.texto
 import com.alejandro.gametrader.ui.navegacion.espacioInferiorMenu
+import com.alejandro.gametrader.ui.plataforma.rememberLanzadorCamara
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.FileKitMode
 import io.github.vinceglb.filekit.dialogs.FileKitType
@@ -185,6 +194,9 @@ private fun Formulario(
             )
         }
 
+        val bloqueado = estado.sinPublicar != null && !viewModel.editando
+        estado.sinPublicar?.takeIf { bloqueado }?.let { TarjetaSinPublicar(it, viewModel::sinPublicarTerminado) }
+
         SeccionFotos(estado, viewModel, alAbrirGaleria, alAbrirCamara)
 
         CampoTexto(
@@ -268,6 +280,7 @@ private fun Formulario(
             texto = stringResource(if (viewModel.editando) Res.string.boton_guardar_cambios else Res.string.boton_publicar),
             alPulsar = viewModel::guardar,
             cargando = estado.enviando,
+            habilitado = !bloqueado,
         )
         Spacer(Modifier.height(8.dp))
     }
@@ -336,4 +349,25 @@ private fun SeccionFotos(
 private fun FotoFormulario.claveLista(): String = when (this) {
     is FotoFormulario.Existente -> "e$id"
     is FotoFormulario.Nueva -> "n$clave"
+}
+
+// Aviso de que el administrador no le deja publicar: el motivo y, si es temporal, una cuenta atrás. Al llegar a
+// cero, desaparece y ya se puede publicar
+@Composable
+private fun TarjetaSinPublicar(sancion: Sancion, alTerminar: () -> Unit) {
+    val color = MaterialTheme.colorScheme.onErrorContainer
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(Res.string.sin_publicar_titulo), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = color)
+            sancion.motivo?.let { Text(stringResource(Res.string.sancion_motivo, it), color = color) }
+            val segundos = sancion.segundos
+            if (segundos == null) {
+                Text(stringResource(Res.string.sin_publicar_sin_fecha), color = color)
+            } else {
+                val quedan = segundosRestantes(segundos)
+                LaunchedEffect(quedan) { if (quedan == 0L) alTerminar() }
+                Text(stringResource(Res.string.sin_publicar_cuenta_atras, formatearCuentaAtras(quedan)), color = color, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
 }

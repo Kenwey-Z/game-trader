@@ -5,6 +5,7 @@ import com.alejandro.gametrader.esperarA
 import com.alejandro.gametrader.json
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.modelo.EstadoPeticion
+import com.alejandro.gametrader.modelo.Sancion
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.error_desbloqueo_espera
 import com.alejandro.gametrader.ui.componentes.Mensaje
@@ -51,6 +52,34 @@ class DesbloqueoViewModelTest {
         esperarA { viewModel.estado.value.bloqueo != null && !viewModel.estado.value.enviando }
 
         assertEquals(CuentaBloqueada(EstadoPeticion.RECHAZADA, "Vendías copias"), viewModel.estado.value.bloqueo)
+    }
+
+    @Test
+    fun `si el bloqueo es temporal se ve el motivo y cuanto falta tambien tras pedir el desbloqueo`() = runTest(UnconfinedTestDispatcher()) {
+        var pedido = false
+        val entorno = EntornoPrueba(backgroundScope) { peticion ->
+            if (peticion.url.encodedPath.endsWith("/desbloqueo")) {
+                pedido = true
+                json("", HttpStatusCode.NoContent)
+            } else {
+                json(
+                    """{"estado":403,"mensaje":"Bloqueada","errores":{"cuenta":"bloqueada","motivo":"Estafa","segundos":"7200"}}""",
+                    HttpStatusCode.Forbidden,
+                )
+            }
+        }
+        val viewModel = LoginViewModel(entorno.sesion, entorno.preferencias)
+        viewModel.rellenar()
+
+        viewModel.entrar()
+        esperarA { viewModel.estado.value.bloqueo != null && !viewModel.estado.value.enviando }
+        assertEquals(Sancion("Estafa", 7200), viewModel.estado.value.bloqueo?.sancion)
+
+        viewModel.abrirDesbloqueo()
+        viewModel.cambiarMensajeDesbloqueo("Fue un error")
+        viewModel.pedirDesbloqueo()
+        esperarA { pedido && viewModel.estado.value.bloqueo?.peticion == EstadoPeticion.PENDIENTE }
+        assertEquals(Sancion("Estafa", 7200), viewModel.estado.value.bloqueo?.sancion)
     }
 
     @Test

@@ -43,4 +43,6 @@ data class Reporte(
     val fecha: LocalDateTime,
     val numeroFotos: Int = 0,
     val sobre: String? = null,
+    // Lo que contesta el soporte al cerrarlo
+    val respuesta: String? = null,
 )

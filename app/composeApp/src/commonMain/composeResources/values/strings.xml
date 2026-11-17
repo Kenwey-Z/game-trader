@@ -465,6 +465,18 @@
     <!-- Reportes -->
     <string name="aviso_reporte_descartado">Hemos revisado tu reporte «%1$s» y lo hemos cerrado sin cambios</string>
     <string name="aviso_reporte_resuelto">Tu reporte «%1$s» se ha resuelto</string>
+    <!-- Sanciones del administrador y respuesta del soporte -->
+    <string name="aviso_anuncio_borrado">Hemos borrado tu anuncio «%1$s»</string>
+    <string name="aviso_anuncio_retirado">Hemos retirado tu anuncio «%1$s»</string>
+    <string name="aviso_respuesta_soporte">Respuesta del equipo: «%1$s»</string>
+    <string name="aviso_sin_publicar">No puedes publicar anuncios hasta que el equipo lo revise</string>
+    <string name="aviso_sin_publicar_hasta">No puedes publicar anuncios hasta el %1$s a las %2$s</string>
+    <string name="bloqueo_cuenta_atras">Podrás volver a entrar dentro de %1$s</string>
+    <string name="bloqueo_terminado">El bloqueo ya ha terminado: pulsa Entrar.</string>
+    <string name="sancion_motivo">Motivo: «%1$s»</string>
+    <string name="sin_publicar_cuenta_atras">Podrás volver a publicar dentro de %1$s</string>
+    <string name="sin_publicar_sin_fecha">Podrás volver a publicar cuando el equipo de Game Trader lo revise. Mientras, puedes seguir comprando.</string>
+    <string name="sin_publicar_titulo">Ahora no puedes publicar anuncios</string>
     <string name="ayuda_descripcion_otro">Obligatoria si eliges «Otro»</string>
     <string name="campo_asunto">Asunto</string>
     <string name="campo_motivo_reporte">Motivo</string>
