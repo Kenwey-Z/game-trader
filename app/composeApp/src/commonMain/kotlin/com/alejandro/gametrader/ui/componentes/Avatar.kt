@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
+import com.alejandro.gametrader.modelo.primerSimbolo
 import com.alejandro.gametrader.LocalContenedor
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.ver_foto
@@ -52,7 +53,7 @@ fun Avatar(nombre: String, fotoUrl: String?, modifier: Modifier = Modifier, ampl
 @Composable
 private fun Inicial(nombre: String, modifier: Modifier) {
     Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
-        Text(nombre.trim().take(1).uppercase(), style = MaterialTheme.typography.headlineMedium)
+        Text(nombre.primerSimbolo().uppercase(), style = MaterialTheme.typography.headlineMedium)
     }
 }
 

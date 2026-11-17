@@ -10,23 +10,39 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.outlined.EmojiEmotions
+import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import com.alejandro.gametrader.modelo.recortar
+import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.emoticonos_abrir
+import com.alejandro.gametrader.recursos.emoticonos_cerrar
+import org.jetbrains.compose.resources.stringResource
 
 // Barra de abajo para escribir y enviar, la del chat y la de los comentarios. Si el envío falla, el texto
 // se queda y debajo sale el error. No tiene fondo propio: la caja de texto es un bocadillo con su sombra, y el botón
-// de enviar, un círculo con una sombra más marcada, para que se vean como dos piezas y no como una franja
+// de enviar, un círculo con una sombra más marcada, para que se vean como dos piezas y no como una franja.
+// Dentro del bocadillo, un botón abre el selector de emoticonos, que los pone donde está el cursor
 @Composable
 fun CampoEscribir(
     texto: String,
@@ -41,20 +57,47 @@ fun CampoEscribir(
 ) {
     val forma = MaterialTheme.shapes.extraLarge
     val colores = MaterialTheme.colorScheme
+    var verEmoticonos by rememberSaveable { mutableStateOf(false) }
+    // El texto con la posición del cursor, para poner los emoticonos donde está. Si el texto cambia desde fuera
+    // (por ejemplo, se vacía al enviar), se toma el nuevo con el cursor al final
+    var campo by remember { mutableStateOf(TextFieldValue(texto, TextRange(texto.length))) }
+    val valor = if (campo.text == texto) campo else TextFieldValue(texto, TextRange(texto.length))
+
     Column(
         Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        if (verEmoticonos) {
+            SelectorEmoticonos(alElegir = { emoticono ->
+                insertarTexto(valor, emoticono, maximo)?.let { nuevo ->
+                    campo = nuevo
+                    alCambiar(nuevo.text)
+                }
+            })
+        }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
-                value = texto,
-                onValueChange = { alCambiar(it.take(maximo)) },
+                value = valor,
+                onValueChange = { nuevo ->
+                    val recortado = nuevo.text.recortar(maximo)
+                    campo = if (recortado == nuevo.text) nuevo else TextFieldValue(recortado, TextRange(recortado.length))
+                    alCambiar(recortado)
+                },
                 placeholder = { Text(textoVacio) },
                 maxLines = 4,
                 shape = forma,
                 isError = error != null,
+                trailingIcon = {
+                    IconButton(onClick = { verEmoticonos = !verEmoticonos }) {
+                        Icon(
+                            if (verEmoticonos) Icons.Outlined.Keyboard else Icons.Outlined.EmojiEmotions,
+                            contentDescription = stringResource(if (verEmoticonos) Res.string.emoticonos_cerrar else Res.string.emoticonos_abrir),
+                        )
+                    }
+                },
                 // Relleno en vez de borde: el borde solo aparece al escribir (o si hay un error)
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = colores.surfaceContainerHigh,
@@ -67,7 +110,10 @@ fun CampoEscribir(
                 modifier = Modifier.weight(1f).shadow(3.dp, forma),
             )
             FilledIconButton(
-                onClick = alEnviar,
+                onClick = {
+                    verEmoticonos = false
+                    alEnviar()
+                },
                 enabled = texto.isNotBlank() && !enviando,
                 shape = CircleShape,
                 modifier = Modifier.size(52.dp).shadow(if (texto.isNotBlank()) 8.dp else 2.dp, CircleShape),
@@ -81,7 +127,7 @@ fun CampoEscribir(
         }
         // El error a la izquierda y, en cuanto se empieza a escribir, el contador a la derecha
         if (error != null || texto.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 64.dp, top = 4.dp)) {
+            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 64.dp)) {
                 Text(
                     error.orEmpty(),
                     style = MaterialTheme.typography.bodySmall,
@@ -92,4 +138,12 @@ fun CampoEscribir(
             }
         }
     }
+}
+
+// Pone [nuevo] donde está el cursor (sustituyendo lo seleccionado) y deja el cursor detrás. Null si no cabe
+fun insertarTexto(valor: TextFieldValue, nuevo: String, maximo: Int): TextFieldValue? {
+    val inicio = valor.selection.min
+    val texto = valor.text.replaceRange(inicio, valor.selection.max, nuevo)
+    if (texto.length > maximo) return null
+    return TextFieldValue(texto, TextRange(inicio + nuevo.length))
 }

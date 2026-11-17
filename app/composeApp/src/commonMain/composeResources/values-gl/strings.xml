@@ -339,6 +339,15 @@
     <string name="buzon_mensajes">Mensaxes</string>
     <string name="chat_escribe">Escribe unha mensaxe…</string>
     <string name="chat_enviar">Enviar</string>
+    <!-- Selector de emoticonos del chat y los comentarios -->
+    <string name="emoticonos_abrir">Emoticonas</string>
+    <string name="emoticonos_animales">Animais e comida</string>
+    <string name="emoticonos_caras">Caras</string>
+    <string name="emoticonos_cerrar">Volver ao teclado</string>
+    <string name="emoticonos_gestos">Xestos</string>
+    <string name="emoticonos_juegos">Videoxogos</string>
+    <string name="emoticonos_objetos">Obxectos</string>
+    <string name="emoticonos_simbolos">Símbolos</string>
     <string name="chat_enviar_mensaje">Enviar mensaxe</string>
     <string name="chat_sin_mensajes">Aínda non hai mensaxes</string>
     <string name="chat_sin_mensajes_texto">Escríbelle a %1$s para preguntarlle o que queiras.</string>
