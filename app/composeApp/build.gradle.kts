@@ -123,6 +123,12 @@ compose.resources {
 // sustituye una instalación por otra si el número sube, así que no puede ir siempre el mismo. Sin código, 0
 val versionEscritorio = "1.3." + (providers.gradleProperty("codigoVersion").orNull ?: "0")
 
+// JDK con el que se empaqueta la versión de escritorio: su jlink crea el Java que va dentro y su jpackage, la app y el
+// instalador (tienen que ser del mismo JDK). Tiene que traer la carpeta jmods, que jlink necesita: el JDK 25 de Oracle
+// la trae y el de Temurin no. Por defecto, el JDK con el que funciona Gradle; GitHub Actions le pasa con
+// -PjdkEscritorio el JDK 25 de Oracle que instala setup-java
+val jdkEscritorio = providers.gradleProperty("jdkEscritorio").orNull ?: System.getProperty("java.home")
+
 // Versión de escritorio: "run" la abre en una ventana y "createDistributable" la prepara con su propio Java, así que
 // no hace falta tenerlo instalado. El instalador lo crea la tarea instaladorWindows, más abajo
 compose.desktop {
@@ -134,6 +140,7 @@ compose.desktop {
             vendor = "Game Trader"
             // Todos los módulos de Java: pesa algo más, pero no falta ninguno que usen las librerías
             includeAllModules = true
+            javaHome = jdkEscritorio
             windows {
                 iconFile.set(project.file("escritorio/icono.ico"))
             }
@@ -160,7 +167,7 @@ val instaladorWindows by tasks.registering(Exec::class) {
         environment("PATH", wix.absolutePath + File.pathSeparator + System.getenv("PATH"))
     }
     commandLine(
-        File(System.getProperty("java.home"), "bin/jpackage").path,
+        File(jdkEscritorio, "bin/jpackage").path,
         "--type", "exe",
         "--app-image", app.path,
         "--name", "Game Trader",

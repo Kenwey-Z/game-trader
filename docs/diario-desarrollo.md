@@ -1070,3 +1070,17 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | La sanción con fecha se acaba sola al compararla con la hora | Una tarea programada que la quite | No hay nada que pueda fallar o quedarse sin ejecutar si la API está parada |
 | La API manda los segundos que faltan | Mandar solo la fecha | La cuenta atrás sale bien aunque el reloj del móvil no esté en hora |
 | Motivo obligatorio al sancionar | Opcional, como en el registro | El usuario lo ve: una sanción sin explicación no se entiende |
+
+---
+
+## El instalador de Windows se crea también en GitHub
+
+**Rama:** `fix/instalador-github`.
+
+- El trabajo `escritorio` de GitHub Actions fallaba siempre en `createRuntimeImage`: Gradle descargaba un JDK 25 de Temurin (lo pide `gradle-daemon-jvm.properties`), y desde la versión 24 Temurin ya no trae la carpeta `jmods`, que `jlink` necesita para crear el Java que va dentro del instalador. En el PC funcionaba porque el JDK 25 de Oracle sí la trae.
+- Ahora el JDK con el que se empaqueta se puede elegir con `-PjdkEscritorio` (por defecto, el de Gradle), y GitHub instala el JDK 25 de Oracle y lo usa para `jlink` y `jpackage`. Tienen que ser del mismo JDK: con JDK 21 para `jlink` y 25 para `jpackage`, el 25 rechaza la app que crea el 21.
+- Se probó en el PC igual que en GitHub, pasando la ruta del JDK.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| JDK 25 de Oracle para empaquetar | Pasar todo a JDK 21 | La plantilla del instalador (`escritorio/wix`) está hecha para el jpackage 25, y es el mismo JDK que en el PC |
