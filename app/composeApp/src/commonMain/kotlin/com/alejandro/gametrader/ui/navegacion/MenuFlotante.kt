@@ -274,5 +274,5 @@ class EncogimientoMenu : NestedScrollConnection {
 // Espacio que tienen que dejar al final las listas para que el menú no tape el último elemento
 @Composable
 fun espacioInferiorMenu(): Dp =
-    ALTURA_MENU + MARGEN_INFERIOR_MENU + 16.dp +
-        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    if (LocalMenuLateral.current) 24.dp
+    else ALTURA_MENU + MARGEN_INFERIOR_MENU + 16.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()

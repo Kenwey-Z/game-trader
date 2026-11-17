@@ -337,6 +337,8 @@
     <string name="sin_caja_ni_manual">Sen caixa nin manual</string>
     <!-- Chat -->
     <string name="buzon_mensajes">Mensaxes</string>
+    <string name="buzon_elige_chat_texto">Abre unha conversa da lista para ver o chat aquí, sen saír do Buzón.</string>
+    <string name="buzon_elige_chat_titulo">Escolle unha conversa</string>
     <string name="chat_escribe">Escribe unha mensaxe…</string>
     <string name="chat_enviar">Enviar</string>
     <!-- Selector de emoticonos del chat y los comentarios -->
