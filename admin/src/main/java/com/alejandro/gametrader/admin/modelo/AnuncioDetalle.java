@@ -21,6 +21,7 @@ public record AnuncioDetalle(
         long vendedorId,
         String vendedor,
         String vendedorUsuario,
-        boolean vendedorBloqueado,
+        // Si el vendedor tiene ahora alguna sanción (bloqueado o sin publicar)
+        boolean vendedorSancionado,
         List<String> fotos) {
 }

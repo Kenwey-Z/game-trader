@@ -8,18 +8,22 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.sql.Types;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Registro de moderación: cada acción del panel (bloquear, desbloquear, retirar o borrar un anuncio, cerrar un ticket)
+ * Registro de moderación: cada acción del panel (poner o quitar una sanción, retirar o borrar un anuncio, cerrar un ticket)
  * queda apuntada con quién la hizo y por qué. Los métodos "apuntar" reciben la conexión de la acción, para que se
  * guarden en la misma transacción: o la acción y su apunte, o ninguno.
  */
 public class RegistroDAO {
 
     public static final List<String> ACCIONES = List.of(
-            "BLOQUEAR_USUARIO", "DESBLOQUEAR_USUARIO", "RETIRAR_ANUNCIO", "BORRAR_ANUNCIO", "CERRAR_TICKET");
+            "BLOQUEAR_USUARIO", "DESBLOQUEAR_USUARIO", "LIMITAR_PUBLICAR", "PERMITIR_PUBLICAR", "RETIRAR_ANUNCIO",
+            "BORRAR_ANUNCIO", "CERRAR_TICKET");
+    private static final DateTimeFormatter FORMATO_HASTA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final int MAXIMO_MOTIVO = 500;
     private static final int MAXIMO_DESCRIPCION = 300;
 
@@ -60,8 +64,12 @@ public class RegistroDAO {
         }
     }
 
-    /** Apunta una acción sobre un usuario (bloquear o desbloquear). La descripción es su @usuario de ahora. */
-    static void apuntarUsuario(Connection c, long adminId, String accion, long usuarioId, String motivo) throws SQLException {
+    /**
+     * Apunta una acción sobre un usuario (poner o quitar una sanción). La descripción es su @usuario de ahora y, si la
+     * sanción tiene fecha, hasta cuándo dura: "@marcos → 20/11/2026 18:00".
+     */
+    static void apuntarUsuario(Connection c, long adminId, String accion, long usuarioId, String motivo,
+                               LocalDateTime hasta) throws SQLException {
         String descripcion;
         try (PreparedStatement ps = c.prepareStatement("SELECT nombre_usuario FROM usuario WHERE id = ?")) {
             ps.setLong(1, usuarioId);
@@ -69,21 +77,31 @@ public class RegistroDAO {
                 descripcion = rs.next() ? "@" + rs.getString(1) : "#" + usuarioId;
             }
         }
-        insertar(c, adminId, accion, usuarioId, null, descripcion, motivo);
+        insertar(c, adminId, accion, usuarioId, null, descripcionUsuario(descripcion, hasta), motivo);
+    }
+
+    /** "@marcos" o, con fecha de fin, "@marcos → 20/11/2026 18:00". */
+    static String descripcionUsuario(String usuario, LocalDateTime hasta) {
+        return hasta == null ? usuario : usuario + " → " + FORMATO_HASTA.format(hasta);
+    }
+
+    /** El título y el vendedor de un anuncio, leídos al apuntar una acción sobre él, para avisar al vendedor. */
+    record DatosAnuncio(String titulo, long vendedorId) {
     }
 
     /**
      * Apunta una acción sobre un anuncio (retirar o borrar). Hay que llamarlo antes de borrarlo, para poder leer su
      * título y su vendedor, que quedan en el registro aunque el anuncio desaparezca.
      */
-    static void apuntarAnuncio(Connection c, long adminId, String accion, long anuncioId, String motivo) throws SQLException {
+    static DatosAnuncio apuntarAnuncio(Connection c, long adminId, String accion, long anuncioId, String motivo) throws SQLException {
         String sql = "SELECT p.titulo, a.vendedor_id FROM anuncio a JOIN producto p ON p.id = a.producto_id WHERE a.id = ?";
         try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setLong(1, anuncioId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) throw new SQLException("El anuncio " + anuncioId + " ya no existe");
-                insertar(c, adminId, accion, rs.getLong("vendedor_id"), anuncioId,
-                        descripcionAnuncio(rs.getString("titulo"), anuncioId), motivo);
+                DatosAnuncio datos = new DatosAnuncio(rs.getString("titulo"), rs.getLong("vendedor_id"));
+                insertar(c, adminId, accion, datos.vendedorId(), anuncioId, descripcionAnuncio(datos.titulo(), anuncioId), motivo);
+                return datos;
             }
         }
     }

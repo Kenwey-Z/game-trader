@@ -56,10 +56,15 @@ public final class Avisos {
      * motivo (vacío si no se escribe nada) o null si se cancela.
      */
     public static String pedirMotivo(Component padre, String pregunta) {
+        return pedirMotivo(padre, pregunta, Textos.t("motivo.pregunta"));
+    }
+
+    /** Igual, pero con otra explicación encima del motivo (por ejemplo, que lo verá el vendedor). */
+    public static String pedirMotivo(Component padre, String pregunta, String explicacion) {
         JTextArea motivo = new JTextArea(3, 36);
         motivo.setLineWrap(true);
         motivo.setWrapStyleWord(true);
-        Object[] contenido = {pregunta, " ", Textos.t("motivo.pregunta"), new JScrollPane(motivo)};
+        Object[] contenido = {pregunta, " ", explicacion, new JScrollPane(motivo)};
         int opcion = JOptionPane.showConfirmDialog(padre, contenido, Textos.t("app.titulo"),
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE);
         return opcion == JOptionPane.OK_OPTION ? motivo.getText().trim() : null;

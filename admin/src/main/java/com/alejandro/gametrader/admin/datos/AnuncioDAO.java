@@ -88,7 +88,9 @@ public class AnuncioDAO {
         String sql = """
                 SELECT a.id, p.titulo, p.tipo, pl.nombre AS plataforma, m.nombre AS modelo, a.precio, a.conservacion,
                        a.incluye_caja, a.incluye_manual, a.descripcion, a.estado, a.fecha_publicacion,
-                       u.id AS vendedor_id, u.nombre AS vendedor, u.nombre_usuario, u.bloqueado
+                       u.id AS vendedor_id, u.nombre AS vendedor, u.nombre_usuario,
+                       ((u.bloqueado AND (u.bloqueado_hasta IS NULL OR u.bloqueado_hasta > NOW()))
+                         OR (u.sin_publicar AND (u.sin_publicar_hasta IS NULL OR u.sin_publicar_hasta > NOW()))) AS sancionado
                 FROM anuncio a
                   JOIN producto p ON p.id = a.producto_id
                   JOIN plataforma pl ON pl.id = p.plataforma_id
@@ -125,7 +127,7 @@ public class AnuncioDAO {
                             rs.getLong("vendedor_id"),
                             rs.getString("vendedor"),
                             rs.getString("nombre_usuario"),
-                            rs.getBoolean("bloqueado"),
+                            rs.getBoolean("sancionado"),
                             fotos));
                 }
             }
@@ -134,13 +136,15 @@ public class AnuncioDAO {
 
     /**
      * Retira un anuncio: deja de verse en la app, pero no se borra (queda como prueba si se reportó). Se apunta en el
-     * registro de moderación, en la misma transacción.
+     * registro de moderación y al vendedor le llega un aviso con el motivo, en la misma transacción.
      */
     public void retirar(long id, long adminId, String motivo) throws SQLException {
         try (Connection c = conexion.abrir()) {
             c.setAutoCommit(false);
             try {
-                RegistroDAO.apuntarAnuncio(c, adminId, "RETIRAR_ANUNCIO", id, motivo);
+                RegistroDAO.DatosAnuncio datos = RegistroDAO.apuntarAnuncio(c, adminId, "RETIRAR_ANUNCIO", id, motivo);
+                // Al vendedor le llega un aviso con el anuncio y el motivo
+                AvisoDAO.crear(c, datos.vendedorId(), "ANUNCIO_RETIRADO", datos.titulo(), RegistroDAO.limpiarMotivo(motivo), id);
                 try (PreparedStatement ps = c.prepareStatement("UPDATE anuncio SET estado = 'RETIRADO' WHERE id = ?")) {
                     ps.setLong(1, id);
                     ps.executeUpdate();
@@ -164,7 +168,9 @@ public class AnuncioDAO {
         try (Connection c = conexion.abrir()) {
             c.setAutoCommit(false);
             try {
-                RegistroDAO.apuntarAnuncio(c, adminId, "BORRAR_ANUNCIO", id, motivo);
+                RegistroDAO.DatosAnuncio datos = RegistroDAO.apuntarAnuncio(c, adminId, "BORRAR_ANUNCIO", id, motivo);
+                // El aviso no enlaza al anuncio, que va a dejar de existir: lleva su título y el motivo
+                AvisoDAO.crear(c, datos.vendedorId(), "ANUNCIO_BORRADO", datos.titulo(), RegistroDAO.limpiarMotivo(motivo), null);
                 try (PreparedStatement ps = c.prepareStatement("SELECT archivo FROM foto WHERE anuncio_id = ?")) {
                     ps.setLong(1, id);
                     try (ResultSet rs = ps.executeQuery()) {

@@ -20,7 +20,6 @@ public class ReporteDAO {
     public static final List<String> TIPOS = List.of("ANUNCIO", "USUARIO", "APP");
 
     // El aviso tiene un título de 150 caracteres como mucho; el asunto llega a 100, así que cabe siempre
-    private static final int MAXIMO_TITULO_AVISO = 150;
 
     private final ConexionBD conexion;
 
@@ -31,7 +30,7 @@ public class ReporteDAO {
     /** Reportes con ese estado y tipo (vacío: todos) cuyo asunto o autor contienen el texto, los más nuevos primero. */
     public List<Reporte> listar(String estado, String tipo, String texto) throws SQLException {
         String sql = """
-                SELECT r.id, r.tipo, r.categoria, r.asunto, r.descripcion, r.estado, r.nota_interna, r.fecha,
+                SELECT r.id, r.tipo, r.categoria, r.asunto, r.descripcion, r.estado, r.nota_interna, r.respuesta, r.fecha,
                        r.autor_id, autor.nombre_usuario AS autor, r.anuncio_id, p.titulo AS anuncio_titulo,
                        a.vendedor_id, r.usuario_reportado_id, rep.nombre_usuario AS usuario_reportado,
                        (SELECT COUNT(*) FROM reporte_foto f WHERE f.reporte_id = r.id) AS fotos
@@ -81,24 +80,21 @@ public class ReporteDAO {
      * Guarda el estado y la nota interna. Si con esto el reporte se cierra (pasa a resuelto o descartado), en la
      * misma transacción se crea el aviso para su autor: o se guardan las dos cosas o ninguna.
      */
-    public void guardar(Reporte reporte, String estadoNuevo, String nota, long adminId) throws SQLException {
+    public void guardar(Reporte reporte, String estadoNuevo, String nota, String respuesta, long adminId) throws SQLException {
         String tipoAviso = tipoAviso(reporte.estado(), estadoNuevo);
         try (Connection c = conexion.abrir()) {
             c.setAutoCommit(false);
             try {
-                try (PreparedStatement ps = c.prepareStatement("UPDATE reporte SET estado = ?, nota_interna = ? WHERE id = ?")) {
+                try (PreparedStatement ps = c.prepareStatement("UPDATE reporte SET estado = ?, nota_interna = ?, respuesta = ? WHERE id = ?")) {
                     ps.setString(1, estadoNuevo);
                     ps.setString(2, nota == null || nota.isBlank() ? null : nota.trim());
-                    ps.setLong(3, reporte.id());
+                    ps.setString(3, respuesta == null || respuesta.isBlank() ? null : AvisoDAO.recortar(respuesta.trim(), AvisoDAO.MAXIMO_DETALLE));
+                    ps.setLong(4, reporte.id());
                     if (ps.executeUpdate() == 0) throw new SQLException("El reporte " + reporte.id() + " no existe");
                 }
                 if (tipoAviso != null) {
-                    try (PreparedStatement ps = c.prepareStatement("INSERT INTO aviso (usuario_id, tipo, titulo) VALUES (?, ?, ?)")) {
-                        ps.setLong(1, reporte.autorId());
-                        ps.setString(2, tipoAviso);
-                        ps.setString(3, recortar(reporte.asunto(), MAXIMO_TITULO_AVISO));
-                        ps.executeUpdate();
-                    }
+                    // Quien lo reportó ve el asunto y la respuesta del soporte
+                    AvisoDAO.crear(c, reporte.autorId(), tipoAviso, reporte.asunto(), respuesta, null);
                     // Cerrar un ticket queda en el registro de moderación, con la nota como motivo
                     RegistroDAO.apuntarTicket(c, adminId, reporte.id(), reporte.asunto(), nota);
                 }
@@ -123,10 +119,6 @@ public class ReporteDAO {
         };
     }
 
-    private static String recortar(String texto, int maximo) {
-        return texto.length() <= maximo ? texto : texto.substring(0, maximo);
-    }
-
     private static Reporte leer(ResultSet rs) throws SQLException {
         Timestamp fecha = rs.getTimestamp("fecha");
         return new Reporte(
@@ -137,6 +129,7 @@ public class ReporteDAO {
                 rs.getString("descripcion"),
                 rs.getString("estado"),
                 rs.getString("nota_interna"),
+                rs.getString("respuesta"),
                 fecha == null ? null : fecha.toLocalDateTime(),
                 rs.getLong("autor_id"),
                 rs.getString("autor"),

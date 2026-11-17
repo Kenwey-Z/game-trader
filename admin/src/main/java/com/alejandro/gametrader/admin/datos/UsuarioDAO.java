@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.admin.datos;
 
+import com.alejandro.gametrader.admin.modelo.TipoSancion;
 import com.alejandro.gametrader.admin.modelo.Usuario;
 import org.mindrot.jbcrypt.BCrypt;
 
@@ -9,12 +10,14 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * Acceso a la tabla usuario: el login del administrador, la lista de usuarios y bloquearlos o desbloquearlos.
+ * Acceso a la tabla usuario: el login del administrador, la lista de usuarios y sus sanciones (no entrar o no
+ * publicar, para siempre o hasta una fecha).
  * Todas las consultas usan PreparedStatement, así que lo que se escribe en el buscador no puede alterar el SQL.
  */
 public class UsuarioDAO {
@@ -28,7 +31,8 @@ public class UsuarioDAO {
     /** El administrador con ese email y contraseña. Vacío si no existe, la contraseña no vale, no es ADMIN o está bloqueado. */
     public Optional<Usuario> iniciarSesion(String email, String contrasena) throws SQLException {
         String sql = """
-                SELECT id, nombre, nombre_usuario, email, ciudad, rol, bloqueado, fecha_registro, contrasena_hash, 0 AS anuncios
+                SELECT id, nombre, nombre_usuario, email, ciudad, rol, bloqueado, bloqueado_hasta, motivo_bloqueo, sin_publicar, sin_publicar_hasta, motivo_sin_publicar, fecha_registro,
+                       contrasena_hash, 0 AS anuncios
                 FROM usuario WHERE email = ?
                 """;
         try (Connection c = conexion.abrir(); PreparedStatement ps = c.prepareStatement(sql)) {
@@ -36,7 +40,7 @@ public class UsuarioDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 if (!rs.next()) return Optional.empty();
                 Usuario usuario = leer(rs);
-                boolean puede = puedeEntrar(rs.getString("contrasena_hash"), usuario.rol(), usuario.bloqueado(), contrasena);
+                boolean puede = puedeEntrar(rs.getString("contrasena_hash"), usuario.rol(), usuario.estaBloqueado(LocalDateTime.now()), contrasena);
                 return puede ? Optional.of(usuario) : Optional.empty();
             }
         }
@@ -48,7 +52,8 @@ public class UsuarioDAO {
      */
     public Optional<Usuario> recuperarSesion(long id, Instant creada) throws SQLException {
         String sql = """
-                SELECT id, nombre, nombre_usuario, email, ciudad, rol, bloqueado, fecha_registro, tokens_validos_desde, 0 AS anuncios
+                SELECT id, nombre, nombre_usuario, email, ciudad, rol, bloqueado, bloqueado_hasta, motivo_bloqueo, sin_publicar, sin_publicar_hasta, motivo_sin_publicar, fecha_registro,
+                       tokens_validos_desde, 0 AS anuncios
                 FROM usuario WHERE id = ?
                 """;
         try (Connection c = conexion.abrir(); PreparedStatement ps = c.prepareStatement(sql)) {
@@ -57,7 +62,7 @@ public class UsuarioDAO {
                 if (!rs.next()) return Optional.empty();
                 Usuario usuario = leer(rs);
                 Timestamp desde = rs.getTimestamp("tokens_validos_desde");
-                boolean vale = sesionValida(usuario.rol(), usuario.bloqueado(), creada, desde == null ? null : desde.toInstant());
+                boolean vale = sesionValida(usuario.rol(), usuario.estaBloqueado(LocalDateTime.now()), creada, desde == null ? null : desde.toInstant());
                 return vale ? Optional.of(usuario) : Optional.empty();
             }
         }
@@ -86,7 +91,8 @@ public class UsuarioDAO {
     /** Usuarios cuyo nombre, @usuario, email o ciudad contienen el texto (todos si está vacío), los más nuevos primero. */
     public List<Usuario> listar(String texto) throws SQLException {
         String sql = """
-                SELECT u.id, u.nombre, u.nombre_usuario, u.email, u.ciudad, u.rol, u.bloqueado, u.fecha_registro,
+                SELECT u.id, u.nombre, u.nombre_usuario, u.email, u.ciudad, u.rol, u.bloqueado, u.bloqueado_hasta, u.motivo_bloqueo,
+                       u.sin_publicar, u.sin_publicar_hasta, u.motivo_sin_publicar, u.fecha_registro,
                        (SELECT COUNT(*) FROM anuncio a WHERE a.vendedor_id = u.id) AS anuncios
                 FROM usuario u
                 WHERE ? = '' OR u.nombre LIKE ? OR u.nombre_usuario LIKE ? OR u.email LIKE ? OR u.ciudad LIKE ?
@@ -111,7 +117,8 @@ public class UsuarioDAO {
     /** Un usuario por su id, con cuántos anuncios tiene. Vacío si no existe. */
     public Optional<Usuario> buscar(long id) throws SQLException {
         String sql = """
-                SELECT u.id, u.nombre, u.nombre_usuario, u.email, u.ciudad, u.rol, u.bloqueado, u.fecha_registro,
+                SELECT u.id, u.nombre, u.nombre_usuario, u.email, u.ciudad, u.rol, u.bloqueado, u.bloqueado_hasta, u.motivo_bloqueo,
+                       u.sin_publicar, u.sin_publicar_hasta, u.motivo_sin_publicar, u.fecha_registro,
                        (SELECT COUNT(*) FROM anuncio a WHERE a.vendedor_id = u.id) AS anuncios
                 FROM usuario u WHERE u.id = ?
                 """;
@@ -124,32 +131,30 @@ public class UsuarioDAO {
     }
 
     /**
-     * Bloquea o desbloquea a un usuario. A los administradores no se les puede bloquear desde aquí. Al bloquear,
-     * además, se invalidan sus tokens: la API ya lo echaría en la siguiente petición, pero así es inmediato. Queda
-     * apuntado en el registro de moderación, con quién lo hizo y el motivo (opcional), en la misma transacción.
+     * Sanciona a un usuario: no puede entrar (SIN_ENTRAR) o no puede publicar (SIN_PUBLICAR), hasta la fecha indicada
+     * o, si es null, hasta que se le quite. El motivo lo ve el usuario. A un administrador no se le puede sancionar.
+     * Al bloquearlo se invalidan sus tokens, para que la sesión se corte al momento; al dejarlo sin publicar le llega un
+     * aviso. Todo, con su apunte en el registro, en la misma transacción.
      */
-    public void cambiarBloqueo(long id, boolean bloquear, long adminId, String motivo) throws SQLException {
-        String sql = """
-                UPDATE usuario
-                SET bloqueado = ?, tokens_validos_desde = IF(?, NOW(), tokens_validos_desde)
-                WHERE id = ? AND rol <> 'ADMIN'
-                """;
-        // Al desbloquear, su petición de desbloqueo pendiente (si la hay) queda aceptada, en la misma transacción
-        String aceptarPeticion = "UPDATE peticion_desbloqueo SET estado = 'ACEPTADA', fecha_respuesta = NOW() WHERE usuario_id = ? AND estado = 'PENDIENTE'";
+    public void sancionar(long id, TipoSancion tipo, LocalDateTime hasta, String motivo, long adminId) throws SQLException {
+        String sql = tipo == TipoSancion.SIN_ENTRAR
+                ? "UPDATE usuario SET bloqueado = TRUE, bloqueado_hasta = ?, motivo_bloqueo = ?, tokens_validos_desde = NOW() WHERE id = ? AND rol <> 'ADMIN'"
+                : "UPDATE usuario SET sin_publicar = TRUE, sin_publicar_hasta = ?, motivo_sin_publicar = ? WHERE id = ? AND rol <> 'ADMIN'";
+        String motivoLimpio = RegistroDAO.limpiarMotivo(motivo);
         try (Connection c = conexion.abrir()) {
             c.setAutoCommit(false);
-            try (PreparedStatement ps = c.prepareStatement(sql)) {
-                ps.setBoolean(1, bloquear);
-                ps.setBoolean(2, bloquear);
-                ps.setLong(3, id);
-                if (ps.executeUpdate() == 0) throw new SQLException("El usuario " + id + " no existe o es administrador");
-                if (!bloquear) {
-                    try (PreparedStatement peticion = c.prepareStatement(aceptarPeticion)) {
-                        peticion.setLong(1, id);
-                        peticion.executeUpdate();
-                    }
+            try {
+                try (PreparedStatement ps = c.prepareStatement(sql)) {
+                    ps.setTimestamp(1, hasta == null ? null : Timestamp.valueOf(hasta));
+                    ps.setString(2, motivoLimpio);
+                    ps.setLong(3, id);
+                    if (ps.executeUpdate() == 0) throw new SQLException("El usuario " + id + " no existe o es administrador");
                 }
-                RegistroDAO.apuntarUsuario(c, adminId, bloquear ? "BLOQUEAR_USUARIO" : "DESBLOQUEAR_USUARIO", id, motivo);
+                // En el aviso, el "título" es hasta cuándo (vacío: sin fecha) y el detalle, el motivo
+                if (tipo == TipoSancion.SIN_PUBLICAR) {
+                    AvisoDAO.crear(c, id, "SIN_PUBLICAR", hasta == null ? "" : hasta.toString(), motivoLimpio, null);
+                }
+                RegistroDAO.apuntarUsuario(c, adminId, tipo.accionPoner(), id, motivoLimpio, hasta);
                 c.commit();
             } catch (SQLException e) {
                 c.rollback();
@@ -157,6 +162,43 @@ public class UsuarioDAO {
             }
         }
     }
+
+    /**
+     * Quita una sanción al momento, aunque su fecha no haya llegado. Al quitar el bloqueo, su petición de desbloqueo
+     * pendiente (si la hay) queda aceptada. Queda en el registro, en la misma transacción.
+     */
+    public void quitarSancion(long id, TipoSancion tipo, long adminId) throws SQLException {
+        String sql = tipo == TipoSancion.SIN_ENTRAR
+                ? "UPDATE usuario SET bloqueado = FALSE, bloqueado_hasta = NULL, motivo_bloqueo = NULL WHERE id = ?"
+                : "UPDATE usuario SET sin_publicar = FALSE, sin_publicar_hasta = NULL, motivo_sin_publicar = NULL WHERE id = ?";
+        String aceptarPeticion = "UPDATE peticion_desbloqueo SET estado = 'ACEPTADA', fecha_respuesta = NOW() WHERE usuario_id = ? AND estado = 'PENDIENTE'";
+        try (Connection c = conexion.abrir()) {
+            c.setAutoCommit(false);
+            try {
+                try (PreparedStatement ps = c.prepareStatement(sql)) {
+                    ps.setLong(1, id);
+                    if (ps.executeUpdate() == 0) throw new SQLException("El usuario " + id + " no existe");
+                }
+                if (tipo == TipoSancion.SIN_ENTRAR) {
+                    try (PreparedStatement ps = c.prepareStatement(aceptarPeticion)) {
+                        ps.setLong(1, id);
+                        ps.executeUpdate();
+                    }
+                }
+                RegistroDAO.apuntarUsuario(c, adminId, tipo.accionQuitar(), id, null, null);
+                c.commit();
+            } catch (SQLException e) {
+                c.rollback();
+                throw e;
+            }
+        }
+    }
+
+    /** La fecha de fin de una sanción que dura tantas horas desde ahora. Null (sin fecha) si las horas son null. */
+    public static LocalDateTime hastaDentroDe(Long horas, LocalDateTime ahora) {
+        return horas == null ? null : ahora.plusHours(horas).withNano(0);
+    }
+
 
     private static Usuario leer(ResultSet rs) throws SQLException {
         Timestamp registro = rs.getTimestamp("fecha_registro");
@@ -168,7 +210,17 @@ public class UsuarioDAO {
                 rs.getString("ciudad"),
                 rs.getString("rol"),
                 rs.getBoolean("bloqueado"),
+                fecha(rs, "bloqueado_hasta"),
+                rs.getString("motivo_bloqueo"),
+                rs.getBoolean("sin_publicar"),
+                fecha(rs, "sin_publicar_hasta"),
+                rs.getString("motivo_sin_publicar"),
                 rs.getInt("anuncios"),
                 registro == null ? null : registro.toLocalDateTime());
+    }
+
+    private static LocalDateTime fecha(ResultSet rs, String columna) throws SQLException {
+        Timestamp valor = rs.getTimestamp(columna);
+        return valor == null ? null : valor.toLocalDateTime();
     }
 }

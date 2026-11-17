@@ -57,7 +57,7 @@ public class DialogoAnuncio extends JDialog {
     private final JButton siguiente = new JButton("›");
     private final JPanel datos = new JPanel(new GridBagLayout());
     private final JButton botonVendedor = Estilo.principal(new JButton(Textos.t("ficha.ver.vendedor")));
-    private final JButton botonBloqueo = Estilo.peligro(new JButton(Textos.t("ficha.bloquear.vendedor")));
+    private final JButton botonSancionar = Estilo.peligro(new JButton(Textos.t("ficha.sancionar.vendedor")));
     private final JButton botonRetirar = Estilo.peligro(new JButton(Textos.t("ficha.retirar")));
     private final JButton botonBorrar = Estilo.peligro(new JButton(Textos.t("ficha.borrar")));
     private final List<BufferedImage> imagenes = new ArrayList<>();
@@ -97,7 +97,7 @@ public class DialogoAnuncio extends JDialog {
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
         JButton cerrar = new JButton(Textos.t("ficha.cerrar"));
         botones.add(botonVendedor);
-        botones.add(botonBloqueo);
+        botones.add(botonSancionar);
         botones.add(botonRetirar);
         botones.add(botonBorrar);
         botones.add(cerrar);
@@ -105,7 +105,7 @@ public class DialogoAnuncio extends JDialog {
         setContentPane(contenido);
 
         botonVendedor.addActionListener(e -> new DialogoUsuario(this, conexion, admin, anuncio.vendedorId(), this::cargar).setVisible(true));
-        botonBloqueo.addActionListener(e -> cambiarBloqueoVendedor());
+        botonSancionar.addActionListener(e -> sancionarVendedor());
         botonRetirar.addActionListener(e -> retirar());
         botonBorrar.addActionListener(e -> borrar());
         cerrar.addActionListener(e -> dispose());
@@ -158,7 +158,7 @@ public class DialogoAnuncio extends JDialog {
         precio.setMaximumFractionDigits(2);
         String incluye = a.incluyeCaja() && a.incluyeManual() ? Textos.t("ficha.caja.manual")
                 : a.incluyeCaja() ? Textos.t("ficha.caja") : a.incluyeManual() ? Textos.t("ficha.manual") : Textos.t("ficha.nada");
-        String vendedor = a.vendedor() + " · @" + a.vendedorUsuario() + (a.vendedorBloqueado() ? " " + Textos.t("ficha.bloqueado") : "");
+        String vendedor = a.vendedor() + " · @" + a.vendedorUsuario() + (a.vendedorSancionado() ? " " + Textos.t("ficha.sancionado") : "");
 
         fila(g, "ficha.precio", precio.format(a.precio()) + " €");
         fila(g, "ficha.estado", Textos.t("estado." + a.estado()));
@@ -182,7 +182,6 @@ public class DialogoAnuncio extends JDialog {
         g.insets = new Insets(10, 0, 0, 0);
         datos.add(new JScrollPane(descripcion), g);
 
-        botonBloqueo.setText(Textos.t(a.vendedorBloqueado() ? "ficha.desbloquear.vendedor" : "ficha.bloquear.vendedor"));
         datos.revalidate();
         datos.repaint();
     }
@@ -244,22 +243,20 @@ public class DialogoAnuncio extends JDialog {
         contador.setText(imagenes.size() > 1 ? Textos.t("ficha.foto", fotoActual + 1, imagenes.size()) : " ");
     }
 
-    private void cambiarBloqueoVendedor() {
-        boolean bloquear = !anuncio.vendedorBloqueado();
-        String clave = bloquear ? "usuarios.confirmar.bloquear" : "usuarios.confirmar.desbloquear";
-        String motivo = Avisos.pedirMotivo(this, Textos.t(clave, "@" + anuncio.vendedorUsuario()));
-        if (motivo == null) return;
-        ejecutar(() -> usuarios.cambiarBloqueo(anuncio.vendedorId(), bloquear, admin.id(), motivo));
+    // Para quitarle una sanción se va a su ficha (Ver vendedor), donde se ve cuál tiene
+    private void sancionarVendedor() {
+        DialogoSancion.pedir(this, "@" + anuncio.vendedorUsuario()).ifPresent(s -> ejecutar(
+                () -> usuarios.sancionar(anuncio.vendedorId(), s.tipo(), s.hasta(), s.motivo(), admin.id())));
     }
 
     private void retirar() {
-        String motivo = Avisos.pedirMotivo(this, Textos.t("tickets.confirmar.retirar", anuncio.titulo()));
+        String motivo = Avisos.pedirMotivo(this, Textos.t("tickets.confirmar.retirar", anuncio.titulo()), Textos.t("motivo.vendedor"));
         if (motivo == null) return;
         ejecutar(() -> anuncios.retirar(anuncioId, admin.id(), motivo));
     }
 
     private void borrar() {
-        String motivo = Avisos.pedirMotivo(this, Textos.t("anuncios.confirmar.borrar", anuncio.titulo()));
+        String motivo = Avisos.pedirMotivo(this, Textos.t("anuncios.confirmar.borrar", anuncio.titulo()), Textos.t("motivo.vendedor"));
         if (motivo == null) return;
         String carpeta = conexion.configuracion().directorioFotos();
         ejecutar(() -> anuncios.borrar(anuncioId, carpeta, admin.id(), motivo));
@@ -279,7 +276,7 @@ public class DialogoAnuncio extends JDialog {
 
     private void activarAcciones(boolean activas) {
         botonVendedor.setEnabled(activas);
-        botonBloqueo.setEnabled(activas);
+        botonSancionar.setEnabled(activas);
         botonRetirar.setEnabled(activas && anuncio != null && !"RETIRADO".equals(anuncio.estado()));
         botonBorrar.setEnabled(activas);
     }

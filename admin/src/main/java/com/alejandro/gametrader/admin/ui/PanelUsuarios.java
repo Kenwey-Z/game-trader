@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.admin.ui;
 
+import java.time.LocalDateTime;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseAdapter;
 import javax.swing.SwingUtilities;
@@ -35,11 +36,11 @@ public class PanelUsuarios extends JPanel {
             new ModeloTabla.Columna<>("columna.rol", String.class, Usuario::rol),
             new ModeloTabla.Columna<>("columna.anuncios", Integer.class, Usuario::anuncios),
             new ModeloTabla.Columna<>("columna.registro", String.class, u -> Avisos.fecha(u.fechaRegistro())),
-            new ModeloTabla.Columna<>("columna.bloqueado", String.class, u -> Textos.t(u.bloqueado() ? "comun.si" : "comun.no"))));
+            new ModeloTabla.Columna<>("columna.sancion", String.class, u -> DialogoSancion.resumen(u, LocalDateTime.now()))));
     private final JTable tabla = modelo.crearTabla();
     private final JTextField campoBuscar = new JTextField(22);
-    private final JButton botonBloquear = Estilo.peligro(new JButton(Textos.t("usuarios.bloquear")));
-    private final JButton botonDesbloquear = new JButton(Textos.t("usuarios.desbloquear"));
+    private final JButton botonSancionar = Estilo.peligro(new JButton(Textos.t("usuarios.sancionar")));
+    private final JButton botonQuitar = new JButton(Textos.t("usuarios.quitar.sancion"));
     private final JLabel estado = new JLabel(" ");
 
     public PanelUsuarios(ConexionBD conexion, Usuario admin) {
@@ -61,16 +62,16 @@ public class PanelUsuarios extends JPanel {
         JPanel pie = new JPanel(new BorderLayout());
         JPanel acciones = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
         acciones.add(botonVer);
-        acciones.add(botonBloquear);
-        acciones.add(botonDesbloquear);
+        acciones.add(botonSancionar);
+        acciones.add(botonQuitar);
         pie.add(estado, BorderLayout.WEST);
         pie.add(acciones, BorderLayout.EAST);
         add(pie, BorderLayout.SOUTH);
 
         botonBuscar.addActionListener(e -> cargar());
         campoBuscar.addActionListener(e -> cargar());
-        botonBloquear.addActionListener(e -> cambiarBloqueo(true));
-        botonDesbloquear.addActionListener(e -> cambiarBloqueo(false));
+        botonSancionar.addActionListener(e -> sancionar());
+        botonQuitar.addActionListener(e -> quitarSancion());
         botonVer.addActionListener(e -> verUsuario());
         tabla.addMouseListener(new MouseAdapter() {
             @Override
@@ -91,23 +92,39 @@ public class PanelUsuarios extends JPanel {
         }, this::mostrarError);
     }
 
-    private void cambiarBloqueo(boolean bloquear) {
+    // El usuario elegido en la tabla, o null (con un aviso) si no hay ninguno o es administrador
+    private Usuario elegido() {
         int fila = tabla.getSelectedRow();
         if (fila < 0) {
             Avisos.informacion(this, Textos.t("usuarios.elige"));
-            return;
+            return null;
         }
         Usuario usuario = modelo.fila(tabla.convertRowIndexToModel(fila));
         if (usuario.esAdmin()) {
             Avisos.informacion(this, Textos.t("usuarios.no.admin"));
-            return;
+            return null;
         }
-        String pregunta = Textos.t(bloquear ? "usuarios.confirmar.bloquear" : "usuarios.confirmar.desbloquear", usuario.nombre());
-        String motivo = Avisos.pedirMotivo(this, pregunta);
-        if (motivo == null) return;
+        return usuario;
+    }
+
+    private void sancionar() {
+        Usuario usuario = elegido();
+        if (usuario == null) return;
+        DialogoSancion.pedir(this, "@" + usuario.nombreUsuario()).ifPresent(s -> ejecutar(
+                () -> usuarios.sancionar(usuario.id(), s.tipo(), s.hasta(), s.motivo(), admin.id())));
+    }
+
+    private void quitarSancion() {
+        Usuario usuario = elegido();
+        if (usuario == null) return;
+        var tipo = DialogoSancion.elegirQuitar(this, usuario, LocalDateTime.now());
+        if (tipo != null) ejecutar(() -> usuarios.quitarSancion(usuario.id(), tipo, admin.id()));
+    }
+
+    private void ejecutar(DialogoAnuncio.AccionBD accion) {
         ocupado(true);
         Avisos.enSegundoPlano(() -> {
-            usuarios.cambiarBloqueo(usuario.id(), bloquear, admin.id(), motivo);
+            accion.hacer();
             return null;
         }, nada -> cargar(), this::mostrarError);
     }
@@ -124,8 +141,8 @@ public class PanelUsuarios extends JPanel {
     }
 
     private void ocupado(boolean siONo) {
-        botonBloquear.setEnabled(!siONo);
-        botonDesbloquear.setEnabled(!siONo);
+        botonSancionar.setEnabled(!siONo);
+        botonQuitar.setEnabled(!siONo);
         if (siONo) estado.setText(Textos.t("comun.cargando"));
     }
 

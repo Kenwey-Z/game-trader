@@ -82,8 +82,9 @@ public class PanelTickets extends JPanel {
     private final JPanel detalleFotos = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
     private final JComboBox<String> comboEstado = combo(ReporteDAO.ESTADOS, "reporte.estado.", null);
     private final JTextArea campoNota = areaTexto(true);
+    private final JTextArea campoRespuesta = areaTexto(true);
     private final JButton botonGuardar = Estilo.principal(new JButton(Textos.t("tickets.guardar")));
-    private final JButton botonBloquear = Estilo.peligro(new JButton(Textos.t("tickets.bloquear")));
+    private final JButton botonBloquear = Estilo.peligro(new JButton(Textos.t("tickets.sancionar")));
     private final JButton botonRetirar = Estilo.peligro(new JButton(Textos.t("tickets.retirar")));
     private final JButton botonVerAnuncio = new JButton(Textos.t("anuncios.ver"));
     private final JButton botonVerUsuario = new JButton(Textos.t("usuarios.ver"));
@@ -145,6 +146,8 @@ public class PanelTickets extends JPanel {
         agregar(detalle, comboEstado);
         agregar(detalle, new JLabel(Textos.t("tickets.nota")));
         agregar(detalle, new JScrollPane(campoNota));
+        agregar(detalle, new JLabel(Textos.t("tickets.respuesta")));
+        agregar(detalle, new JScrollPane(campoRespuesta));
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         botones.add(botonGuardar);
         botones.add(botonVerAnuncio);
@@ -190,6 +193,7 @@ public class PanelTickets extends JPanel {
         botonGuardar.setEnabled(hay);
         comboEstado.setEnabled(hay);
         campoNota.setEnabled(hay);
+        campoRespuesta.setEnabled(hay);
         botonBloquear.setEnabled(hay && reporte.usuarioABloquear() != null);
         botonRetirar.setEnabled(hay && reporte.anuncioId() != null);
         botonVerAnuncio.setEnabled(hay && reporte.anuncioId() != null);
@@ -199,6 +203,7 @@ public class PanelTickets extends JPanel {
             detalleDatos.setText(" ");
             detalleDescripcion.setText("");
             campoNota.setText("");
+            campoRespuesta.setText("");
             return;
         }
         detalleTitulo.setText("#" + reporte.id() + " · " + reporte.asunto());
@@ -209,6 +214,7 @@ public class PanelTickets extends JPanel {
         detalleDescripcion.setCaretPosition(0);
         comboEstado.setSelectedItem(reporte.estado());
         campoNota.setText(reporte.notaInterna() == null ? "" : reporte.notaInterna());
+        campoRespuesta.setText(reporte.respuesta() == null ? "" : reporte.respuesta());
         if (reporte.fotos() > 0) cargarFotos(reporte);
     }
 
@@ -256,9 +262,10 @@ public class PanelTickets extends JPanel {
         Reporte reporte = elegido;
         String estadoNuevo = (String) comboEstado.getSelectedItem();
         String nota = campoNota.getText();
+        String respuesta = campoRespuesta.getText();
         botonGuardar.setEnabled(false);
         Avisos.enSegundoPlano(() -> {
-            reportes.guardar(reporte, estadoNuevo, nota, admin.id());
+            reportes.guardar(reporte, estadoNuevo, nota, respuesta, admin.id());
             return null;
         }, nada -> {
             estado.setText(Textos.t("tickets.guardado"));
@@ -270,17 +277,18 @@ public class PanelTickets extends JPanel {
         Reporte reporte = elegido;
         Long id = reporte.usuarioABloquear();
         String quien = Reporte.TIPO_USUARIO.equals(reporte.tipo()) ? "@" + reporte.usuarioReportado() : Textos.t("tickets.vendedor");
-        String motivo = Avisos.pedirMotivo(this, Textos.t("tickets.confirmar.bloquear", quien));
-        if (motivo == null) return;
+        var sancion = DialogoSancion.pedir(this, quien);
+        if (sancion.isEmpty()) return;
+        var s = sancion.get();
         Avisos.enSegundoPlano(() -> {
-            usuarios.cambiarBloqueo(id, true, admin.id(), motivo);
+            usuarios.sancionar(id, s.tipo(), s.hasta(), s.motivo(), admin.id());
             return null;
-        }, nada -> Avisos.informacion(this, Textos.t("tickets.bloqueado")), this::mostrarError);
+        }, nada -> Avisos.informacion(this, Textos.t("tickets.sancionado")), this::mostrarError);
     }
 
     private void retirar() {
         Reporte reporte = elegido;
-        String motivo = Avisos.pedirMotivo(this, Textos.t("tickets.confirmar.retirar", reporte.anuncioTitulo()));
+        String motivo = Avisos.pedirMotivo(this, Textos.t("tickets.confirmar.retirar", reporte.anuncioTitulo()), Textos.t("motivo.vendedor"));
         if (motivo == null) return;
         Avisos.enSegundoPlano(() -> {
             anuncios.retirar(reporte.anuncioId(), admin.id(), motivo);

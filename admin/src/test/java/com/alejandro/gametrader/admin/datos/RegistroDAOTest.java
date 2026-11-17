@@ -39,4 +39,11 @@ class RegistroDAOTest {
         List<String> enMySQL = Arrays.stream(m.group(1).split(",")).map(s -> s.trim().replace("'", "")).toList();
         assertEquals(enMySQL, RegistroDAO.ACCIONES);
     }
+
+    @Test
+    void unaSancionConFechaApuntaHastaCuando() {
+        assertEquals("@marcos", RegistroDAO.descripcionUsuario("@marcos", null));
+        assertEquals("@marcos → 20/11/2026 18:00",
+                RegistroDAO.descripcionUsuario("@marcos", java.time.LocalDateTime.of(2026, 11, 20, 18, 0)));
+    }
 }

@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.admin.ui;
 
+import java.time.LocalDateTime;
 import com.alejandro.gametrader.admin.Textos;
 import com.alejandro.gametrader.admin.datos.AnuncioDAO;
 import com.alejandro.gametrader.admin.datos.ConexionBD;
@@ -32,7 +33,7 @@ import java.util.List;
 
 /**
  * Ficha de un usuario: sus datos, sus anuncios (doble clic para abrir uno) y su historial de moderación (bloqueos,
- * desbloqueos y lo que se ha hecho con sus anuncios). Desde aquí se le bloquea o desbloquea, con un motivo.
+ * desbloqueos y lo que se ha hecho con sus anuncios). Desde aquí se le sanciona o se le quita la sanción.
  */
 public class DialogoUsuario extends JDialog {
 
@@ -48,7 +49,8 @@ public class DialogoUsuario extends JDialog {
 
     private final JLabel cabecera = new JLabel(Textos.t("comun.cargando"));
     private final JPanel datos = new JPanel(new GridBagLayout());
-    private final JButton botonBloqueo = Estilo.peligro(new JButton(Textos.t("usuarios.bloquear")));
+    private final JButton botonSancionar = Estilo.peligro(new JButton(Textos.t("usuarios.sancionar")));
+    private final JButton botonQuitar = new JButton(Textos.t("usuarios.quitar.sancion"));
     private final ModeloTabla<Anuncio> modeloAnuncios = new ModeloTabla<>(List.of(
             new ModeloTabla.Columna<>("columna.id", Long.class, Anuncio::id),
             new ModeloTabla.Columna<>("columna.titulo", String.class, Anuncio::titulo),
@@ -89,7 +91,8 @@ public class DialogoUsuario extends JDialog {
         JButton verAnuncio = Estilo.principal(new JButton(Textos.t("anuncios.ver")));
         JButton cerrar = new JButton(Textos.t("ficha.cerrar"));
         botones.add(verAnuncio);
-        botones.add(botonBloqueo);
+        botones.add(botonSancionar);
+        botones.add(botonQuitar);
         botones.add(cerrar);
         contenido.add(botones, BorderLayout.SOUTH);
         setContentPane(contenido);
@@ -101,9 +104,10 @@ public class DialogoUsuario extends JDialog {
                 if (e.getClickCount() == 2) abrirAnuncio();
             }
         });
-        botonBloqueo.addActionListener(e -> cambiarBloqueo());
+        botonSancionar.addActionListener(e -> sancionar());
+        botonQuitar.addActionListener(e -> quitarSancion());
         cerrar.addActionListener(e -> dispose());
-        botonBloqueo.setEnabled(false);
+        activar(false);
 
         pack();
         setLocationRelativeTo(padre);
@@ -138,11 +142,13 @@ public class DialogoUsuario extends JDialog {
         dato("columna.ciudad", u.ciudad() == null ? "—" : u.ciudad());
         dato("columna.rol", u.rol());
         dato("columna.registro", Avisos.fecha(u.fechaRegistro()));
-        dato("ficha.cuenta", Textos.t(u.bloqueado() ? "ficha.cuenta.bloqueada" : "ficha.cuenta.activa"));
+        String sancion = DialogoSancion.resumen(u, LocalDateTime.now());
+        dato("ficha.cuenta", sancion.isEmpty() ? Textos.t("ficha.cuenta.activa") : sancion);
+        if (u.estaBloqueado(LocalDateTime.now()) && u.motivoBloqueo() != null) dato("ficha.motivo.bloqueo", u.motivoBloqueo());
+        if (u.noPuedePublicar(LocalDateTime.now()) && u.motivoSinPublicar() != null) dato("ficha.motivo.sin.publicar", u.motivoSinPublicar());
         dato("columna.anuncios", String.valueOf(u.anuncios()));
-        botonBloqueo.setText(Textos.t(u.bloqueado() ? "usuarios.desbloquear" : "usuarios.bloquear"));
-        // A un administrador no se le puede bloquear
-        botonBloqueo.setEnabled(!u.esAdmin());
+        // A un administrador no se le puede sancionar
+        activar(true);
         datos.revalidate();
         datos.repaint();
         pack();
@@ -175,14 +181,26 @@ public class DialogoUsuario extends JDialog {
         }).setVisible(true);
     }
 
-    private void cambiarBloqueo() {
-        boolean bloquear = !usuario.bloqueado();
-        String clave = bloquear ? "usuarios.confirmar.bloquear" : "usuarios.confirmar.desbloquear";
-        String motivo = Avisos.pedirMotivo(this, Textos.t(clave, "@" + usuario.nombreUsuario()));
-        if (motivo == null) return;
-        botonBloqueo.setEnabled(false);
+    private void sancionar() {
+        DialogoSancion.pedir(this, "@" + usuario.nombreUsuario()).ifPresent(s -> ejecutar(
+                () -> usuarios.sancionar(usuarioId, s.tipo(), s.hasta(), s.motivo(), admin.id())));
+    }
+
+    private void quitarSancion() {
+        var tipo = DialogoSancion.elegirQuitar(this, usuario, LocalDateTime.now());
+        if (tipo != null) ejecutar(() -> usuarios.quitarSancion(usuarioId, tipo, admin.id()));
+    }
+
+    private void activar(boolean activos) {
+        boolean sePuede = activos && usuario != null && !usuario.esAdmin();
+        botonSancionar.setEnabled(sePuede);
+        botonQuitar.setEnabled(sePuede && usuario.tieneSancion(LocalDateTime.now()));
+    }
+
+    private void ejecutar(DialogoAnuncio.AccionBD accion) {
+        activar(false);
         Avisos.enSegundoPlano(() -> {
-            usuarios.cambiarBloqueo(usuarioId, bloquear, admin.id(), motivo);
+            accion.hacer();
             return null;
         }, nada -> {
             cambiado = true;
@@ -191,7 +209,7 @@ public class DialogoUsuario extends JDialog {
     }
 
     private void mostrarError(Exception e) {
-        if (usuario != null) botonBloqueo.setEnabled(!usuario.esAdmin());
+        activar(true);
         Avisos.error(this, Avisos.mensajeDe(e));
     }
 }
