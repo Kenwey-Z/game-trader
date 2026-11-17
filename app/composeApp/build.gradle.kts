@@ -134,12 +134,21 @@ val jdkEscritorio = providers.gradleProperty("jdkEscritorio").orNull ?: System.g
 compose.desktop {
     application {
         mainClass = "com.alejandro.gametrader.MainKt"
+        // La versión que se empaqueta pasa por ProGuard, que quita lo que no se usa (ver escritorio/proguard-rules.pro)
+        buildTypes.release.proguard {
+            configurationFiles.from(project.file("escritorio/proguard-rules.pro"))
+            obfuscate.set(false)
+            optimize.set(false)
+        }
         nativeDistributions {
             packageName = "Game Trader"
             packageVersion = versionEscritorio
             vendor = "Game Trader"
-            // Todos los módulos de Java: pesa algo más, pero no falta ninguno que usen las librerías
-            includeAllModules = true
+            // Solo los módulos de Java que usa la app (en vez de todos), para que el instalador pese menos. Los cuatro
+            // primeros los pide el código (los dice ./gradlew suggestRuntimeModules); jdk.crypto.ec, para las conexiones
+            // HTTPS (ngrok), jdk.charsets, para leer textos en cualquier codificación, y jdk.accessibility, para los
+            // lectores de pantalla de Windows. Los formatos de precios y fechas los hace la app, sin datos de idioma de Java
+            modules("java.instrument", "java.management", "jdk.security.auth", "jdk.unsupported", "jdk.crypto.ec", "jdk.charsets", "jdk.accessibility")
             javaHome = jdkEscritorio
             windows {
                 iconFile.set(project.file("escritorio/icono.ico"))
@@ -156,8 +165,9 @@ compose.desktop {
 val instaladorWindows by tasks.registering(Exec::class) {
     description = "Crea el instalador de Windows de la versión de escritorio"
     group = "compose desktop"
-    dependsOn("createDistributable", ":unzipWix")
-    val app = layout.buildDirectory.dir("compose/binaries/main/app/Game Trader").get().asFile
+    // Se empaqueta la versión que ha pasado por ProGuard (createReleaseDistributable), que pesa mucho menos
+    dependsOn("createReleaseDistributable", ":unzipWix")
+    val app = layout.buildDirectory.dir("compose/binaries/main-release/app/Game Trader").get().asFile
     val salida = layout.buildDirectory.dir("instalador").get().asFile
     val wix = rootProject.layout.buildDirectory.dir("wix311").get().asFile
     doFirst {
