@@ -103,7 +103,7 @@ Una base de datos nueva se crea siempre con `schema.sql`. Pero si un servidor ya
 
 | Script | De qué versión a cuál | Qué cambia |
 | --- | --- | --- |
-| `migraciones/1.3.0.sql` | 1.2.0 → 1.3.0 | @usuario, foto y confirmación del email en `usuario` (a los usuarios que ya había les pone un @usuario a partir de su email), contraofertas y reservas canceladas en `oferta`, tipos de mensaje, y las tablas `aviso`, `reporte`, `reporte_foto`, `peticion_desbloqueo` y `registro_moderacion` |
+| `migraciones/1.3.0.sql` | 1.2.0 → 1.3.0 | @usuario, foto y confirmación del email en `usuario` (a los usuarios que ya había les pone un @usuario a partir de su email), contraofertas y reservas canceladas en `oferta`, tipos de mensaje, y las tablas `aviso`, `reporte`, `reporte_foto`, `peticion_desbloqueo` y `registro_moderacion`; sanciones por tiempo en `usuario` y la respuesta del soporte en `reporte` |
 
 Antes, una copia con `exportar-datos.ps1`. Luego, en la carpeta `database`:
 
