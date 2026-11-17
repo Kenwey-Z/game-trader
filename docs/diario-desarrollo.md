@@ -1119,3 +1119,14 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | Selector de emoticonos propio | Una librería de emoticonos | Una lista de texto basta y funciona igual en las tres plataformas |
 | Menú lateral solo con ratón y ventana ancha | Ponerlo también en tabletas | Lo pedido era el ordenador; en el móvil la app sigue igual |
 | ProGuard solo quitando lo que no se usa | Ofuscar y optimizar | Lo que más pesa son las librerías sin usar; ofuscar complica entender un fallo y no aporta en una app de escritorio |
+
+---
+
+## Buzón, anuncios y perfil en el ordenador
+
+**Rama:** `fix/buzon-escritorio`.
+
+- El Buzón con el menú lateral enseñaba a la derecha un panel vacío ("Elige una conversación") incluso en las pestañas de ofertas. Ahora ocupa todo el ancho y solo se divide en dos al abrir un chat, con una animación; al cerrarlo vuelve a ocupar todo.
+- Las tarjetas de anuncio, con el menú lateral, tienen como mínimo 280 dp de ancho en vez de 160 (`anchoMinimoTarjeta`).
+- Pulsar en tu nombre del menú lateral llevaba a la sección Perfil restaurando la última pantalla abierta en ella (por ejemplo, Ajustes). Ahora abre siempre tu perfil (`irAMiPerfil`).
+- Comprobado abriendo la app y capturando la ventana.

@@ -49,7 +49,8 @@ val ANCHO_PARA_MENU_LATERAL = 900.dp
 val LocalMenuLateral = compositionLocalOf { false }
 
 // Menú lateral del ordenador, como el de un programa de escritorio: el logo, las 5 secciones con sus contadores,
-// Ajustes y, abajo, quién ha iniciado sesión (al pulsarlo se abre su perfil). Sustituye al menú flotante del móvil
+// Ajustes y, abajo, quién ha iniciado sesión (al pulsarlo se abre su perfil, desde el principio). Sustituye al menú
+// flotante del móvil
 @Composable
 fun MenuLateral(
     seccionActual: Seccion?,
@@ -58,6 +59,7 @@ fun MenuLateral(
     enAjustes: Boolean,
     alPulsar: (Seccion) -> Unit,
     alAbrirAjustes: () -> Unit,
+    alAbrirMiPerfil: () -> Unit,
 ) {
     Surface(
         modifier = Modifier.width(ANCHO_MENU_LATERAL).fillMaxHeight(),
@@ -108,7 +110,7 @@ fun MenuLateral(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
-                        .clickable { alPulsar(Seccion.PERFIL) }
+                        .clickable(onClick = alAbrirMiPerfil)
                         .padding(8.dp),
                 ) {
                     Avatar(yo.nombre, yo.fotoUrl, Modifier.size(40.dp), ampliable = false)

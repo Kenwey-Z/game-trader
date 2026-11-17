@@ -51,6 +51,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -83,9 +84,14 @@ import com.alejandro.gametrader.ui.navegacion.LocalMenuLateral
 import com.alejandro.gametrader.ui.navegacion.espacioInferiorMenu
 import org.jetbrains.compose.resources.stringResource
 
-// Ancho mínimo de cada tarjeta de anuncio: en un móvil en vertical caben dos columnas, y en horizontal
-// o en una tablet, todas las que quepan. Así la cuadrícula ocupa siempre toda la pantalla
-val ANCHO_MINIMO_TARJETA = 160.dp
+// Ancho mínimo de cada tarjeta de anuncio: en un móvil en vertical caben dos columnas, y en horizontal o en una
+// tablet, todas las que quepan, así que la cuadrícula ocupa siempre toda la pantalla. En el ordenador con el menú
+// lateral, bastante más grandes, para que las fotos se vean bien en una pantalla grande
+private val ANCHO_MINIMO_TARJETA = 160.dp
+private val ANCHO_MINIMO_TARJETA_ORDENADOR = 280.dp
+
+@Composable
+fun anchoMinimoTarjeta(): Dp = if (LocalMenuLateral.current) ANCHO_MINIMO_TARJETA_ORDENADOR else ANCHO_MINIMO_TARJETA
 
 enum class PestanaInicio { ANUNCIOS, RESENAS }
 
@@ -139,7 +145,7 @@ fun CatalogoAnuncios(alAbrirAnuncio: (Long) -> Unit, pestanas: @Composable () ->
         modifier = Modifier.fillMaxSize(),
     ) {
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(ANCHO_MINIMO_TARJETA),
+            columns = GridCells.Adaptive(anchoMinimoTarjeta()),
             state = estadoLista,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(

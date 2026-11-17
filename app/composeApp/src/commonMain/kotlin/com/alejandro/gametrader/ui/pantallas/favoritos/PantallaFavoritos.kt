@@ -33,7 +33,7 @@ import com.alejandro.gametrader.ui.componentes.EstadoVacio
 import com.alejandro.gametrader.ui.componentes.TarjetaAnuncio
 import com.alejandro.gametrader.ui.componentes.ZonaRecargable
 import com.alejandro.gametrader.ui.navegacion.espacioInferiorMenu
-import com.alejandro.gametrader.ui.pantallas.inicio.ANCHO_MINIMO_TARJETA
+import com.alejandro.gametrader.ui.pantallas.inicio.anchoMinimoTarjeta
 import com.alejandro.gametrader.ui.pantallas.inicio.filaCompleta
 import org.jetbrains.compose.resources.stringResource
 
@@ -54,7 +54,7 @@ fun PantallaFavoritos(alAbrirAnuncio: (Long) -> Unit) {
     val margenSuperior = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     ZonaRecargable(alRecargar = viewModel::recargar) {
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(ANCHO_MINIMO_TARJETA),
+        columns = GridCells.Adaptive(anchoMinimoTarjeta()),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = margenSuperior + 16.dp, bottom = espacioInferiorMenu()),
         horizontalArrangement = Arrangement.spacedBy(12.dp),

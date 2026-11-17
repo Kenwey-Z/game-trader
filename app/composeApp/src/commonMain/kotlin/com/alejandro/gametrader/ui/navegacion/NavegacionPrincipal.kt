@@ -139,6 +139,7 @@ fun NavegacionPrincipal() {
                     enAjustes = destino?.hierarchy?.any { it.hasRoute(RutaAjustes::class) } == true,
                     alPulsar = { seccion -> navegador.irASeccion(seccion) },
                     alAbrirAjustes = { navegador.navigate(RutaAjustes) { launchSingleTop = true } },
+                    alAbrirMiPerfil = { navegador.irAMiPerfil() },
                 )
             }
             Box(
@@ -373,6 +374,15 @@ fun NavegacionPrincipal() {
 
     if (estadoActualizacion.dialogoVisible) {
         DialogoActualizacion(estadoActualizacion, actualizacion::actualizar, actualizacion::cerrar)
+    }
+}
+
+// Abre mi perfil desde el principio. Pulsar la sección Perfil devuelve la pantalla en la que se dejó (por ejemplo,
+// Ajustes); pulsar en mi nombre del menú lateral tiene que llevar siempre al perfil
+private fun NavHostController.irAMiPerfil() {
+    navigate(RutaPerfil) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
     }
 }
 
