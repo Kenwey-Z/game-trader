@@ -84,10 +84,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      # El JDK con el que se empaqueta: el de Oracle, porque trae la carpeta jmods que necesita jlink (el de Temurin 25,
+      # que descargaría Gradle, no la trae y falla al crear el Java que va dentro del instalador). Queda en JDK_ORACLE
+      - id: jdk-oracle
+        uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: "21"
+          distribution: oracle
+          java-version: "25"
 
       - uses: gradle/actions/setup-gradle@v4
 
@@ -99,7 +102,9 @@ jobs:
       - name: Crea el instalador
         working-directory: app
         shell: bash
-        run: ./gradlew :composeApp:instaladorWindows -PcodigoVersion="$CODIGO" --no-configuration-cache
+        env:
+          JDK_ORACLE: ${{ steps.jdk-oracle.outputs.path }}
+        run: ./gradlew :composeApp:instaladorWindows -PcodigoVersion="$CODIGO" -PjdkEscritorio="$JDK_ORACLE" --no-configuration-cache
 
       - name: Lo añade a la versión
         shell: bash
