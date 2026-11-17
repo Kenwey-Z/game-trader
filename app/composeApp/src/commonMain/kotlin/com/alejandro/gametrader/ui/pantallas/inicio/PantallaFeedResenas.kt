@@ -50,6 +50,7 @@ import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
 import com.alejandro.gametrader.ui.componentes.EstadoVacio
 import com.alejandro.gametrader.ui.componentes.TarjetaResena
+import com.alejandro.gametrader.ui.navegacion.LocalMenuLateral
 import com.alejandro.gametrader.ui.navegacion.espacioInferiorMenu
 import com.alejandro.gametrader.ui.pantallas.resenas.ANCHO_MINIMO_RESENA
 import com.alejandro.gametrader.ui.pantallas.resenas.DialogoResena
@@ -86,7 +87,10 @@ fun FeedResenas(alAbrirPerfil: (Long) -> Unit, alAbrirComentarios: (Long) -> Uni
         ) {
             filaCompleta {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+                    // Con el menú lateral (ordenador) el nombre ya está en el menú: no se repite
+                    if (!LocalMenuLateral.current) {
+                        Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+                    }
                     pestanas()
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                         listOf(false to Res.string.feed_todos, true to Res.string.feed_amigos).forEachIndexed { indice, (soloAmigos, texto) ->

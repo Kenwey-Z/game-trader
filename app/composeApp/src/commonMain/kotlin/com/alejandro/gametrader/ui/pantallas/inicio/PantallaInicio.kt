@@ -79,6 +79,7 @@ import com.alejandro.gametrader.ui.componentes.TarjetaAnuncio
 import com.alejandro.gametrader.ui.componentes.TarjetaCargando
 import com.alejandro.gametrader.ui.componentes.coloresBuscador
 import com.alejandro.gametrader.ui.componentes.sombraBuscador
+import com.alejandro.gametrader.ui.navegacion.LocalMenuLateral
 import com.alejandro.gametrader.ui.navegacion.espacioInferiorMenu
 import org.jetbrains.compose.resources.stringResource
 
@@ -251,11 +252,14 @@ private fun Cabecera(
     val foco = LocalFocusManager.current
     var conFoco by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(
-            stringResource(Res.string.app_name),
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.primary,
-        )
+        // Con el menú lateral (ordenador) el nombre ya está en el menú: no se repite
+        if (!LocalMenuLateral.current) {
+            Text(
+                stringResource(Res.string.app_name),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
         pestanas()
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(

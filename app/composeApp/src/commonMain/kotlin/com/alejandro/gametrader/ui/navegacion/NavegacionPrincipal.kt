@@ -1,8 +1,5 @@
 package com.alejandro.gametrader.ui.navegacion
 
-import com.alejandro.gametrader.ui.pantallas.reportes.PantallaReportar
-import com.alejandro.gametrader.ui.pantallas.reportes.PantallaMisReportes
-import com.alejandro.gametrader.modelo.TipoReporte
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -10,13 +7,17 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,6 +25,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -34,25 +41,23 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.alejandro.gametrader.LocalContenedor
+import com.alejandro.gametrader.datos.EstadoSesion
 import com.alejandro.gametrader.datos.versionInstalada
+import com.alejandro.gametrader.modelo.TipoReporte
 import com.alejandro.gametrader.ui.pantallas.actualizacion.ActualizacionViewModel
 import com.alejandro.gametrader.ui.pantallas.actualizacion.DialogoActualizacion
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.alejandro.gametrader.ui.pantallas.avisos.PantallaAvisos
 import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaAjustes
 import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaCambiarContrasena
 import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaCambiarEmail
 import com.alejandro.gametrader.ui.pantallas.amigos.PantallaAmigos
-import com.alejandro.gametrader.ui.pantallas.chat.PantallaChat
+import com.alejandro.gametrader.ui.pantallas.avisos.PantallaAvisos
 import com.alejandro.gametrader.ui.pantallas.biblioteca.PantallaBibliotecaUsuario
 import com.alejandro.gametrader.ui.pantallas.biblioteca.PantallaElemento
 import com.alejandro.gametrader.ui.pantallas.biblioteca.PantallaMiBiblioteca
 import com.alejandro.gametrader.ui.pantallas.biblioteca.PantallaPerfilPublico
+import com.alejandro.gametrader.ui.pantallas.buzon.BuzonDosPaneles
 import com.alejandro.gametrader.ui.pantallas.buzon.PantallaBuzon
+import com.alejandro.gametrader.ui.pantallas.chat.PantallaChat
 import com.alejandro.gametrader.ui.pantallas.deseos.PantallaAnunciosJuego
 import com.alejandro.gametrader.ui.pantallas.deseos.PantallaDeseos
 import com.alejandro.gametrader.ui.pantallas.detalle.PantallaDetalle
@@ -60,9 +65,12 @@ import com.alejandro.gametrader.ui.pantallas.favoritos.PantallaFavoritos
 import com.alejandro.gametrader.ui.pantallas.inicio.PantallaInicio
 import com.alejandro.gametrader.ui.pantallas.perfil.PantallaEditarPerfil
 import com.alejandro.gametrader.ui.pantallas.perfil.PantallaPerfil
+import com.alejandro.gametrader.ui.pantallas.reportes.PantallaMisReportes
+import com.alejandro.gametrader.ui.pantallas.reportes.PantallaReportar
 import com.alejandro.gametrader.ui.pantallas.resenas.PantallaComentarios
 import com.alejandro.gametrader.ui.pantallas.resenas.PantallaResenas
 import com.alejandro.gametrader.ui.pantallas.vender.PantallaVender
+import com.alejandro.gametrader.ui.plataforma.CON_RATON
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.delay
@@ -72,7 +80,9 @@ private const val OPACIDAD_FRANJA_ESTADO = 0.92f
 // Cada cuánto se piden las notificaciones mientras la app está delante
 private const val INTERVALO_NOTIFICACIONES_MS = 15_000L
 
-// Navegación con la sesión iniciada: las 5 secciones del menú flotante y las pantallas secundarias
+// Navegación con la sesión iniciada: las 5 secciones y las pantallas secundarias. En el móvil (y en el ordenador con la
+// ventana estrecha) las secciones van en el menú flotante de abajo; en el ordenador con la ventana ancha, en un menú
+// lateral fijo, como en un programa de escritorio, y el Buzón se ve en dos paneles (las conversaciones y el chat)
 @Composable
 fun NavegacionPrincipal() {
     val navegador = rememberNavController()
@@ -115,218 +125,249 @@ fun NavegacionPrincipal() {
     // Al cerrar sesión, los números no pasan a la siguiente cuenta
     DisposableEffect(Unit) { onDispose { contenedor.notificaciones.limpiar() } }
 
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .nestedScroll(encogimiento),
-    ) {
-        NavHost(
-            navController = navegador,
-            startDestination = RutaInicio,
-            // Toda la pantalla es la fuente del desenfoque que se ve a través del menú
-            modifier = Modifier.fillMaxSize().hazeSource(estadoHaze),
-        ) {
-            composable<RutaInicio> {
-                PantallaInicio(
-                    alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
-                    alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
-                    alAbrirComentarios = { navegador.navigate(RutaComentarios(it)) },
-                )
-            }
-            composable<RutaFavoritos> { PantallaFavoritos(alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) }) }
-            composable<RutaVender> {
-                PantallaVender(anuncioId = null, alGuardar = { id -> navegador.navigate(RutaDetalle(id)) })
-            }
-            composable<RutaBuzon> {
-                PantallaBuzon(
-                    alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
-                    alAbrirChat = { id, nombre -> navegador.navigate(RutaChat(id, nombre)) },
-                )
-            }
-            composable<RutaPerfil> {
-                PantallaPerfil(
-                    alEditarPerfil = { navegador.navigate(RutaEditarPerfil) },
-                    alAbrirAjustes = { navegador.navigate(RutaAjustes) },
-                    alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
-                    alEditarAnuncio = { navegador.navigate(RutaEditarAnuncio(it)) },
-                    alAbrirMiBiblioteca = { navegador.navigate(RutaMiBiblioteca) },
-                    alAbrirAmigos = { navegador.navigate(RutaAmigos) },
-                    alAbrirResenas = { id, nombre -> navegador.navigate(RutaResenas(id, nombre)) },
-                    alAbrirDeseos = { id, nombre -> navegador.navigate(RutaDeseos(id, nombre)) },
-                    alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
-                    alAbrirAvisos = { navegador.navigate(RutaAvisos) },
-                    alAbrirReportes = { navegador.navigate(RutaMisReportes) },
-                )
-            }
-            composable<RutaAjustes> {
-                PantallaAjustes(
-                    alVolver = { navegador.popBackStack() },
-                    alBuscarActualizaciones = if (hayActualizaciones) ({ actualizacion.buscar(aMano = true) }) else null,
-                    alCambiarContrasena = { navegador.navigate(RutaCambiarContrasena) },
-                    alCambiarEmail = { navegador.navigate(RutaCambiarEmail) },
-                )
-            }
-            composable<RutaEditarPerfil> { PantallaEditarPerfil(alVolver = { navegador.popBackStack() }) }
-            composable<RutaCambiarContrasena> { PantallaCambiarContrasena(alVolver = { navegador.popBackStack() }) }
-            composable<RutaCambiarEmail> { PantallaCambiarEmail(alVolver = { navegador.popBackStack() }) }
-            composable<RutaAvisos> {
-                PantallaAvisos(
-                    alVolver = { navegador.popBackStack() },
-                    alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
-                    alAbrirReportes = { navegador.navigate(RutaMisReportes) },
-                )
-            }
-            composable<RutaMisReportes> {
-                PantallaMisReportes(
-                    alVolver = { navegador.popBackStack() },
-                    alReportarApp = { navegador.navigate(RutaReportar(TipoReporte.APP.name)) },
-                )
-            }
-            composable<RutaReportar> { entrada ->
-                val ruta = entrada.toRoute<RutaReportar>()
-                PantallaReportar(
-                    tipo = TipoReporte.valueOf(ruta.tipo),
-                    anuncioId = ruta.anuncioId,
-                    usuarioId = ruta.usuarioId,
-                    alVolver = { navegador.popBackStack() },
-                    // Sin dejar el formulario detrás: al volver de "Mis reportes" se vuelve a donde se reportó
-                    alVerMisReportes = { navegador.navigate(RutaMisReportes) { popUpTo<RutaReportar> { inclusive = true } } },
-                )
-            }
-            composable<RutaDetalle> { entrada ->
-                val ruta = entrada.toRoute<RutaDetalle>()
-                PantallaDetalle(
-                    anuncioId = ruta.anuncioId,
-                    alVolver = { navegador.popBackStack() },
-                    alEditar = { navegador.navigate(RutaEditarAnuncio(it)) },
-                    alAbrirVendedor = { navegador.navigate(RutaPerfilPublico(it)) },
-                    alAbrirChat = { id, nombre -> navegador.navigate(RutaChat(id, nombre)) },
-                    alReportar = { navegador.navigate(RutaReportar(TipoReporte.ANUNCIO.name, anuncioId = it)) },
-                )
-            }
-            composable<RutaMiBiblioteca> {
-                PantallaMiBiblioteca(
-                    alVolver = { navegador.popBackStack() },
-                    alAnadir = { navegador.navigate(RutaNuevoElemento) },
-                    alEditar = { navegador.navigate(RutaEditarElemento(it)) },
-                    alPonerALaVenta = { navegador.navigate(RutaVenderDesdeBiblioteca(it)) },
-                )
-            }
-            composable<RutaNuevoElemento> { PantallaElemento(elementoId = null, alVolver = { navegador.popBackStack() }) }
-            composable<RutaEditarElemento> { entrada ->
-                PantallaElemento(elementoId = entrada.toRoute<RutaEditarElemento>().elementoId, alVolver = { navegador.popBackStack() })
-            }
-            // Al publicar desde la biblioteca se abre el detalle del anuncio nuevo en lugar del formulario
-            composable<RutaVenderDesdeBiblioteca> { entrada ->
-                PantallaVender(
-                    anuncioId = null,
-                    elementoBibliotecaId = entrada.toRoute<RutaVenderDesdeBiblioteca>().elementoId,
-                    alGuardar = { id ->
-                        navegador.popBackStack()
-                        navegador.navigate(RutaDetalle(id))
-                    },
-                    alVolver = { navegador.popBackStack() },
-                )
-            }
-            composable<RutaPerfilPublico> { entrada ->
-                PantallaPerfilPublico(
-                    usuarioId = entrada.toRoute<RutaPerfilPublico>().usuarioId,
-                    alVolver = { navegador.popBackStack() },
-                    alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
-                    alAbrirChat = { id, nombre -> navegador.navigate(RutaChat(id, nombre)) },
-                    alAbrirBiblioteca = { id, nombre -> navegador.navigate(RutaBibliotecaUsuario(id, nombre)) },
-                    alAbrirResenas = { id, nombre -> navegador.navigate(RutaResenas(id, nombre)) },
-                    alAbrirDeseos = { id, nombre -> navegador.navigate(RutaDeseos(id, nombre)) },
-                    alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
-                    alReportar = { navegador.navigate(RutaReportar(TipoReporte.USUARIO.name, usuarioId = it)) },
-                )
-            }
-            composable<RutaBibliotecaUsuario> { entrada ->
-                val ruta = entrada.toRoute<RutaBibliotecaUsuario>()
-                PantallaBibliotecaUsuario(ruta.usuarioId, ruta.nombre, alVolver = { navegador.popBackStack() })
-            }
-            composable<RutaResenas> { entrada ->
-                val ruta = entrada.toRoute<RutaResenas>()
-                PantallaResenas(
-                    usuarioId = ruta.usuarioId,
-                    nombre = ruta.nombre,
-                    alVolver = { navegador.popBackStack() },
-                    alAbrirComentarios = { navegador.navigate(RutaComentarios(it)) },
-                )
-            }
-            composable<RutaComentarios> { entrada ->
-                PantallaComentarios(
-                    resenaId = entrada.toRoute<RutaComentarios>().resenaId,
-                    alVolver = { navegador.popBackStack() },
-                    alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
-                )
-            }
-            composable<RutaDeseos> { entrada ->
-                val ruta = entrada.toRoute<RutaDeseos>()
-                PantallaDeseos(
-                    usuarioId = ruta.usuarioId,
-                    nombre = ruta.nombre,
-                    alVolver = { navegador.popBackStack() },
-                    alVerAnuncios = { titulo, plataformaId -> navegador.navigate(RutaAnunciosJuego(titulo, plataformaId)) },
-                )
-            }
-            composable<RutaAnunciosJuego> { entrada ->
-                val ruta = entrada.toRoute<RutaAnunciosJuego>()
-                PantallaAnunciosJuego(
-                    titulo = ruta.titulo,
-                    plataformaId = ruta.plataformaId,
-                    alVolver = { navegador.popBackStack() },
-                    alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
-                )
-            }
-            composable<RutaAmigos> {
-                PantallaAmigos(
-                    alVolver = { navegador.popBackStack() },
-                    alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
-                    alAbrirChat = { id, nombre -> navegador.navigate(RutaChat(id, nombre)) },
-                )
-            }
-            composable<RutaChat> { entrada ->
-                val ruta = entrada.toRoute<RutaChat>()
-                PantallaChat(
-                    usuarioId = ruta.usuarioId,
-                    nombre = ruta.nombre,
-                    alVolver = { navegador.popBackStack() },
-                    alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
-                )
-            }
-            composable<RutaEditarAnuncio> { entrada ->
-                val ruta = entrada.toRoute<RutaEditarAnuncio>()
-                PantallaVender(
-                    anuncioId = ruta.anuncioId,
-                    alGuardar = { navegador.popBackStack() },
-                    alVolver = { navegador.popBackStack() },
-                )
-            }
-        }
+    val usuario = (contenedor.sesion.estado.collectAsStateWithLifecycle().value as? EstadoSesion.Iniciada)?.usuario
+    val contadores = mapOf(Seccion.BUZON to avisos.buzon, Seccion.PERFIL to avisos.perfil)
 
-        // Franja bajo la barra de estado: el contenido pasa por debajo sin mezclarse con la hora y los iconos
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .windowInsetsTopHeight(WindowInsets.statusBars)
-                .background(MaterialTheme.colorScheme.background.copy(alpha = OPACIDAD_FRANJA_ESTADO)),
-        )
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val lateral = CON_RATON && maxWidth >= ANCHO_PARA_MENU_LATERAL
+        CompositionLocalProvider(LocalMenuLateral provides lateral) {
+            if (lateral) {
+                MenuLateral(
+                    seccionActual = seccionActual,
+                    usuario = usuario,
+                    contadores = contadores,
+                    enAjustes = destino?.hierarchy?.any { it.hasRoute(RutaAjustes::class) } == true,
+                    alPulsar = { seccion -> navegador.irASeccion(seccion) },
+                    alAbrirAjustes = { navegador.navigate(RutaAjustes) { launchSingleTop = true } },
+                )
+            }
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .padding(start = if (lateral) ANCHO_MENU_LATERAL else 0.dp)
+                    .background(MaterialTheme.colorScheme.background)
+                    .nestedScroll(encogimiento),
+            ) {
+                NavHost(
+                    navController = navegador,
+                    startDestination = RutaInicio,
+                    // Toda la pantalla es la fuente del desenfoque que se ve a través del menú. Con el menú lateral, el
+                    // contenido no se estira de borde a borde en un monitor muy ancho
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .then(if (lateral) Modifier.widthIn(max = ANCHO_MAXIMO_CON_MENU_LATERAL) else Modifier)
+                        .fillMaxSize()
+                        .hazeSource(estadoHaze),
+                ) {
+                    composable<RutaInicio> {
+                        PantallaInicio(
+                            alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
+                            alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
+                            alAbrirComentarios = { navegador.navigate(RutaComentarios(it)) },
+                        )
+                    }
+                    composable<RutaFavoritos> { PantallaFavoritos(alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) }) }
+                    composable<RutaVender> {
+                        PantallaVender(anuncioId = null, alGuardar = { id -> navegador.navigate(RutaDetalle(id)) })
+                    }
+                    composable<RutaBuzon> {
+                        if (lateral) {
+                            BuzonDosPaneles(
+                                alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
+                                alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
+                            )
+                        } else {
+                            PantallaBuzon(
+                                alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
+                                alAbrirChat = { id, nombre -> navegador.navigate(RutaChat(id, nombre)) },
+                            )
+                        }
+                    }
+                    composable<RutaPerfil> {
+                        PantallaPerfil(
+                            alEditarPerfil = { navegador.navigate(RutaEditarPerfil) },
+                            alAbrirAjustes = { navegador.navigate(RutaAjustes) },
+                            alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
+                            alEditarAnuncio = { navegador.navigate(RutaEditarAnuncio(it)) },
+                            alAbrirMiBiblioteca = { navegador.navigate(RutaMiBiblioteca) },
+                            alAbrirAmigos = { navegador.navigate(RutaAmigos) },
+                            alAbrirResenas = { id, nombre -> navegador.navigate(RutaResenas(id, nombre)) },
+                            alAbrirDeseos = { id, nombre -> navegador.navigate(RutaDeseos(id, nombre)) },
+                            alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
+                            alAbrirAvisos = { navegador.navigate(RutaAvisos) },
+                            alAbrirReportes = { navegador.navigate(RutaMisReportes) },
+                        )
+                    }
+                    composable<RutaAjustes> {
+                        PantallaAjustes(
+                            alVolver = { navegador.popBackStack() },
+                            alBuscarActualizaciones = if (hayActualizaciones) ({ actualizacion.buscar(aMano = true) }) else null,
+                            alCambiarContrasena = { navegador.navigate(RutaCambiarContrasena) },
+                            alCambiarEmail = { navegador.navigate(RutaCambiarEmail) },
+                        )
+                    }
+                    composable<RutaEditarPerfil> { PantallaEditarPerfil(alVolver = { navegador.popBackStack() }) }
+                    composable<RutaCambiarContrasena> { PantallaCambiarContrasena(alVolver = { navegador.popBackStack() }) }
+                    composable<RutaCambiarEmail> { PantallaCambiarEmail(alVolver = { navegador.popBackStack() }) }
+                    composable<RutaAvisos> {
+                        PantallaAvisos(
+                            alVolver = { navegador.popBackStack() },
+                            alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
+                            alAbrirReportes = { navegador.navigate(RutaMisReportes) },
+                        )
+                    }
+                    composable<RutaMisReportes> {
+                        PantallaMisReportes(
+                            alVolver = { navegador.popBackStack() },
+                            alReportarApp = { navegador.navigate(RutaReportar(TipoReporte.APP.name)) },
+                        )
+                    }
+                    composable<RutaReportar> { entrada ->
+                        val ruta = entrada.toRoute<RutaReportar>()
+                        PantallaReportar(
+                            tipo = TipoReporte.valueOf(ruta.tipo),
+                            anuncioId = ruta.anuncioId,
+                            usuarioId = ruta.usuarioId,
+                            alVolver = { navegador.popBackStack() },
+                            // Sin dejar el formulario detrás: al volver de "Mis reportes" se vuelve a donde se reportó
+                            alVerMisReportes = { navegador.navigate(RutaMisReportes) { popUpTo<RutaReportar> { inclusive = true } } },
+                        )
+                    }
+                    composable<RutaDetalle> { entrada ->
+                        val ruta = entrada.toRoute<RutaDetalle>()
+                        PantallaDetalle(
+                            anuncioId = ruta.anuncioId,
+                            alVolver = { navegador.popBackStack() },
+                            alEditar = { navegador.navigate(RutaEditarAnuncio(it)) },
+                            alAbrirVendedor = { navegador.navigate(RutaPerfilPublico(it)) },
+                            alAbrirChat = { id, nombre -> navegador.navigate(RutaChat(id, nombre)) },
+                            alReportar = { navegador.navigate(RutaReportar(TipoReporte.ANUNCIO.name, anuncioId = it)) },
+                        )
+                    }
+                    composable<RutaMiBiblioteca> {
+                        PantallaMiBiblioteca(
+                            alVolver = { navegador.popBackStack() },
+                            alAnadir = { navegador.navigate(RutaNuevoElemento) },
+                            alEditar = { navegador.navigate(RutaEditarElemento(it)) },
+                            alPonerALaVenta = { navegador.navigate(RutaVenderDesdeBiblioteca(it)) },
+                        )
+                    }
+                    composable<RutaNuevoElemento> { PantallaElemento(elementoId = null, alVolver = { navegador.popBackStack() }) }
+                    composable<RutaEditarElemento> { entrada ->
+                        PantallaElemento(elementoId = entrada.toRoute<RutaEditarElemento>().elementoId, alVolver = { navegador.popBackStack() })
+                    }
+                    // Al publicar desde la biblioteca se abre el detalle del anuncio nuevo en lugar del formulario
+                    composable<RutaVenderDesdeBiblioteca> { entrada ->
+                        PantallaVender(
+                            anuncioId = null,
+                            elementoBibliotecaId = entrada.toRoute<RutaVenderDesdeBiblioteca>().elementoId,
+                            alGuardar = { id ->
+                                navegador.popBackStack()
+                                navegador.navigate(RutaDetalle(id))
+                            },
+                            alVolver = { navegador.popBackStack() },
+                        )
+                    }
+                    composable<RutaPerfilPublico> { entrada ->
+                        PantallaPerfilPublico(
+                            usuarioId = entrada.toRoute<RutaPerfilPublico>().usuarioId,
+                            alVolver = { navegador.popBackStack() },
+                            alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
+                            alAbrirChat = { id, nombre -> navegador.navigate(RutaChat(id, nombre)) },
+                            alAbrirBiblioteca = { id, nombre -> navegador.navigate(RutaBibliotecaUsuario(id, nombre)) },
+                            alAbrirResenas = { id, nombre -> navegador.navigate(RutaResenas(id, nombre)) },
+                            alAbrirDeseos = { id, nombre -> navegador.navigate(RutaDeseos(id, nombre)) },
+                            alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
+                            alReportar = { navegador.navigate(RutaReportar(TipoReporte.USUARIO.name, usuarioId = it)) },
+                        )
+                    }
+                    composable<RutaBibliotecaUsuario> { entrada ->
+                        val ruta = entrada.toRoute<RutaBibliotecaUsuario>()
+                        PantallaBibliotecaUsuario(ruta.usuarioId, ruta.nombre, alVolver = { navegador.popBackStack() })
+                    }
+                    composable<RutaResenas> { entrada ->
+                        val ruta = entrada.toRoute<RutaResenas>()
+                        PantallaResenas(
+                            usuarioId = ruta.usuarioId,
+                            nombre = ruta.nombre,
+                            alVolver = { navegador.popBackStack() },
+                            alAbrirComentarios = { navegador.navigate(RutaComentarios(it)) },
+                        )
+                    }
+                    composable<RutaComentarios> { entrada ->
+                        PantallaComentarios(
+                            resenaId = entrada.toRoute<RutaComentarios>().resenaId,
+                            alVolver = { navegador.popBackStack() },
+                            alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
+                        )
+                    }
+                    composable<RutaDeseos> { entrada ->
+                        val ruta = entrada.toRoute<RutaDeseos>()
+                        PantallaDeseos(
+                            usuarioId = ruta.usuarioId,
+                            nombre = ruta.nombre,
+                            alVolver = { navegador.popBackStack() },
+                            alVerAnuncios = { titulo, plataformaId -> navegador.navigate(RutaAnunciosJuego(titulo, plataformaId)) },
+                        )
+                    }
+                    composable<RutaAnunciosJuego> { entrada ->
+                        val ruta = entrada.toRoute<RutaAnunciosJuego>()
+                        PantallaAnunciosJuego(
+                            titulo = ruta.titulo,
+                            plataformaId = ruta.plataformaId,
+                            alVolver = { navegador.popBackStack() },
+                            alAbrirAnuncio = { navegador.navigate(RutaDetalle(it)) },
+                        )
+                    }
+                    composable<RutaAmigos> {
+                        PantallaAmigos(
+                            alVolver = { navegador.popBackStack() },
+                            alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
+                            alAbrirChat = { id, nombre -> navegador.navigate(RutaChat(id, nombre)) },
+                        )
+                    }
+                    composable<RutaChat> { entrada ->
+                        val ruta = entrada.toRoute<RutaChat>()
+                        PantallaChat(
+                            usuarioId = ruta.usuarioId,
+                            nombre = ruta.nombre,
+                            alVolver = { navegador.popBackStack() },
+                            alAbrirPerfil = { navegador.navigate(RutaPerfilPublico(it)) },
+                        )
+                    }
+                    composable<RutaEditarAnuncio> { entrada ->
+                        val ruta = entrada.toRoute<RutaEditarAnuncio>()
+                        PantallaVender(
+                            anuncioId = ruta.anuncioId,
+                            alGuardar = { navegador.popBackStack() },
+                            alVolver = { navegador.popBackStack() },
+                        )
+                    }
+                }
 
-        AnimatedVisibility(
-            visible = seccionActual != null,
-            modifier = Modifier.align(Alignment.BottomCenter),
-            enter = slideInVertically { it } + fadeIn(),
-            exit = slideOutVertically { it } + fadeOut(),
-        ) {
-            MenuFlotante(
-                seccionActual = seccionActual,
-                estadoHaze = estadoHaze,
-                encogido = encogimiento.encogido,
-                contadores = mapOf(Seccion.BUZON to avisos.buzon, Seccion.PERFIL to avisos.perfil),
-                alPulsar = { seccion -> navegador.irASeccion(seccion) },
-            )
+                // Franja bajo la barra de estado: el contenido pasa por debajo sin mezclarse con la hora y los iconos
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .windowInsetsTopHeight(WindowInsets.statusBars)
+                        .background(MaterialTheme.colorScheme.background.copy(alpha = OPACIDAD_FRANJA_ESTADO)),
+                )
+
+                AnimatedVisibility(
+                    visible = !lateral && seccionActual != null,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                    enter = slideInVertically { it } + fadeIn(),
+                    exit = slideOutVertically { it } + fadeOut(),
+                ) {
+                    MenuFlotante(
+                        seccionActual = seccionActual,
+                        estadoHaze = estadoHaze,
+                        encogido = encogimiento.encogido,
+                        contadores = contadores,
+                        alPulsar = { seccion -> navegador.irASeccion(seccion) },
+                    )
+                }
+            }
         }
     }
 
@@ -343,3 +384,6 @@ private fun NavHostController.irASeccion(seccion: Seccion) {
         restoreState = true
     }
 }
+
+// Ancho máximo de las pantallas al lado del menú lateral, para que en un monitor muy ancho no se estiren de borde a borde
+private val ANCHO_MAXIMO_CON_MENU_LATERAL = 1400.dp

@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.alejandro.gametrader.modelo.recortar
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.mostrar_contrasena
@@ -57,7 +58,7 @@ fun CampoTexto(
 ) {
     OutlinedTextField(
         value = valor,
-        onValueChange = { nuevo -> alCambiar(if (maximo != null) nuevo.take(maximo) else nuevo) },
+        onValueChange = { nuevo -> alCambiar(if (maximo != null) nuevo.recortar(maximo) else nuevo) },
         label = { Text(etiqueta) },
         isError = error != null,
         supportingText = if (error == null && maximo == null && ayuda == null) null else {

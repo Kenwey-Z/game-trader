@@ -1,12 +1,11 @@
 package com.alejandro.gametrader
 
-import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -14,6 +13,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alejandro.gametrader.datos.EstadoSesion
 import com.alejandro.gametrader.datos.Idioma
@@ -22,6 +22,7 @@ import com.alejandro.gametrader.ui.componentes.AvisoConexion
 import com.alejandro.gametrader.ui.componentes.ConfigurarCargadorImagenes
 import com.alejandro.gametrader.ui.navegacion.NavegacionAcceso
 import com.alejandro.gametrader.ui.navegacion.NavegacionPrincipal
+import com.alejandro.gametrader.ui.plataforma.CON_RATON
 import com.alejandro.gametrader.ui.plataforma.ConIdioma
 import com.alejandro.gametrader.ui.tema.AjustarBarrasSistema
 import com.alejandro.gametrader.ui.tema.GameTraderTema
@@ -59,9 +60,15 @@ fun App(contenedor: ContenedorApp) {
                     Box(Modifier.fillMaxSize()) {
                         // En pantallas muy anchas (el ordenador a pantalla completa) el contenido no se estira de borde a
                         // borde: va en una columna centrada de ANCHO_MAXIMO_CONTENIDO como mucho, y el fondo cubre el resto.
-                        // En el móvil y en la tablet no se nota, porque no llegan a ese ancho
+                        // En el móvil y en la tablet no se nota, porque no llegan a ese ancho. En el ordenador con la sesión
+                        // iniciada no hace falta: el menú lateral ocupa la izquierda y la navegación limita el contenido
+                        val sinLimite = CON_RATON && sesion is EstadoSesion.Iniciada
                         Box(
-                            Modifier.fillMaxHeight().widthIn(max = ANCHO_MAXIMO_CONTENIDO).fillMaxWidth().align(Alignment.TopCenter),
+                            Modifier
+                                .fillMaxHeight()
+                                .then(if (sinLimite) Modifier else Modifier.widthIn(max = ANCHO_MAXIMO_CONTENIDO))
+                                .fillMaxWidth()
+                                .align(Alignment.TopCenter),
                         ) {
                             when (val estado = sesion) {
                                 // Mientras se leen las preferencias guardadas (un instante al arrancar) se ve solo el fondo
