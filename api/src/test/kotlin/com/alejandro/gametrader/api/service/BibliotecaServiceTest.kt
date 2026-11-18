@@ -11,6 +11,7 @@ import com.alejandro.gametrader.api.repository.DeseoRepository
 import com.alejandro.gametrader.api.repository.ElementoBibliotecaRepository
 import com.alejandro.gametrader.api.repository.ResenaRepository
 import com.alejandro.gametrader.api.repository.ModeloRepository
+import com.alejandro.gametrader.api.repository.JuegoCatalogoRepository
 import com.alejandro.gametrader.api.repository.PlataformaRepository
 import com.alejandro.gametrader.api.repository.ProductoRepository
 import com.alejandro.gametrader.api.repository.UsuarioRepository
@@ -50,7 +51,7 @@ class BibliotecaServiceTest {
 
     @BeforeTest
     fun preparar() {
-        val catalogo = CatalogoService(mock(PlataformaRepository::class.java), mock(ProductoRepository::class.java), mock(ModeloRepository::class.java))
+        val catalogo = CatalogoService(mock(PlataformaRepository::class.java), mock(ProductoRepository::class.java), mock(ModeloRepository::class.java), mock(JuegoCatalogoRepository::class.java))
         biblioteca = BibliotecaService(
             elementoRepository, usuarioRepository, valoracionRepository, catalogo, AlmacenFotos(carpeta.toString()),
             mock(ResenaRepository::class.java), mock(DeseoRepository::class.java),

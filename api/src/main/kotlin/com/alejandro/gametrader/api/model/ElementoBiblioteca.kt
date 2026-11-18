@@ -25,6 +25,11 @@ class ElementoBiblioteca(
     @JoinColumn(name = "producto_id", nullable = false)
     var producto: Producto,
 
+    // Juego del catálogo, si se eligió al añadirlo. Si el objeto no tiene foto, la app enseña su carátula
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "juego_id")
+    var juego: JuegoCatalogo? = null,
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     var conservacion: EstadoConservacion,

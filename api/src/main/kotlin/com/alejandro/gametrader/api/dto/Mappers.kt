@@ -3,6 +3,7 @@ package com.alejandro.gametrader.api.dto
 import com.alejandro.gametrader.api.model.Anuncio
 import com.alejandro.gametrader.api.model.ElementoBiblioteca
 import com.alejandro.gametrader.api.model.Foto
+import com.alejandro.gametrader.api.model.JuegoCatalogo
 import com.alejandro.gametrader.api.model.Oferta
 import com.alejandro.gametrader.api.model.OrigenOferta
 import com.alejandro.gametrader.api.model.Plataforma
@@ -80,6 +81,7 @@ fun Anuncio.toResponse() = AnuncioResponse(
     fechaVenta = fechaVenta,
     vendedor = vendedor.aResumen(),
     fotos = fotos.sortedBy { it.posicion }.map { it.toResponse() },
+    juego = juego?.toResponse(),
 )
 
 // Comprador y vendedor van sin email: si quieren ponerse de acuerdo, se escriben por el chat
@@ -119,6 +121,7 @@ fun ElementoBiblioteca.toResponse() = ElementoBibliotecaResponse(
     propietario = usuario.aResumen(),
     propietarioAceptaOfertas = usuario.aceptaOfertasBiblioteca,
     destacado = destacado,
+    juego = juego?.toResponse(),
 )
 
 fun ValoracionBiblioteca.toResponse() = ValoracionResponse(
@@ -127,4 +130,15 @@ fun ValoracionBiblioteca.toResponse() = ValoracionResponse(
     puntuacion = puntuacion,
     comentario = comentario,
     fecha = fecha,
+)
+
+// La carátula se pide aparte a la API, y solo si el juego tiene
+fun JuegoCatalogo.toResponse() = JuegoCatalogoResponse(
+    id = id!!,
+    titulo = titulo,
+    plataformaId = plataforma.id!!,
+    plataforma = plataforma.nombre,
+    region = region,
+    codigoSerie = codigoSerie,
+    caratulaUrl = if (tieneCaratula) "/api/catalogo/juegos/${id!!}/caratula" else null,
 )

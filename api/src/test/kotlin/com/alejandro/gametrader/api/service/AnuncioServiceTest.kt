@@ -8,6 +8,7 @@ import com.alejandro.gametrader.api.model.Producto
 import com.alejandro.gametrader.api.model.TipoProducto
 import com.alejandro.gametrader.api.repository.AnuncioRepository
 import com.alejandro.gametrader.api.repository.ModeloRepository
+import com.alejandro.gametrader.api.repository.JuegoCatalogoRepository
 import com.alejandro.gametrader.api.repository.PlataformaRepository
 import com.alejandro.gametrader.api.repository.ProductoRepository
 import com.alejandro.gametrader.api.repository.UsuarioRepository
@@ -34,7 +35,7 @@ class AnuncioServiceTest {
     private val usuarioRepository = mock(UsuarioRepository::class.java)
     private val almacen = mock(AlmacenFotos::class.java)
     private val avisoService = mock(AvisoService::class.java)
-    private val servicio = AnuncioService(anuncioRepository, CatalogoService(plataformaRepository, productoRepository, mock(ModeloRepository::class.java)), usuarioRepository, almacen, avisoService)
+    private val servicio = AnuncioService(anuncioRepository, CatalogoService(plataformaRepository, productoRepository, mock(ModeloRepository::class.java), mock(JuegoCatalogoRepository::class.java)), usuarioRepository, almacen, avisoService)
 
     private val peticion = AnuncioRequest(
         titulo = "Super Mario Bros. 3",

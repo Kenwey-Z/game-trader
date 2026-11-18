@@ -15,6 +15,7 @@ import com.alejandro.gametrader.api.repository.MeGustaResenaRepository
 import com.alejandro.gametrader.api.repository.RecuentoResena
 import com.alejandro.gametrader.api.repository.DeseoRepository
 import com.alejandro.gametrader.api.repository.ModeloRepository
+import com.alejandro.gametrader.api.repository.JuegoCatalogoRepository
 import com.alejandro.gametrader.api.repository.PlataformaRepository
 import com.alejandro.gametrader.api.repository.ProductoRepository
 import com.alejandro.gametrader.api.repository.ResenaRepository
@@ -43,7 +44,7 @@ class ResenaServiceTest {
     private val amistadRepository = mock(AmistadRepository::class.java)
     private val productoRepository = mock(ProductoRepository::class.java)
     private val plataformaRepository = mock(PlataformaRepository::class.java)
-    private val catalogo = CatalogoService(plataformaRepository, productoRepository, mock(ModeloRepository::class.java))
+    private val catalogo = CatalogoService(plataformaRepository, productoRepository, mock(ModeloRepository::class.java), mock(JuegoCatalogoRepository::class.java))
     private val meGustaRepository = mock(MeGustaResenaRepository::class.java)
     private val comentarioRepository = mock(ComentarioResenaRepository::class.java)
     private val resenas = ResenaService(resenaRepository, usuarioRepository, amistadRepository, catalogo, meGustaRepository, comentarioRepository)

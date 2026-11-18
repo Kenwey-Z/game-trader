@@ -41,9 +41,11 @@ class BibliotecaService(
 
     @Transactional
     fun anadir(usuarioId: Long, peticion: ElementoBibliotecaRequest): ElementoBibliotecaResponse {
+        val juego = catalogo.juegoDe(peticion.juegoId)
         val elemento = ElementoBiblioteca(
             usuario = buscarUsuario(usuarioId),
-            producto = catalogo.obtenerOCrearProducto(peticion.titulo!!, peticion.tipo!!, peticion.plataformaId!!),
+            producto = catalogo.productoDe(peticion.titulo!!, peticion.tipo!!, peticion.plataformaId!!, juego),
+            juego = juego,
             conservacion = peticion.conservacion!!,
             incluyeCaja = peticion.incluyeCaja,
             incluyeManual = peticion.incluyeManual,
@@ -55,7 +57,9 @@ class BibliotecaService(
     @Transactional
     fun editar(usuarioId: Long, id: Long, peticion: ElementoBibliotecaRequest): ElementoBibliotecaResponse {
         val elemento = elementoPropio(usuarioId, id)
-        elemento.producto = catalogo.obtenerOCrearProducto(peticion.titulo!!, peticion.tipo!!, peticion.plataformaId!!)
+        val juego = catalogo.juegoDe(peticion.juegoId)
+        elemento.producto = catalogo.productoDe(peticion.titulo!!, peticion.tipo!!, peticion.plataformaId!!, juego)
+        elemento.juego = juego
         elemento.conservacion = peticion.conservacion!!
         elemento.incluyeCaja = peticion.incluyeCaja
         elemento.incluyeManual = peticion.incluyeManual

@@ -34,6 +34,11 @@ class Anuncio(
     @JoinColumn(name = "modelo_id")
     var modelo: Modelo? = null,
 
+    // Juego del catálogo, si se eligió al publicar
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "juego_id")
+    var juego: JuegoCatalogo? = null,
+
     @Column(columnDefinition = "TEXT")
     var descripcion: String? = null,
 

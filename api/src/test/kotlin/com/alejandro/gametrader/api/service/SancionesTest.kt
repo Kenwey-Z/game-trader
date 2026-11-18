@@ -10,6 +10,7 @@ import com.alejandro.gametrader.api.model.Usuario
 import com.alejandro.gametrader.api.model.datosSancion
 import com.alejandro.gametrader.api.repository.AnuncioRepository
 import com.alejandro.gametrader.api.repository.ModeloRepository
+import com.alejandro.gametrader.api.repository.JuegoCatalogoRepository
 import com.alejandro.gametrader.api.repository.PeticionDesbloqueoRepository
 import com.alejandro.gametrader.api.repository.PlataformaRepository
 import com.alejandro.gametrader.api.repository.ProductoRepository
@@ -44,7 +45,7 @@ class SancionesTest {
     private val plataformaRepository = mock(PlataformaRepository::class.java)
     private val anuncios = AnuncioService(
         mock(AnuncioRepository::class.java),
-        CatalogoService(plataformaRepository, mock(ProductoRepository::class.java), mock(ModeloRepository::class.java)),
+        CatalogoService(plataformaRepository, mock(ProductoRepository::class.java), mock(ModeloRepository::class.java), mock(JuegoCatalogoRepository::class.java)),
         usuarioRepository, mock(AlmacenFotos::class.java), mock(AvisoService::class.java),
     )
 

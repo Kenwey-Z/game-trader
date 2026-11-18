@@ -14,6 +14,7 @@ import com.alejandro.gametrader.api.model.EstadoConservacion
 import com.alejandro.gametrader.api.model.EstadoAmistad
 import com.alejandro.gametrader.api.model.EstadoOferta
 import com.alejandro.gametrader.api.model.Foto
+import com.alejandro.gametrader.api.model.JuegoCatalogo
 import com.alejandro.gametrader.api.model.Mensaje
 import com.alejandro.gametrader.api.model.Modelo
 import com.alejandro.gametrader.api.model.Oferta
@@ -460,4 +461,28 @@ interface FavoritoRepository : JpaRepository<Favorito, Long> {
     // Quién tiene un anuncio en favoritos, para avisarle si cambia de precio
     @Query("SELECT f FROM Favorito f JOIN FETCH f.usuario WHERE f.anuncio.id = :anuncioId")
     fun findDeQuienGuardo(@Param("anuncioId") anuncioId: Long): List<Favorito>
+}
+
+interface JuegoCatalogoRepository : JpaRepository<JuegoCatalogo, Long> {
+
+    // Buscador del catálogo: el texto puede estar en el título o en el código de serie (SLES-00972). Primero los que
+    // empiezan por el texto, y después por orden alfabético
+    @Query(
+        """
+        SELECT j FROM JuegoCatalogo j JOIN FETCH j.plataforma p
+        WHERE (:plataformaId IS NULL OR p.id = :plataformaId)
+          AND (LOWER(j.titulo) LIKE :contiene OR LOWER(j.codigoSerie) LIKE :contiene)
+        ORDER BY CASE WHEN LOWER(j.titulo) LIKE :empieza THEN 0 ELSE 1 END, j.titulo, j.region
+        """
+    )
+    fun buscar(
+        @Param("plataformaId") plataformaId: Long?,
+        @Param("contiene") contiene: String,
+        @Param("empieza") empieza: String,
+        pagina: Pageable,
+    ): List<JuegoCatalogo>
+
+    // La carátula en JPG, leída directamente de su tabla (no hace falta una entidad solo para una columna)
+    @Query(value = "SELECT imagen FROM caratula_juego WHERE juego_id = :id", nativeQuery = true)
+    fun caratula(@Param("id") id: Long): ByteArray?
 }

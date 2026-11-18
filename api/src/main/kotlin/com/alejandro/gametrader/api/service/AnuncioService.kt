@@ -73,10 +73,12 @@ class AnuncioService(
             )
         }
 
+        val juego = catalogo.juegoDe(peticion.juegoId)
         val anuncio = anuncioRepository.save(
             Anuncio(
                 vendedor = vendedor,
-                producto = catalogo.obtenerOCrearProducto(peticion.titulo!!, peticion.tipo!!, peticion.plataformaId!!),
+                producto = catalogo.productoDe(peticion.titulo!!, peticion.tipo!!, peticion.plataformaId!!, juego),
+                juego = juego,
                 modelo = catalogo.modeloDe(peticion.modeloId, peticion.tipo!!, peticion.plataformaId!!),
                 descripcion = peticion.descripcion?.trim()?.ifBlank { null },
                 precio = peticion.precio!!,
@@ -96,7 +98,9 @@ class AnuncioService(
         if (anuncio.estado == EstadoAnuncio.VENDIDO) {
             throw ApiException.conflicto("No se puede editar un anuncio vendido")
         }
-        anuncio.producto = catalogo.obtenerOCrearProducto(peticion.titulo!!, peticion.tipo!!, peticion.plataformaId!!)
+        val juego = catalogo.juegoDe(peticion.juegoId)
+        anuncio.producto = catalogo.productoDe(peticion.titulo!!, peticion.tipo!!, peticion.plataformaId!!, juego)
+        anuncio.juego = juego
         anuncio.modelo = catalogo.modeloDe(peticion.modeloId, peticion.tipo!!, peticion.plataformaId!!)
         anuncio.descripcion = peticion.descripcion?.trim()?.ifBlank { null }
         // Si cambia el precio, se avisa a quien lo tiene en favoritos. compareTo y no equals: 40.0 y 40.00 son el mismo
