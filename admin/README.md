@@ -51,6 +51,20 @@ Para llevarla a otro ordenador sin crear el `.exe`: `./gradlew installDist` crea
 | `ngrok.url` | Dirección pública de ngrok, la misma que usa la app. Si está, *Arrancar servidor* abre también `ngrok http <puerto de api.url> --url <dirección>`, con su log en `logs/ngrok.log` | vacía: el panel no se encarga de ngrok |
 | `ngrok.comando` | El comando de ngrok, si no está en el `PATH` | `ngrok` |
 
+## Importar el catálogo de juegos
+
+El catálogo de juegos físicos (tabla `juego_catalogo`) y sus carátulas (`caratula_juego`) se rellenan con el importador de la app de gestión, que es independiente de la API: la API solo lee el catálogo. Por cada plataforma de `src/main/resources/catalogo/plataformas.txt` descarga su lista de [libretro-database](https://github.com/libretro/libretro-database) (No-Intro para los cartuchos y Redump para los discos), se queda con los lanzamientos comerciales de las regiones de la app, y descarga y reduce a JPG de 300 px su carátula de [libretro-thumbnails](https://github.com/libretro-thumbnails). Las carátulas se guardan en la base de datos.
+
+```powershell
+.gradlew importarCatalogo                                  # todas las plataformas, con carátulas
+.gradlew importarCatalogo --args="--plataforma NES"        # solo una
+.gradlew importarCatalogo --args="--limite 20"             # los 20 primeros juegos de cada una, para probar
+.gradlew importarCatalogo --args="--sin-caratulas"         # solo los datos
+.gradlew importarCatalogo --args="--bd otra_base_datos"    # en otra base de datos del mismo servidor
+```
+
+Usa la conexión de `config.properties`. Las 10 plataformas son unos 25.000 juegos y unos 20.000 carátulas: la primera vez descarga unos 7 GB de GitHub, tarda de una a dos horas y deja unos 600 MB en la base de datos. Se puede repetir sin duplicar nada: los juegos que ya están se actualizan y las carátulas que ya están no se descargan otra vez, así que si se corta basta con lanzarlo de nuevo. Para añadir una plataforma, una línea más en `plataformas.txt`.
+
 ## Estructura
 
 | Paquete (`src/main/java/com/alejandro/gametrader/admin`) | Contenido |

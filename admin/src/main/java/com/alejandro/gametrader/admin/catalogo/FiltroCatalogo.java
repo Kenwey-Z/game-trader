@@ -34,7 +34,7 @@ public final class FiltroCatalogo {
     private static final Pattern NO_COMERCIAL = Pattern.compile(
             "\\((Proto|Beta|Demo|Sample|Unl|Pirate|Hack|Aftermarket|Program|Kiosk|Debug|Promo|Test|Pre-Production"
                     + "|Homebrew|Competition|Virtual Console|Switch Online|Arcade|Genesis Mini|Classic Mini|Mini"
-                    + "|Evercade|Retro-Bit|Steam|Wii|GameCube|Collection|Limited Run|e-Reader|Rental|Alt)[^)]*\\)");
+                    + "|Evercade|Retro-Bit|Steam|Wii|GameCube|Collection|Limited Run|e-Reader|Rental|Alt|Otameshi|Taikenban|Tentou)[^)]*\\)");
 
     // La etiqueta de regiones: palabras con mayúscula separadas por ", " ("USA, Europe"). Las de idiomas ("En,Fr")
     // van sin espacio y las de revisión o disco llevan números, así que no encajan

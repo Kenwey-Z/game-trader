@@ -24,7 +24,7 @@ INSERT INTO producto (id, titulo, tipo, plataforma_id) VALUES
 (11, 'The Legend of Zelda: A Link to the Past', 'JUEGO', 2),
 (12, 'Mega Drive', 'CONSOLA', 5),
 (13, 'Metal Gear Solid', 'JUEGO', 6),
-(14, 'Pokémon Edición Roja', 'JUEGO', 4),
+(14, 'Pokémon Edición Roja', 'JUEGO', 7),
 (15, 'Super Mario 64', 'JUEGO', 3),
 (16, 'Street Fighter II', 'JUEGO', 2),
 (17, 'PlayStation', 'CONSOLA', 6),

@@ -1315,3 +1315,39 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | --- | --- | --- |
 | Descartar `perfil-coleccionista` y guardarla en una etiqueta | Fusionarla, o borrarla sin más | Lo útil ya estaba en `main`; la etiqueta permite recuperarla y enseñarla en la defensa |
 | Poner `v1.3.0` en la fusión de su rama de cierre | Dejar la 1.3.0 sin etiqueta | Cada versión cerrada tiene su etiqueta, como pide el apartado 13 de las directrices |
+
+---
+
+## Bloque 1 · Catálogo de juegos físicos
+
+**Rama:** `feature/catalogo`. **Fecha:** 18/11/2026.
+
+### Qué se hizo
+
+- **Fuentes, comprobadas antes de empezar:** las listas de [libretro-database](https://github.com/libretro/libretro-database) (`metadat/no-intro/*.dat` para los cartuchos y `metadat/redump/*.dat` para los discos, en formato clrmamepro) y las carátulas de los repositorios `libretro-thumbnails/<sistema>` (carpeta `Named_Boxarts`, un PNG con el nombre exacto del juego en la lista). Algunas carátulas son enlaces simbólicos a otra (el archivo solo trae el nombre del destino), y el importador los sigue.
+- **Cifras de las 10 plataformas** (NES, Super Nintendo, Nintendo 64, Game Boy, Game Boy Color, Game Boy Advance, Master System, Mega Drive, PlayStation y Dreamcast): unos 25.000 juegos, unos 20.000 con carátula (82 %), unos 7 GB a descargar y unos 600 MB en la base de datos, medidos con una muestra real (30 KB por carátula en JPG de 300 px).
+- **Base de datos:** `juego_catalogo` (plataforma, título, región, código de serie y nombre original) y `caratula_juego` (la imagen, aparte), y `juego_id` opcional en `anuncio`, `elemento_biblioteca` y `deseo`. `migraciones/1.4.0.sql` para el servidor que ya tiene datos.
+- **Importador, en la app de gestión:** `LectorDat` (lee las listas), `FiltroCatalogo` (las reglas), `Caratulas` (descarga, con reintentos y siguiendo los enlaces simbólicos), `Redimensionador` (PNG a JPG de 300 px) y `CatalogoDAO` (guarda con JDBC en lotes). Se lanza con `./gradlew importarCatalogo` y se puede repetir sin duplicar nada.
+- **Reglas del catálogo:** solo lanzamientos comerciales (fuera prototipos, betas, demos, hacks, piratas, sin licencia, BIOS y reediciones digitales o en recopilatorios); el título sin etiquetas y con el artículo delante ("Legend of Zelda, The" pasa a "The Legend of Zelda"); un juego por región, y "(USA, Europe)" da dos; China, Taiwán, Corea y Brasil fuera, y "(World)" como `OTRA`; las revisiones cuentan una vez.
+- **API:** `GET /api/catalogo/juegos` (buscador por título o código de serie), `/api/catalogo/juegos/{id}` y `/api/catalogo/juegos/{id}/caratula` (la imagen desde la base de datos, con caché de 30 días). Anuncios, biblioteca y deseos aceptan `juegoId`; si llega, el título y la plataforma son los del juego.
+- **App:** `BuscadorCatalogo`, un buscador reutilizable que usan Vender, el formulario de la biblioteca y la lista de deseos: al escribir el título salen los juegos del catálogo con su carátula, plataforma, región y código de serie; al elegir uno se rellenan el título, el tipo y la plataforma. Cambiar el título a mano quita el enlace. Los objetos de la biblioteca sin foto enseñan la carátula de su juego, y los deseos, también. Pantalla **Acerca de**, desde Ajustes, con los créditos (libretro, No-Intro y Redump) y la nota sobre el uso académico de las carátulas.
+- **Datos de demostración:** `enlazar-catalogo-demo.sql` enlaza los juegos de la demo con su juego del catálogo, y `restaurar-demo.ps1` guarda el catálogo antes de recrear la base de datos y lo vuelve a cargar, para no tener que importarlo otra vez. Pokémon Edición Roja estaba en Game Boy Color en los datos de prueba, y es de Game Boy: se corrigió.
+- **Pruebas:** en la app de gestión, 14 nuevas (lectura de listas, reglas, nombres de archivo, enlaces simbólicos, reducción a 300 px); en la API, 5 (el buscador, un juego que no existe, que manda el juego elegido y la carátula que falta); en la app, 4 (elegir y quitar un juego en Vender y el buscador).
+
+### Decisiones
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Listas de No-Intro y Redump de libretro | Una API de juegos (IGDB, TheGamesDB) | Son gratuitas, sin clave, cubren cada lanzamiento por región y son la referencia de los coleccionistas |
+| Importador en la app de gestión, aparte de la API | Importar al arrancar la API | Tarda horas y solo se hace una vez; el anteproyecto ya ponía en la app de gestión la importación del catálogo |
+| Carátulas en la base de datos, en su propia tabla | En la carpeta de fotos del servidor | Se pidió así: el catálogo queda entero en la base de datos y se mueve con ella. En una tabla aparte, buscar nunca carga imágenes |
+| JPG de 300 px | Guardar el PNG original | 30 KB en vez de 400 KB por carátula, y en las tarjetas se ve igual |
+| Un juego por región | Un juego con varias regiones | Para un coleccionista una copia PAL y una NTSC-U son cosas distintas, y la región es parte de la ficha retro |
+| El juego elegido manda sobre el título escrito | Guardar los dos tal cual | Así un anuncio nunca dice un juego y enlaza otro |
+| Las carátulas se piden a la API al enseñarlas | Bajarlas todas al móvil | 600 MB no caben en un móvil, y Coil guarda en caché las que se ven |
+
+### Problemas y cómo se resolvieron
+
+- **El primer recuento casi no tenía juegos NTSC-U:** el patrón de regiones esperaba palabras con minúsculas y "USA" va en mayúsculas.
+- **En la muestra de carátulas, la de Final Fantasy VII pesaba 0 KB:** era un enlace simbólico de libretro-thumbnails. El importador los reconoce (no empiezan como un PNG y son muy cortos) y descarga el destino.
+- **La URL de JDBC de la app de gestión** lleva ahora `rewriteBatchedStatements=true`, para que MySQL guarde los 25.000 juegos en lotes y no de uno en uno.

@@ -254,6 +254,9 @@ Lo que cada usuario tiene en su colección, esté o no a la venta. Cualquiera pu
 | GET | `/api/usuarios/me/favoritos` | Token | Mis favoritos, el último guardado primero: cada uno con el `anuncio` como está ahora, el `precioGuardado` (el que tenía al guardarlo) y la `fecha` |
 | PUT | `/api/usuarios/me/favoritos/{anuncioId}` | Token | Guardar un anuncio en favoritos, con su precio de ahora. Guardarlo dos veces no hace nada; si el anuncio no existe, 404 |
 | DELETE | `/api/usuarios/me/favoritos/{anuncioId}` | Token | Quitar un anuncio de favoritos. Quitar uno que no está no da error |
+| GET | `/api/catalogo/juegos?texto=&plataformaId=` | Pública | Buscador del catálogo de juegos físicos: por título o código de serie (al menos dos letras), primero los que empiezan por el texto. Como mucho 20. Cada juego trae su `region` y su `caratulaUrl` (null si no tiene). Al publicar o editar un anuncio, un objeto de la biblioteca o un deseo se puede mandar el `juegoId` elegido: entonces el título y la plataforma son los del juego, y la respuesta trae `juego` |
+| GET | `/api/catalogo/juegos/{id}` | Pública | Un juego del catálogo |
+| GET | `/api/catalogo/juegos/{id}/caratula` | Pública | Su carátula en JPG, leída de la base de datos, con caché de 30 días. 404 si no tiene |
 | PUT | `/api/usuarios/me/biblioteca/{id}/destacado` | Token | Marcar o desmarcar un objeto de mi biblioteca como juego favorito (`destacado`). Como mucho 4 (409); los favoritos salen los primeros en la biblioteca |
 | GET | `/api/resenas/{id}` | Pública | Una reseña sola (la que se ve encima de sus comentarios) |
 | PUT | `/api/resenas/{id}/me-gusta` | Token | Dar "me gusta" a una reseña. Darlo dos veces no hace nada. Devuelve `meGustas` y `meGustaAMi` |
