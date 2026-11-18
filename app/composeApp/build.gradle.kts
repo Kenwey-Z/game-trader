@@ -160,8 +160,8 @@ compose.desktop {
 // Instalador de Windows (build/instalador/Game Trader-<versión>.exe), creado con jpackage a partir de la app que
 // prepara createDistributable y con el WiX que descarga el plugin de Compose. No se usa packageExe porque hace falta
 // una plantilla de WiX propia (escritorio/wix/main.wxs) para que, al elegir una carpeta, se instale dentro de una
-// subcarpeta GameTrader, y el plugin no deja pasársela. Se instala para el usuario, sin permisos de administrador,
-// con accesos directos en el escritorio y en el menú Inicio
+// subcarpeta GameTrader, y el plugin no deja pasársela. Se instala para todo el equipo, en Archivos de programa (Windows
+// pide permiso de administrador al instalar y al actualizar), con accesos directos en el escritorio y en el menú Inicio
 val instaladorWindows by tasks.registering(Exec::class) {
     description = "Crea el instalador de Windows de la versión de escritorio"
     group = "compose desktop"
@@ -186,10 +186,9 @@ val instaladorWindows by tasks.registering(Exec::class) {
         "--description", "Compraventa de consolas, videojuegos y accesorios retro",
         "--icon", file("escritorio/icono.ico").path,
         "--resource-dir", file("escritorio/wix").path,
-        // Carpeta que se propone: %LOCALAPPDATA%\GameTrader
+        // Carpeta que se propone: C:\Program Files\GameTrader (sin --win-per-user-install, jpackage instala para todo el equipo)
         "--install-dir", "GameTrader",
         "--win-dir-chooser",
-        "--win-per-user-install",
         "--win-shortcut",
         "--win-menu",
         "--win-menu-group", "Game Trader",

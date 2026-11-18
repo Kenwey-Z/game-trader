@@ -205,7 +205,7 @@ Cada anuncio trae sus fotos en el campo `fotos`, ordenadas por `posicion` y con 
 | POST | `/api/ofertas/{id}/rechazar` | Quien tenga que responder | Rechaza la oferta o la contraoferta, con la misma regla |
 | POST | `/api/ofertas/{id}/contraofertar` | Vendedor | Propone otro precio (`importe`, distinto del ofrecido) a una oferta `PENDIENTE`. La oferta pasa a `CONTRAOFERTA`, guarda el precio en `contraoferta` y le toca responder al comprador |
 | POST | `/api/ofertas/{id}/cancelar` | Comprador o vendedor | Cancela una reserva (oferta `ACEPTADA`) con un `motivo` opcional (hasta 300 caracteres). La oferta pasa a `CANCELADA`, el anuncio vuelve a `DISPONIBLE` (si no está vendido), queda un aviso `OFERTA_CANCELADA` en el chat y a la otra parte le llega un aviso `RESERVA_CANCELADA` |
-| GET | `/api/avisos` | Token | Mis últimos 50 avisos: reservas canceladas (`RESERVA_CANCELADA`, con el motivo en `detalle`), anuncios nuevos de mi lista de deseos (`DESEO_EN_VENTA`, con el precio en `detalle`) y reportes míos cerrados (`REPORTE_RESUELTO` y `REPORTE_DESCARTADO`). Al publicar un anuncio, la API avisa sola a quien desea ese producto |
+| GET | `/api/avisos` | Token | Mis últimos 50 avisos: reservas canceladas (`RESERVA_CANCELADA`, con el motivo en `detalle`), anuncios nuevos de mi lista de deseos (`DESEO_EN_VENTA`, con el precio en `detalle`) y reportes míos cerrados (`REPORTE_RESUELTO` y `REPORTE_DESCARTADO`), y favoritos que cambian de precio (`PRECIO_FAVORITO`, con el precio de antes y el de ahora en `detalle`: `"50.00;45.00"`). Al publicar un anuncio, la API avisa sola a quien desea ese producto, y al cambiarle el precio, a quien lo tiene en favoritos |
 | POST | `/api/avisos/leidos` | Token | Marca todos mis avisos como leídos |
 | GET | `/api/notificaciones` | Token | Lo que tengo pendiente: `mensajesNoLeidos`, `ofertasPorResponder`, `contraofertas`, `solicitudesAmistad` y `avisosNoLeidos`. La app lo pide cada 15 segundos para los números del menú, y en Android cada 15 minutos en segundo plano para avisar con notificaciones |
 
@@ -251,6 +251,9 @@ Lo que cada usuario tiene en su colección, esté o no a la venta. Cualquiera pu
 | GET | `/api/usuarios/{id}/deseos` | Pública | Lista de deseos de un usuario, con cuántos anuncios de cada juego hay a la venta (`anunciosDisponibles`) |
 | POST | `/api/usuarios/me/deseos` | Token | Añadir un juego a mi lista de deseos (`titulo`, `tipo`, `plataformaId`). No se puede repetir (409) |
 | DELETE | `/api/usuarios/me/deseos/{id}` | Token | Quitar un juego de mi lista de deseos |
+| GET | `/api/usuarios/me/favoritos` | Token | Mis favoritos, el último guardado primero: cada uno con el `anuncio` como está ahora, el `precioGuardado` (el que tenía al guardarlo) y la `fecha` |
+| PUT | `/api/usuarios/me/favoritos/{anuncioId}` | Token | Guardar un anuncio en favoritos, con su precio de ahora. Guardarlo dos veces no hace nada; si el anuncio no existe, 404 |
+| DELETE | `/api/usuarios/me/favoritos/{anuncioId}` | Token | Quitar un anuncio de favoritos. Quitar uno que no está no da error |
 | PUT | `/api/usuarios/me/biblioteca/{id}/destacado` | Token | Marcar o desmarcar un objeto de mi biblioteca como juego favorito (`destacado`). Como mucho 4 (409); los favoritos salen los primeros en la biblioteca |
 | GET | `/api/resenas/{id}` | Pública | Una reseña sola (la que se ve encima de sus comentarios) |
 | PUT | `/api/resenas/{id}/me-gusta` | Token | Dar "me gusta" a una reseña. Darlo dos veces no hace nada. Devuelve `meGustas` y `meGustaAMi` |
