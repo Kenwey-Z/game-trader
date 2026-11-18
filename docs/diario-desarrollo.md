@@ -1177,3 +1177,24 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | --- | --- | --- |
 | Pulsar una sección lleva siempre a su pantalla principal | Volver a la pantalla secundaria en la que se dejó | Es lo que espera quien pulsa un botón de un menú fijo; la pantalla principal conserva su estado, así que no se pierde nada |
 | Marcar la última sección abierta | No marcar ninguna en las pantallas secundarias | Con el menú siempre visible, que no haya ninguna marcada parece que está desactivado |
+
+---
+
+## Revisión · Nada se bloquea al moverse por la app
+
+**Rama:** `fix/navegacion-bloqueos`.
+
+- Llegaron avisos de amigos: en el ordenador, desde Ajustes, los botones del menú lateral no respondían, y "en el Buzón no se puede ir a Mensajes". Para comprobarlo en las dos versiones a la vez, `NavegacionCompletaTest` dibuja la navegación real (`NavegacionPrincipal` con un `ContenedorApp` de verdad: Room en memoria y una API falsa que responde a todo con un error) y la recorre como un usuario:
+  - de cada sección a cada una de las otras, con el menú;
+  - todas las pestañas del Buzón entre sí, también después de salir de la sección y volver;
+  - desde una pantalla secundaria (Ajustes) a todas las secciones: en el ordenador con el menú lateral, y en el móvil volviendo atrás, porque ahí el menú se esconde.
+
+  Cada recorrido se hace con la ventana ancha (menú lateral) y con una de 420 dp (menú flotante, como el móvil).
+- **Resultado:** las 6 pruebas pasan con el código de `main`. Con el código anterior al arreglo del menú lateral falla justo una, la de Ajustes en el ordenador (se queda en Ajustes al pulsar Inicio): era el fallo que veían los amigos, y les llega con la siguiente versión publicada. En el móvil no fallaba nada.
+- Los botones de los dos menús llevan una etiqueta de prueba (`testTag`), para que la prueba los encuentre sin confundirlos con textos de las pantallas.
+- **Cancelar una reserva siendo el comprador:** la API ya lo permitía y lo probaba, y el Buzón enseña "Cancelar reserva" también en Enviadas. Faltaba la prueba en la app: `el comprador cancela la reserva desde sus enviadas`.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Probar la navegación real con una API que siempre falla | Preparar respuestas falsas para cada pantalla | Lo que se prueba es moverse entre pantallas; con el error, cada una pinta su estado de error y no hace falta mantener decenas de respuestas |
+| La prueba ejecuta la acción de pulsar en el hilo de la interfaz | Simular el toque con `performClick` | En el ordenador la navegación solo acepta cambios desde el hilo de la ventana, que es por donde llegan los clics reales; el toque simulado llega desde el hilo de la prueba |
