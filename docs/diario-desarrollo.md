@@ -1369,3 +1369,16 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | La propuesta no toca la carátula hasta aprobarla | Ponerla al momento y revisarla después | Nadie puede colar una imagen que no es en el catálogo de todos |
 | El rechazo automático va como una marca (`ya_tiene_caratula`) | Escribir el texto en castellano | La app lo enseña en el idioma de cada usuario |
 | El aviso y el registro van en la misma transacción que la decisión | Hacerlos después | O se hace todo o nada, como en el resto de la moderación |
+
+---
+
+## Arreglo · El panel de gestión se cerraba al cambiar la pantalla
+
+**Rama:** `fix/panel-sin-d3d`.
+
+- El panel se cerró de golpe después de dos horas y media abierto. El informe de Java (`hs_err_pid*.log`) mostraba un fallo dentro de `awt.dll` mientras Java recalculaba el tamaño de la pantalla (`Win32GraphicsDevice.displayChanged`, desde `D3DGraphicsDevice`): Windows había avisado de un cambio de pantalla (apagar o conectar un monitor, salir de la suspensión) y Java falló al atenderlo con Direct3D activado. Es un fallo conocido de Java en Windows, no del código del panel.
+- **Solución:** el panel arranca con `-Dsun.java2d.d3d=false` (en el `.exe`, con `--java-options` de jpackage, y al lanzarlo con Gradle). Sin Direct3D, Java dibuja con GDI, que para un panel de tablas y botones no se nota.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Desactivar Direct3D | Cambiar de versión de Java | Es la solución habitual de este fallo y no cambia nada visible; cambiar de Java afectaría al resto del proyecto |
