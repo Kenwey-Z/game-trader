@@ -35,7 +35,7 @@ Para la base de datos y las fotos hay dos scripts en la carpeta `database`, que 
    powershell -ExecutionPolicy Bypass -File database\exportar-datos.ps1
    ```
 
-   Pide la contraseña de MySQL y deja en la carpeta actual un archivo `copia-gametrader-AAAAMMDD-HHMM.zip`. Se puede hacer con la API en marcha: la copia sale coherente igualmente.
+   Pide la contraseña de MySQL y deja un archivo `copia-gametrader-AAAAMMDD-HHMM.zip` en `D:\GameTrader\Copias` (o, si el ordenador no tiene disco D:, en la carpeta actual; se puede elegir otra con `-Destino`). Las copias no se borran solas. Se puede hacer con la API en marcha: la copia sale coherente igualmente.
 
    Si las fotos no están en `api\uploads` (por ejemplo, porque la API se arrancó con `FOTOS_DIR`), se indica su carpeta: `-FotosDir C:\gametrader\fotos`.
 
