@@ -467,20 +467,26 @@ interface FavoritoRepository : JpaRepository<Favorito, Long> {
 
 interface JuegoCatalogoRepository : JpaRepository<JuegoCatalogo, Long> {
 
-    // Buscador del catálogo: el texto puede estar en el título o en el código de serie (SLES-00972). Primero los que
-    // empiezan por el texto, y después por orden alfabético
+    // Buscador del catálogo: el texto puede estar en el título o en el código de serie (SLES-00972). Primero los títulos
+    // con una palabra que empieza por el texto ("zelda": Zelda II, The Legend of Zelda...) y después los que solo lo
+    // contienen; dentro de cada grupo, por título y con las ediciones españolas y PAL delante (el ENUM de MySQL se
+    // ordena en el orden en que se declaran sus valores: PAL_ESP, PAL, NTSC_U, NTSC_J, OTRA)
     @Query(
         """
         SELECT j FROM JuegoCatalogo j JOIN FETCH j.plataforma p
         WHERE (:plataformaId IS NULL OR p.id = :plataformaId)
           AND (LOWER(j.titulo) LIKE :contiene OR LOWER(j.codigoSerie) LIKE :contiene)
-        ORDER BY CASE WHEN LOWER(j.titulo) LIKE :empieza THEN 0 ELSE 1 END, j.titulo, j.region
+        ORDER BY CASE
+            WHEN LOWER(j.titulo) LIKE :empieza OR LOWER(j.titulo) LIKE :palabra THEN 0
+            ELSE 1 END,
+          j.titulo, j.region
         """
     )
     fun buscar(
         @Param("plataformaId") plataformaId: Long?,
         @Param("contiene") contiene: String,
         @Param("empieza") empieza: String,
+        @Param("palabra") palabra: String,
         pagina: Pageable,
     ): List<JuegoCatalogo>
 

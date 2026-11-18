@@ -55,6 +55,18 @@ class FiltroCatalogoTest {
             	name "[BIOS] Famicom Disk System (Japan)"
             	rom ( name "x.rom" size 1 crc 1 )
             )
+            game (
+            	name "Zelda II - The Adventure of Link (World) (REV-G) (NES Conversion)"
+            	rom ( name "Zelda II - The Adventure of Link (World) (REV-G) (NES Conversion) (Aftermarket) (Unl).sfc" size 1 crc 1 )
+            )
+            game (
+            	name "Pac-Man (USA) (Namcot Collection)"
+            	rom ( name "x.nes" size 1 crc 1 )
+            )
+            game (
+            	name "Mega Man 2 (World) (Aftermarket)"
+            	rom ( name "y.nes" size 1 crc 1 )
+            )
             """;
 
     private List<FiltroCatalogo.JuegoImportado> juegos() {
@@ -64,7 +76,7 @@ class FiltroCatalogoTest {
     @Test
     void leeElNombreYElCodigoDeSerieDeCadaJuego() {
         List<LectorDat.EntradaDat> entradas = LectorDat.leer(LISTA);
-        assertEquals(9, entradas.size());
+        assertEquals(12, entradas.size());
         assertEquals("Super Mario Bros. 3 (USA)", entradas.get(0).nombre());
         assertNull(entradas.get(0).serie());
         assertEquals("SCES-00900, SCES-00901", entradas.get(3).serie());
@@ -85,6 +97,12 @@ class FiltroCatalogoTest {
         FiltroCatalogo.JuegoImportado mario = juegos().get(0);
         assertEquals("Super Mario Bros. 3 (USA)", mario.nombreOriginal());
         assertEquals(List.of("Super Mario Bros. 3 (USA)", "Super Mario Bros. 3 (USA) (Rev 1)"), mario.nombresOriginales());
+    }
+
+    @Test
+    void lasEtiquetasDeLosArchivosTambienCuentan() {
+        LectorDat.EntradaDat zelda = LectorDat.leer(LISTA).get(9);
+        assertTrue(zelda.archivos().contains("(Aftermarket) (Unl)"));
     }
 
     @Test

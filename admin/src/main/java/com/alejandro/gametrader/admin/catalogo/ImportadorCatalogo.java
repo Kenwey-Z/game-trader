@@ -73,6 +73,14 @@ public class ImportadorCatalogo {
         if (limite > 0 && juegos.size() > limite) juegos = juegos.subList(0, limite);
         Map<String, Long> ids = dao.guardarJuegos(plataformaId, juegos);
         salida.println("· " + plataforma.nombreBd() + ": " + juegos.size() + " juegos guardados");
+        // Solo con la lista entera: con un límite, los demás juegos no se han mirado y no hay que borrarlos. Y si la lista
+        // nueva tiene menos de la mitad de los juegos que ya había, algo raro ha pasado (una descarga cortada, un cambio
+        // de formato): no se borra nada
+        if (limite == 0 && juegos.size() * 2 >= ids.size()) {
+            List<String> validas = juegos.stream().map(j -> CatalogoDAO.clave(j.titulo(), j.region().name())).toList();
+            int borrados = dao.borrarSobrantes(ids, validas);
+            if (borrados > 0) salida.println("  " + borrados + " juegos que ya no cumplen las reglas, borrados");
+        }
         if (conCaratulas) importarCaratulas(plataforma, plataformaId, juegos, ids);
     }
 

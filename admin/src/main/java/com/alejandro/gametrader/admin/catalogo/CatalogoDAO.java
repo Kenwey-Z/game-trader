@@ -5,6 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.HashMap;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -86,6 +87,31 @@ public class CatalogoDAO {
             }
         }
         return ids;
+    }
+
+    /**
+     * Borra los juegos de una plataforma que ya no están en la lista filtrada (por ejemplo, porque una regla nueva los
+     * deja fuera). Sus carátulas y portadas propuestas se borran con ellos (CASCADE), y los anuncios, objetos de
+     * biblioteca, deseos y reseñas que los enlazaban se quedan sin enlace (SET NULL), sin perder nada más.
+     * Devuelve cuántos se han borrado.
+     */
+    public int borrarSobrantes(Map<String, Long> idsActuales, Collection<String> clavesValidas) throws SQLException {
+        List<Long> sobrantes = idsActuales.entrySet().stream()
+                .filter(e -> !clavesValidas.contains(e.getKey()))
+                .map(Map.Entry::getValue)
+                .toList();
+        if (sobrantes.isEmpty()) return 0;
+        try (Connection conexion = conexiones.abrir();
+             PreparedStatement borrado = conexion.prepareStatement("DELETE FROM juego_catalogo WHERE id = ?")) {
+            conexion.setAutoCommit(false);
+            for (Long id : sobrantes) {
+                borrado.setLong(1, id);
+                borrado.addBatch();
+            }
+            borrado.executeBatch();
+            conexion.commit();
+        }
+        return sobrantes.size();
     }
 
     /** Clave con la que se buscan los ids de guardarJuegos. */
