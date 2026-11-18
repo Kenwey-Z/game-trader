@@ -170,6 +170,7 @@ fun PantallaPerfilPublico(
                                             urlFoto = anuncio.fotoPrincipal?.let { viewModel.urlFoto(it.url) },
                                             estado = anuncio.estado,
                                             alPulsar = { alAbrirAnuncio(anuncio.id) },
+                                            anuncioId = anuncio.id,
                                             modifier = Modifier.width(170.dp),
                                         )
                                     }

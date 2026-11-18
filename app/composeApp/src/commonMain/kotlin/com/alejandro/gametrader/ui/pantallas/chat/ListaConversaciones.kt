@@ -1,6 +1,7 @@
 package com.alejandro.gametrader.ui.pantallas.chat
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -86,7 +87,10 @@ fun ListaConversaciones(alAbrirChat: (usuarioId: Long, nombre: String) -> Unit) 
                 modifier = Modifier.fillMaxSize(),
             ) {
                 items(carga.datos, key = { it.id }) { conversacion ->
-                    FilaConversacion(conversacion) { alAbrirChat(conversacion.otroUsuario.id, conversacion.otroUsuario.nombre) }
+                    // Si llega un mensaje y la conversación sube arriba, se mueve con una animación
+                    Box(Modifier.animateItem()) {
+                        FilaConversacion(conversacion) { alAbrirChat(conversacion.otroUsuario.id, conversacion.otroUsuario.nombre) }
+                    }
                 }
             }
         }

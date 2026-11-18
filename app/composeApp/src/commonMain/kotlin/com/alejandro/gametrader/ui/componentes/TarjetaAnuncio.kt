@@ -1,6 +1,13 @@
 package com.alejandro.gametrader.ui.componentes
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -22,26 +29,31 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.alejandro.gametrader.modelo.EstadoAnuncio
 import com.alejandro.gametrader.modelo.EstadoConservacion
 import com.alejandro.gametrader.recursos.Res
-import com.alejandro.gametrader.recursos.favorito_bajo
-import com.alejandro.gametrader.recursos.favorito_subio
 import com.alejandro.gametrader.recursos.favorito_anadir
+import com.alejandro.gametrader.recursos.favorito_bajo
 import com.alejandro.gametrader.recursos.favorito_quitar
+import com.alejandro.gametrader.recursos.favorito_subio
 import com.alejandro.gametrader.recursos.precio
 import com.alejandro.gametrader.recursos.sin_foto
 import org.jetbrains.compose.resources.stringResource
 
 // Tarjeta compacta de un anuncio, pensada para ir en cuadrícula (dos por fila en el móvil): la foto
 // cuadrada es la protagonista y debajo van el precio, destacado, el título y los datos. Lleva las
-// esquinas muy redondeadas y una sombra suave para separarse del fondo
+// esquinas muy redondeadas y una sombra suave para separarse del fondo. Responde al tacto: se hunde un poco al
+// pulsarla y, en el ordenador, se levanta y acerca la foto al pasar el ratón. Su foto "vuela" al detalle al abrirlo
 @Composable
 fun TarjetaAnuncio(
     titulo: String,
@@ -58,16 +70,34 @@ fun TarjetaAnuncio(
     alPulsarFavorito: () -> Unit = {},
     // En favoritos: el precio de antes si ha cambiado, para enseñar de cuánto a cuánto ha bajado o subido
     precioAnterior: Double? = null,
+    // Para que la foto vuele al detalle del anuncio al abrirlo
+    anuncioId: Long? = null,
 ) {
+    if (anuncioId != null) FotosVistas.guardar(anuncioId, urlFoto)
+    val interaccion = remember { MutableInteractionSource() }
+    val encima by interaccion.collectIsHoveredAsState()
+    val zoomFoto by animateFloatAsState(if (encima) ZOOM_FOTO_ENCIMA else 1f, tween(DURACION_TRANSICION))
     Card(
         onClick = alPulsar,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().respuestaAlPulsar(interaccion),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        elevation = CardDefaults.cardElevation(defaultElevation = ELEVACION_TARJETA, pressedElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = ELEVACION_TARJETA,
+            pressedElevation = 1.dp,
+            hoveredElevation = ELEVACION_TARJETA_ENCIMA,
+        ),
+        interactionSource = interaccion,
     ) {
-        Box(Modifier.fillMaxWidth().aspectRatio(1f).padding(6.dp).clip(MaterialTheme.shapes.medium)) {
-            FotoRemota(url = urlFoto, descripcion = titulo, modifier = Modifier.fillMaxSize())
+        Box(Modifier.fillMaxWidth().aspectRatio(1f).padding(6.dp).fotoCompartida(anuncioId).clip(MaterialTheme.shapes.medium)) {
+            FotoRemota(
+                url = urlFoto,
+                descripcion = titulo,
+                modifier = Modifier.fillMaxSize().graphicsLayer {
+                    scaleX = zoomFoto
+                    scaleY = zoomFoto
+                },
+            )
 
             // Si el anuncio no está disponible, una etiqueta sobre la foto lo dice
             if (estado != EstadoAnuncio.DISPONIBLE) {
@@ -141,12 +171,25 @@ fun EtiquetaEstado(estado: EstadoAnuncio, modifier: Modifier = Modifier) {
     )
 }
 
-// Corazón para marcar o desmarcar un favorito. Lleva un fondo para verse bien sobre cualquier foto
+// Corazón para marcar o desmarcar un favorito. Lleva un fondo para verse bien sobre cualquier foto, y late al
+// marcarlo o desmarcarlo (no al aparecer la tarjeta)
 @Composable
 fun BotonFavorito(esFavorito: Boolean, alPulsar: () -> Unit, modifier: Modifier = Modifier) {
+    val latido = remember { Animatable(1f) }
+    val anterior = remember { mutableListOf(esFavorito) }
+    LaunchedEffect(esFavorito) {
+        if (anterior[0] == esFavorito) return@LaunchedEffect
+        anterior[0] = esFavorito
+        latido.animateTo(1.35f, tween(110))
+        latido.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium))
+    }
     IconButton(onClick = alPulsar, modifier = modifier) {
         Box(
             Modifier
+                .graphicsLayer {
+                    scaleX = latido.value
+                    scaleY = latido.value
+                }
                 .size(40.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)),
@@ -199,3 +242,7 @@ fun TarjetaCargando(modifier: Modifier = Modifier) {
 
 // Sombra de las tarjetas: suave, solo para que se separen del fondo
 val ELEVACION_TARJETA = 3.dp
+
+// Al pasar el ratón, la tarjeta se levanta un poco más y la foto se acerca
+private val ELEVACION_TARJETA_ENCIMA = 8.dp
+private const val ZOOM_FOTO_ENCIMA = 1.06f

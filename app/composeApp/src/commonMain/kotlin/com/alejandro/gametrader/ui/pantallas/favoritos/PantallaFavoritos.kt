@@ -90,6 +90,9 @@ fun PantallaFavoritos(alAbrirAnuncio: (Long) -> Unit) {
                 alPulsar = { alAbrirAnuncio(favorito.anuncioId) },
                 estado = EstadoAnuncio.valueOf(favorito.estado),
                 precioAnterior = favorito.precioAnterior,
+                anuncioId = favorito.anuncioId,
+                // Al quitar un favorito, los demás se recolocan con una animación
+                modifier = Modifier.animateItem(),
             )
         }
     }

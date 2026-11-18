@@ -202,22 +202,25 @@ private fun ListaMensajes(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         itemsIndexed(mensajes, key = { _, mensaje -> mensaje.id }) { indice, mensaje ->
-            val diaAnterior = mensajes.getOrNull(indice - 1)?.fecha?.date
-            if (diaAnterior != mensaje.fecha.date) {
-                Text(
-                    formatearFecha(mensaje.fecha),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                    textAlign = TextAlign.Center,
-                )
-            }
-            val esMio = mensaje.autorId == miId
-            when (mensaje.tipo) {
-                TipoMensaje.TEXTO -> Burbuja(mensaje, esMio)
-                TipoMensaje.OFERTA, TipoMensaje.CONTRAOFERTA ->
-                    TarjetaOfertaChat(mensaje, esMio, miId, respondiendo, alAceptar, alRechazar, alContraofertar)
-                TipoMensaje.OFERTA_ACEPTADA, TipoMensaje.OFERTA_RECHAZADA, TipoMensaje.OFERTA_CANCELADA -> AvisoOferta(mensaje)
+            // Los mensajes nuevos aparecen con una animación, en vez de saltar de golpe
+            Column(Modifier.fillMaxWidth().animateItem()) {
+                val diaAnterior = mensajes.getOrNull(indice - 1)?.fecha?.date
+                if (diaAnterior != mensaje.fecha.date) {
+                    Text(
+                        formatearFecha(mensaje.fecha),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                val esMio = mensaje.autorId == miId
+                when (mensaje.tipo) {
+                    TipoMensaje.TEXTO -> Burbuja(mensaje, esMio)
+                    TipoMensaje.OFERTA, TipoMensaje.CONTRAOFERTA ->
+                        TarjetaOfertaChat(mensaje, esMio, miId, respondiendo, alAceptar, alRechazar, alContraofertar)
+                    TipoMensaje.OFERTA_ACEPTADA, TipoMensaje.OFERTA_RECHAZADA, TipoMensaje.OFERTA_CANCELADA -> AvisoOferta(mensaje)
+                }
             }
         }
     }

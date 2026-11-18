@@ -211,6 +211,9 @@ fun CatalogoAnuncios(alAbrirAnuncio: (Long) -> Unit, pestanas: @Composable () ->
                                 viewModel.guardarBusqueda()
                                 alAbrirAnuncio(anuncio.id)
                             },
+                            anuncioId = anuncio.id,
+                            // Al cambiar los resultados, las tarjetas se mueven y aparecen con una animación
+                            modifier = Modifier.animateItem(),
                         )
                     }
                 }
