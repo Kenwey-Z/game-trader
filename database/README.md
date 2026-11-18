@@ -79,6 +79,7 @@ Todos tienen la contraseña `1234`.
 | `favorito` | Favoritos de cada usuario: los anuncios que ha guardado, sin repetir, con el precio que tenían al guardarlos (`precio_guardado`). Están en el servidor para verlos igual en el móvil y en el ordenador, y se borran con su anuncio |
 | `juego_catalogo` | Catálogo de juegos físicos: un lanzamiento comercial por plataforma y región (`PAL_ESP`, `PAL`, `NTSC_U`, `NTSC_J`, `OTRA`), con su código de serie si lo tiene y su nombre en No-Intro o Redump. Lo rellena el importador de la app de gestión (ver `admin/README.md`). Anuncios, objetos de biblioteca y deseos pueden enlazar uno (`juego_id`, opcional) |
 | `caratula_juego` | Carátula de cada juego del catálogo, en JPG de 300 px, en su propia tabla para que buscar en el catálogo no cargue imágenes |
+| `caratula_propuesta` | Portadas que suben los usuarios para juegos sin carátula, pendientes hasta que un administrador las aprueba, rechaza o sustituye en la app de gestión |
 | `me_gusta_resena` | "Me gusta" de las reseñas: uno como mucho por usuario y reseña |
 | `comentario_resena` | Comentarios de las reseñas. Se borran con su reseña |
 | `aviso` | Avisos para un usuario: reserva cancelada, juego de su lista de deseos a la venta o reporte suyo cerrado |
@@ -109,6 +110,7 @@ Una base de datos nueva se crea siempre con `schema.sql`. Pero si un servidor ya
 | `migraciones/1.3.0.sql` | 1.2.0 → 1.3.0 | @usuario, foto y confirmación del email en `usuario` (a los usuarios que ya había les pone un @usuario a partir de su email), contraofertas y reservas canceladas en `oferta`, tipos de mensaje, y las tablas `aviso`, `reporte`, `reporte_foto`, `peticion_desbloqueo` y `registro_moderacion`; sanciones por tiempo en `usuario` y la respuesta del soporte en `reporte` |
 | `migraciones/1.3.1.sql` | 1.3.0 → 1.3.1 | Tabla `favorito` (los favoritos pasan del móvil al servidor) y el tipo de aviso `PRECIO_FAVORITO` |
 | `migraciones/1.4.0.sql` | 1.3.1 → 1.4.0 | Tablas `juego_catalogo` y `caratula_juego`, y el enlace opcional `juego_id` en `anuncio`, `elemento_biblioteca` y `deseo`. El catálogo se queda vacío: se rellena con el importador |
+| `migraciones/1.4.1.sql` | 1.4.0 → 1.4.1 | Tabla `caratula_propuesta` (portadas que mandan los usuarios), `juego_id` en `resena`, los avisos `CARATULA_APROBADA` y `CARATULA_RECHAZADA` y las acciones de portada del registro de moderación |
 
 Antes, una copia con `exportar-datos.ps1`. Luego, en la carpeta `database`, cada script que falte, en orden:
 

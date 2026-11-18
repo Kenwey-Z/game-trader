@@ -1351,3 +1351,21 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 - **El primer recuento casi no tenía juegos NTSC-U:** el patrón de regiones esperaba palabras con minúsculas y "USA" va en mayúsculas.
 - **En la muestra de carátulas, la de Final Fantasy VII pesaba 0 KB:** era un enlace simbólico de libretro-thumbnails. El importador los reconoce (no empiezan como un PNG y son muy cortos) y descarga el destino.
 - **La URL de JDBC de la app de gestión** lleva ahora `rewriteBatchedStatements=true`, para que MySQL guarde los 25.000 juegos en lotes y no de uno en uno.
+
+### Portadas que suben los usuarios
+
+**Rama:** `feature/portadas`.
+
+- Libretro trae carátula para el 82 % del catálogo. Para el resto, cuando un usuario elige en un formulario (Vender, Mi biblioteca, lista de deseos o una reseña) un juego sin carátula, la app le dice que no hay y le ofrece subir una, de la galería o, en el móvil, con la cámara. Si no la sube, se queda sin ella.
+- La portada se reduce a JPG de 300 px en la API y queda **pendiente**: el juego sigue sin carátula hasta que un administrador la revisa en la sección **Portadas** de la app de gestión, donde ve lado a lado la actual y la propuesta y puede aprobarla, rechazarla con un motivo o sustituirla por una imagen suya. Al usuario le llega un aviso, y la decisión queda en el registro de moderación. Al aprobar o sustituir, las demás pendientes de ese juego se rechazan solas.
+- Para que nadie llene la cola: una pendiente por usuario y juego, y como mucho 5 al día.
+- **Las reseñas se enlazan al catálogo** con el mismo buscador, y enseñan la carátula del juego. Los objetos de la biblioteca sin foto ya enseñaban la de su juego.
+- `migraciones/1.4.1.sql` para el servidor real.
+- **Pruebas:** 5 en la API (que queda pendiente y reducida, juego con carátula, una pendiente por juego, límite diario, archivo que no es una foto), 2 en la app de gestión y 3 en la app (envío, pendiente repetida y foto que no se puede leer).
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Las portadas las aportan los usuarios y las revisa un administrador | Otra fuente de carátulas (ScreenScraper, TheGamesDB, IGDB) | No depende de cuentas, claves ni condiciones de terceros, y cubre justo los juegos que la gente tiene; las otras fuentes quedan como líneas futuras |
+| La propuesta no toca la carátula hasta aprobarla | Ponerla al momento y revisarla después | Nadie puede colar una imagen que no es en el catálogo de todos |
+| El rechazo automático va como una marca (`ya_tiene_caratula`) | Escribir el texto en castellano | La app lo enseña en el idioma de cada usuario |
+| El aviso y el registro van en la misma transacción que la decisión | Hacerlos después | O se hace todo o nada, como en el resto de la moderación |

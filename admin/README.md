@@ -65,6 +65,10 @@ El catálogo de juegos físicos (tabla `juego_catalogo`) y sus carátulas (`cara
 
 Usa la conexión de `config.properties`. Las 10 plataformas son unos 25.000 juegos y unos 20.000 carátulas: la primera vez descarga unos 7 GB de GitHub, tarda de una a dos horas y deja unos 600 MB en la base de datos. Se puede repetir sin duplicar nada: los juegos que ya están se actualizan y las carátulas que ya están no se descargan otra vez, así que si se corta basta con lanzarlo de nuevo. Para añadir una plataforma, una línea más en `plataformas.txt`.
 
+### Revisar las portadas que mandan los usuarios
+
+Cuando un usuario elige en la app un juego del catálogo sin carátula, puede subir una. Las portadas llegan a la sección **Portadas** del panel, por orden de llegada. Al elegir una se ven lado a lado la carátula actual (si la hay) y la propuesta, y se puede **aprobar** (pasa a ser la carátula del juego), **rechazar** con un motivo que ve el usuario, o **sustituir** por una imagen del ordenador, que se reduce como las del catálogo. Al usuario le llega un aviso, y la decisión queda en el registro de moderación. Al aprobar o sustituir, las demás portadas pendientes de ese juego se rechazan solas.
+
 ## Estructura
 
 | Paquete (`src/main/java/com/alejandro/gametrader/admin`) | Contenido |
