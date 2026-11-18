@@ -1,0 +1,54 @@
+# Compila y pasa las pruebas de las tres partes del proyecto (API, app y app de gestión) en cada push a cualquier
+# rama y en cada pull request. Así se sabe si una rama está en verde antes de fusionarla con main.
+# No publica nada ni usa secretos: la app se compila sin firmar.
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# Si se sube otro cambio a la misma rama, se cancela la comprobación anterior, que ya no sirve
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    strategy:
+      # Si falla una parte, las otras siguen, para ver todos los fallos de una vez
+      fail-fast: false
+      matrix:
+        parte: [api, app, admin]
+    name: ${{ matrix.parte }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Gradle descarga solo el JDK que pida cada proyecto (gradle-daemon-jvm.properties); este es el de arranque
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Las máquinas de GitHub para repositorios privados tienen 7 GB de memoria y 2 núcleos. La configuración del PC
+      # (4 GB para Gradle y 3 GB más para el compilador de Kotlin en otro proceso) no cabe junto a Kotlin/Native y las
+      # pruebas: la máquina se apagaba a mitad. Aquí el compilador de Kotlin va dentro del proceso de Gradle y se hacen
+      # como mucho 2 tareas a la vez
+      - name: Compila y pasa las pruebas
+        working-directory: ${{ matrix.parte }}
+        run: >-
+          ./gradlew build --no-configuration-cache --max-workers=2
+          -Pkotlin.compiler.execution.strategy=in-process
+          -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
+
+      # Si algo falla, se guarda el informe de las pruebas para verlo desde GitHub
+      - name: Guarda el informe de las pruebas
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-${{ matrix.parte }}
+          path: ${{ matrix.parte }}/**/build/reports/tests/
+          if-no-files-found: ignore
