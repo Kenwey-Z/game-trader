@@ -4,6 +4,13 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 
 ## [Sin publicar]
 
+### Interfaz más fluida
+
+- **Transiciones entre pantallas:** fundido entre secciones del menú, y las pantallas secundarias entran desde la derecha y salen por ella al volver.
+- **La foto vuela al detalle:** al abrir un anuncio, su foto pasa de la tarjeta a la ficha con una animación, y vuelve al cerrarla. El detalle enseña la foto en cuanto se abre, mientras carga el resto.
+- **Las tarjetas responden:** se hunden un poco al pulsarlas y, en el ordenador, se levantan, acercan la foto y ponen el puntero de mano al pasar el ratón. El corazón de favoritos late al marcarlo.
+- **Carga con brillo:** los esqueletos de carga tienen un brillo que los recorre, y las listas (anuncios, favoritos, mensajes y conversaciones) se recolocan con animación.
+
 ### Sanciones y respuestas del soporte
 
 - **Sanciones por tiempo:** el administrador puede **bloquear** a un usuario (no puede entrar) o **dejarlo sin publicar** (entra y compra, pero no publica), durante 1 día, 3 días, 1 semana, 1 mes, los días que elija o sin fecha. Una sanción temporal se acaba sola, y cualquiera se puede quitar al momento desde el panel.

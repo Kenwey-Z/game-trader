@@ -1130,3 +1130,20 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 - Las tarjetas de anuncio, con el menú lateral, tienen como mínimo 280 dp de ancho en vez de 160 (`anchoMinimoTarjeta`).
 - Pulsar en tu nombre del menú lateral llevaba a la sección Perfil restaurando la última pantalla abierta en ella (por ejemplo, Ajustes). Ahora abre siempre tu perfil (`irAMiPerfil`).
 - Comprobado abriendo la app y capturando la ventana.
+
+---
+
+## Interfaz más fluida
+
+**Rama:** `feature/interfaz-fluida`.
+
+- **Transiciones** en `NavHost` (`transicionEntrada`, `transicionSalida`... en `Animaciones.kt`): fundido entre secciones y desplazamiento lateral hacia las pantallas secundarias, 320 ms.
+- **Foto compartida:** `SharedTransitionLayout` alrededor del `NavHost`; cada pantalla deja su ámbito de animación con `pantalla<Ruta>` (en vez de `composable<Ruta>`), y la tarjeta y el carrusel del detalle llevan `fotoCompartida(id)`. Para que la foto tenga dónde llegar, la tarjeta apunta su foto en `FotosVistas` y el detalle la enseña mientras carga (`CargandoConFoto`, con un esqueleto de los datos).
+- **Respuesta al tacto y al ratón** (`respuestaAlPulsar`): escala con muelle al pulsar o al pasar el ratón, puntero de mano, sombra al pasar por encima y acercamiento de la foto. Corazón que late al cambiar.
+- **Esqueleto con brillo** en `BloqueCargando` (degradado que se desplaza) y `animateItem()` en las cuadrículas y en las listas del chat.
+- **Pruebas:** una prueba de interfaz de escritorio de la foto compartida, y comprobado capturando fotogramas de la animación con el reloj de la prueba parado. Al pasar todas las pruebas salió una carrera en Vender: si la comprobación de "puedo publicar" llegaba después de un 403 al publicar, borraba el aviso; ahora esa comprobación solo pone la sanción, nunca la quita.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Animaciones de Compose (transiciones, `sharedElement`, muelles) | Una librería de animaciones | Compose ya lo trae y funciona igual en las tres plataformas |
+| Duraciones cortas (320 ms) | Animaciones largas y vistosas | La app tiene que sentirse rápida; la animación acompaña, no hace esperar |
