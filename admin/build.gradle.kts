@@ -41,6 +41,16 @@ tasks.test {
     useJUnitPlatform()
 }
 
+// Importa el catálogo de juegos (ver ImportarCatalogo y admin/README.md). Se lanza desde la carpeta admin para que
+// lea su config.properties
+val importarCatalogo by tasks.registering(JavaExec::class) {
+    description = "Importa el catálogo de juegos de libretro (No-Intro, Redump y sus carátulas) en la base de datos"
+    group = "game trader"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass = "com.alejandro.gametrader.admin.catalogo.ImportarCatalogo"
+    workingDir = projectDir
+}
+
 // Crea la app como programa de Windows (Game Trader Gestion.exe) con su propio Java dentro, así que funciona en
 // un ordenador sin Java. Usa jpackage, que viene con el JDK. Sale en build/exe/Game Trader Gestion/, y al lado del
 // .exe hay que poner un config.properties

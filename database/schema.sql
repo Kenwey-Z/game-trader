@@ -59,6 +59,32 @@ CREATE TABLE modelo (
     FOREIGN KEY (plataforma_id) REFERENCES plataforma(id)
 );
 
+-- Catálogo de juegos físicos: los lanzamientos comerciales de cada plataforma, uno por región, importados de las
+-- listas de No-Intro (cartuchos) y Redump (discos) que publica libretro. nombre_original es el nombre exacto en esa
+-- lista, con el que se busca su carátula, y codigo_serie el código impreso en el disco (SLES-00972) si lo hay.
+-- Lo rellena el importador de la app de gestión, que se puede repetir sin duplicar nada
+CREATE TABLE juego_catalogo (
+    id               BIGINT AUTO_INCREMENT PRIMARY KEY,
+    plataforma_id    BIGINT NOT NULL,
+    titulo           VARCHAR(150) NOT NULL,
+    region           ENUM('PAL_ESP', 'PAL', 'NTSC_U', 'NTSC_J', 'OTRA') NOT NULL,
+    codigo_serie     VARCHAR(60),
+    nombre_original  VARCHAR(255) NOT NULL,
+    tiene_caratula   BOOLEAN NOT NULL DEFAULT FALSE,
+    UNIQUE (plataforma_id, titulo, region),
+    INDEX idx_juego_titulo (titulo),
+    INDEX idx_juego_serie (codigo_serie),
+    FOREIGN KEY (plataforma_id) REFERENCES plataforma(id)
+);
+
+-- Carátula de cada juego del catálogo: un JPG de unos 300 px de ancho. Va en su propia tabla para que buscar en el
+-- catálogo no cargue nunca las imágenes; la app las pide a la API una a una, cuando las va a enseñar
+CREATE TABLE caratula_juego (
+    juego_id  BIGINT PRIMARY KEY,
+    imagen    MEDIUMBLOB NOT NULL,
+    FOREIGN KEY (juego_id) REFERENCES juego_catalogo(id) ON DELETE CASCADE
+);
+
 -- Lo que se vende (un juego, una consola o un accesorio), independientemente de quién lo venda
 CREATE TABLE producto (
     id             BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -74,6 +100,8 @@ CREATE TABLE anuncio (
     vendedor_id        BIGINT NOT NULL,
     producto_id        BIGINT NOT NULL,
     modelo_id          BIGINT,
+    -- Juego del catálogo al que corresponde, si se eligió al publicar (si no, solo cuenta el título escrito)
+    juego_id           BIGINT,
     descripcion        TEXT,
     precio             DECIMAL(8,2) NOT NULL CHECK (precio > 0),
     conservacion       ENUM('SIN_ABRIR', 'COMO_NUEVO', 'MUY_BUENO', 'BUENO', 'ACEPTABLE', 'PARA_PIEZAS') NOT NULL,
@@ -84,7 +112,8 @@ CREATE TABLE anuncio (
     fecha_venta        DATETIME,
     FOREIGN KEY (vendedor_id) REFERENCES usuario(id),
     FOREIGN KEY (producto_id) REFERENCES producto(id),
-    FOREIGN KEY (modelo_id) REFERENCES modelo(id)
+    FOREIGN KEY (modelo_id) REFERENCES modelo(id),
+    FOREIGN KEY (juego_id) REFERENCES juego_catalogo(id) ON DELETE SET NULL
 );
 
 -- Fotos de cada anuncio. El archivo está en el disco del servidor; aquí solo va su nombre.
@@ -104,6 +133,7 @@ CREATE TABLE elemento_biblioteca (
     id              BIGINT AUTO_INCREMENT PRIMARY KEY,
     usuario_id      BIGINT NOT NULL,
     producto_id     BIGINT NOT NULL,
+    juego_id        BIGINT,
     conservacion    ENUM('SIN_ABRIR', 'COMO_NUEVO', 'MUY_BUENO', 'BUENO', 'ACEPTABLE', 'PARA_PIEZAS') NOT NULL,
     incluye_caja    BOOLEAN NOT NULL DEFAULT FALSE,
     incluye_manual  BOOLEAN NOT NULL DEFAULT FALSE,
@@ -113,7 +143,8 @@ CREATE TABLE elemento_biblioteca (
     destacado       BOOLEAN NOT NULL DEFAULT FALSE,
     fecha_alta      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (usuario_id) REFERENCES usuario(id),
-    FOREIGN KEY (producto_id) REFERENCES producto(id)
+    FOREIGN KEY (producto_id) REFERENCES producto(id),
+    FOREIGN KEY (juego_id) REFERENCES juego_catalogo(id) ON DELETE SET NULL
 );
 
 -- Valoraciones de las bibliotecas: de 1 a 5 estrellas, con un comentario opcional.
@@ -216,10 +247,12 @@ CREATE TABLE deseo (
     id           BIGINT AUTO_INCREMENT PRIMARY KEY,
     usuario_id   BIGINT NOT NULL,
     producto_id  BIGINT NOT NULL,
+    juego_id     BIGINT,
     fecha        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (usuario_id, producto_id),
     FOREIGN KEY (usuario_id) REFERENCES usuario(id),
-    FOREIGN KEY (producto_id) REFERENCES producto(id)
+    FOREIGN KEY (producto_id) REFERENCES producto(id),
+    FOREIGN KEY (juego_id) REFERENCES juego_catalogo(id) ON DELETE SET NULL
 );
 
 -- Favoritos: los anuncios que guarda cada usuario, en el servidor para verlos igual en el móvil y en el ordenador.

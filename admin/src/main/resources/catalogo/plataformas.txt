@@ -1,0 +1,13 @@
+# Plataformas que importa el catálogo de juegos, una por línea:
+#   nombre en la tabla plataforma | lista en libretro-database (metadat/...) | repositorio de libretro-thumbnails
+# Para añadir otra, basta con una línea más con los nombres que usan libretro-database y libretro-thumbnails.
+NES | no-intro/Nintendo - Nintendo Entertainment System | Nintendo_-_Nintendo_Entertainment_System
+Super Nintendo | no-intro/Nintendo - Super Nintendo Entertainment System | Nintendo_-_Super_Nintendo_Entertainment_System
+Nintendo 64 | no-intro/Nintendo - Nintendo 64 | Nintendo_-_Nintendo_64
+Game Boy | no-intro/Nintendo - Game Boy | Nintendo_-_Game_Boy
+Game Boy Color | no-intro/Nintendo - Game Boy Color | Nintendo_-_Game_Boy_Color
+Game Boy Advance | no-intro/Nintendo - Game Boy Advance | Nintendo_-_Game_Boy_Advance
+Master System | no-intro/Sega - Master System - Mark III | Sega_-_Master_System_-_Mark_III
+Mega Drive | no-intro/Sega - Mega Drive - Genesis | Sega_-_Mega_Drive_-_Genesis
+PlayStation | redump/Sony - PlayStation | Sony_-_PlayStation
+Dreamcast | redump/Sega - Dreamcast | Sega_-_Dreamcast

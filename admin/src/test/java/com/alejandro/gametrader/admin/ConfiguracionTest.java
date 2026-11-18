@@ -28,7 +28,7 @@ class ConfiguracionTest {
     void sinNadaSeUsanLosValoresDelEntornoDeDesarrollo() {
         Configuracion configuracion = Configuracion.desde(new Properties(), Map.of());
 
-        assertEquals("jdbc:mysql://localhost:3307/game_trader?allowPublicKeyRetrieval=true&useSSL=false&characterEncoding=UTF-8",
+        assertEquals("jdbc:mysql://localhost:3307/game_trader?allowPublicKeyRetrieval=true&useSSL=false&characterEncoding=UTF-8&rewriteBatchedStatements=true",
                 configuracion.urlJdbc());
         assertEquals("root", configuracion.usuario());
     }
