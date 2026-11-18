@@ -22,34 +22,37 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
-import com.alejandro.gametrader.modelo.EstadoAnuncio
-import com.alejandro.gametrader.modelo.EstadoConservacion
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.favoritos_vacio_texto
 import com.alejandro.gametrader.recursos.favoritos_vacio_titulo
 import com.alejandro.gametrader.recursos.nav_favoritos
+import com.alejandro.gametrader.ui.componentes.Aviso
+import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
+import com.alejandro.gametrader.ui.componentes.EstadoError
 import com.alejandro.gametrader.ui.componentes.EstadoVacio
 import com.alejandro.gametrader.ui.componentes.TarjetaAnuncio
 import com.alejandro.gametrader.ui.componentes.ZonaRecargable
+import com.alejandro.gametrader.ui.componentes.texto
 import com.alejandro.gametrader.ui.navegacion.espacioInferiorMenu
 import com.alejandro.gametrader.ui.pantallas.inicio.anchoMinimoTarjeta
 import com.alejandro.gametrader.ui.pantallas.inicio.filaCompleta
 import org.jetbrains.compose.resources.stringResource
 
-// Sección Favoritos: los anuncios guardados en el móvil. El corazón los quita de la lista
+// Sección Favoritos: los anuncios guardados en mi cuenta, los mismos en el móvil y en el ordenador. Si un anuncio ha
+// cambiado de precio desde que lo guardé, la tarjeta lo dice. El corazón lo quita de la lista
 @Composable
 fun PantallaFavoritos(alAbrirAnuncio: (Long) -> Unit) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel { FavoritosViewModel(contenedor.favoritos, contenedor.anuncios) }
-    val lista by viewModel.lista.collectAsStateWithLifecycle()
-    // Cada vez que se abre la sección, los favoritos se ponen al día con la API
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.actualizar() }
+    val estado by viewModel.estado.collectAsStateWithLifecycle()
+    // Cada vez que se abre la sección se piden a la API, para ver los precios y estados de ahora
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.cargar() }
 
-    val favoritos = lista
-    if (favoritos == null) {
-        EstadoCargando()
-        return
+    val favoritos = when (val carga = estado.favoritos) {
+        EstadoCarga.Cargando -> return EstadoCargando()
+        is EstadoCarga.Error -> return EstadoError(carga.mensaje, viewModel::reintentar)
+        is EstadoCarga.Contenido -> carga.datos
     }
     val margenSuperior = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     ZonaRecargable(alRecargar = viewModel::recargar) {
@@ -67,6 +70,7 @@ fun PantallaFavoritos(alAbrirAnuncio: (Long) -> Unit) {
                 color = MaterialTheme.colorScheme.primary,
             )
         }
+        estado.errorAccion?.let { error -> filaCompleta { Aviso(error.texto(), esError = true) } }
         if (favoritos.isEmpty()) {
             filaCompleta {
                 EstadoVacio(
@@ -76,21 +80,23 @@ fun PantallaFavoritos(alAbrirAnuncio: (Long) -> Unit) {
                 )
             }
         }
-        items(favoritos, key = { it.anuncioId }) { favorito ->
+        items(favoritos, key = { it.anuncio.id }) { favorito ->
+            val anuncio = favorito.anuncio
             TarjetaAnuncio(
-                titulo = favorito.titulo,
-                plataforma = favorito.plataforma,
-                precio = favorito.precio,
-                conservacion = EstadoConservacion.valueOf(favorito.conservacion),
-                incluyeCaja = favorito.incluyeCaja,
-                incluyeManual = favorito.incluyeManual,
+                titulo = anuncio.titulo,
+                plataforma = anuncio.plataforma,
+                precio = anuncio.precio,
+                conservacion = anuncio.conservacion,
+                incluyeCaja = anuncio.incluyeCaja,
+                incluyeManual = anuncio.incluyeManual,
                 urlFoto = viewModel.urlFoto(favorito),
                 esFavorito = true,
-                alPulsarFavorito = { viewModel.quitar(favorito.anuncioId) },
-                alPulsar = { alAbrirAnuncio(favorito.anuncioId) },
-                estado = EstadoAnuncio.valueOf(favorito.estado),
-                precioAnterior = favorito.precioAnterior,
-                anuncioId = favorito.anuncioId,
+                alPulsarFavorito = { viewModel.quitar(anuncio.id) },
+                alPulsar = { alAbrirAnuncio(anuncio.id) },
+                estado = anuncio.estado,
+                // La tarjeta enseña "Bajó de..." o "Subió de..." si el precio no es el de cuando se guardó
+                precioAnterior = favorito.precioGuardado,
+                anuncioId = anuncio.id,
                 // Al quitar un favorito, los demás se recolocan con una animación
                 modifier = Modifier.animateItem(),
             )

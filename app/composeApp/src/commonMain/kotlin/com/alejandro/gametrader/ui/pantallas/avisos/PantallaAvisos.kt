@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.EventBusy
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.NotificationsNone
@@ -38,6 +39,9 @@ import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.aviso_anuncio_borrado
 import com.alejandro.gametrader.recursos.aviso_anuncio_retirado
 import com.alejandro.gametrader.recursos.aviso_deseo_en_venta
+import com.alejandro.gametrader.recursos.aviso_favorito_bajo
+import com.alejandro.gametrader.recursos.aviso_favorito_subio
+import com.alejandro.gametrader.recursos.aviso_favorito_texto
 import com.alejandro.gametrader.recursos.aviso_reporte_descartado
 import com.alejandro.gametrader.recursos.aviso_reporte_resuelto
 import com.alejandro.gametrader.recursos.aviso_reserva_cancelada
@@ -113,12 +117,20 @@ private fun FilaAviso(aviso: Aviso, alPulsar: (() -> Unit)?) {
         TipoAviso.SIN_PUBLICAR -> aviso.titulo.takeIf { it.isNotBlank() }?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }
             ?.let { stringResource(Res.string.aviso_sin_publicar_hasta, formatearFecha(it), formatearHora(it)) }
             ?: stringResource(Res.string.aviso_sin_publicar)
+        TipoAviso.PRECIO_FAVORITO -> {
+            val precios = preciosDeFavorito(aviso)
+            val bajo = precios != null && precios.second < precios.first
+            stringResource(if (bajo) Res.string.aviso_favorito_bajo else Res.string.aviso_favorito_subio, aviso.titulo)
+        }
     }
     // Lo que acompaña al aviso: la respuesta del soporte, o el motivo de la sanción
     val explicacion = aviso.detalle?.let {
         when (aviso.tipo) {
             TipoAviso.REPORTE_RESUELTO, TipoAviso.REPORTE_DESCARTADO -> stringResource(Res.string.aviso_respuesta_soporte, it)
             TipoAviso.ANUNCIO_RETIRADO, TipoAviso.ANUNCIO_BORRADO, TipoAviso.SIN_PUBLICAR -> stringResource(Res.string.sancion_motivo, it)
+            TipoAviso.PRECIO_FAVORITO -> preciosDeFavorito(aviso)?.let { (antes, ahora) ->
+                stringResource(Res.string.aviso_favorito_texto, formatearImporte(antes), formatearImporte(ahora))
+            }
             else -> null
         }
     }
@@ -134,6 +146,7 @@ private fun FilaAviso(aviso: Aviso, alPulsar: (() -> Unit)?) {
                 TipoAviso.DESEO_EN_VENTA -> Icons.Outlined.Sell
                 TipoAviso.REPORTE_RESUELTO, TipoAviso.REPORTE_DESCARTADO -> Icons.Outlined.Flag
                 TipoAviso.ANUNCIO_RETIRADO, TipoAviso.ANUNCIO_BORRADO, TipoAviso.SIN_PUBLICAR -> Icons.Outlined.Gavel
+                TipoAviso.PRECIO_FAVORITO -> Icons.Outlined.FavoriteBorder
             },
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
@@ -147,6 +160,15 @@ private fun FilaAviso(aviso: Aviso, alPulsar: (() -> Unit)?) {
             Text(formatearFecha(aviso.fecha), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+}
+
+// En el aviso de un favorito que cambia de precio, el detalle trae el precio de antes y el de ahora: "50.00;45.00".
+// Null si no se puede leer
+fun preciosDeFavorito(aviso: Aviso): Pair<Double, Double>? {
+    val partes = aviso.detalle?.split(";") ?: return null
+    val antes = partes.getOrNull(0)?.toDoubleOrNull() ?: return null
+    val ahora = partes.getOrNull(1)?.toDoubleOrNull() ?: return null
+    return antes to ahora
 }
 
 // Avisos de un reporte mío que el administrador ha cerrado

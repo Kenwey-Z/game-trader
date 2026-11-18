@@ -17,20 +17,15 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.alejandro.gametrader.ContenedorApp
 import com.alejandro.gametrader.compartido.R
-import com.alejandro.gametrader.datos.CambioPrecio
 import com.alejandro.gametrader.modelo.Notificaciones
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.aviso_abrir
 import com.alejandro.gametrader.recursos.aviso_avisos
 import com.alejandro.gametrader.recursos.aviso_canal
 import com.alejandro.gametrader.recursos.aviso_contraofertas
-import com.alejandro.gametrader.recursos.aviso_favorito_bajo
-import com.alejandro.gametrader.recursos.aviso_favorito_subio
-import com.alejandro.gametrader.recursos.aviso_favorito_texto
 import com.alejandro.gametrader.recursos.aviso_mensajes
 import com.alejandro.gametrader.recursos.aviso_ofertas
 import com.alejandro.gametrader.recursos.aviso_solicitudes
-import com.alejandro.gametrader.ui.componentes.formatearImporte
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.StringResource
@@ -42,11 +37,10 @@ private const val MINUTOS_ENTRE_COMPROBACIONES = 15L
 private const val NOMBRE_TRABAJO = "avisos"
 private const val CANAL = "avisos"
 private const val ARCHIVO_ULTIMOS = "avisos"
-// Los avisos de favoritos usan este id más el del anuncio, para no pisarse con los otros cinco
-private const val ID_FAVORITOS = 1000
 
 // Avisos fuera de la app (notificaciones del sistema) cuando hay mensajes, ofertas, contraofertas o solicitudes
-// de amistad nuevas, o cuando un favorito cambia de precio. Sin servidor de notificaciones push: cada 15 minutos se pregunta a la API cuántas cosas
+// de amistad nuevas, o avisos (como un favorito que cambia de precio). Sin servidor de notificaciones push: cada 15
+// minutos se pregunta a la API cuántas cosas
 // hay pendientes y, si alguna ha subido desde la última vez, se avisa
 object AvisosAndroid {
 
@@ -83,37 +77,17 @@ class AvisosWorker(contexto: Context, parametros: WorkerParameters) : CoroutineW
 
         // Con la app delante ya se ven los números en el menú: no hace falta avisar
         if (appDelante()) return Result.success()
-        // Con la app delante, los favoritos se ponen al día al abrir su pestaña, y ahí se ve el cambio
         avisarSiSube(1, actuales.mensajesNoLeidos, anteriores.mensajesNoLeidos, Res.string.aviso_mensajes)
         avisarSiSube(2, actuales.ofertasPorResponder, anteriores.ofertasPorResponder, Res.string.aviso_ofertas)
         avisarSiSube(3, actuales.contraofertas, anteriores.contraofertas, Res.string.aviso_contraofertas)
         avisarSiSube(4, actuales.solicitudesAmistad, anteriores.solicitudesAmistad, Res.string.aviso_solicitudes)
         avisarSiSube(5, actuales.avisosNoLeidos, anteriores.avisosNoLeidos, Res.string.aviso_avisos)
-
-        // Favoritos que han cambiado de precio desde la última vez: un aviso por anuncio, con el precio de antes y el de ahora
-        cambiosEnFavoritos(contenedor).forEach { cambio ->
-            val titulo = if (cambio.ahora < cambio.antes) Res.string.aviso_favorito_bajo else Res.string.aviso_favorito_subio
-            avisar(
-                id = ID_FAVORITOS + cambio.anuncioId.toInt(),
-                titulo = getString(titulo, cambio.titulo),
-                texto = getString(Res.string.aviso_favorito_texto, formatearImporte(cambio.antes), formatearImporte(cambio.ahora)),
-            )
-        }
         return Result.success()
     }
 
     // Cada tipo tiene su propio id: un aviso nuevo del mismo tipo sustituye al anterior en vez de acumularse
     private suspend fun avisarSiSube(id: Int, actual: Long, anterior: Long, titulo: StringResource) {
         if (actual > anterior) avisar(id, getString(titulo), getString(Res.string.aviso_abrir))
-    }
-
-    // Si falla (sin conexión), no se avisa: se volverá a mirar en la siguiente comprobación
-    private suspend fun cambiosEnFavoritos(contenedor: ContenedorApp): List<CambioPrecio> = try {
-        contenedor.favoritos.sincronizar()
-    } catch (e: CancellationException) {
-        throw e
-    } catch (_: Exception) {
-        emptyList()
     }
 
     // Publica una notificación del sistema. Al tocarla se abre la app

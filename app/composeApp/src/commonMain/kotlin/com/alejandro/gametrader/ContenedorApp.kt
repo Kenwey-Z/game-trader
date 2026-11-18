@@ -18,6 +18,7 @@ import com.alejandro.gametrader.datos.ResenaRepository
 import com.alejandro.gametrader.datos.SesionRepository
 import com.alejandro.gametrader.datos.UsuarioRepository
 import com.alejandro.gametrader.datos.constructorBaseDatos
+import com.alejandro.gametrader.datos.local.MIGRACION_2_A_3
 import com.alejandro.gametrader.datos.crearAlmacenSeguro
 import com.alejandro.gametrader.datos.crearMotorHttp
 import com.alejandro.gametrader.datos.hayInternet
@@ -51,10 +52,10 @@ class ContenedorApp(
         hayInternet = ::hayInternet,
     )
 
-    val sesion: SesionRepository = SesionRepository(api, preferencias, baseDatos.favoritoDao(), ambito)
+    val sesion: SesionRepository = SesionRepository(api, preferencias, ambito)
     val usuarios: UsuarioRepository = UsuarioRepository(api, preferencias)
     val anuncios: AnuncioRepository = AnuncioRepository(api)
-    val favoritos: FavoritoRepository = FavoritoRepository(baseDatos.favoritoDao(), anuncios)
+    val favoritos: FavoritoRepository = FavoritoRepository(api, preferencias)
     val ofertas: OfertaRepository = OfertaRepository(api)
     val bibliotecas: BibliotecaRepository = BibliotecaRepository(api)
     val amigos: AmigoRepository = AmigoRepository(api)
@@ -70,6 +71,7 @@ class ContenedorApp(
         // Contenedor de la app real: base de datos SQLite incluida y el motor HTTP de cada plataforma
         fun crear(): ContenedorApp {
             val baseDatos = constructorBaseDatos()
+                .addMigrations(MIGRACION_2_A_3)
                 .setDriver(BundledSQLiteDriver())
                 .setQueryCoroutineContext(Dispatchers.IO)
                 .build()

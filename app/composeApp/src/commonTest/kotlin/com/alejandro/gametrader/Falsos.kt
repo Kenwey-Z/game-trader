@@ -4,8 +4,6 @@ import kotlinx.coroutines.flow.update
 import com.alejandro.gametrader.datos.AlmacenSeguro
 import com.alejandro.gametrader.datos.PreferenciasRepository
 import com.alejandro.gametrader.datos.SesionRepository
-import com.alejandro.gametrader.datos.local.Favorito
-import com.alejandro.gametrader.datos.local.FavoritoDao
 import com.alejandro.gametrader.datos.local.Preferencia
 import com.alejandro.gametrader.datos.local.PreferenciaDao
 import com.alejandro.gametrader.datos.remoto.ClienteApi
@@ -40,20 +38,6 @@ class PreferenciaDaoFalso : PreferenciaDao {
     }
 }
 
-class FavoritoDaoFalso : FavoritoDao {
-    val datos = MutableStateFlow<List<Favorito>>(emptyList())
-    override fun observarTodos(): Flow<List<Favorito>> = datos
-    override suspend fun guardar(favorito: Favorito) {
-        datos.value = datos.value.filter { it.anuncioId != favorito.anuncioId } + favorito
-    }
-    override suspend fun borrar(anuncioId: Long) {
-        datos.value = datos.value.filter { it.anuncioId != anuncioId }
-    }
-    override suspend fun borrarTodos() {
-        datos.value = emptyList()
-    }
-}
-
 // Almacén seguro en memoria: en las pruebas no hay Android Keystore ni llavero de iOS
 class AlmacenSeguroFalso : AlmacenSeguro {
     val datos = mutableMapOf<String, String>()
@@ -79,9 +63,9 @@ class EntornoPrueba(
     // inmutable que se sustituye entera (update es atómico), y cada lectura ve una copia fija
     private val recibidas = MutableStateFlow<List<HttpRequestData>>(emptyList())
     val peticiones: List<HttpRequestData> get() = recibidas.value
-    val favoritoDao = FavoritoDaoFalso()
     val almacenSeguro = AlmacenSeguroFalso()
-    val preferencias = PreferenciasRepository(PreferenciaDaoFalso(), almacenSeguro, ambito)
+    val preferenciaDao = PreferenciaDaoFalso()
+    val preferencias = PreferenciasRepository(preferenciaDao, almacenSeguro, ambito)
     val api = ClienteApi(
         motor = MockEngine { peticion ->
             recibidas.update { it + peticion }
@@ -93,7 +77,7 @@ class EntornoPrueba(
         contextoLectura = EmptyCoroutineContext,
         hayInternet = { hayInternet },
     )
-    val sesion = SesionRepository(api, preferencias, favoritoDao, ambito)
+    val sesion = SesionRepository(api, preferencias, ambito)
 }
 
 const val USUARIO_JSON = """{"id":2,"nombre":"Laura Pérez","email":"laura@test.com","ciudad":"A Coruña","rol":"USUARIO"}"""
