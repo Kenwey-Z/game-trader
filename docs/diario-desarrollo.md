@@ -1299,3 +1299,19 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 - **Causa:** en los repositorios privados, las máquinas Linux de GitHub tienen 7 GB de memoria y 2 núcleos. La configuración del PC (4 GB para Gradle y otros 3 GB para el compilador de Kotlin en un proceso aparte) no cabía junto a Kotlin/Native para iOS y las pruebas. La acción del APK sí cabía porque solo compila Android.
 - **Solución:** en la acción, el compilador de Kotlin va dentro del proceso de Gradle (`kotlin.compiler.execution.strategy=in-process`) y se hacen como mucho 2 tareas a la vez. La configuración del PC no cambia.
 - La acción del APK no estaba rota: el último fallo era del 17 de noviembre y lo había arreglado el cambio al JDK de Oracle. Todas las versiones de después llevan el APK y el instalador.
+
+---
+
+## Bloque 0 · Puesta a punto para la entrega
+
+**Ramas:** `fix/ci-verde`, `release/1.3.1` y `docs/alcance-entrega`. **Fecha:** 18/11/2026.
+
+- **Cambio de alcance:** Game Trader se presenta como "el Discogs de los videojuegos retro" (catálogo, colección y mercado con precios reales). Congelación de funcionalidades el 23 de noviembre, entrega el 29 y defensa el 1 de diciembre. Los bloques y lo que sustituye cada uno están en el apartado 17 de las directrices. La especificación apunta a él.
+- **Ramas:** había 60 ramas ya fusionadas, en local y en GitHub, y se borraron. La única sin fusionar, `feature/perfil-coleccionista`, se descartó: la foto de perfil, las reseñas y los favoritos ya estaban en `main` hechos de otra forma, y traía el fondo en degradado que las directrices quitaron. Queda guardada en la etiqueta `archivo/perfil-coleccionista`.
+- **GitHub Actions:** dos acciones, la que publica el APK y el instalador (`apk.yml`) y la de pruebas (`pruebas.yml`). Las dos en verde (ver "La acción de pruebas cabe en las máquinas de GitHub").
+- **Versión 1.3.1:** número nuevo en la app, iOS, la API y el panel, entrada en el CHANGELOG y etiquetas `v1.3.0` (que no se había puesto) y `v1.3.1`. El `.jar` de la API pasa a `gametrader-api-1.3.1.jar`; la ruta por defecto del panel y la guía para mover el servidor se actualizaron.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Descartar `perfil-coleccionista` y guardarla en una etiqueta | Fusionarla, o borrarla sin más | Lo útil ya estaba en `main`; la etiqueta permite recuperarla y enseñarla en la defensa |
+| Poner `v1.3.0` en la fusión de su rama de cierre | Dejar la 1.3.0 sin etiqueta | Cada versión cerrada tiene su etiqueta, como pide el apartado 13 de las directrices |

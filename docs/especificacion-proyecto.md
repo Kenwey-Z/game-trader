@@ -1,6 +1,6 @@
 # Especificación del proyecto · Game Trader
 
-Este documento describe **qué es Game Trader y cómo está construido**: la base de datos, el backend y la app móvil. Lo escribí al empezar el desarrollo de la versión 1.0, a partir del anteproyecto, y es la referencia de cada fase. Los cambios posteriores a la 1.0 están en `docs/directrices-diseno-y-evolucion.md` (apartado 14) y en el diario de desarrollo.
+Este documento describe **qué es Game Trader y cómo está construido**: la base de datos, el backend y la app móvil. Lo escribí al empezar el desarrollo de la versión 1.0, a partir del anteproyecto, y es la referencia de cada fase. Los cambios posteriores a la 1.0 están en `docs/directrices-diseno-y-evolucion.md` (apartados 14 a 16) y en el diario de desarrollo. El alcance final de la entrega (el catálogo de juegos y los bloques hasta el 23 de noviembre de 2026) está en el apartado 17 de ese documento.
 
 ---
 
