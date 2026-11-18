@@ -93,5 +93,6 @@ class BibliotecaUsuarioViewModel(
         }
     }
 
-    fun urlFoto(elemento: ElementoBiblioteca): String? = elemento.fotoUrl?.let(bibliotecas::urlFoto)
+    // La foto del objeto y, si no tiene, la carátula de su juego del catálogo
+    fun urlFoto(elemento: ElementoBiblioteca): String? = (elemento.fotoUrl ?: elemento.juego?.caratulaUrl)?.let(bibliotecas::urlFoto)
 }

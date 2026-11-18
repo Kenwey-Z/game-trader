@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alejandro.gametrader.datos.AnuncioRepository
 import com.alejandro.gametrader.datos.BibliotecaRepository
+import com.alejandro.gametrader.datos.CatalogoRepository
 import com.alejandro.gametrader.datos.remoto.ElementoBibliotecaPeticion
+import com.alejandro.gametrader.modelo.JuegoCatalogo
 import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.modelo.EstadoConservacion
@@ -13,6 +15,7 @@ import com.alejandro.gametrader.modelo.TipoProducto
 import com.alejandro.gametrader.modelo.Validacion
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.error_foto_no_valida
+import com.alejandro.gametrader.ui.componentes.BuscadorCatalogo
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.Mensaje
 import com.alejandro.gametrader.ui.componentes.aMensaje
@@ -36,6 +39,8 @@ data class ElementoUiState(
     val urlFoto: String? = null,
     val fotoNueva: ByteArray? = null,
     val plataformas: List<Plataforma> = emptyList(),
+    // Juego del catálogo elegido en el buscador. Null si el título se escribe a mano
+    val juego: JuegoCatalogo? = null,
     val errorTitulo: ErrorCampo? = null,
     val errorTipo: ErrorCampo? = null,
     val errorPlataforma: ErrorCampo? = null,
@@ -52,10 +57,14 @@ class ElementoViewModel(
     private val elementoId: Long?,
     private val bibliotecas: BibliotecaRepository,
     private val anuncios: AnuncioRepository,
+    catalogo: CatalogoRepository,
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(ElementoUiState())
     val estado: StateFlow<ElementoUiState> = _estado.asStateFlow()
+
+    // Buscador del catálogo de juegos, que se lanza al escribir el título
+    val buscador = BuscadorCatalogo(catalogo, viewModelScope)
 
     val editando: Boolean get() = elementoId != null
 
@@ -67,9 +76,50 @@ class ElementoViewModel(
         if (elementoId != null) cargar(elementoId)
     }
 
-    fun cambiarTitulo(texto: String) = _estado.update { it.copy(titulo = texto, errorTitulo = null) }
-    fun cambiarTipo(tipo: TipoProducto) = _estado.update { it.copy(tipo = tipo, errorTipo = null) }
-    fun cambiarPlataforma(id: Long) = _estado.update { it.copy(plataformaId = id, errorPlataforma = null) }
+    // Si había un juego del catálogo y se cambia el título a mano, deja de estar enlazado. Mientras no haya juego
+    // elegido, lo escrito se busca en el catálogo
+    fun cambiarTitulo(texto: String) {
+        _estado.update { it.copy(titulo = texto, juego = it.juego?.takeIf { juego -> juego.titulo == texto }, errorTitulo = null) }
+        buscarEnCatalogo()
+    }
+
+    // El catálogo solo tiene juegos: si se cambia a consola o accesorio, el juego elegido se quita
+    fun cambiarTipo(tipo: TipoProducto) {
+        _estado.update { it.copy(tipo = tipo, errorTipo = null, juego = it.juego.takeIf { tipo == TipoProducto.JUEGO }) }
+        buscarEnCatalogo()
+    }
+
+    fun cambiarPlataforma(id: Long) {
+        _estado.update { it.copy(plataformaId = id, errorPlataforma = null, juego = it.juego?.takeIf { juego -> juego.plataformaId == id }) }
+        buscarEnCatalogo()
+    }
+
+    // Al elegir un juego del catálogo se rellenan el título, el tipo (juego) y la plataforma con los suyos
+    fun elegirJuego(juego: JuegoCatalogo) {
+        buscador.limpiar()
+        _estado.update {
+            it.copy(
+                titulo = juego.titulo,
+                tipo = TipoProducto.JUEGO,
+                plataformaId = juego.plataformaId,
+                juego = juego,
+                errorTitulo = null,
+                errorTipo = null,
+                errorPlataforma = null,
+            )
+        }
+    }
+
+    fun quitarJuego() = _estado.update { it.copy(juego = null) }
+
+    private fun buscarEnCatalogo() {
+        val actual = _estado.value
+        if (actual.juego == null && (actual.tipo == null || actual.tipo == TipoProducto.JUEGO)) {
+            buscador.buscar(actual.titulo, actual.plataformaId)
+        } else {
+            buscador.limpiar()
+        }
+    }
     fun cambiarConservacion(valor: EstadoConservacion) = _estado.update { it.copy(conservacion = valor, errorConservacion = null) }
     fun cambiarCaja(valor: Boolean) = _estado.update { it.copy(incluyeCaja = valor) }
     fun cambiarManual(valor: Boolean) = _estado.update { it.copy(incluyeManual = valor) }
@@ -103,6 +153,7 @@ class ElementoViewModel(
             incluyeCaja = actual.incluyeCaja,
             incluyeManual = actual.incluyeManual,
             comentario = actual.comentario.trim().ifBlank { null },
+            juegoId = actual.juego?.id,
         )
         viewModelScope.launch {
             _estado.update { it.copy(enviando = true, error = null) }
@@ -141,6 +192,7 @@ class ElementoViewModel(
                         incluyeManual = elemento.incluyeManual,
                         comentario = elemento.comentario.orEmpty(),
                         urlFoto = elemento.fotoUrl,
+                        juego = elemento.juego,
                         carga = EstadoCarga.Contenido(Unit),
                     )
                 }

@@ -530,4 +530,13 @@
     <string name="region_ntsc_j">NTSC-J</string>
     <string name="region_otra">Otra región</string>
     <string name="caratula_de">Carátula de %1$s</string>
+    <!-- Acerca de -->
+    <string name="acerca_titulo">Acerca de Game Trader</string>
+    <string name="acerca_descripcion">Compraventa y colección de videojuegos retro: un catálogo de juegos físicos, tu colección y un mercado con precios reales.</string>
+    <string name="acerca_proyecto">Proyecto de fin de ciclo de Desarrollo de Aplicaciones Multiplataforma (DAM), de Alejandro López Domínguez.</string>
+    <string name="acerca_creditos">Créditos del catálogo de juegos</string>
+    <string name="acerca_libretro">Listas de juegos y carátulas: proyecto libretro (libretro-database y libretro-thumbnails).</string>
+    <string name="acerca_nointro">Juegos en cartucho: No-Intro.</string>
+    <string name="acerca_redump">Juegos en disco: Redump.</string>
+    <string name="acerca_nota_caratulas">Las carátulas son de sus editores. Se enseñan solo para identificar cada juego, con fines académicos, en un proyecto sin ánimo de lucro.</string>
 </resources>

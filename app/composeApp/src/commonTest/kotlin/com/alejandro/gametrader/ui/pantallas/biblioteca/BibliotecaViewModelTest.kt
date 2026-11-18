@@ -3,6 +3,7 @@ package com.alejandro.gametrader.ui.pantallas.biblioteca
 import com.alejandro.gametrader.EntornoPrueba
 import com.alejandro.gametrader.datos.AnuncioRepository
 import com.alejandro.gametrader.datos.BibliotecaRepository
+import com.alejandro.gametrader.datos.CatalogoRepository
 import com.alejandro.gametrader.datos.OfertaRepository
 import com.alejandro.gametrader.esperarA
 import com.alejandro.gametrader.json
@@ -193,7 +194,7 @@ class BibliotecaViewModelTest {
             if (peticion.url.encodedPath == "/api/plataformas") json("""[{"id":2,"nombre":"Super Nintendo","fabricante":"Nintendo"}]""")
             else json(elementoJson, HttpStatusCode.Created)
         }
-        val viewModel = ElementoViewModel(null, BibliotecaRepository(entorno.api), AnuncioRepository(entorno.api))
+        val viewModel = ElementoViewModel(null, BibliotecaRepository(entorno.api), AnuncioRepository(entorno.api), CatalogoRepository(entorno.api))
 
         viewModel.guardar()
         assertEquals(ErrorCampo.OBLIGATORIO, viewModel.estado.value.errorTitulo)

@@ -530,4 +530,13 @@
     <string name="region_ntsc_j">NTSC-J</string>
     <string name="region_otra">Outra rexión</string>
     <string name="caratula_de">Portada de %1$s</string>
+    <!-- Acerca de -->
+    <string name="acerca_titulo">Acerca de Game Trader</string>
+    <string name="acerca_descripcion">Compravenda e colección de videoxogos retro: un catálogo de xogos físicos, a túa colección e un mercado con prezos reais.</string>
+    <string name="acerca_proyecto">Proxecto de fin de ciclo de Desenvolvemento de Aplicacións Multiplataforma (DAM), de Alejandro López Domínguez.</string>
+    <string name="acerca_creditos">Créditos do catálogo de xogos</string>
+    <string name="acerca_libretro">Listas de xogos e portadas: proxecto libretro (libretro-database e libretro-thumbnails).</string>
+    <string name="acerca_nointro">Xogos en cartucho: No-Intro.</string>
+    <string name="acerca_redump">Xogos en disco: Redump.</string>
+    <string name="acerca_nota_caratulas">As portadas son dos seus editores. Amósanse só para identificar cada xogo, con fins académicos, nun proxecto sen ánimo de lucro.</string>
 </resources>

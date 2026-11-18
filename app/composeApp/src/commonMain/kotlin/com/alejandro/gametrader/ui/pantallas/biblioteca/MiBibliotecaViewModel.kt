@@ -55,7 +55,8 @@ class MiBibliotecaViewModel(private val bibliotecas: BibliotecaRepository) : Vie
         _elementos.value = EstadoCarga.Contenido(actual.filterNot { it.id == elemento.id })
     }
 
-    fun urlFoto(elemento: ElementoBiblioteca): String? = elemento.fotoUrl?.let(bibliotecas::urlFoto)
+    // La foto del objeto y, si no tiene, la carátula de su juego del catálogo
+    fun urlFoto(elemento: ElementoBiblioteca): String? = (elemento.fotoUrl ?: elemento.juego?.caratulaUrl)?.let(bibliotecas::urlFoto)
 
     // Una acción sobre un objeto: si falla, el error se muestra encima de la cuadrícula.
     // La API responde 409 si ya hay MAXIMO_FAVORITOS (por ejemplo, marcados desde otro móvil)

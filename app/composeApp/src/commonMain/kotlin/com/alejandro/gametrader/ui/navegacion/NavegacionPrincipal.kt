@@ -59,6 +59,7 @@ import com.alejandro.gametrader.ui.componentes.transicionSalida
 import com.alejandro.gametrader.ui.componentes.transicionSalidaAlVolver
 import com.alejandro.gametrader.ui.pantallas.actualizacion.ActualizacionViewModel
 import com.alejandro.gametrader.ui.pantallas.actualizacion.DialogoActualizacion
+import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaAcercaDe
 import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaAjustes
 import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaCambiarContrasena
 import com.alejandro.gametrader.ui.pantallas.ajustes.PantallaCambiarEmail
@@ -241,8 +242,10 @@ fun NavegacionPrincipal(navegador: NavHostController = rememberNavController()) 
                                     alBuscarActualizaciones = if (hayActualizaciones) ({ actualizacion.buscar(aMano = true) }) else null,
                                     alCambiarContrasena = { navegador.abrir(RutaCambiarContrasena) },
                                     alCambiarEmail = { navegador.abrir(RutaCambiarEmail) },
+                                    alAcercaDe = { navegador.abrir(RutaAcercaDe) },
                                 )
                             }
+                            pantalla<RutaAcercaDe> { PantallaAcercaDe(alVolver = { navegador.popBackStack() }) }
                             pantalla<RutaEditarPerfil> { PantallaEditarPerfil(alVolver = { navegador.popBackStack() }) }
                             pantalla<RutaCambiarContrasena> { PantallaCambiarContrasena(alVolver = { navegador.popBackStack() }) }
                             pantalla<RutaCambiarEmail> { PantallaCambiarEmail(alVolver = { navegador.popBackStack() }) }
