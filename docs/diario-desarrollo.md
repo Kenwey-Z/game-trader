@@ -1232,3 +1232,14 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | Calcular lo marcado a partir de la pila de pantallas | Recordar la última sección visitada | La pila dice de verdad dónde se está; lo recordado se quedaba desfasado al abrir Ajustes |
 | Volver a una pantalla ya abierta en vez de apilarla | Dejar que se apilen, como un navegador web | Con perfiles y chats que se enlazan entre sí, la pila crecía sin fin y volver atrás parecía un bucle |
 | Pulsar la sección actual la reinicia | Que no haga nada | Es lo que hacen las apps con menú de pestañas, y da una forma rápida de volver al estado de siempre |
+
+### La app se podía cerrar al abrir un perfil
+
+- Al ampliar la prueba de navegación salió un fallo que no tenía que ver con el menú: abrir un perfil público con la API respondiendo un error lanzaba una excepción que nadie capturaba. En Android eso cierra la app.
+- **Causa:** el perfil público, la biblioteca de un usuario, los amigos y los comentarios piden varias cosas a la vez con `async` dentro de `cargarEstado`. Si una falla, en Kotlin el error no solo sale por el `await` (que sí estaba dentro del `try`): también se propaga a la corrutina padre, la del ViewModel, que no lo captura.
+- **Solución:** `cargarEstado` ejecuta la carga dentro de `coroutineScope { }`. Así el error de cualquier `async` sale por un solo sitio, el `try`, y se convierte en un `EstadoCarga.Error` con "Reintentar". Un cambio en un sitio arregla las cuatro pantallas.
+- **Pruebas:** `CargarEstadoTest`, que falla con la versión anterior (el error se escapa) y pasa con la nueva.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| `coroutineScope` dentro de `cargarEstado` | Un `try` en cada una de las cuatro pantallas | Es la forma que recomienda Kotlin para lanzar varias tareas a la vez, y queda en un solo sitio para las pantallas que vengan |
