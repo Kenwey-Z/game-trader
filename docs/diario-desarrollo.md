@@ -1198,3 +1198,18 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | --- | --- | --- |
 | Probar la navegación real con una API que siempre falla | Preparar respuestas falsas para cada pantalla | Lo que se prueba es moverse entre pantallas; con el error, cada una pinta su estado de error y no hace falta mantener decenas de respuestas |
 | La prueba ejecuta la acción de pulsar en el hilo de la interfaz | Simular el toque con `performClick` | En el ordenador la navegación solo acepta cambios desde el hilo de la ventana, que es por donde llegan los clics reales; el toque simulado llega desde el hilo de la prueba |
+
+---
+
+## Arreglo · Sin círculo de carga arriba en el ordenador
+
+**Rama:** `fix/escritorio-sin-recargar-arriba`.
+
+- **El fallo:** en el ordenador, a veces se quedaba arriba el círculo de carga, como si la app intentara actualizarse. Era el "deslizar para recargar" del móvil (`PullToRefreshBox`): con el touchpad o arrastrando con el ratón también se activa, pero en el ordenador no hay un "soltar" como el del dedo que lo cierre, así que el círculo se quedaba a medias.
+- **Solución:** `DeslizarParaRecargar` (en `ZonaRecargable.kt`) es una caja normal en el ordenador (`CON_RATON`) y el gesto de siempre en el móvil. Lo usan `ZonaRecargable` (Buzón, conversaciones y Favoritos), Inicio y el feed de reseñas, que antes usaban `PullToRefreshBox` directamente.
+- **Pruebas:** 1 de interfaz de escritorio (`ZonaRecargableTest`): arrastrar la lista hacia abajo no recarga ni enseña el círculo. Fallaba antes del arreglo (recargaba una vez) y pasa con él.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Quitar el gesto en el ordenador | Arreglar el gesto para el ratón | En el ordenador no se espera ese gesto, y las pantallas ya se ponen al día solas al volver a ellas y cada pocos segundos |
+| Un solo componente para todas las pantallas | Cambiar cada pantalla por separado | La regla queda en un sitio, y una pantalla nueva no puede olvidarla |
