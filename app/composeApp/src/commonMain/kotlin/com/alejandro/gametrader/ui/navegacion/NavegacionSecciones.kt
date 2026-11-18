@@ -15,3 +15,6 @@ internal fun NavHostController.irASeccion(seccion: Seccion) {
     }
     popBackStack(seccion.ruta, inclusive = false)
 }
+
+// Etiqueta de cada botón del menú (lateral o flotante), con la que las pruebas lo encuentran para pulsarlo
+fun etiquetaMenu(seccion: Seccion): String = "menu_${seccion.name}"

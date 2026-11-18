@@ -202,4 +202,31 @@ class BuzonViewModelTest {
         val peticion = entorno.peticiones.first { it.url.encodedPath == "/api/ofertas/1/cancelar" }
         assertTrue((peticion.body as io.ktor.http.content.TextContent).text.contains("Me he equivocado"))
     }
+
+    // El comprador también puede cancelar la reserva, desde sus ofertas enviadas, y la lista se recarga con la
+    // oferta ya cancelada
+    @Test
+    fun `el comprador cancela la reserva desde sus enviadas`() = runTest(UnconfinedTestDispatcher()) {
+        var cancelada = false
+        val entorno = EntornoPrueba(backgroundScope) { peticion ->
+            if (peticion.url.encodedPath.endsWith("/cancelar")) {
+                cancelada = true
+                json(ofertaJson(1, "CANCELADA"))
+            } else {
+                json("[${ofertaJson(1, if (cancelada) "CANCELADA" else "ACEPTADA")}]")
+            }
+        }
+        val viewModel = BuzonViewModel(OfertaRepository(entorno.api), NotificacionRepository(entorno.api))
+        viewModel.elegirPestana(PestanaBuzon.ENVIADAS)
+        viewModel.cargar()
+        esperarA { viewModel.estado.value.enviadas is EstadoCarga.Contenido }
+
+        viewModel.cancelar(viewModel.enviadas().first(), "")
+        esperarA { cancelada && viewModel.estado.value.respondiendo == null }
+
+        assertNull(viewModel.estado.value.errorAccion)
+        assertEquals(EstadoOferta.CANCELADA, viewModel.enviadas().first().estado)
+    }
+
+    private fun BuzonViewModel.enviadas() = (estado.value.enviadas as EstadoCarga.Contenido).datos
 }

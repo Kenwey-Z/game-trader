@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -93,6 +94,7 @@ fun MenuLateral(
                     elegido = elegida,
                     contador = contadores[seccion] ?: 0,
                     alPulsar = { alPulsar(seccion) },
+                    modifier = Modifier.testTag(etiquetaMenu(seccion)),
                 )
             }
 
@@ -142,6 +144,7 @@ private fun ElementoMenu(
     elegido: Boolean,
     contador: Long,
     alPulsar: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     NavigationDrawerItem(
         label = { Text(texto, fontWeight = if (elegido) FontWeight.Bold else FontWeight.Normal) },
@@ -153,6 +156,6 @@ private fun ElementoMenu(
             selectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
         ),
-        modifier = Modifier.fillMaxWidth().height(52.dp).padding(vertical = 2.dp).pointerHoverIcon(PointerIcon.Hand),
+        modifier = modifier.fillMaxWidth().height(52.dp).padding(vertical = 2.dp).pointerHoverIcon(PointerIcon.Hand),
     )
 }
