@@ -33,13 +33,13 @@ UPDATE anuncio a
     JOIN producto p ON p.id = a.producto_id
     JOIN enlace_demo e ON e.producto_id = p.id
     JOIN juego_catalogo j ON j.plataforma_id = p.plataforma_id AND j.titulo = e.titulo AND j.region = e.region
-SET a.juego_id = j.id;
+SET a.juego_id = j.id, a.region = j.region;
 
 UPDATE elemento_biblioteca b
     JOIN producto p ON p.id = b.producto_id
     JOIN enlace_demo e ON e.producto_id = p.id
     JOIN juego_catalogo j ON j.plataforma_id = p.plataforma_id AND j.titulo = e.titulo AND j.region = e.region
-SET b.juego_id = j.id;
+SET b.juego_id = j.id, b.region = j.region;
 
 UPDATE deseo d
     JOIN producto p ON p.id = d.producto_id

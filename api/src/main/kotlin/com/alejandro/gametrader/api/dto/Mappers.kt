@@ -4,6 +4,7 @@ import com.alejandro.gametrader.api.model.Anuncio
 import com.alejandro.gametrader.api.model.ElementoBiblioteca
 import com.alejandro.gametrader.api.model.Foto
 import com.alejandro.gametrader.api.model.JuegoCatalogo
+import com.alejandro.gametrader.api.model.completitud
 import com.alejandro.gametrader.api.model.Oferta
 import com.alejandro.gametrader.api.model.OrigenOferta
 import com.alejandro.gametrader.api.model.Plataforma
@@ -82,6 +83,9 @@ fun Anuncio.toResponse() = AnuncioResponse(
     vendedor = vendedor.aResumen(),
     fotos = fotos.sortedBy { it.posicion }.map { it.toResponse() },
     juego = juego?.toResponse(),
+    region = region,
+    incluyeInsertos = incluyeInsertos,
+    completitud = completitud(conservacion, incluyeCaja, incluyeManual),
 )
 
 // Comprador y vendedor van sin email: si quieren ponerse de acuerdo, se escriben por el chat
@@ -122,6 +126,9 @@ fun ElementoBiblioteca.toResponse() = ElementoBibliotecaResponse(
     propietarioAceptaOfertas = usuario.aceptaOfertasBiblioteca,
     destacado = destacado,
     juego = juego?.toResponse(),
+    region = region,
+    incluyeInsertos = incluyeInsertos,
+    completitud = completitud(conservacion, incluyeCaja, incluyeManual),
 )
 
 fun ValoracionBiblioteca.toResponse() = ValoracionResponse(

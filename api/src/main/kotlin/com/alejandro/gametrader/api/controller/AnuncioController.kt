@@ -6,7 +6,9 @@ import com.alejandro.gametrader.api.dto.CambioEstadoRequest
 import com.alejandro.gametrader.api.dto.FotoResponse
 import com.alejandro.gametrader.api.dto.OfertaRequest
 import com.alejandro.gametrader.api.dto.OfertaResponse
+import com.alejandro.gametrader.api.model.Completitud
 import com.alejandro.gametrader.api.model.EstadoConservacion
+import com.alejandro.gametrader.api.model.RegionJuego
 import com.alejandro.gametrader.api.model.TipoProducto
 import com.alejandro.gametrader.api.security.UsuarioAutenticado
 import com.alejandro.gametrader.api.service.AnuncioService
@@ -51,8 +53,10 @@ class AnuncioController(
         @RequestParam(required = false) precioMax: BigDecimal?,
         @RequestParam(required = false) vendedorId: Long?,
         @RequestParam(required = false) texto: String?,
+        @RequestParam(required = false) region: RegionJuego?,
+        @RequestParam(required = false) completitud: Completitud?,
     ): List<AnuncioResponse> =
-        anuncioService.buscar(plataformaId, modeloId, vendedorId, tipo, conservacion, precioMin, precioMax, texto)
+        anuncioService.buscar(plataformaId, modeloId, vendedorId, tipo, conservacion, precioMin, precioMax, texto, region, completitud)
 
     @GetMapping("/{id}")
     fun obtener(@PathVariable id: Long): AnuncioResponse = anuncioService.obtener(id)

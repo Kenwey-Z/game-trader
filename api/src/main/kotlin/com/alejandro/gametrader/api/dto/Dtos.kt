@@ -13,6 +13,7 @@ import com.alejandro.gametrader.api.model.TipoMensaje
 import com.alejandro.gametrader.api.model.TipoProducto
 import com.alejandro.gametrader.api.model.TipoReporte
 import com.alejandro.gametrader.api.model.RegionJuego
+import com.alejandro.gametrader.api.model.Completitud
 import jakarta.validation.constraints.DecimalMin
 import jakarta.validation.constraints.Digits
 import jakarta.validation.constraints.Email
@@ -184,6 +185,10 @@ data class AnuncioRequest(
 
     // Juego del catálogo, si se eligió en el buscador. Opcional: sin él, cuentan el título y la plataforma escritos
     val juegoId: Long? = null,
+
+    // Ficha retro: región (si se eligió un juego del catálogo, manda la suya) e insertos
+    val region: RegionJuego? = null,
+    val incluyeInsertos: Boolean = false,
 )
 
 data class CambioEstadoRequest(
@@ -227,6 +232,10 @@ data class AnuncioResponse(
     val fotos: List<FotoResponse>,
     // Juego del catálogo enlazado, o null si se publicó con texto libre
     val juego: JuegoCatalogoResponse? = null,
+    // Ficha retro: región, insertos y lo completo que está (Suelto, Con caja, Completo o Precintado)
+    val region: RegionJuego? = null,
+    val incluyeInsertos: Boolean = false,
+    val completitud: Completitud = Completitud.SUELTO,
 )
 
 // ---------- Ofertas ----------
@@ -285,6 +294,8 @@ data class ElementoBibliotecaRequest(
 
     // Juego del catálogo, si se eligió en el buscador
     val juegoId: Long? = null,
+    val region: RegionJuego? = null,
+    val incluyeInsertos: Boolean = false,
 )
 
 data class ElementoBibliotecaResponse(
@@ -306,6 +317,9 @@ data class ElementoBibliotecaResponse(
     val destacado: Boolean,
     // Juego del catálogo enlazado: si el objeto no tiene foto, la app enseña su carátula
     val juego: JuegoCatalogoResponse? = null,
+    val region: RegionJuego? = null,
+    val incluyeInsertos: Boolean = false,
+    val completitud: Completitud = Completitud.SUELTO,
 )
 
 // Perfil público de un usuario. Se usa también en "Descubrir bibliotecas"
