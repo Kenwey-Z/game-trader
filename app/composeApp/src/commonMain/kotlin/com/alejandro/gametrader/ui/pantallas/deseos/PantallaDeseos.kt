@@ -71,6 +71,9 @@ import com.alejandro.gametrader.recursos.guardar
 import com.alejandro.gametrader.recursos.mi_lista_deseos
 import com.alejandro.gametrader.recursos.quitar_deseo_pregunta
 import com.alejandro.gametrader.ui.componentes.Aviso
+import com.alejandro.gametrader.ui.componentes.CaratulaJuego
+import com.alejandro.gametrader.ui.componentes.JuegoCatalogoElegido
+import com.alejandro.gametrader.ui.componentes.ResultadosCatalogo
 import com.alejandro.gametrader.ui.componentes.BarraSecundaria
 import com.alejandro.gametrader.ui.componentes.CampoTexto
 import com.alejandro.gametrader.ui.componentes.Chip
@@ -101,7 +104,7 @@ fun PantallaDeseos(
 ) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel(key = "deseos-$usuarioId") {
-        DeseosViewModel(usuarioId, contenedor.deseos, contenedor.anuncios, contenedor.sesion)
+        DeseosViewModel(usuarioId, contenedor.deseos, contenedor.anuncios, contenedor.sesion, contenedor.catalogo)
     }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val esMiLista = viewModel.esMiLista
@@ -144,6 +147,7 @@ fun PantallaDeseos(
                         items(carga.datos, key = { it.id }) { deseo ->
                             TarjetaDeseo(
                                 deseo = deseo,
+                                urlCaratula = deseo.juego?.let(viewModel.buscador::urlCaratula),
                                 puedeQuitar = esMiLista,
                                 alVerAnuncios = { alVerAnuncios(deseo.titulo, deseo.plataformaId) },
                                 alQuitar = { viewModel.quitar(deseo) },
@@ -158,9 +162,10 @@ fun PantallaDeseos(
     estado.formulario?.let { formulario -> DialogoDeseo(formulario, estado.plataformas, viewModel) }
 }
 
-// Un juego de la lista: título, plataforma y un botón con los anuncios a la venta (si hay alguno)
+// Un juego de la lista: su carátula si está enlazado al catálogo, título, plataforma y un botón con los anuncios a
+// la venta (si hay alguno)
 @Composable
-private fun TarjetaDeseo(deseo: Deseo, puedeQuitar: Boolean, alVerAnuncios: () -> Unit, alQuitar: () -> Unit) {
+private fun TarjetaDeseo(deseo: Deseo, urlCaratula: String?, puedeQuitar: Boolean, alVerAnuncios: () -> Unit, alQuitar: () -> Unit) {
     var confirmar by rememberSaveable { mutableStateOf(false) }
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -170,6 +175,7 @@ private fun TarjetaDeseo(deseo: Deseo, puedeQuitar: Boolean, alVerAnuncios: () -
     ) {
         Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                deseo.juego?.let { CaratulaJuego(urlCaratula, it.titulo, Modifier.padding(end = 12.dp).size(width = 42.dp, height = 56.dp)) }
                 Column(Modifier.weight(1f)) {
                     Text(deseo.titulo, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(
@@ -215,6 +221,10 @@ private fun DialogoDeseo(formulario: FormularioDeseo, plataformas: List<Platafor
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 CampoTexto(formulario.titulo, viewModel::cambiarTitulo, stringResource(Res.string.campo_titulo), formulario.errorTitulo, maximo = Limites.TITULO)
+                val resultadosCatalogo by viewModel.buscador.resultados.collectAsStateWithLifecycle()
+                formulario.juego?.let { juego ->
+                    JuegoCatalogoElegido(juego, viewModel.buscador.urlCaratula(juego), viewModel::quitarJuego)
+                } ?: ResultadosCatalogo(resultadosCatalogo, viewModel.buscador::urlCaratula, viewModel::elegirJuego)
                 GrupoChips(stringResource(Res.string.filtro_tipo)) {
                     TipoProducto.entries.forEach { tipo ->
                         Chip(stringResource(tipo.texto()), formulario.tipo == tipo) { viewModel.cambiarTipo(tipo) }

@@ -81,8 +81,14 @@ public record Configuracion(
 
     /** Dirección JDBC de la base de datos, siempre en utf8mb4 para que las tildes y la ñ lleguen bien. */
     public String urlJdbc() {
-        return "jdbc:mysql://" + host + ":" + puerto + "/game_trader"
-                + "?allowPublicKeyRetrieval=true&useSSL=false&characterEncoding=UTF-8";
+        return urlJdbc("game_trader");
+    }
+
+    // La misma conexión con otra base de datos del mismo servidor (el importador del catálogo la usa para probarse
+    // en una base de datos aparte)
+    public String urlJdbc(String baseDatos) {
+        return "jdbc:mysql://" + host + ":" + puerto + "/" + baseDatos
+                + "?allowPublicKeyRetrieval=true&useSSL=false&characterEncoding=UTF-8&rewriteBatchedStatements=true";
     }
 
     private static String valor(Properties archivo, String clave, Map<String, String> entorno, String variable, String porDefecto) {

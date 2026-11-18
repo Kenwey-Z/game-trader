@@ -45,6 +45,8 @@ data class Deseo(
     val plataforma: String,
     val anunciosDisponibles: Long = 0,
     val fecha: LocalDateTime,
+    // Juego del catálogo enlazado, para enseñar su carátula
+    val juego: JuegoCatalogo? = null,
 )
 
 // La reseña como quedará al pulsar "me gusta", para enseñarlo al momento sin esperar a la API

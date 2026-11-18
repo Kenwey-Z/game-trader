@@ -2,6 +2,7 @@ package com.alejandro.gametrader.api.service
 
 import com.alejandro.gametrader.api.dto.DeseoRequest
 import com.alejandro.gametrader.api.dto.DeseoResponse
+import com.alejandro.gametrader.api.dto.toResponse
 import com.alejandro.gametrader.api.exception.ApiException
 import com.alejandro.gametrader.api.model.Deseo
 import com.alejandro.gametrader.api.model.EstadoAnuncio
@@ -30,11 +31,12 @@ class DeseoService(
     @Transactional
     fun anadir(usuarioId: Long, peticion: DeseoRequest): DeseoResponse {
         val usuario = usuarioRepository.findById(usuarioId).orElseThrow { ApiException.noEncontrado("El usuario no existe") }
-        val producto = catalogo.obtenerOCrearProducto(peticion.titulo!!, peticion.tipo!!, peticion.plataformaId!!)
+        val juego = catalogo.juegoDe(peticion.juegoId)
+        val producto = catalogo.productoDe(peticion.titulo!!, peticion.tipo!!, peticion.plataformaId!!, juego)
         if (deseoRepository.existsByUsuarioIdAndProductoId(usuarioId, producto.id!!)) {
             throw ApiException.conflicto("Ese juego ya está en tu lista de deseos")
         }
-        return deseoRepository.save(Deseo(usuario, producto)).aRespuesta(usuarioId)
+        return deseoRepository.save(Deseo(usuario, producto, juego)).aRespuesta(usuarioId)
     }
 
     // Solo el dueño de la lista puede quitar un deseo
@@ -57,5 +59,6 @@ class DeseoService(
             usuarioId,
         ),
         fecha = fecha,
+        juego = juego?.toResponse(),
     )
 }

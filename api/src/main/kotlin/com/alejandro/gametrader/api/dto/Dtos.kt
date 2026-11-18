@@ -12,6 +12,7 @@ import com.alejandro.gametrader.api.model.TipoAviso
 import com.alejandro.gametrader.api.model.TipoMensaje
 import com.alejandro.gametrader.api.model.TipoProducto
 import com.alejandro.gametrader.api.model.TipoReporte
+import com.alejandro.gametrader.api.model.RegionJuego
 import jakarta.validation.constraints.DecimalMin
 import jakarta.validation.constraints.Digits
 import jakarta.validation.constraints.Email
@@ -180,6 +181,9 @@ data class AnuncioRequest(
 
     val incluyeCaja: Boolean = false,
     val incluyeManual: Boolean = false,
+
+    // Juego del catálogo, si se eligió en el buscador. Opcional: sin él, cuentan el título y la plataforma escritos
+    val juegoId: Long? = null,
 )
 
 data class CambioEstadoRequest(
@@ -221,6 +225,8 @@ data class AnuncioResponse(
     val fechaVenta: LocalDateTime?,
     val vendedor: VendedorResponse,
     val fotos: List<FotoResponse>,
+    // Juego del catálogo enlazado, o null si se publicó con texto libre
+    val juego: JuegoCatalogoResponse? = null,
 )
 
 // ---------- Ofertas ----------
@@ -276,6 +282,9 @@ data class ElementoBibliotecaRequest(
 
     @field:Size(max = 500, message = "El comentario no puede superar los 500 caracteres")
     val comentario: String? = null,
+
+    // Juego del catálogo, si se eligió en el buscador
+    val juegoId: Long? = null,
 )
 
 data class ElementoBibliotecaResponse(
@@ -295,6 +304,8 @@ data class ElementoBibliotecaResponse(
     val propietarioAceptaOfertas: Boolean,
     // Si es uno de sus juegos favoritos
     val destacado: Boolean,
+    // Juego del catálogo enlazado: si el objeto no tiene foto, la app enseña su carátula
+    val juego: JuegoCatalogoResponse? = null,
 )
 
 // Perfil público de un usuario. Se usa también en "Descubrir bibliotecas"
@@ -455,6 +466,9 @@ data class DeseoRequest(
 
     @field:NotNull(message = "La plataforma es obligatoria")
     val plataformaId: Long?,
+
+    // Juego del catálogo, si se eligió en el buscador
+    val juegoId: Long? = null,
 )
 
 // anunciosDisponibles: cuántos anuncios de ese juego hay a la venta ahora mismo (de otros usuarios)
@@ -466,6 +480,8 @@ data class DeseoResponse(
     val plataforma: String,
     val anunciosDisponibles: Long,
     val fecha: LocalDateTime,
+    // Juego del catálogo enlazado, para enseñar su carátula
+    val juego: JuegoCatalogoResponse? = null,
 )
 
 // ---------- Actualizaciones de la app ----------
@@ -614,4 +630,17 @@ data class FavoritoResponse(
     val anuncio: AnuncioResponse,
     val precioGuardado: BigDecimal,
     val fecha: LocalDateTime,
+)
+
+// ---------- Catálogo de juegos ----------
+
+// Un juego del catálogo. caratulaUrl es relativa, como las fotos, y null si no tiene carátula
+data class JuegoCatalogoResponse(
+    val id: Long,
+    val titulo: String,
+    val plataformaId: Long,
+    val plataforma: String,
+    val region: RegionJuego,
+    val codigoSerie: String?,
+    val caratulaUrl: String?,
 )

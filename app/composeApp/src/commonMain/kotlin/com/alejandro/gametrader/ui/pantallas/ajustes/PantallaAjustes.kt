@@ -67,6 +67,7 @@ import com.alejandro.gametrader.recursos.ajustes_guardados
 import com.alejandro.gametrader.recursos.ajustes_idioma
 import com.alejandro.gametrader.recursos.ajustes_tema
 import com.alejandro.gametrader.recursos.ajustes_titulo
+import com.alejandro.gametrader.recursos.acerca_titulo
 import com.alejandro.gametrader.recursos.ajustes_version
 import com.alejandro.gametrader.recursos.boton_restablecer
 import com.alejandro.gametrader.recursos.campo_contrasena_conexion
@@ -101,6 +102,7 @@ fun PantallaAjustes(
     alBuscarActualizaciones: (() -> Unit)? = null,
     alCambiarContrasena: (() -> Unit)? = null,
     alCambiarEmail: (() -> Unit)? = null,
+    alAcercaDe: (() -> Unit)? = null,
 ) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel { AjustesViewModel(contenedor.preferencias, contenedor.sesion, contenedor.usuarios) }
@@ -206,6 +208,7 @@ fun PantallaAjustes(
                 }
             }
             }
+            alAcercaDe?.let { TextButton(onClick = it, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(Res.string.acerca_titulo)) } }
             Spacer(Modifier.height(8.dp))
             // Número de versión, abajo y discreto. Cada toque cuenta para enseñar "Avanzado"
             Text(

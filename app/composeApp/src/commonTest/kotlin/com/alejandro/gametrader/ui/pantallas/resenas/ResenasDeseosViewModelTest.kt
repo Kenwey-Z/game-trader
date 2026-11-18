@@ -3,6 +3,7 @@ package com.alejandro.gametrader.ui.pantallas.resenas
 import com.alejandro.gametrader.AUTH_JSON
 import com.alejandro.gametrader.EntornoPrueba
 import com.alejandro.gametrader.datos.AnuncioRepository
+import com.alejandro.gametrader.datos.CatalogoRepository
 import com.alejandro.gametrader.datos.DeseoRepository
 import com.alejandro.gametrader.datos.EstadoSesion
 import com.alejandro.gametrader.datos.ResenaRepository
@@ -155,7 +156,7 @@ class ResenasDeseosViewModelTest {
                 json("[]")
             }
         }
-        val viewModel = DeseosViewModel(2, DeseoRepository(entorno.api), AnuncioRepository(entorno.api), entorno.sesion)
+        val viewModel = DeseosViewModel(2, DeseoRepository(entorno.api), AnuncioRepository(entorno.api), entorno.sesion, CatalogoRepository(entorno.api))
         viewModel.cargar()
         esperarA { viewModel.estado.value.deseos is EstadoCarga.Contenido }
 

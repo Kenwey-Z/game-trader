@@ -1,6 +1,7 @@
 ﻿# Game Trader · Deja la base de datos y las fotos en el estado inicial de la demo, en un solo paso.
 #
-# 1. Crea la base de datos de cero con schema.sql, plataformas.sql y datos_prueba.sql.
+# 1. Crea la base de datos de cero con schema.sql, plataformas.sql y datos_prueba.sql. Si el catálogo de juegos ya estaba
+#    importado, lo guarda antes y lo vuelve a cargar después, y enlaza con él los juegos de la demo
 # 2. Vacía la carpeta de fotos de la API y copia en ella las fotos de fotos-demo/.
 # 3. Enlaza cada foto con su anuncio u objeto de biblioteca según el nombre del archivo:
 #      anuncio-<id>-<posición>.jpg   -> foto número <posición> (1 a 5) del anuncio <id>
@@ -39,6 +40,20 @@ function Invoke-Sql([string]$sql) {
 }
 
 try {
+    # El catálogo de juegos no está en los datos de prueba: lo rellena el importador de la app de gestión y tarda
+    # horas. Si ya está importado, se guarda antes de borrar la base de datos y se vuelve a cargar después
+    $mysqldump = Join-Path (Split-Path $Mysql) "mysqldump.exe"
+    $copiaCatalogo = Join-Path ([IO.Path]::GetTempPath()) "gametrader-catalogo.sql"
+    $hayCatalogo = $false
+    $juegos = & $Mysql -h $Servidor -P $Puerto -u $Usuario -N -B -e "SELECT COUNT(*) FROM game_trader.juego_catalogo" 2>$null
+    if ($LASTEXITCODE -eq 0 -and [int]$juegos -gt 0) {
+        Write-Host "0/3 Guardando el catálogo de juegos ($juegos juegos) para no tener que importarlo otra vez..."
+        & $mysqldump -h $Servidor -P $Puerto -u $Usuario --default-character-set=utf8mb4 --no-create-info --hex-blob `
+            --result-file=$copiaCatalogo game_trader juego_catalogo caratula_juego
+        if ($LASTEXITCODE -ne 0) { throw "No se ha podido guardar el catálogo (código $LASTEXITCODE)." }
+        $hayCatalogo = $true
+    }
+
     Write-Host "1/3 Creando la base de datos con los datos de prueba..."
     Push-Location $PSScriptRoot
     # Una llamada por archivo: mysql no admite dos "source" seguidos en el mismo -e
@@ -46,6 +61,11 @@ try {
         Invoke-Sql "source schema.sql"
         Invoke-Sql "source plataformas.sql"
         Invoke-Sql "source datos_prueba.sql"
+        if ($hayCatalogo) {
+            Invoke-Sql "USE game_trader; source $($copiaCatalogo -replace '\\', '/')"
+            Invoke-Sql "source enlazar-catalogo-demo.sql"
+            Remove-Item $copiaCatalogo -Force
+        }
     } finally {
         Pop-Location
     }

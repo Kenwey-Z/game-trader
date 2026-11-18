@@ -77,6 +77,8 @@ Todos tienen la contraseña `1234`.
 | `resena` | Reseñas de juegos: una por usuario y juego, con la puntuación en medias estrellas (de 1 a 10) y un texto opcional |
 | `deseo` | Lista de deseos: los juegos que busca cada usuario, sin repetir |
 | `favorito` | Favoritos de cada usuario: los anuncios que ha guardado, sin repetir, con el precio que tenían al guardarlos (`precio_guardado`). Están en el servidor para verlos igual en el móvil y en el ordenador, y se borran con su anuncio |
+| `juego_catalogo` | Catálogo de juegos físicos: un lanzamiento comercial por plataforma y región (`PAL_ESP`, `PAL`, `NTSC_U`, `NTSC_J`, `OTRA`), con su código de serie si lo tiene y su nombre en No-Intro o Redump. Lo rellena el importador de la app de gestión (ver `admin/README.md`). Anuncios, objetos de biblioteca y deseos pueden enlazar uno (`juego_id`, opcional) |
+| `caratula_juego` | Carátula de cada juego del catálogo, en JPG de 300 px, en su propia tabla para que buscar en el catálogo no cargue imágenes |
 | `me_gusta_resena` | "Me gusta" de las reseñas: uno como mucho por usuario y reseña |
 | `comentario_resena` | Comentarios de las reseñas. Se borran con su reseña |
 | `aviso` | Avisos para un usuario: reserva cancelada, juego de su lista de deseos a la venta o reporte suyo cerrado |
@@ -106,12 +108,14 @@ Una base de datos nueva se crea siempre con `schema.sql`. Pero si un servidor ya
 | --- | --- | --- |
 | `migraciones/1.3.0.sql` | 1.2.0 → 1.3.0 | @usuario, foto y confirmación del email en `usuario` (a los usuarios que ya había les pone un @usuario a partir de su email), contraofertas y reservas canceladas en `oferta`, tipos de mensaje, y las tablas `aviso`, `reporte`, `reporte_foto`, `peticion_desbloqueo` y `registro_moderacion`; sanciones por tiempo en `usuario` y la respuesta del soporte en `reporte` |
 | `migraciones/1.3.1.sql` | 1.3.0 → 1.3.1 | Tabla `favorito` (los favoritos pasan del móvil al servidor) y el tipo de aviso `PRECIO_FAVORITO` |
+| `migraciones/1.4.0.sql` | 1.3.1 → 1.4.0 | Tablas `juego_catalogo` y `caratula_juego`, y el enlace opcional `juego_id` en `anuncio`, `elemento_biblioteca` y `deseo`. El catálogo se queda vacío: se rellena con el importador |
 
 Antes, una copia con `exportar-datos.ps1`. Luego, en la carpeta `database`, cada script que falte, en orden:
 
 ```powershell
 Get-Content migraciones\1.3.0.sql -Encoding UTF8 | mysql -u root -p -P 3307 --default-character-set=utf8mb4
 Get-Content migraciones\1.3.1.sql -Encoding UTF8 | mysql -u root -p -P 3307 --default-character-set=utf8mb4
+Get-Content migraciones\1.4.0.sql -Encoding UTF8 | mysql -u root -p -P 3307 --default-character-set=utf8mb4
 ```
 
 Se comprobó creando una base de datos de la 1.2.0 con sus datos de prueba, pasándole el script y comparándola columna a columna con una creada con el `schema.sql` actual: salen iguales.

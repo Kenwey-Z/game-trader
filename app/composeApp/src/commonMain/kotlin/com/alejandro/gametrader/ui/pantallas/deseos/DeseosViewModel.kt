@@ -3,17 +3,20 @@ package com.alejandro.gametrader.ui.pantallas.deseos
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alejandro.gametrader.datos.AnuncioRepository
+import com.alejandro.gametrader.datos.CatalogoRepository
 import com.alejandro.gametrader.datos.DeseoRepository
 import com.alejandro.gametrader.datos.EstadoSesion
 import com.alejandro.gametrader.datos.SesionRepository
 import com.alejandro.gametrader.datos.remoto.DeseoPeticion
 import com.alejandro.gametrader.modelo.Deseo
 import com.alejandro.gametrader.modelo.ErrorCampo
+import com.alejandro.gametrader.modelo.JuegoCatalogo
 import com.alejandro.gametrader.modelo.Plataforma
 import com.alejandro.gametrader.modelo.TipoProducto
 import com.alejandro.gametrader.modelo.Validacion
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.error_deseo_repetido
+import com.alejandro.gametrader.ui.componentes.BuscadorCatalogo
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.Mensaje
 import com.alejandro.gametrader.ui.componentes.aMensaje
@@ -30,6 +33,8 @@ data class FormularioDeseo(
     val titulo: String = "",
     val tipo: TipoProducto = TipoProducto.JUEGO,
     val plataformaId: Long? = null,
+    // Juego del catálogo elegido en el buscador. Null si el título se escribe a mano
+    val juego: JuegoCatalogo? = null,
     val errorTitulo: ErrorCampo? = null,
     val errorPlataforma: ErrorCampo? = null,
     val enviando: Boolean = false,
@@ -51,10 +56,14 @@ class DeseosViewModel(
     private val deseos: DeseoRepository,
     private val anuncios: AnuncioRepository,
     private val sesion: SesionRepository,
+    catalogo: CatalogoRepository,
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(DeseosUiState())
     val estado: StateFlow<DeseosUiState> = _estado.asStateFlow()
+
+    // Buscador del catálogo de juegos, que se lanza al escribir el título
+    val buscador = BuscadorCatalogo(catalogo, viewModelScope)
 
     val esMiLista: Boolean get() = (sesion.estado.value as? EstadoSesion.Iniciada)?.usuario?.id == usuarioId
 
@@ -78,11 +87,42 @@ class DeseosViewModel(
     }
 
     fun abrirFormulario() = _estado.update { it.copy(formulario = FormularioDeseo()) }
-    fun cerrarFormulario() = _estado.update { if (it.formulario?.enviando == true) it else it.copy(formulario = null) }
+    fun cerrarFormulario() {
+        buscador.limpiar()
+        _estado.update { if (it.formulario?.enviando == true) it else it.copy(formulario = null) }
+    }
 
-    fun cambiarTitulo(texto: String) = formulario { it.copy(titulo = texto, errorTitulo = null) }
-    fun cambiarTipo(tipo: TipoProducto) = formulario { it.copy(tipo = tipo) }
-    fun cambiarPlataforma(id: Long) = formulario { it.copy(plataformaId = id, errorPlataforma = null) }
+    // Si había un juego del catálogo y se cambia el título a mano, deja de estar enlazado
+    fun cambiarTitulo(texto: String) {
+        formulario { it.copy(titulo = texto, juego = it.juego?.takeIf { juego -> juego.titulo == texto }, errorTitulo = null) }
+        buscarEnCatalogo()
+    }
+
+    // El catálogo solo tiene juegos: con consola o accesorio, el juego elegido se quita
+    fun cambiarTipo(tipo: TipoProducto) {
+        formulario { it.copy(tipo = tipo, juego = it.juego.takeIf { tipo == TipoProducto.JUEGO }) }
+        buscarEnCatalogo()
+    }
+
+    fun cambiarPlataforma(id: Long) {
+        formulario { it.copy(plataformaId = id, errorPlataforma = null, juego = it.juego?.takeIf { juego -> juego.plataformaId == id }) }
+        buscarEnCatalogo()
+    }
+
+    // Al elegir un juego del catálogo se rellenan el título, el tipo y la plataforma con los suyos
+    fun elegirJuego(juego: JuegoCatalogo) {
+        buscador.limpiar()
+        formulario {
+            it.copy(titulo = juego.titulo, tipo = TipoProducto.JUEGO, plataformaId = juego.plataformaId, juego = juego, errorTitulo = null, errorPlataforma = null)
+        }
+    }
+
+    fun quitarJuego() = formulario { it.copy(juego = null) }
+
+    private fun buscarEnCatalogo() {
+        val actual = _estado.value.formulario ?: return
+        if (actual.juego == null && actual.tipo == TipoProducto.JUEGO) buscador.buscar(actual.titulo, actual.plataformaId) else buscador.limpiar()
+    }
 
     fun anadir() {
         val actual = _estado.value.formulario ?: return
@@ -98,7 +138,7 @@ class DeseosViewModel(
         viewModelScope.launch {
             formulario { it.copy(enviando = true, error = null) }
             try {
-                val nuevo = deseos.anadir(DeseoPeticion(actual.titulo.trim(), actual.tipo, actual.plataformaId!!))
+                val nuevo = deseos.anadir(DeseoPeticion(actual.titulo.trim(), actual.tipo, actual.plataformaId!!, actual.juego?.id))
                 _estado.update { estado ->
                     val lista = (estado.deseos as? EstadoCarga.Contenido)?.datos.orEmpty()
                     estado.copy(deseos = EstadoCarga.Contenido(listOf(nuevo) + lista), formulario = null)

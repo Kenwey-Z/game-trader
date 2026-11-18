@@ -1,7 +1,8 @@
 ﻿# Game Trader · Guarda en un solo .zip todos los datos del servidor, para llevarlos a otro ordenador o como
 # copia de seguridad: la base de datos entera (usuarios, anuncios, reseñas, mensajes...) y las fotos subidas.
 #
-# El .zip se restaura en el otro ordenador con importar-datos.ps1.
+# El .zip se restaura en el otro ordenador con importar-datos.ps1. Las copias no se borran solas: cada una lleva la fecha y
+# la hora en el nombre, y las antiguas hay que borrarlas a mano
 # La contraseña de MySQL se toma de la variable DB_PASSWORD o se pide al ejecutar el script.
 # Uso, desde cualquier carpeta:  powershell -ExecutionPolicy Bypass -File database\exportar-datos.ps1
 
@@ -11,7 +12,9 @@ param(
     [int]$Puerto = 3307,
     [string]$Usuario = "root",
     [string]$FotosDir = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\api\uploads")),
-    [string]$Destino = (Get-Location).Path
+    # Las copias van a D:\GameTrader\Copias, fuera del proyecto y de la carpeta del sistema. En un ordenador sin disco D:,
+    # a la carpeta desde la que se lanza el script. Se puede elegir otra con -Destino
+    [string]$Destino = $(if (Test-Path "D:\") { "D:\GameTrader\Copias" } else { (Get-Location).Path })
 )
 
 $ErrorActionPreference = "Stop"
@@ -32,6 +35,7 @@ $env:MYSQL_PWD = $contrasena
 
 $nombre = "copia-gametrader-" + (Get-Date -Format "yyyyMMdd-HHmm")
 $temporal = Join-Path ([IO.Path]::GetTempPath()) $nombre
+New-Item -ItemType Directory -Force $Destino | Out-Null
 $zip = Join-Path $Destino "$nombre.zip"
 
 try {

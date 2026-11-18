@@ -50,6 +50,11 @@ class Deseo(
     @JoinColumn(name = "producto_id", nullable = false)
     var producto: Producto,
 
+    // Juego del catálogo, si se eligió en el buscador
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "juego_id")
+    var juego: JuegoCatalogo? = null,
+
     @Column(nullable = false)
     var fecha: LocalDateTime = LocalDateTime.now(),
 
