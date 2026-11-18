@@ -1,6 +1,5 @@
 package com.alejandro.gametrader.ui.pantallas.detalle
 
-import com.alejandro.gametrader.recursos.reportar_anuncio
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -74,10 +73,12 @@ import com.alejandro.gametrader.recursos.oferta_enviada
 import com.alejandro.gametrader.recursos.oferta_explicacion
 import com.alejandro.gametrader.recursos.oferta_pendiente_aviso
 import com.alejandro.gametrader.recursos.precio
+import com.alejandro.gametrader.recursos.reportar_anuncio
 import com.alejandro.gametrader.recursos.ver_foto
 import com.alejandro.gametrader.ui.componentes.Avatar
 import com.alejandro.gametrader.ui.componentes.Aviso
 import com.alejandro.gametrader.ui.componentes.BarraSecundaria
+import com.alejandro.gametrader.ui.componentes.BloqueCargando
 import com.alejandro.gametrader.ui.componentes.BotonPrincipal
 import com.alejandro.gametrader.ui.componentes.DialogoOferta
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
@@ -87,11 +88,13 @@ import com.alejandro.gametrader.ui.componentes.EtiquetaEstado
 import com.alejandro.gametrader.ui.componentes.FlechasFotos
 import com.alejandro.gametrader.ui.componentes.FotoRemota
 import com.alejandro.gametrader.ui.componentes.FotoSinImagen
+import com.alejandro.gametrader.ui.componentes.FotosVistas
 import com.alejandro.gametrader.ui.componentes.MenuAccionesAnuncio
 import com.alejandro.gametrader.ui.componentes.MenuReportar
 import com.alejandro.gametrader.ui.componentes.VisorFotos
 import com.alejandro.gametrader.ui.componentes.formatearFecha
 import com.alejandro.gametrader.ui.componentes.formatearImporte
+import com.alejandro.gametrader.ui.componentes.fotoCompartida
 import com.alejandro.gametrader.ui.componentes.nombrePlataforma
 import com.alejandro.gametrader.ui.componentes.texto
 import com.alejandro.gametrader.ui.componentes.textoCajaManual
@@ -165,7 +168,7 @@ fun PantallaDetalle(
     ) { margenes ->
         Box(Modifier.fillMaxSize().padding(margenes)) {
             when (val carga = estado) {
-                EstadoCarga.Cargando -> EstadoCargando()
+                EstadoCarga.Cargando -> CargandoConFoto(anuncioId)
                 is EstadoCarga.Error -> EstadoError(carga.mensaje, viewModel::cargar)
                 is EstadoCarga.Contenido -> {
                     val anuncio = carga.datos
@@ -174,7 +177,7 @@ fun PantallaDetalle(
                         if (maxWidth >= ANCHO_DOS_COLUMNAS) {
                             Row(Modifier.fillMaxSize().padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                                 Box(Modifier.weight(1f).padding(vertical = 16.dp)) {
-                                    CarruselFotos(viewModel.urlsFotos(anuncio), anuncio.titulo)
+                                    CarruselFotos(viewModel.urlsFotos(anuncio), anuncio.titulo, anuncio.id)
                                 }
                                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding()) {
                                     errorAccion?.let { Aviso(it.texto(), esError = true) }
@@ -185,7 +188,7 @@ fun PantallaDetalle(
                             }
                         } else {
                             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
-                                CarruselFotos(viewModel.urlsFotos(anuncio), anuncio.titulo)
+                                CarruselFotos(viewModel.urlsFotos(anuncio), anuncio.titulo, anuncio.id)
                                 Column(Modifier.padding(horizontal = 20.dp)) {
                                     errorAccion?.let { Aviso(it.texto(), esError = true) }
                                     DatosAnuncio(anuncio, alAbrirVendedor)
@@ -203,17 +206,61 @@ fun PantallaDetalle(
 
 // Fotos deslizables, con unos puntos debajo que indican cuál se está viendo. Al tocar una, se abre a pantalla
 // completa en el visor, en esa misma foto
+// Mientras carga el anuncio: si su foto ya se vio en una tarjeta, se enseña enseguida (y a ella llega la foto que vuela
+// desde la tarjeta), con un esqueleto en lugar de los datos. Si no, la rueda de carga de siempre
 @Composable
-private fun CarruselFotos(urls: List<String>, titulo: String) {
+private fun CargandoConFoto(anuncioId: Long) {
+    val url = FotosVistas.de(anuncioId)
+    if (url == null) {
+        EstadoCargando()
+        return
+    }
+    val foto = @Composable {
+        FotoRemota(
+            url = url,
+            descripcion = null,
+            modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).fotoCompartida(anuncioId),
+        )
+    }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth >= ANCHO_DOS_COLUMNAS) {
+            Row(Modifier.fillMaxSize().padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                Box(Modifier.weight(1f).padding(vertical = 16.dp)) { foto() }
+                Box(Modifier.weight(1f)) { EsqueletoDatos() }
+            }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                foto()
+                Box(Modifier.padding(horizontal = 20.dp)) { EsqueletoDatos() }
+            }
+        }
+    }
+}
+
+// La forma de los datos del anuncio (título, precio y unas líneas) mientras llegan
+@Composable
+private fun EsqueletoDatos() {
+    Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        BloqueCargando(Modifier.fillMaxWidth(0.75f), altura = 28.dp)
+        BloqueCargando(Modifier.fillMaxWidth(0.35f), altura = 24.dp)
+        BloqueCargando(Modifier.fillMaxWidth(0.9f))
+        BloqueCargando(Modifier.fillMaxWidth(0.8f))
+        BloqueCargando(Modifier.fillMaxWidth(0.6f))
+    }
+}
+
+@Composable
+private fun CarruselFotos(urls: List<String>, titulo: String, anuncioId: Long) {
     var ampliada by rememberSaveable { mutableStateOf<Int?>(null) }
     ampliada?.let { VisorFotos(urls, inicial = it, alCerrar = { ampliada = null }) }
     if (urls.isEmpty()) {
-        FotoSinImagen(Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(16.dp)))
+        FotoSinImagen(Modifier.fillMaxWidth().aspectRatio(4f / 3f).fotoCompartida(anuncioId).clip(RoundedCornerShape(16.dp)))
         return
     }
     val estadoPaginas = rememberPagerState { urls.size }
     Column {
-        Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f)) {
+        // Aquí llega la foto que vuela desde la tarjeta del anuncio
+        Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f).fotoCompartida(anuncioId)) {
             HorizontalPager(state = estadoPaginas, modifier = Modifier.fillMaxSize()) { pagina ->
                 val descripcion = stringResource(Res.string.detalle_foto, pagina + 1, urls.size)
                 FotoRemota(

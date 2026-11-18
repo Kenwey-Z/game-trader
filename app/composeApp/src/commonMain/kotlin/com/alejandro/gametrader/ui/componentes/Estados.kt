@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.componentes
 
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -28,7 +29,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -111,21 +114,31 @@ private fun EstadoInformativo(
     }
 }
 
-// Bloque gris que late suavemente mientras carga el contenido real (placeholder animado)
+// Bloque gris con un brillo que lo recorre mientras carga el contenido real (placeholder animado)
 @Composable
 fun BloqueCargando(modifier: Modifier = Modifier, altura: Dp = 16.dp) {
     val transicion = rememberInfiniteTransition()
-    val opacidad by transicion.animateFloat(
-        initialValue = 0.4f,
-        targetValue = 0.9f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 800), RepeatMode.Reverse),
+    // Posición del brillo: entra por la izquierda y sale por la derecha, una y otra vez
+    val avance by transicion.animateFloat(
+        initialValue = -1f,
+        targetValue = 2f,
+        animationSpec = infiniteRepeatable(tween(durationMillis = 1300, easing = LinearEasing), RepeatMode.Restart),
     )
+    val base = MaterialTheme.colorScheme.surfaceContainerHigh
+    val brillo = MaterialTheme.colorScheme.surfaceContainerHighest
     Box(
         modifier
             .fillMaxWidth()
             .height(altura)
-            .graphicsLayer { alpha = opacidad }
             .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            .drawWithCache {
+                val ancho = size.width
+                val pincel = Brush.linearGradient(
+                    colors = listOf(base, brillo, base),
+                    start = Offset(ancho * (avance - 0.5f), 0f),
+                    end = Offset(ancho * (avance + 0.5f), size.height),
+                )
+                onDrawBehind { drawRect(pincel) }
+            },
     )
 }

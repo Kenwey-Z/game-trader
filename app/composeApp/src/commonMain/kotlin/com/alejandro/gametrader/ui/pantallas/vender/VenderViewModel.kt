@@ -257,12 +257,14 @@ class VenderViewModel(
     private fun comprobarSiPuedePublicar() {
         viewModelScope.launch {
             try {
-                val sancion = anuncios.estadoPublicar().sancion()
+                // Solo pone la sanción, nunca la quita: si esta respuesta llega tarde, después de que al publicar la
+                // API haya dicho que no se puede, no debe borrar ese aviso
+                val sancion = anuncios.estadoPublicar().sancion() ?: return@launch
                 _estado.update { it.copy(sinPublicar = sancion) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _estado.update { it.copy(sinPublicar = null) }
+                // Sin conexión no se sabe: se deja rellenar, y al publicar la API lo vuelve a comprobar
             }
         }
     }

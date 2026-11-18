@@ -27,6 +27,8 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -111,6 +113,7 @@ fun MenuLateral(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
                         .clickable(onClick = alAbrirMiPerfil)
+                        .pointerHoverIcon(PointerIcon.Hand)
                         .padding(8.dp),
                 ) {
                     Avatar(yo.nombre, yo.fotoUrl, Modifier.size(40.dp), ampliable = false)
@@ -150,6 +153,6 @@ private fun ElementoMenu(
             selectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
         ),
-        modifier = Modifier.fillMaxWidth().height(52.dp).padding(vertical = 2.dp),
+        modifier = Modifier.fillMaxWidth().height(52.dp).padding(vertical = 2.dp).pointerHoverIcon(PointerIcon.Hand),
     )
 }

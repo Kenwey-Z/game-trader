@@ -65,6 +65,8 @@ fun PantallaAnunciosJuego(titulo: String, plataformaId: Long, alVolver: () -> Un
                                 urlFoto = viewModel.urlFoto(anuncio),
                                 estado = anuncio.estado,
                                 alPulsar = { alAbrirAnuncio(anuncio.id) },
+                                anuncioId = anuncio.id,
+                                modifier = Modifier.animateItem(),
                             )
                         }
                     }
