@@ -29,6 +29,8 @@ dependencies {
 
 application {
     mainClass = "com.alejandro.gametrader.admin.Main"
+    // Lo mismo que en el .exe (ver la tarea exe): sin Direct3D
+    applicationDefaultJvmArgs = listOf("-Dsun.java2d.d3d=false")
 }
 
 // Se compila para Java 21, aunque en el PC haya un JDK más nuevo
@@ -69,6 +71,9 @@ val exe by tasks.registering(Exec::class) {
         "--input", layout.buildDirectory.dir("install/gametrader-admin/lib").get().asFile.path,
         "--main-jar", "gametrader-admin-$version.jar",
         "--main-class", application.mainClass.get(),
+        // Sin Direct3D: en Windows, Java puede cerrarse de golpe al cambiar la pantalla (apagar o conectar un monitor,
+        // salir de la suspensión) con Direct3D activado. Para un panel de tablas y botones no se nota la diferencia
+        "--java-options", "-Dsun.java2d.d3d=false",
         "--dest", destino.path,
     )
 }
