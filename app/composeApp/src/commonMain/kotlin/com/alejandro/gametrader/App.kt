@@ -11,10 +11,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.compose.rememberNavController
 import com.alejandro.gametrader.datos.EstadoSesion
 import com.alejandro.gametrader.datos.Idioma
 import com.alejandro.gametrader.datos.Tema
@@ -52,6 +54,12 @@ fun App(contenedor: ContenedorApp) {
             else -> null
         }
 
+        // La navegación se crea aquí, fuera de ConIdioma: en el ordenador y en iOS, cambiar el idioma vuelve a dibujar la
+        // app entera, y así no se pierde en qué pantalla se estaba (por ejemplo, Ajustes). Se crea una nueva con cada
+        // sesión, para que al volver a entrar no se abra la pantalla en la que se cerró la anterior
+        val usuarioId = (sesion as? EstadoSesion.Iniciada)?.usuario?.id
+        val navegadorPrincipal = key(usuarioId) { rememberNavController() }
+
         AjustarBarrasSistema(modoOscuro)
         ConIdioma(idioma) {
             GameTraderTema(modoOscuro = modoOscuro) {
@@ -74,7 +82,7 @@ fun App(contenedor: ContenedorApp) {
                                 // Mientras se leen las preferencias guardadas (un instante al arrancar) se ve solo el fondo
                                 EstadoSesion.Cargando -> Unit
                                 is EstadoSesion.SinSesion -> NavegacionAcceso(estado.motivo)
-                                is EstadoSesion.Iniciada -> NavegacionPrincipal()
+                                is EstadoSesion.Iniciada -> NavegacionPrincipal(navegadorPrincipal)
                             }
                         }
                         // Encima de todo, el aviso de "sin internet" o "servidor apagado"

@@ -98,8 +98,7 @@ private const val INTERVALO_NOTIFICACIONES_MS = 15_000L
 // lateral fijo, como en un programa de escritorio, y el Buzón se ve en dos paneles (las conversaciones y el chat)
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun NavegacionPrincipal() {
-    val navegador = rememberNavController()
+fun NavegacionPrincipal(navegador: NavHostController = rememberNavController()) {
     val estadoHaze = rememberHazeState()
     val encogimiento = remember { EncogimientoMenu() }
     val entradaActual by navegador.currentBackStackEntryAsState()

@@ -14,7 +14,7 @@ expect object IdiomaApp {
 }
 
 // En Android basta con dar la nueva configuración para que los textos cambien solos. En iOS hay que
-// volver a dibujar toda la app (key), lo que también la devuelve a la pantalla de inicio
+// volver a dibujar toda la app (key). La navegación se crea fuera (en App), así que se sigue en la misma pantalla
 expect val REDIBUJAR_AL_CAMBIAR_IDIOMA: Boolean
 
 // Envuelve la app con el idioma elegido, que se aplica al momento
