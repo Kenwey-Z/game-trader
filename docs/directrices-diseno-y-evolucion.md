@@ -388,3 +388,30 @@ Al publicar la app en internet con ngrok y pasarla a amigos, salieron necesidade
 | **Desbloqueos** | Para volver, contactar con el administrador fuera de la app | Pedir el desbloqueo desde el login, con un mensaje, y responderlo desde el panel | Un usuario bloqueado no puede entrar, así que el único camino que tiene es el login |
 | **Ordenador** | Solo Android e iOS | La misma app en Windows, con instalador | Es la mejor muestra de Kotlin Multiplatform: el mismo código en tres sistemas, con solo lo propio de cada uno aparte |
 | **App de gestión** | Pestañas de usuarios, anuncios e informes | Panel con menú lateral: Servidor (arrancar, parar, piloto y log), Tickets (reportes) y Administración | Con la app en uso real, el administrador necesita encender el servidor y atender los reportes desde un solo sitio |
+
+## 17. Cambio de alcance para la entrega: "el Discogs de los videojuegos retro"
+
+**Fechas:** congelación de funcionalidades el **23 de noviembre de 2026**, entrega el **29 de noviembre** y defensa el **1 de diciembre** (10 minutos). Lo que no esté terminado y estable el día 23 se queda fuera y pasa a "líneas futuras" en la memoria.
+
+**Posicionamiento:** Game Trader es el Discogs de los videojuegos retro: un **catálogo** de juegos físicos de verdad, la **colección** de cada usuario sobre ese catálogo y un **mercado** con precios reales. Es la idea del principio del documento (región, autenticidad y precio justo, y conectar lo que uno busca con lo que otros tienen) llevada a un catálogo común, en lugar de que cada anuncio escriba el juego a su manera.
+
+**Bloques, en este orden.** Cada uno en su rama, con su plan antes de empezar, pruebas, commits pequeños y su entrada en el diario. Solo se fusiona con `main` lo estable.
+
+| # | Bloque | Qué | Sustituye a |
+| --- | --- | --- | --- |
+| 0 | Puesta a punto | GitHub Actions en verde, ramas sin fusionar revisadas, versión 1.3.1 cerrada | — |
+| 1 | Catálogo de juegos físicos | Tabla de juegos importada de las listas de No-Intro (cartuchos) y Redump (discos) de libretro, con su carátula (libretro-thumbnails). Anuncios, biblioteca y lista de deseos pueden enlazar un juego del catálogo, o seguir con texto libre. Buscador con autocompletado, carátula y región; en discos, también por código de serie | La base de la idea "completitud de colección" de la hoja de ruta 2.0 (apartado 12) |
+| 2 | Ficha retro | Región y completitud (caja, manual, insertos, precintado) en anuncio y biblioteca, con la etiqueta Suelto / Completo (CIB) / Precintado y filtros | Fase 11 (apartado 8.1), sin "probado" ni "reproducción" |
+| 3 | Lista de deseos con el catálogo | Deseos enlazados a un juego, con región, completitud y precio máximo opcionales; aviso cuando aparece en venta o en una biblioteca que acepta ofertas | Fase 12 (apartado 9.1) |
+| 4 | Precio orientativo | Mediana de las ventas cerradas del mismo juego (con 3 o más) y "Tu colección vale aprox. X €" en el perfil | Fase 11 (apartado 8.2) |
+| 5 | Easter egg | El código Konami en "Acerca de" abre un corredor infinito en el que la mascota salta cartuchos, dibujado con el Canvas de Compose en `commonMain`, con la lógica separada y probada | — |
+| 6 | Tiendas | Cuentas de tienda verificadas desde la app de gestión, con dirección, horario, posición y sus anuncios; "Cómo llegar" y tiendas cercanas en Inicio | Parte de la fase 10 (ubicación). **Es el primero que pasa a líneas futuras si no da tiempo** |
+| 7 | Guía anti-réplicas | Fotos guiadas al anunciar un cartucho y consejos por plataforma | Fotos guiadas de la fase 11 |
+
+**Fuera de esta tanda:** intercambios, lectura de código de barras, reconocimiento por foto y mapa dentro de la app.
+
+**Desde el 23 de noviembre:** script de entrega (`servidor/generar-entrega.bat`), memoria según la plantilla del centro, guía de estudio para la defensa y guion del vídeo de la demo.
+
+**Qué pasa con el resto del documento:** los principios de diseño (apartados 1 a 5) siguen igual. Las fases 9, 10, 13 y 14 que no entran en los bloques, y la hoja de ruta 2.0 salvo el catálogo, pasan a líneas futuras.
+
+**Cambios hechos el 18 de noviembre, antes de los bloques:** los favoritos se guardan en el servidor (antes en cada dispositivo), para ver los mismos en el móvil y en el ordenador; y el instalador de Windows propone Archivos de programa. El detalle está en el diario.
