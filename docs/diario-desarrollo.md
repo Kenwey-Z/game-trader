@@ -1258,3 +1258,44 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | --- | --- | --- |
 | Solo en el ordenador (`CON_RATON`) | También en el móvil | En el teclado del móvil Enter es la forma de bajar de línea, y el botón de enviar está al lado del pulgar |
 | Mayús+Enter para bajar de línea | Ctrl+Enter para enviar | Es lo habitual en los chats de escritorio (WhatsApp, Discord, Teams) |
+
+---
+
+## Favoritos en el servidor
+
+**Rama:** `feature/favoritos-en-servidor`.
+
+- **El problema:** cada dispositivo guardaba sus favoritos en su propio SQLite (Room), con una copia de los datos del anuncio. Con la app en el móvil y en el ordenador, cada uno tenía los suyos y no coincidían. Además, era el móvil quien detectaba las bajadas de precio, comparando cada 15 minutos con su copia.
+- **Base de datos:** tabla `favorito` (usuario, anuncio, `precio_guardado` y fecha), sin repetir el mismo anuncio, y que se borra sola con su anuncio (`ON DELETE CASCADE`). Nuevo tipo de aviso `PRECIO_FAVORITO`. `migraciones/1.3.1.sql` lo añade a un servidor que ya tiene datos, sin tocar nada más. En los datos de prueba, Marcos tiene guardado el Mario de Laura de cuando costaba 50 €, para que en la demo se vea "Bajó de 50,00 € a 45,00 €".
+- **API:** `GET`, `PUT` y `DELETE` en `/api/usuarios/me/favoritos`. Guardar o quitar dos veces no da error. Cuando el vendedor cambia el precio de un anuncio, la API crea un aviso para cada usuario que lo tiene en favoritos, con el precio de antes y el de ahora. Llega como los demás avisos: el contador, la pantalla Avisos y la notificación de Android.
+- **App:** `FavoritoRepository` habla con la API. El corazón cambia al momento y vuelve atrás si la API falla, como los "me gusta". Room se queda solo con las preferencias de cada dispositivo (sesión, tema, idioma, filtros, búsquedas recientes y dirección del servidor), que es lo que pide la plantilla del centro ("preferencias en SQLite").
+- **Sin perder los favoritos que ya había:** la base de datos local pasa a la versión 3 con una migración (`MIGRACION_2_A_3`) que apunta los ids de los favoritos en una preferencia y borra la tabla. Al entrar, la app los sube a la cuenta una vez y borra la preferencia. Si se cierra la sesión antes, se borran también, para que nunca se suban a la cuenta de otra persona.
+- **Pruebas:** en la API, 8 nuevas (159 en total): guardar con el precio de ese momento, no repetir, anuncio que no existe, quitar, cada uno ve los suyos, y el aviso al cambiar el precio, también que no llega al vendedor ni salta si el precio es el mismo escrito de otra forma (40.0 y 40.00). En la app: el repositorio contra una API falsa, el corazón del catálogo, y la migración de Room sobre un SQLite de verdad (con favoritos y sin ellos).
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Favoritos en el servidor | Seguir en el móvil y sincronizarlos | Un solo sitio con la verdad: el móvil y el ordenador ven lo mismo sin tener que resolver conflictos |
+| Las preferencias siguen en Room | Llevarlo todo al servidor | El tema, el idioma o la dirección del servidor son de cada dispositivo, no de la cuenta, y la plantilla pide preferencias en SQLite |
+| Avisar del cambio de precio desde la API, al editar el anuncio | Que cada dispositivo compare precios cada 15 minutos | Se avisa al momento, una sola vez y en todos los dispositivos, y reutiliza los avisos que ya existían |
+| `precio_guardado` en la tabla | Una tabla con el historial de precios | Basta para enseñar "Bajó de... a...". El historial completo sigue en la fase 11 |
+| Los ids pendientes en una preferencia, y subirlos con la API | Leer la tabla vieja antes de que Room la borre | La migración es SQL puro, se prueba sola y no deja ninguna tabla local de favoritos |
+| `id` propio y `UNIQUE (usuario_id, anuncio_id)` | Clave primaria compuesta | Es como las demás tablas del proyecto (`me_gusta_resena`, `deseo`) y JPA no necesita una clase aparte para la clave |
+
+**Lo que cambia para el usuario:** sin conexión ya no se ven los favoritos; sale el aviso de "sin conexión", como en las demás pantallas. Una app sin actualizar no entiende el aviso nuevo y su pantalla Avisos daría error hasta que se actualice, cosa que hace sola al abrirse.
+
+## El instalador de Windows, en Archivos de programa
+
+- El instalador proponía `%LOCALAPPDATA%\GameTrader`, en la carpeta del usuario. Ahora propone `C:\Program Files\GameTrader`: se quita `--win-per-user-install` y jpackage instala para todo el equipo. Sigue dejando elegir otra carpeta, siempre dentro de una subcarpeta `GameTrader`.
+- Windows pide permiso de administrador al instalar y al actualizar.
+- Quien tenga una versión anterior tiene que desinstalarla una vez: Windows no sustituye una instalación de usuario por una de todo el equipo, aunque sea la misma app.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Instalar para todo el equipo | Seguir en la carpeta del usuario | Es donde se espera encontrar un programa en Windows, y se pidió así |
+
+## La acción de pruebas cabe en las máquinas de GitHub
+
+- La nueva acción `Pruebas` (`.github/workflows/pruebas.yml`) pasa `./gradlew build` de la API, la app y la app de gestión en cada push y cada pull request. La de la app se cortaba a los 8 minutos: "The runner has received a shutdown signal".
+- **Causa:** en los repositorios privados, las máquinas Linux de GitHub tienen 7 GB de memoria y 2 núcleos. La configuración del PC (4 GB para Gradle y otros 3 GB para el compilador de Kotlin en un proceso aparte) no cabía junto a Kotlin/Native para iOS y las pruebas. La acción del APK sí cabía porque solo compila Android.
+- **Solución:** en la acción, el compilador de Kotlin va dentro del proceso de Gradle (`kotlin.compiler.execution.strategy=in-process`) y se hacen como mucho 2 tareas a la vez. La configuración del PC no cambia.
+- La acción del APK no estaba rota: el último fallo era del 17 de noviembre y lo había arreglado el cambio al JDK de Oracle. Todas las versiones de después llevan el APK y el instalador.

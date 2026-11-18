@@ -121,6 +121,15 @@ fun NavegacionPrincipal(navegador: NavHostController = rememberNavController()) 
     val contenedor = LocalContenedor.current
     LaunchedEffect(Unit) { runCatching { contenedor.usuarios.miPerfil() } }
 
+    // Favoritos de la cuenta, para pintar los corazones desde el principio. Antes se suben los que hubiera guardados en
+    // el dispositivo de cuando los favoritos no estaban en el servidor. Si falla (sin conexión), se intenta la
+    // próxima vez, y la pantalla Favoritos los vuelve a pedir al abrirse
+    LaunchedEffect(Unit) {
+        runCatching { contenedor.favoritos.subirFavoritosAntiguos() }
+        runCatching { contenedor.favoritos.cargar() }
+    }
+    DisposableEffect(Unit) { onDispose { contenedor.favoritos.limpiar() } }
+
     // Al abrir la app se mira si hay una versión nueva (solo en Android). Si la hay, sale un diálogo para instalarla
     val actualizacion = viewModel { ActualizacionViewModel(contenedor.actualizaciones) }
     val estadoActualizacion by actualizacion.estado.collectAsStateWithLifecycle()

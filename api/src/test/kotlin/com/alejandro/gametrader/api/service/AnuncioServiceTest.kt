@@ -33,7 +33,8 @@ class AnuncioServiceTest {
     private val plataformaRepository = mock(PlataformaRepository::class.java)
     private val usuarioRepository = mock(UsuarioRepository::class.java)
     private val almacen = mock(AlmacenFotos::class.java)
-    private val servicio = AnuncioService(anuncioRepository, CatalogoService(plataformaRepository, productoRepository, mock(ModeloRepository::class.java)), usuarioRepository, almacen, mock(AvisoService::class.java))
+    private val avisoService = mock(AvisoService::class.java)
+    private val servicio = AnuncioService(anuncioRepository, CatalogoService(plataformaRepository, productoRepository, mock(ModeloRepository::class.java)), usuarioRepository, almacen, avisoService)
 
     private val peticion = AnuncioRequest(
         titulo = "Super Mario Bros. 3",
@@ -132,5 +133,33 @@ class AnuncioServiceTest {
         val error = assertFailsWith<ApiException> { servicio.crear(LAURA.id!!, peticion) }
 
         assertEquals(HttpStatus.BAD_REQUEST, error.estado)
+    }
+
+    // Para editar, el producto de la petición ya existe en esa plataforma
+    private fun productoExistente() {
+        `when`(plataformaRepository.findById(1)).thenReturn(Optional.of(NES))
+        `when`(productoRepository.findFirstByTituloIgnoreCaseAndPlataformaId("Super Mario Bros. 3", 1))
+            .thenReturn(Producto(titulo = "Super Mario Bros. 3", tipo = TipoProducto.JUEGO, plataforma = NES, id = 5))
+    }
+
+    @Test
+    fun `al cambiar el precio se avisa a quien lo tiene en favoritos, con el precio de antes`() {
+        val anuncio = anuncioDeLaura()
+        existe(anuncio)
+        productoExistente()
+
+        servicio.actualizar(LAURA.id!!, 10, peticion)
+
+        verify(avisoService).avisarCambioPrecio(anuncio, BigDecimal("40.00"))
+    }
+
+    @Test
+    fun `si el precio es el mismo, aunque se escriba distinto, no se avisa`() {
+        existe(anuncioDeLaura())
+        productoExistente()
+
+        servicio.actualizar(LAURA.id!!, 10, peticion.copy(precio = BigDecimal("40.0")))
+
+        verify(avisoService, never()).avisarCambioPrecio(cualquiera(), cualquiera())
     }
 }

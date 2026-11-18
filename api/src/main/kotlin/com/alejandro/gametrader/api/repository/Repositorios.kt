@@ -6,6 +6,7 @@ import com.alejandro.gametrader.api.model.Aviso
 import com.alejandro.gametrader.api.model.Conversacion
 import com.alejandro.gametrader.api.model.ComentarioResena
 import com.alejandro.gametrader.api.model.Deseo
+import com.alejandro.gametrader.api.model.Favorito
 import com.alejandro.gametrader.api.model.MeGustaResena
 import com.alejandro.gametrader.api.model.ElementoBiblioteca
 import com.alejandro.gametrader.api.model.EstadoAnuncio
@@ -434,4 +435,29 @@ interface ReporteRepository : JpaRepository<Reporte, Long> {
 interface PeticionDesbloqueoRepository : JpaRepository<PeticionDesbloqueo, Long> {
     // La última petición de un usuario, para saber si tiene una pendiente o cómo acabó
     fun findFirstByUsuarioIdOrderByFechaDescIdDesc(usuarioId: Long): PeticionDesbloqueo?
+}
+
+interface FavoritoRepository : JpaRepository<Favorito, Long> {
+
+    fun findByUsuarioIdAndAnuncioId(usuarioId: Long, anuncioId: Long): Favorito?
+
+    // Favoritos de un usuario, el último guardado primero, con su anuncio cargado entero (producto, plataforma,
+    // vendedor y modelo) para convertirlos en respuesta sin más consultas
+    @Query(
+        """
+        SELECT f FROM Favorito f
+          JOIN FETCH f.anuncio a
+          JOIN FETCH a.producto p
+          JOIN FETCH p.plataforma
+          JOIN FETCH a.vendedor
+          LEFT JOIN FETCH a.modelo
+        WHERE f.usuario.id = :usuarioId
+        ORDER BY f.fecha DESC, f.id DESC
+        """
+    )
+    fun findDelUsuario(@Param("usuarioId") usuarioId: Long): List<Favorito>
+
+    // Quién tiene un anuncio en favoritos, para avisarle si cambia de precio
+    @Query("SELECT f FROM Favorito f JOIN FETCH f.usuario WHERE f.anuncio.id = :anuncioId")
+    fun findDeQuienGuardo(@Param("anuncioId") anuncioId: Long): List<Favorito>
 }

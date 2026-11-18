@@ -1,7 +1,6 @@
 package com.alejandro.gametrader.datos
 
 import kotlinx.coroutines.CancellationException
-import com.alejandro.gametrader.datos.local.FavoritoDao
 import com.alejandro.gametrader.datos.remoto.AuthDto
 import com.alejandro.gametrader.datos.remoto.CambioContrasenaPeticion
 import com.alejandro.gametrader.datos.remoto.CambioEmailPeticion
@@ -37,7 +36,6 @@ sealed interface EstadoSesion {
 class SesionRepository(
     private val api: ClienteApi,
     private val preferencias: PreferenciasRepository,
-    private val favoritoDao: FavoritoDao,
     ambito: CoroutineScope,
 ) {
     private val motivoUltimoCierre = MutableStateFlow<MotivoCierreSesion?>(null)
@@ -108,7 +106,6 @@ class SesionRepository(
         }
         motivoUltimoCierre.value = motivo
         preferencias.borrarSesion()
-        favoritoDao.borrarTodos()
     }
 
     private suspend fun guardar(respuesta: AuthDto) {

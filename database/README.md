@@ -76,6 +76,7 @@ Todos tienen la contraseña `1234`.
 | `mensaje` | Mensajes de cada conversación, con su autor, su fecha y si el otro usuario ya lo ha leído (`leido`). Su `tipo` dice si es un texto o el aviso de una oferta, enlazada en `oferta_id` |
 | `resena` | Reseñas de juegos: una por usuario y juego, con la puntuación en medias estrellas (de 1 a 10) y un texto opcional |
 | `deseo` | Lista de deseos: los juegos que busca cada usuario, sin repetir |
+| `favorito` | Favoritos de cada usuario: los anuncios que ha guardado, sin repetir, con el precio que tenían al guardarlos (`precio_guardado`). Están en el servidor para verlos igual en el móvil y en el ordenador, y se borran con su anuncio |
 | `me_gusta_resena` | "Me gusta" de las reseñas: uno como mucho por usuario y reseña |
 | `comentario_resena` | Comentarios de las reseñas. Se borran con su reseña |
 | `aviso` | Avisos para un usuario: reserva cancelada, juego de su lista de deseos a la venta o reporte suyo cerrado |
@@ -104,11 +105,13 @@ Una base de datos nueva se crea siempre con `schema.sql`. Pero si un servidor ya
 | Script | De qué versión a cuál | Qué cambia |
 | --- | --- | --- |
 | `migraciones/1.3.0.sql` | 1.2.0 → 1.3.0 | @usuario, foto y confirmación del email en `usuario` (a los usuarios que ya había les pone un @usuario a partir de su email), contraofertas y reservas canceladas en `oferta`, tipos de mensaje, y las tablas `aviso`, `reporte`, `reporte_foto`, `peticion_desbloqueo` y `registro_moderacion`; sanciones por tiempo en `usuario` y la respuesta del soporte en `reporte` |
+| `migraciones/1.3.1.sql` | 1.3.0 → 1.3.1 | Tabla `favorito` (los favoritos pasan del móvil al servidor) y el tipo de aviso `PRECIO_FAVORITO` |
 
-Antes, una copia con `exportar-datos.ps1`. Luego, en la carpeta `database`:
+Antes, una copia con `exportar-datos.ps1`. Luego, en la carpeta `database`, cada script que falte, en orden:
 
 ```powershell
 Get-Content migraciones\1.3.0.sql -Encoding UTF8 | mysql -u root -p -P 3307 --default-character-set=utf8mb4
+Get-Content migraciones\1.3.1.sql -Encoding UTF8 | mysql -u root -p -P 3307 --default-character-set=utf8mb4
 ```
 
 Se comprobó creando una base de datos de la 1.2.0 con sus datos de prueba, pasándole el script y comparándola columna a columna con una creada con el `schema.sql` actual: salen iguales.

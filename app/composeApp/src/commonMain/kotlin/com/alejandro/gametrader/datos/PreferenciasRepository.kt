@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.datos
 
+import com.alejandro.gametrader.datos.local.CLAVE_FAVORITOS_POR_SUBIR
 import com.alejandro.gametrader.datos.local.Preferencia
 import com.alejandro.gametrader.datos.local.PreferenciaDao
 import com.alejandro.gametrader.modelo.FiltrosCatalogo
@@ -29,6 +30,8 @@ data class Preferencias(
     val filtros: FiltrosCatalogo = FiltrosCatalogo(),
     // Las últimas búsquedas del catálogo, la más reciente primero
     val busquedasRecientes: List<String> = emptyList(),
+    // Ids de los favoritos que había en el dispositivo antes de pasar al servidor, pendientes de subir a la cuenta
+    val favoritosPorSubir: List<Long> = emptyList(),
 )
 
 // Lee y guarda las preferencias en la tabla preferencia de Room, como parejas clave-valor. Lo sensible
@@ -86,10 +89,13 @@ class PreferenciasRepository(
 
     suspend fun guardarUsuario(usuario: Usuario) = guardar(CLAVE_USUARIO, json.encodeToString(usuario))
 
+    // Los favoritos pendientes de subir también se borran: si entra otra persona, no se suben a su cuenta
     suspend fun borrarSesion() {
         almacenSeguro.guardar(CLAVE_TOKEN, null)
-        dao.borrar(listOf(CLAVE_TOKEN, CLAVE_USUARIO, CLAVE_BUSQUEDAS))
+        dao.borrar(listOf(CLAVE_TOKEN, CLAVE_USUARIO, CLAVE_BUSQUEDAS, CLAVE_FAVORITOS_POR_SUBIR))
     }
+
+    suspend fun borrarFavoritosPorSubir() = dao.borrar(listOf(CLAVE_FAVORITOS_POR_SUBIR))
 
     private suspend fun guardar(clave: String, valor: String) = dao.guardar(Preferencia(clave, valor))
 
@@ -110,6 +116,8 @@ class PreferenciasRepository(
                 ?: porDefecto.filtros,
             busquedasRecientes = valores[CLAVE_BUSQUEDAS]?.let { runCatching { json.decodeFromString<List<String>>(it) }.getOrNull() }
                 ?: porDefecto.busquedasRecientes,
+            favoritosPorSubir = valores[CLAVE_FAVORITOS_POR_SUBIR]?.split(",")?.mapNotNull { it.trim().toLongOrNull() }
+                ?: porDefecto.favoritosPorSubir,
         )
     }
 

@@ -12,6 +12,7 @@ import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.error_servidor_apagado
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.Mensaje
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -53,7 +54,7 @@ class CatalogoViewModelTest {
             }
         }
         val repositorio = AnuncioRepository(entorno.api)
-        val viewModel = CatalogoViewModel(repositorio, FavoritoRepository(entorno.favoritoDao, repositorio), entorno.preferencias)
+        val viewModel = CatalogoViewModel(repositorio, FavoritoRepository(entorno.api, entorno.preferencias), entorno.preferencias)
         return entorno to viewModel
     }
 
@@ -117,7 +118,7 @@ class CatalogoViewModelTest {
     fun `si la API no responde se dice que el servidor esta apagado`() = runTest(UnconfinedTestDispatcher()) {
         val entorno = EntornoPrueba(backgroundScope) { throw IllegalStateException("servidor apagado") }
         val repositorio = AnuncioRepository(entorno.api)
-        val viewModel = CatalogoViewModel(repositorio, FavoritoRepository(entorno.favoritoDao, repositorio), entorno.preferencias)
+        val viewModel = CatalogoViewModel(repositorio, FavoritoRepository(entorno.api, entorno.preferencias), entorno.preferencias)
         esperarA { viewModel.estado.value.anuncios is EstadoCarga.Error }
 
         val error = assertIs<EstadoCarga.Error>(viewModel.estado.value.anuncios)
@@ -132,17 +133,18 @@ class CatalogoViewModelTest {
 
         viewModel.alternarFavorito(anuncio)
         esperarA { 1L in viewModel.idsFavoritos.value }
-        assertEquals("Super Mario World", entorno.favoritoDao.datos.value.single().titulo)
+        esperarA { entorno.peticiones.any { it.method == HttpMethod.Put && it.url.encodedPath == "/api/usuarios/me/favoritos/1" } }
 
         viewModel.alternarFavorito(anuncio)
         esperarA { viewModel.idsFavoritos.value.isEmpty() }
+        esperarA { entorno.peticiones.any { it.method == HttpMethod.Delete && it.url.encodedPath == "/api/usuarios/me/favoritos/1" } }
     }
 
     @Test
     fun `un error 500 del servidor muestra el estado de error`() = runTest(UnconfinedTestDispatcher()) {
         val entorno = EntornoPrueba(backgroundScope) { json("""{"estado":500,"mensaje":"Error interno"}""", HttpStatusCode.InternalServerError) }
         val repositorio = AnuncioRepository(entorno.api)
-        val viewModel = CatalogoViewModel(repositorio, FavoritoRepository(entorno.favoritoDao, repositorio), entorno.preferencias)
+        val viewModel = CatalogoViewModel(repositorio, FavoritoRepository(entorno.api, entorno.preferencias), entorno.preferencias)
 
         esperarA { viewModel.estado.value.anuncios is EstadoCarga.Error }
     }

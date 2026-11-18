@@ -31,7 +31,7 @@ enum class TipoMensaje { TEXTO, OFERTA, CONTRAOFERTA, OFERTA_ACEPTADA, OFERTA_RE
 @Serializable
 // Los tres últimos se los crea el administrador desde el panel: anuncio retirado o borrado, y sin poder publicar
 enum class TipoAviso {
-    RESERVA_CANCELADA, DESEO_EN_VENTA, REPORTE_RESUELTO, REPORTE_DESCARTADO, ANUNCIO_RETIRADO, ANUNCIO_BORRADO, SIN_PUBLICAR,
+    RESERVA_CANCELADA, DESEO_EN_VENTA, REPORTE_RESUELTO, REPORTE_DESCARTADO, ANUNCIO_RETIRADO, ANUNCIO_BORRADO, SIN_PUBLICAR, PRECIO_FAVORITO,
 }
 
 // Cómo va la petición de desbloqueo de una cuenta bloqueada (igual que en la API)

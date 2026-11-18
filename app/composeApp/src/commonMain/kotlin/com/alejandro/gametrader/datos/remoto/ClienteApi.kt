@@ -156,6 +156,11 @@ class ClienteApi(
         }
     }
 
+    // PUT sin cuerpo ni respuesta, por ejemplo para guardar un anuncio en favoritos
+    suspend fun putSinRespuesta(ruta: String) {
+        ejecutar { put(urlCompleta(ruta)) { autorizar() } }
+    }
+
     // Sube un archivo como multipart/form-data en el campo "archivo". Los bytes se envían tal cual
     suspend inline fun <reified T> subirArchivo(ruta: String, bytes: ByteArray, nombre: String, tipo: String): T =
         ejecutar {
