@@ -80,6 +80,8 @@ data class AnuncioPeticion(
     val conservacion: EstadoConservacion,
     val incluyeCaja: Boolean,
     val incluyeManual: Boolean,
+    // Juego del catálogo elegido en el buscador, o null si el título se escribió a mano
+    val juegoId: Long? = null,
 )
 
 @Serializable
@@ -98,6 +100,7 @@ data class ElementoBibliotecaPeticion(
     val incluyeCaja: Boolean,
     val incluyeManual: Boolean,
     val comentario: String?,
+    val juegoId: Long? = null,
 )
 
 @Serializable
@@ -123,7 +126,7 @@ data class ResenaPeticion(
 )
 
 @Serializable
-data class DeseoPeticion(val titulo: String, val tipo: TipoProducto, val plataformaId: Long)
+data class DeseoPeticion(val titulo: String, val tipo: TipoProducto, val plataformaId: Long, val juegoId: Long? = null)
 
 @Serializable
 data class MeGustaDto(val meGustas: Long, val meGustaAMi: Boolean)

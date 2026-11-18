@@ -3,6 +3,7 @@ package com.alejandro.gametrader.ui.pantallas.vender
 import com.alejandro.gametrader.EntornoPrueba
 import com.alejandro.gametrader.datos.AnuncioRepository
 import com.alejandro.gametrader.datos.BibliotecaRepository
+import com.alejandro.gametrader.datos.CatalogoRepository
 import com.alejandro.gametrader.esperarA
 import com.alejandro.gametrader.json
 import com.alejandro.gametrader.modelo.EstadoConservacion
@@ -39,7 +40,7 @@ class SinPublicarTest {
                 else -> json("[]")
             }
         }
-        val viewModel = VenderViewModel(null, AnuncioRepository(entorno.api), BibliotecaRepository(entorno.api))
+        val viewModel = VenderViewModel(null, AnuncioRepository(entorno.api), BibliotecaRepository(entorno.api), CatalogoRepository(entorno.api))
 
         esperarA { viewModel.estado.value.sinPublicar != null }
         assertEquals(Sancion("Spam", 3600), viewModel.estado.value.sinPublicar)
@@ -60,7 +61,7 @@ class SinPublicarTest {
                 )
             }
         }
-        val viewModel = VenderViewModel(null, AnuncioRepository(entorno.api), BibliotecaRepository(entorno.api))
+        val viewModel = VenderViewModel(null, AnuncioRepository(entorno.api), BibliotecaRepository(entorno.api), CatalogoRepository(entorno.api))
         esperarA { entorno.peticiones.any { it.url.encodedPath == "/api/usuarios/me" } }
         assertNull(viewModel.estado.value.sinPublicar)
         viewModel.cambiarTitulo("Tetris")

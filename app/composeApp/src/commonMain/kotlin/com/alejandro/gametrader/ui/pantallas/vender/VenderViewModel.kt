@@ -4,12 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alejandro.gametrader.datos.AnuncioRepository
 import com.alejandro.gametrader.datos.BibliotecaRepository
+import com.alejandro.gametrader.datos.CatalogoRepository
 import com.alejandro.gametrader.datos.remoto.AnuncioPeticion
 import com.alejandro.gametrader.datos.remoto.ErrorApi
 import com.alejandro.gametrader.modelo.Anuncio
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.modelo.EstadoAnuncio
 import com.alejandro.gametrader.modelo.EstadoConservacion
+import com.alejandro.gametrader.modelo.JuegoCatalogo
 import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.modelo.Plataforma
 import com.alejandro.gametrader.modelo.Producto
@@ -23,6 +25,7 @@ import com.alejandro.gametrader.recursos.error_foto_no_valida
 import com.alejandro.gametrader.recursos.error_maximo_fotos
 import com.alejandro.gametrader.recursos.error_subir_fotos
 import com.alejandro.gametrader.recursos.error_vendido_no_editable
+import com.alejandro.gametrader.ui.componentes.BuscadorCatalogo
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.Mensaje
 import com.alejandro.gametrader.ui.componentes.aMensaje
@@ -60,6 +63,8 @@ data class VenderUiState(
     val fotos: List<FotoFormulario> = emptyList(),
     val plataformas: List<Plataforma> = emptyList(),
     val sugerencias: List<Producto> = emptyList(),
+    // Juego del catálogo elegido en el buscador. Null si el título se escribe a mano
+    val juego: JuegoCatalogo? = null,
     val errorTitulo: ErrorCampo? = null,
     val errorTipo: ErrorCampo? = null,
     val errorPlataforma: ErrorCampo? = null,
@@ -84,11 +89,15 @@ class VenderViewModel(
     private val anuncioId: Long?,
     private val anuncios: AnuncioRepository,
     private val bibliotecas: BibliotecaRepository,
+    catalogo: CatalogoRepository,
     private val elementoBibliotecaId: Long? = null,
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(VenderUiState())
     val estado: StateFlow<VenderUiState> = _estado.asStateFlow()
+
+    // Buscador del catálogo de juegos, que se lanza al escribir el título
+    val buscador = BuscadorCatalogo(catalogo, viewModelScope)
 
     // Id del anuncio que se está editando. Si al publicar se crea el anuncio pero falla alguna foto,
     // pasa a valer el del anuncio creado, y el siguiente intento ya edita en vez de crear otro
@@ -105,10 +114,36 @@ class VenderViewModel(
         if (elementoBibliotecaId != null) rellenarDesdeBiblioteca(elementoBibliotecaId)
     }
 
+    // Si había un juego del catálogo y se cambia el título a mano, deja de estar enlazado: pasa a ser texto libre
     fun cambiarTitulo(texto: String) {
-        _estado.update { it.copy(titulo = texto, errorTitulo = null, error = null) }
+        _estado.update {
+            val juego = it.juego?.takeIf { juego -> juego.titulo == texto }
+            it.copy(titulo = texto, juego = juego, errorTitulo = null, error = null)
+        }
         buscarSugerencias()
     }
+
+    // Al elegir un juego del catálogo se rellenan el título, el tipo (juego) y la plataforma con los suyos
+    fun elegirJuego(juego: JuegoCatalogo) {
+        busquedaSugerencias?.cancel()
+        buscador.limpiar()
+        _estado.update {
+            it.copy(
+                titulo = juego.titulo,
+                tipo = TipoProducto.JUEGO,
+                plataformaId = juego.plataformaId,
+                modeloId = null,
+                juego = juego,
+                sugerencias = emptyList(),
+                errorTitulo = null,
+                errorTipo = null,
+                errorPlataforma = null,
+            )
+        }
+    }
+
+    // Quita el juego del catálogo y deja el título para escribirlo a mano
+    fun quitarJuego() = _estado.update { it.copy(juego = null) }
 
     // Al elegir una sugerencia, se rellenan el título, el tipo y la plataforma del producto existente
     fun elegirSugerencia(producto: Producto) {
@@ -128,12 +163,20 @@ class VenderViewModel(
     }
 
     // El modelo solo tiene sentido en una consola: al cambiar a juego o accesorio se borra
+    // El catálogo solo tiene juegos: si se cambia a consola o accesorio, el juego elegido se quita
     fun cambiarTipo(tipo: TipoProducto) = _estado.update {
-        it.copy(tipo = tipo, errorTipo = null, modeloId = if (tipo == TipoProducto.CONSOLA) it.modeloId else null)
+        it.copy(
+            tipo = tipo,
+            errorTipo = null,
+            modeloId = if (tipo == TipoProducto.CONSOLA) it.modeloId else null,
+            juego = it.juego.takeIf { tipo == TipoProducto.JUEGO },
+        )
     }
 
     fun cambiarPlataforma(id: Long) {
-        _estado.update { it.copy(plataformaId = id, modeloId = null, errorPlataforma = null) }
+        _estado.update {
+            it.copy(plataformaId = id, modeloId = null, errorPlataforma = null, juego = it.juego?.takeIf { juego -> juego.plataformaId == id })
+        }
         buscarSugerencias()
     }
 
@@ -197,6 +240,7 @@ class VenderViewModel(
             conservacion = actual.conservacion!!,
             incluyeCaja = actual.incluyeCaja,
             incluyeManual = actual.incluyeManual,
+            juegoId = actual.juego?.id,
         )
         viewModelScope.launch {
             _estado.update { it.copy(enviando = true, error = null) }
@@ -284,6 +328,13 @@ class VenderViewModel(
     private fun buscarSugerencias() {
         busquedaSugerencias?.cancel()
         val texto = _estado.value.titulo.trim()
+        // En el catálogo solo hay juegos, y si ya se eligió uno no hace falta buscar más
+        val actual = _estado.value
+        if (actual.juego == null && (actual.tipo == null || actual.tipo == TipoProducto.JUEGO)) {
+            buscador.buscar(texto, actual.plataformaId)
+        } else {
+            buscador.limpiar()
+        }
         if (texto.length < 2) {
             _estado.update { it.copy(sugerencias = emptyList()) }
             return
@@ -316,6 +367,7 @@ class VenderViewModel(
                     conservacion = elemento.conservacion,
                     incluyeCaja = elemento.incluyeCaja,
                     incluyeManual = elemento.incluyeManual,
+                    juego = elemento.juego,
                 )
             }
         }
@@ -348,6 +400,7 @@ class VenderViewModel(
                 incluyeCaja = anuncio.incluyeCaja,
                 incluyeManual = anuncio.incluyeManual,
                 descripcion = anuncio.descripcion.orEmpty(),
+                juego = anuncio.juego,
                 fotos = anuncio.fotos.sortedBy { foto -> foto.posicion }.map { foto -> FotoFormulario.Existente(foto.id, foto.url) },
                 carga = EstadoCarga.Contenido(Unit),
                 error = if (anuncio.estado == EstadoAnuncio.VENDIDO) Mensaje.DeRecursos(Res.string.error_vendido_no_editable) else null,

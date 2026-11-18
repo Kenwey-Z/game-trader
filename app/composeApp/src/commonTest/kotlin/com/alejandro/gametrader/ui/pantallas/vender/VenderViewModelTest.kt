@@ -3,10 +3,13 @@ package com.alejandro.gametrader.ui.pantallas.vender
 import com.alejandro.gametrader.EntornoPrueba
 import com.alejandro.gametrader.datos.AnuncioRepository
 import com.alejandro.gametrader.datos.BibliotecaRepository
+import com.alejandro.gametrader.datos.CatalogoRepository
 import com.alejandro.gametrader.esperarA
 import com.alejandro.gametrader.json
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.modelo.EstadoConservacion
+import com.alejandro.gametrader.modelo.JuegoCatalogo
+import com.alejandro.gametrader.modelo.RegionJuego
 import com.alejandro.gametrader.modelo.TipoProducto
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.error_maximo_fotos
@@ -68,7 +71,7 @@ class VenderViewModelTest {
                 else -> json(anuncioJson(fotos))
             }
         }
-        return entorno to VenderViewModel(anuncioId, AnuncioRepository(entorno.api), BibliotecaRepository(entorno.api))
+        return entorno to VenderViewModel(anuncioId, AnuncioRepository(entorno.api), BibliotecaRepository(entorno.api), CatalogoRepository(entorno.api))
     }
 
     private fun VenderViewModel.rellenar(precio: String = "40") {
@@ -206,5 +209,41 @@ class VenderViewModelTest {
 
         val publicacion = entorno.peticiones.first { it.method == HttpMethod.Post && it.url.encodedPath == "/api/anuncios" }
         assertTrue((publicacion.body as TextContent).text.contains("\"modeloId\":2"))
+    }
+
+    private val zelda = JuegoCatalogo(
+        id = 40, titulo = "The Legend of Zelda", plataformaId = 1, plataforma = "NES", region = RegionJuego.PAL,
+        caratulaUrl = "/api/catalogo/juegos/40/caratula",
+    )
+
+    @Test
+    fun `al elegir un juego del catalogo se rellenan titulo tipo y plataforma y se envia su id`() = runTest(UnconfinedTestDispatcher()) {
+        val (entorno, viewModel) = crear()
+        viewModel.cambiarTitulo("zelda")
+        viewModel.elegirJuego(zelda)
+        viewModel.cambiarPrecio("30")
+        viewModel.cambiarConservacion(EstadoConservacion.BUENO)
+
+        val estado = viewModel.estado.value
+        assertEquals("The Legend of Zelda", estado.titulo)
+        assertEquals(TipoProducto.JUEGO, estado.tipo)
+        assertEquals(1L, estado.plataformaId)
+
+        viewModel.guardar()
+        esperarA { viewModel.estado.value.guardadoId != null }
+        val publicacion = entorno.peticiones.first { it.method == HttpMethod.Post && it.url.encodedPath == "/api/anuncios" }
+        assertTrue((publicacion.body as TextContent).text.contains("\"juegoId\":40"))
+    }
+
+    @Test
+    fun `cambiar el titulo a mano o el tipo quita el juego del catalogo`() = runTest(UnconfinedTestDispatcher()) {
+        val (_, viewModel) = crear()
+        viewModel.elegirJuego(zelda)
+        viewModel.cambiarTitulo("The Legend of Zelda edición especial")
+        assertNull(viewModel.estado.value.juego)
+
+        viewModel.elegirJuego(zelda)
+        viewModel.cambiarTipo(TipoProducto.ACCESORIO)
+        assertNull(viewModel.estado.value.juego)
     }
 }

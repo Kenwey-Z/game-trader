@@ -69,6 +69,8 @@ data class Anuncio(
     val fechaVenta: LocalDateTime? = null,
     val vendedor: Vendedor,
     val fotos: List<FotoAnuncio> = emptyList(),
+    // Juego del catálogo enlazado, o null si se publicó con el título escrito a mano
+    val juego: JuegoCatalogo? = null,
 ) {
     // La primera foto es la portada del anuncio
     val fotoPrincipal: FotoAnuncio? get() = fotos.minByOrNull { it.posicion }

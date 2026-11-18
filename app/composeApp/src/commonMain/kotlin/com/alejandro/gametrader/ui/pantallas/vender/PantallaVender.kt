@@ -84,6 +84,8 @@ import com.alejandro.gametrader.recursos.sin_publicar_sin_fecha
 import com.alejandro.gametrader.recursos.sin_publicar_titulo
 import com.alejandro.gametrader.recursos.sugerencias_productos
 import com.alejandro.gametrader.ui.componentes.Aviso
+import com.alejandro.gametrader.ui.componentes.JuegoCatalogoElegido
+import com.alejandro.gametrader.ui.componentes.ResultadosCatalogo
 import com.alejandro.gametrader.ui.componentes.BarraSecundaria
 import com.alejandro.gametrader.ui.componentes.BotonGirarFoto
 import com.alejandro.gametrader.ui.componentes.BotonPrincipal
@@ -122,7 +124,7 @@ fun PantallaVender(
 ) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel(key = "vender-$anuncioId-$elementoBibliotecaId") {
-        VenderViewModel(anuncioId, contenedor.anuncios, contenedor.bibliotecas, elementoBibliotecaId)
+        VenderViewModel(anuncioId, contenedor.anuncios, contenedor.bibliotecas, contenedor.catalogo, elementoBibliotecaId)
     }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val ambito = rememberCoroutineScope()
@@ -206,6 +208,11 @@ private fun Formulario(
             maximo = Limites.TITULO,
             error = estado.errorTitulo,
         )
+        // El juego del catálogo elegido, o los juegos del catálogo que coinciden con lo escrito
+        val resultadosCatalogo by viewModel.buscador.resultados.collectAsStateWithLifecycle()
+        estado.juego?.let { juego ->
+            JuegoCatalogoElegido(juego, viewModel.buscador.urlCaratula(juego), viewModel::quitarJuego)
+        } ?: ResultadosCatalogo(resultadosCatalogo, viewModel.buscador::urlCaratula, viewModel::elegirJuego)
         if (estado.sugerencias.isNotEmpty()) {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
                 Text(

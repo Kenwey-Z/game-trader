@@ -25,6 +25,8 @@ data class ElementoBiblioteca(
     val propietarioAceptaOfertas: Boolean,
     // Juego favorito: sale arriba de la biblioteca, destacado. Como mucho MAXIMO_FAVORITOS
     val destacado: Boolean = false,
+    // Juego del catálogo enlazado: si el objeto no tiene foto, se enseña su carátula
+    val juego: JuegoCatalogo? = null,
 )
 
 // Perfil público de un usuario, con el resumen de su biblioteca, sus reseñas y su lista de deseos
