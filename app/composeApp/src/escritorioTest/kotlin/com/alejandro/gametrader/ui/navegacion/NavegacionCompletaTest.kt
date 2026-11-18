@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
@@ -123,16 +124,84 @@ class NavegacionCompletaTest {
         onNode(pestana).assertIsSelected()
     }
 
-    // De cualquier sección se llega a cualquier otra con el menú
+    // En el menú solo se marca [seccion] (o ninguna, con null). En el ordenador, Ajustes solo se marca si [ajustes]
+    private fun ComposeUiTest.comprobarMarcado(seccion: Seccion?, ajustes: Boolean = false, movil: Boolean) {
+        for (otra in Seccion.entries) {
+            val boton = onNodeWithTag(etiquetaMenu(otra))
+            if (otra == seccion) boton.assertIsSelected() else boton.assertIsNotSelected()
+        }
+        if (!movil) onNodeWithTag(ETIQUETA_MENU_AJUSTES).apply { if (ajustes) assertIsSelected() else assertIsNotSelected() }
+    }
+
+    private fun ComposeUiTest.abrir(navegador: NavHostController, ruta: Any) {
+        runOnIdle { navegador.abrir(ruta) }
+        waitForIdle()
+    }
+
+    private fun ComposeUiTest.atras(navegador: NavHostController) {
+        runOnIdle { navegador.popBackStack() }
+        waitForIdle()
+    }
+
+    // De cualquier sección se llega a cualquier otra con el menú, y solo se marca en la que se está
     private fun ComposeUiTest.todasLasSecciones(movil: Boolean) = conNavegacion(movil) { navegador ->
         for (desde in Seccion.entries) {
             for (hasta in Seccion.entries) {
                 pulsarMenu(desde)
                 comprobarEn(navegador, desde)
+                comprobarMarcado(desde, movil = movil)
                 pulsarMenu(hasta)
                 comprobarEn(navegador, hasta)
+                comprobarMarcado(hasta, movil = movil)
             }
         }
+    }
+
+    // En el ordenador, en Ajustes y en las pantallas que se abren desde Ajustes solo se marca Ajustes, se haya entrado
+    // desde la sección que sea
+    private fun ComposeUiTest.ajustesSoloMarcaAjustes() = conNavegacion(movil = false) { navegador ->
+        for (seccion in Seccion.entries) {
+            pulsarMenu(seccion)
+            pulsar(onNodeWithTag(ETIQUETA_MENU_AJUSTES))
+            comprobarMarcado(null, ajustes = true, movil = false)
+            abrir(navegador, RutaCambiarContrasena)
+            comprobarMarcado(null, ajustes = true, movil = false)
+            // Y al volver a una sección, se marca solo ella
+            pulsarMenu(seccion)
+            comprobarMarcado(seccion, movil = false)
+        }
+    }
+
+    // Pulsar el Buzón estando en el Buzón lo deja como al abrirlo: en la pestaña Recibidas
+    private fun ComposeUiTest.buzonPredeterminado(movil: Boolean) = conNavegacion(movil) { navegador ->
+        val mensajes = runBlocking { getString(Res.string.buzon_mensajes) }
+        val recibidas = runBlocking { getString(Res.string.buzon_recibidas) }
+        pulsarMenu(Seccion.BUZON)
+        pulsarPestana(mensajes)
+        pulsarMenu(Seccion.BUZON)
+        comprobarEn(navegador, Seccion.BUZON)
+        onNode(hasText(recibidas, substring = true) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).assertIsSelected()
+    }
+
+    // Entrar muchas veces en las mismas pantallas no las apila: con volver atrás una vez se sale de ellas
+    private fun ComposeUiTest.sinBuclesAlVolver(movil: Boolean) = conNavegacion(movil) { navegador ->
+        pulsarMenu(Seccion.PERFIL)
+        repeat(4) {
+            abrir(navegador, RutaAjustes)
+            abrir(navegador, RutaCambiarContrasena)
+        }
+        abrir(navegador, RutaAjustes)
+        atras(navegador)
+        comprobarEn(navegador, Seccion.PERFIL)
+
+        pulsarMenu(Seccion.INICIO)
+        repeat(4) {
+            abrir(navegador, RutaPerfilPublico(5))
+            abrir(navegador, RutaChat(5, "Marcos"))
+        }
+        atras(navegador)
+        atras(navegador)
+        comprobarEn(navegador, Seccion.INICIO)
     }
 
     // En el Buzón se pasa de cualquier pestaña a cualquier otra, también después de salir y volver a la sección
@@ -181,6 +250,11 @@ class NavegacionCompletaTest {
     @Test fun movil_todas_las_secciones() = runComposeUiTest { todasLasSecciones(movil = true) }
     @Test fun movil_pestanas_del_buzon() = runComposeUiTest { pestanasDelBuzon(movil = true) }
     @Test fun movil_pantalla_secundaria() = runComposeUiTest { pantallaSecundaria(movil = true) }
+    @Test fun ordenador_ajustes_solo_marca_ajustes() = runComposeUiTest { ajustesSoloMarcaAjustes() }
+    @Test fun ordenador_buzon_predeterminado() = runComposeUiTest { buzonPredeterminado(movil = false) }
+    @Test fun movil_buzon_predeterminado() = runComposeUiTest { buzonPredeterminado(movil = true) }
+    @Test fun ordenador_sin_bucles_al_volver() = runComposeUiTest { sinBuclesAlVolver(movil = false) }
+    @Test fun movil_sin_bucles_al_volver() = runComposeUiTest { sinBuclesAlVolver(movil = true) }
 
     private companion object {
         val ANCHO_MOVIL = 420.dp

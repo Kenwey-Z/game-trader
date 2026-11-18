@@ -105,6 +105,7 @@ fun MenuLateral(
                 elegido = enAjustes,
                 contador = 0,
                 alPulsar = alAbrirAjustes,
+                modifier = Modifier.testTag(ETIQUETA_MENU_AJUSTES),
             )
             HorizontalDivider(Modifier.padding(vertical = 12.dp))
             usuario?.let { yo ->

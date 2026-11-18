@@ -1213,3 +1213,22 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | --- | --- | --- |
 | Quitar el gesto en el ordenador | Arreglar el gesto para el ratón | En el ordenador no se espera ese gesto, y las pantallas ya se ponen al día solas al volver a ellas y cada pocos segundos |
 | Un solo componente para todas las pantallas | Cambiar cada pantalla por separado | La regla queda en un sitio, y una pantalla nueva no puede olvidarla |
+
+---
+
+## Arreglo · Menú, Ajustes y volver atrás sin bucles
+
+**Rama:** `fix/menu-ajustes-y-atras`.
+
+- **Marcas sueltas en el menú lateral:** dentro de Ajustes, y sobre todo en lo que se abre desde Ajustes (Cambiar contraseña, Cambiar email...), el menú marcaba la última sección visitada, que parecía cualquiera. Ahora lo marcado sale de la pila de pantallas (`marcaDelMenu`): se busca desde arriba la primera sección o Ajustes, y a esa pertenece la pantalla abierta. Lo que se abre desde Ajustes marca solo Ajustes.
+- **Ajustes como una sección más:** el botón Ajustes del menú lateral apilaba otro Ajustes encima de lo que hubiera. `irAAjustes` lo abre como una sección, sin apilarse.
+- **Pulsar la sección en la que se está la abre desde el principio:** por ejemplo, el Buzón vuelve a Recibidas, sin ningún chat abierto. Se quita la sección de la pila y se abre de nuevo, así que su ViewModel también empieza de cero.
+- **Sin bucles al volver atrás:** entrar varias veces en las mismas pantallas (Ajustes → Cambiar contraseña → Ajustes..., o perfil → chat → perfil → chat) las apilaba, y al ir hacia atrás se pasaba otra vez por todas. Ahora las pantallas secundarias se abren con `abrir`: si la pantalla ya está más abajo en la pila (con los mismos datos), se vuelve a ella en vez de apilar otra.
+- **En el móvil:** el menú flotante se esconde en las pantallas secundarias, así que no marcaba nada raro; los bucles al volver atrás y lo de pulsar la sección en la que se está sí pasaban también, y se arreglan igual.
+- **Pruebas:** `NavegacionCompletaTest` pasa de 6 a 11 recorridos: en cada cambio de sección comprueba que solo se marca esa, que en Ajustes y en Cambiar contraseña solo se marca Ajustes, que el Buzón vuelve a Recibidas, y que después de entrar cuatro veces en las mismas pantallas se sale con volver atrás una vez.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Calcular lo marcado a partir de la pila de pantallas | Recordar la última sección visitada | La pila dice de verdad dónde se está; lo recordado se quedaba desfasado al abrir Ajustes |
+| Volver a una pantalla ya abierta en vez de apilarla | Dejar que se apilen, como un navegador web | Con perfiles y chats que se enlazan entre sí, la pila crecía sin fin y volver atrás parecía un bucle |
+| Pulsar la sección actual la reinicia | Que no haga nada | Es lo que hacen las apps con menú de pestañas, y da una forma rápida de volver al estado de siempre |
