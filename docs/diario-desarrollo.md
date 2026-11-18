@@ -1147,3 +1147,17 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | --- | --- | --- |
 | Animaciones de Compose (transiciones, `sharedElement`, muelles) | Una librería de animaciones | Compose ya lo trae y funciona igual en las tres plataformas |
 | Duraciones cortas (320 ms) | Animaciones largas y vistosas | La app tiene que sentirse rápida; la animación acompaña, no hace esperar |
+
+---
+
+## Arreglo · Cambiar el idioma sin volver al inicio
+
+**Rama:** `fix/ajustes-sin-volver-al-inicio`.
+
+- En el ordenador y en iOS, al cambiar el idioma en Ajustes la app volvía a Inicio. `ConIdioma` vuelve a dibujar la app entera con `key()` (es la única forma de que cambien los textos en esas plataformas), y la navegación, que se creaba dentro, se creaba de nuevo.
+- Ahora el `NavController` se crea en `App`, fuera de `ConIdioma`, y se pasa a `NavegacionPrincipal`. Lleva `key(usuarioId)`, así que se crea uno nuevo con cada sesión: al volver a entrar no se abre la pantalla en la que se cerró la anterior.
+- **Pruebas:** 1 prueba de interfaz de escritorio (`CambioIdiomaTest`): con Ajustes abierto, cambiar el idioma deja Ajustes en pantalla.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Sacar la navegación fuera de lo que se redibuja | Guardar la ruta abierta y volver a ella tras el cambio | Es un cambio de dos líneas y conserva también la pila de pantallas, no solo la última |
