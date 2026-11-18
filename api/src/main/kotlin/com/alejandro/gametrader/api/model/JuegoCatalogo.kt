@@ -5,10 +5,13 @@ import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
 import jakarta.persistence.FetchType
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
+import java.time.LocalDateTime
 
 // Región de un juego del catálogo: España, resto de Europa (PAL), Norteamérica, Japón y OTRA (lanzado igual en todo
 // el mundo). Los mismos valores que la base de datos, la app de gestión y la app
@@ -40,5 +43,38 @@ class JuegoCatalogo(
     var tieneCaratula: Boolean = false,
 
     @Id
+    var id: Long? = null,
+)
+
+// Estado de una portada propuesta por un usuario: pendiente hasta que un administrador la aprueba, la rechaza o la
+// sustituye por otra suya (desde la app de gestión)
+enum class EstadoPropuesta { PENDIENTE, APROBADA, RECHAZADA, SUSTITUIDA }
+
+// Portada que un usuario sube para un juego del catálogo que no tiene. La API solo las crea; las revisa la app de
+// gestión, que es la que la pasa a caratula_juego si se aprueba
+@Entity
+@Table(name = "caratula_propuesta")
+class CaratulaPropuesta(
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "juego_id", nullable = false)
+    var juego: JuegoCatalogo,
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "usuario_id", nullable = false)
+    var usuario: Usuario,
+
+    // JPG de 300 px, ya reducido por la API
+    @Column(nullable = false, columnDefinition = "MEDIUMBLOB")
+    var imagen: ByteArray,
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    var estado: EstadoPropuesta = EstadoPropuesta.PENDIENTE,
+
+    @Column(nullable = false)
+    var fecha: LocalDateTime = LocalDateTime.now(),
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 )

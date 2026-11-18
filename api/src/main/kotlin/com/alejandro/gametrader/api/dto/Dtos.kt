@@ -419,6 +419,9 @@ data class ResenaRequest(
     @field:Max(value = 10, message = "La puntuación va de media estrella a 5 estrellas")
     val puntuacion: Int?,
 
+    // Juego del catálogo, si se eligió en el buscador
+    val juegoId: Long? = null,
+
     @field:Size(max = 2000, message = "La reseña no puede superar los 2000 caracteres")
     val texto: String? = null,
 )
@@ -437,6 +440,8 @@ data class ResenaResponse(
     // Si el usuario que pide la reseña le ha dado "me gusta". Sin token, siempre false
     val meGustaAMi: Boolean = false,
     val numeroComentarios: Long = 0,
+    // Juego del catálogo enlazado, para enseñar su carátula
+    val juego: JuegoCatalogoResponse? = null,
 )
 
 data class MeGustaResponse(val meGustas: Long, val meGustaAMi: Boolean)

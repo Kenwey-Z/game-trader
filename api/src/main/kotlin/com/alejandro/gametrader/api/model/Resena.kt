@@ -33,6 +33,11 @@ class Resena(
     @Column(nullable = false)
     var fecha: LocalDateTime = LocalDateTime.now(),
 
+    // Juego del catálogo, si se eligió en el buscador: la reseña enseña su carátula
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "juego_id")
+    var juego: JuegoCatalogo? = null,
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,

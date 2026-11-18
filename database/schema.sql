@@ -85,6 +85,25 @@ CREATE TABLE caratula_juego (
     FOREIGN KEY (juego_id) REFERENCES juego_catalogo(id) ON DELETE CASCADE
 );
 
+-- Portadas que suben los usuarios para un juego del catálogo que no tiene. Quedan PENDIENTE hasta que un
+-- administrador las revisa en la app de gestión: si la aprueba (o la sustituye por otra suya), pasa a caratula_juego;
+-- si la rechaza, se apunta el motivo. En los dos casos al usuario le llega un aviso
+CREATE TABLE caratula_propuesta (
+    id              BIGINT AUTO_INCREMENT PRIMARY KEY,
+    juego_id        BIGINT NOT NULL,
+    usuario_id      BIGINT NOT NULL,
+    imagen          MEDIUMBLOB NOT NULL,
+    estado          ENUM('PENDIENTE', 'APROBADA', 'RECHAZADA', 'SUSTITUIDA') NOT NULL DEFAULT 'PENDIENTE',
+    motivo          VARCHAR(500),
+    fecha           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    fecha_revision  DATETIME,
+    revisor_id      BIGINT,
+    INDEX idx_propuesta_estado (estado, fecha),
+    FOREIGN KEY (juego_id) REFERENCES juego_catalogo(id) ON DELETE CASCADE,
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE CASCADE,
+    FOREIGN KEY (revisor_id) REFERENCES usuario(id) ON DELETE SET NULL
+);
+
 -- Lo que se vende (un juego, una consola o un accesorio), independientemente de quién lo venda
 CREATE TABLE producto (
     id             BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -234,12 +253,15 @@ CREATE TABLE resena (
     id           BIGINT AUTO_INCREMENT PRIMARY KEY,
     usuario_id   BIGINT NOT NULL,
     producto_id  BIGINT NOT NULL,
+    -- Juego del catálogo, si se eligió en el buscador: la reseña enseña su carátula
+    juego_id     BIGINT,
     puntuacion   TINYINT NOT NULL CHECK (puntuacion BETWEEN 1 AND 10),
     texto        VARCHAR(2000),
     fecha        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (usuario_id, producto_id),
     FOREIGN KEY (usuario_id) REFERENCES usuario(id),
-    FOREIGN KEY (producto_id) REFERENCES producto(id)
+    FOREIGN KEY (producto_id) REFERENCES producto(id),
+    FOREIGN KEY (juego_id) REFERENCES juego_catalogo(id) ON DELETE SET NULL
 );
 
 -- Lista de deseos: los juegos que un usuario busca. Cada juego, una sola vez
@@ -299,7 +321,8 @@ CREATE TABLE aviso (
     id           BIGINT AUTO_INCREMENT PRIMARY KEY,
     usuario_id   BIGINT NOT NULL,
     tipo         ENUM('RESERVA_CANCELADA', 'DESEO_EN_VENTA', 'REPORTE_RESUELTO', 'REPORTE_DESCARTADO',
-                      'ANUNCIO_RETIRADO', 'ANUNCIO_BORRADO', 'SIN_PUBLICAR', 'PRECIO_FAVORITO') NOT NULL,
+                      'ANUNCIO_RETIRADO', 'ANUNCIO_BORRADO', 'SIN_PUBLICAR', 'PRECIO_FAVORITO',
+                      'CARATULA_APROBADA', 'CARATULA_RECHAZADA') NOT NULL,
     titulo       VARCHAR(150) NOT NULL,
     detalle      VARCHAR(1000),
     anuncio_id   BIGINT,
@@ -364,7 +387,7 @@ CREATE TABLE registro_moderacion (
     id           BIGINT AUTO_INCREMENT PRIMARY KEY,
     admin_id     BIGINT,
     accion       ENUM('BLOQUEAR_USUARIO', 'DESBLOQUEAR_USUARIO', 'LIMITAR_PUBLICAR', 'PERMITIR_PUBLICAR', 'RETIRAR_ANUNCIO',
-                      'BORRAR_ANUNCIO', 'CERRAR_TICKET') NOT NULL,
+                      'BORRAR_ANUNCIO', 'CERRAR_TICKET', 'APROBAR_CARATULA', 'RECHAZAR_CARATULA', 'SUSTITUIR_CARATULA') NOT NULL,
     usuario_id   BIGINT,
     anuncio_id   BIGINT,
     descripcion  VARCHAR(300) NOT NULL,

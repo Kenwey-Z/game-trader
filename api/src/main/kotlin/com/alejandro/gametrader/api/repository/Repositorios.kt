@@ -1,6 +1,8 @@
 package com.alejandro.gametrader.api.repository
 
 import com.alejandro.gametrader.api.model.Amistad
+import com.alejandro.gametrader.api.model.CaratulaPropuesta
+import com.alejandro.gametrader.api.model.EstadoPropuesta
 import com.alejandro.gametrader.api.model.Anuncio
 import com.alejandro.gametrader.api.model.Aviso
 import com.alejandro.gametrader.api.model.Conversacion
@@ -485,4 +487,13 @@ interface JuegoCatalogoRepository : JpaRepository<JuegoCatalogo, Long> {
     // La carátula en JPG, leída directamente de su tabla (no hace falta una entidad solo para una columna)
     @Query(value = "SELECT imagen FROM caratula_juego WHERE juego_id = :id", nativeQuery = true)
     fun caratula(@Param("id") id: Long): ByteArray?
+}
+
+interface CaratulaPropuestaRepository : JpaRepository<CaratulaPropuesta, Long> {
+
+    // Si el usuario ya tiene una portada pendiente para ese juego (no hace falta mandar otra)
+    fun existsByUsuarioIdAndJuegoIdAndEstado(usuarioId: Long, juegoId: Long, estado: EstadoPropuesta): Boolean
+
+    // Portadas que ha mandado desde una fecha, para el límite diario
+    fun countByUsuarioIdAndFechaAfter(usuarioId: Long, desde: LocalDateTime): Long
 }
