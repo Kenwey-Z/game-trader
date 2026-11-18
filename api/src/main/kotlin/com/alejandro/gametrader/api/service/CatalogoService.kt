@@ -69,7 +69,7 @@ class CatalogoService(
     fun buscarJuegos(texto: String?, plataformaId: Long?): List<JuegoCatalogoResponse> {
         val limpio = texto?.trim()?.lowercase().orEmpty()
         if (limpio.length < MINIMO_BUSQUEDA) return emptyList()
-        return juegoRepository.buscar(plataformaId, "%$limpio%", "$limpio%", PageRequest.of(0, RESULTADOS_BUSQUEDA))
+        return juegoRepository.buscar(plataformaId, "%$limpio%", "$limpio%", "% $limpio%", PageRequest.of(0, RESULTADOS_BUSQUEDA))
             .map { it.toResponse() }
     }
 

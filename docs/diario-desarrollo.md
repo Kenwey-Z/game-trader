@@ -1382,3 +1382,20 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | Decisión | Alternativa descartada | Por qué |
 | --- | --- | --- |
 | Desactivar Direct3D | Cambiar de versión de Java | Es la solución habitual de este fallo y no cambia nada visible; cambiar de Java afectaría al resto del proyecto |
+
+---
+
+## Arreglo · Buscador del catálogo: orden y juegos que no debían estar
+
+**Rama:** `fix/buscador-catalogo`.
+
+- **Juegos que se colaban:** al buscar "zelda" salía un Zelda II de Super Nintendo. Era una conversión de aficionados: su nombre en la lista no lo decía, pero el de su archivo sí ("(NES Conversion) (Aftermarket) (Unl)"). Ahora el filtro mira también los nombres de los archivos, y las palabras clave valen en cualquier parte de la etiqueta ("(Namcot Collection)", "(Early Days Collection)"). Se añadieron etiquetas que aparecían a menudo en las listas: conversiones, versiones digitales, Sega Channel, LodgeNet, recopilatorios de concursos de aficionados, consolas plug and play...
+- **Limpieza al reimportar:** al importar una plataforma entera, los juegos que ya no cumplen las reglas se borran del catálogo. Sus anuncios, objetos de biblioteca, deseos y reseñas no se pierden: solo se quedan sin enlace (`SET NULL`). Si la lista descargada tiene menos de la mitad de los juegos que ya había, no se borra nada, por si la descarga se cortó.
+- **Orden del buscador:** primero los títulos con una palabra que empieza por lo escrito y después los que solo lo contienen; dentro de cada grupo, por título y con las ediciones españolas y PAL delante.
+- **Pruebas:** 4 casos más en la prueba del filtro (conversión, recopilatorio, "(Aftermarket)" y etiquetas en el archivo).
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Mirar también los nombres de los archivos | Una lista de juegos prohibidos a mano | Es la información que ya traen las listas, y sirve para todos los casos parecidos |
+| No borrar nada si la lista viene muy corta | Borrar siempre lo que sobra | Una descarga cortada no puede vaciar el catálogo |
+| Agrupar por "una palabra empieza por lo escrito" | Puntuar cada resultado | Es una regla que se explica en una frase y se hace en la propia consulta |

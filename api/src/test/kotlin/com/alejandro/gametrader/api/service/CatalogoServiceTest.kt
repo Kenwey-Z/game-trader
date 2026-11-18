@@ -85,12 +85,12 @@ class CatalogoServiceTest {
     @Test
     fun `con menos de dos letras el buscador no busca`() {
         assertTrue(servicio.buscarJuegos("z", null).isEmpty())
-        verify(juegoRepository, never()).buscar(cualquiera(), cualquiera(), cualquiera(), cualquiera())
+        verify(juegoRepository, never()).buscar(cualquiera(), cualquiera(), cualquiera(), cualquiera(), cualquiera())
     }
 
     @Test
     fun `el buscador encuentra por cualquier parte del titulo y devuelve la carátula solo si la hay`() {
-        `when`(juegoRepository.buscar(igual(null), igual("%zelda%"), igual("zelda%"), cualquiera())).thenReturn(listOf(zelda))
+        `when`(juegoRepository.buscar(igual(null), igual("%zelda%"), igual("zelda%"), igual("% zelda%"), cualquiera())).thenReturn(listOf(zelda))
 
         val resultado = servicio.buscarJuegos("  Zelda ", null).single()
 

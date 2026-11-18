@@ -30,11 +30,15 @@ public final class FiltroCatalogo {
         }
     }
 
-    // Etiquetas que delatan algo que no es un lanzamiento comercial en caja
+    // Palabras que, en cualquier parte de una etiqueta entre paréntesis, delatan algo que no es un lanzamiento comercial
+    // en caja: prototipos y demos, copias sin licencia o de aficionados, y reediciones digitales, en recopilatorios o en
+    // consolas mini ("(Early Days Collection)", "(NES Conversion)", "(Sega Channel)"...)
     private static final Pattern NO_COMERCIAL = Pattern.compile(
-            "\\((Proto|Beta|Demo|Sample|Unl|Pirate|Hack|Aftermarket|Program|Kiosk|Debug|Promo|Test|Pre-Production"
-                    + "|Homebrew|Competition|Virtual Console|Switch Online|Arcade|Genesis Mini|Classic Mini|Mini"
-                    + "|Evercade|Retro-Bit|Steam|Wii|GameCube|Collection|Limited Run|e-Reader|Rental|Alt|Otameshi|Taikenban|Tentou)[^)]*\\)");
+            "\\([^)]*\\b(Proto|Beta|Demo|Sample|Unl|Pirate|Hack|Aftermarket|Program|Kiosk|Debug|Promo|Test|Pre-Production"
+                    + "|Homebrew|Competition|Virtual Console|Switch|Arcade|Mini|Evercade|Retro-Bit|Steam|Wii|GameCube"
+                    + "|Collection|Limited Run|e-Reader|Rental|Alt|Otameshi|Taikenban|Tentou|Conversion|Digital"
+                    + "|Sega Channel|LodgeNet|Byte-Off|Extract|Atari Flashback|Mega Drive \\d|Animal Crossing|GBA Jam"
+                    + "|NESDev|Kaiser)\\b[^)]*\\)");
 
     // La etiqueta de regiones: palabras con mayúscula separadas por ", " ("USA, Europe"). Las de idiomas ("En,Fr")
     // van sin espacio y las de revisión o disco llevan números, así que no encajan
@@ -51,7 +55,8 @@ public final class FiltroCatalogo {
         Map<String, JuegoImportado> porClave = new LinkedHashMap<>();
         for (LectorDat.EntradaDat entrada : entradas) {
             String nombre = entrada.nombre();
-            if (nombre.startsWith("[BIOS]") || NO_COMERCIAL.matcher(nombre).find()) continue;
+            // Se miran también los nombres de sus archivos: a veces solo ellos llevan "(Aftermarket) (Unl)"
+            if (nombre.startsWith("[BIOS]") || NO_COMERCIAL.matcher(nombre + " " + entrada.archivos()).find()) continue;
             String titulo = titulo(nombre);
             if (titulo.isEmpty()) continue;
             for (RegionJuego region : regiones(nombre)) {
