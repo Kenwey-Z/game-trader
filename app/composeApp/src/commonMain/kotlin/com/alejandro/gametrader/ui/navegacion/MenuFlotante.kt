@@ -45,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -179,7 +180,7 @@ fun MenuFlotante(
                         mostrarEtiqueta = !encogido,
                         contador = contadores[seccion] ?: 0,
                         alPulsar = { alPulsar(seccion) },
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        modifier = Modifier.weight(1f).fillMaxHeight().testTag(etiquetaMenu(seccion)),
                     )
                 }
             }

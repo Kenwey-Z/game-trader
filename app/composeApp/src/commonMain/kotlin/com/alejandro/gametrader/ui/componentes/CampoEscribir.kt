@@ -30,6 +30,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
@@ -37,12 +44,14 @@ import com.alejandro.gametrader.modelo.recortar
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.emoticonos_abrir
 import com.alejandro.gametrader.recursos.emoticonos_cerrar
+import com.alejandro.gametrader.ui.plataforma.CON_RATON
 import org.jetbrains.compose.resources.stringResource
 
 // Barra de abajo para escribir y enviar, la del chat y la de los comentarios. Si el envío falla, el texto
 // se queda y debajo sale el error. No tiene fondo propio: la caja de texto es un bocadillo con su sombra, y el botón
 // de enviar, un círculo con una sombra más marcada, para que se vean como dos piezas y no como una franja.
-// Dentro del bocadillo, un botón abre el selector de emoticonos, que los pone donde está el cursor
+// Dentro del bocadillo, un botón abre el selector de emoticonos, que los pone donde está el cursor.
+// En el ordenador, Enter envía y Mayús+Enter baja de línea, como en los chats de escritorio
 @Composable
 fun CampoEscribir(
     texto: String,
@@ -62,6 +71,11 @@ fun CampoEscribir(
     // (por ejemplo, se vacía al enviar), se toma el nuevo con el cursor al final
     var campo by remember { mutableStateOf(TextFieldValue(texto, TextRange(texto.length))) }
     val valor = if (campo.text == texto) campo else TextFieldValue(texto, TextRange(texto.length))
+    val puedeEnviar = texto.isNotBlank() && !enviando
+    val enviar = {
+        verEmoticonos = false
+        alEnviar()
+    }
 
     Column(
         Modifier
@@ -107,14 +121,19 @@ fun CampoEscribir(
                     focusedBorderColor = colores.outline,
                 ),
                 // La sombra sigue la forma del bocadillo
-                modifier = Modifier.weight(1f).shadow(3.dp, forma),
+                modifier = Modifier
+                    .weight(1f)
+                    .shadow(3.dp, forma)
+                    .onPreviewKeyEvent { evento ->
+                        val enviarConEnter = CON_RATON && esEnter(evento) && !evento.isShiftPressed
+                        // Con Enter no se baja de línea aunque no se pueda enviar (texto vacío o enviándose)
+                        if (enviarConEnter && evento.type == KeyEventType.KeyDown && puedeEnviar) enviar()
+                        enviarConEnter
+                    },
             )
             FilledIconButton(
-                onClick = {
-                    verEmoticonos = false
-                    alEnviar()
-                },
-                enabled = texto.isNotBlank() && !enviando,
+                onClick = enviar,
+                enabled = puedeEnviar,
                 shape = CircleShape,
                 modifier = Modifier.size(52.dp).shadow(if (texto.isNotBlank()) 8.dp else 2.dp, CircleShape),
             ) {
@@ -139,6 +158,9 @@ fun CampoEscribir(
         }
     }
 }
+
+// Enter del teclado principal o del numérico
+private fun esEnter(evento: KeyEvent): Boolean = evento.key == Key.Enter || evento.key == Key.NumPadEnter
 
 // Pone [nuevo] donde está el cursor (sustituyendo lo seleccionado) y deja el cursor detrás. Null si no cabe
 fun insertarTexto(valor: TextFieldValue, nuevo: String, maximo: Int): TextFieldValue? {

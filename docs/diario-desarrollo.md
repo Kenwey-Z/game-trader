@@ -1161,3 +1161,100 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | Decisión | Alternativa descartada | Por qué |
 | --- | --- | --- |
 | Sacar la navegación fuera de lo que se redibuja | Guardar la ruta abierta y volver a ella tras el cambio | Es un cambio de dos líneas y conserva también la pila de pantallas, no solo la última |
+
+---
+
+## Arreglo · El menú lateral del ordenador en las pantallas secundarias
+
+**Rama:** `fix/menu-lateral`.
+
+- **El fallo:** en el ordenador, al abrir un anuncio, Ajustes o cualquier otra pantalla secundaria, los botones del menú lateral parecían desactivados. Ninguna sección salía marcada, y pulsar la sección en la que se estaba no hacía nada.
+- **La causa:** el menú se pensó para el móvil, donde el menú flotante se esconde en las pantallas secundarias, así que nunca se pulsaba desde ellas. `irASeccion` restaura la pila guardada de la sección (`restoreState`), y esa pila tenía encima la pantalla secundaria: se volvía a la misma pantalla. Y la sección marcada solo se calculaba en las pantallas principales.
+- **Solución:** `irASeccion` (ahora en `NavegacionSecciones.kt`) restaura la sección y después vuelve a su pantalla principal con `popBackStack`, que la conserva tal como estaba (filtros y scroll). El menú lateral marca la última sección abierta, salvo en Ajustes, que tiene su propio botón. "Mi perfil" pasa a usar la misma función, porque ya hacía lo mismo.
+- **Pruebas:** 2 de interfaz de escritorio (`MenuSeccionesTest`), que fallan sin el arreglo y pasan con él.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Pulsar una sección lleva siempre a su pantalla principal | Volver a la pantalla secundaria en la que se dejó | Es lo que espera quien pulsa un botón de un menú fijo; la pantalla principal conserva su estado, así que no se pierde nada |
+| Marcar la última sección abierta | No marcar ninguna en las pantallas secundarias | Con el menú siempre visible, que no haya ninguna marcada parece que está desactivado |
+
+---
+
+## Revisión · Nada se bloquea al moverse por la app
+
+**Rama:** `fix/navegacion-bloqueos`.
+
+- Llegaron avisos de amigos: en el ordenador, desde Ajustes, los botones del menú lateral no respondían, y "en el Buzón no se puede ir a Mensajes". Para comprobarlo en las dos versiones a la vez, `NavegacionCompletaTest` dibuja la navegación real (`NavegacionPrincipal` con un `ContenedorApp` de verdad: Room en memoria y una API falsa que responde a todo con un error) y la recorre como un usuario:
+  - de cada sección a cada una de las otras, con el menú;
+  - todas las pestañas del Buzón entre sí, también después de salir de la sección y volver;
+  - desde una pantalla secundaria (Ajustes) a todas las secciones: en el ordenador con el menú lateral, y en el móvil volviendo atrás, porque ahí el menú se esconde.
+
+  Cada recorrido se hace con la ventana ancha (menú lateral) y con una de 420 dp (menú flotante, como el móvil).
+- **Resultado:** las 6 pruebas pasan con el código de `main`. Con el código anterior al arreglo del menú lateral falla justo una, la de Ajustes en el ordenador (se queda en Ajustes al pulsar Inicio): era el fallo que veían los amigos, y les llega con la siguiente versión publicada. En el móvil no fallaba nada.
+- Los botones de los dos menús llevan una etiqueta de prueba (`testTag`), para que la prueba los encuentre sin confundirlos con textos de las pantallas.
+- **Cancelar una reserva siendo el comprador:** la API ya lo permitía y lo probaba, y el Buzón enseña "Cancelar reserva" también en Enviadas. Faltaba la prueba en la app: `el comprador cancela la reserva desde sus enviadas`.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Probar la navegación real con una API que siempre falla | Preparar respuestas falsas para cada pantalla | Lo que se prueba es moverse entre pantallas; con el error, cada una pinta su estado de error y no hace falta mantener decenas de respuestas |
+| La prueba ejecuta la acción de pulsar en el hilo de la interfaz | Simular el toque con `performClick` | En el ordenador la navegación solo acepta cambios desde el hilo de la ventana, que es por donde llegan los clics reales; el toque simulado llega desde el hilo de la prueba |
+
+---
+
+## Arreglo · Sin círculo de carga arriba en el ordenador
+
+**Rama:** `fix/escritorio-sin-recargar-arriba`.
+
+- **El fallo:** en el ordenador, a veces se quedaba arriba el círculo de carga, como si la app intentara actualizarse. Era el "deslizar para recargar" del móvil (`PullToRefreshBox`): con el touchpad o arrastrando con el ratón también se activa, pero en el ordenador no hay un "soltar" como el del dedo que lo cierre, así que el círculo se quedaba a medias.
+- **Solución:** `DeslizarParaRecargar` (en `ZonaRecargable.kt`) es una caja normal en el ordenador (`CON_RATON`) y el gesto de siempre en el móvil. Lo usan `ZonaRecargable` (Buzón, conversaciones y Favoritos), Inicio y el feed de reseñas, que antes usaban `PullToRefreshBox` directamente.
+- **Pruebas:** 1 de interfaz de escritorio (`ZonaRecargableTest`): arrastrar la lista hacia abajo no recarga ni enseña el círculo. Fallaba antes del arreglo (recargaba una vez) y pasa con él.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Quitar el gesto en el ordenador | Arreglar el gesto para el ratón | En el ordenador no se espera ese gesto, y las pantallas ya se ponen al día solas al volver a ellas y cada pocos segundos |
+| Un solo componente para todas las pantallas | Cambiar cada pantalla por separado | La regla queda en un sitio, y una pantalla nueva no puede olvidarla |
+
+---
+
+## Arreglo · Menú, Ajustes y volver atrás sin bucles
+
+**Rama:** `fix/menu-ajustes-y-atras`.
+
+- **Marcas sueltas en el menú lateral:** dentro de Ajustes, y sobre todo en lo que se abre desde Ajustes (Cambiar contraseña, Cambiar email...), el menú marcaba la última sección visitada, que parecía cualquiera. Ahora lo marcado sale de la pila de pantallas (`marcaDelMenu`): se busca desde arriba la primera sección o Ajustes, y a esa pertenece la pantalla abierta. Lo que se abre desde Ajustes marca solo Ajustes.
+- **Ajustes como una sección más:** el botón Ajustes del menú lateral apilaba otro Ajustes encima de lo que hubiera. `irAAjustes` lo abre como una sección, sin apilarse.
+- **Pulsar la sección en la que se está la abre desde el principio:** por ejemplo, el Buzón vuelve a Recibidas, sin ningún chat abierto. Se quita la sección de la pila y se abre de nuevo, así que su ViewModel también empieza de cero.
+- **Sin bucles al volver atrás:** entrar varias veces en las mismas pantallas (Ajustes → Cambiar contraseña → Ajustes..., o perfil → chat → perfil → chat) las apilaba, y al ir hacia atrás se pasaba otra vez por todas. Ahora las pantallas secundarias se abren con `abrir`: si la pantalla ya está más abajo en la pila (con los mismos datos), se vuelve a ella en vez de apilar otra.
+- **En el móvil:** el menú flotante se esconde en las pantallas secundarias, así que no marcaba nada raro; los bucles al volver atrás y lo de pulsar la sección en la que se está sí pasaban también, y se arreglan igual.
+- **Pruebas:** `NavegacionCompletaTest` pasa de 6 a 11 recorridos: en cada cambio de sección comprueba que solo se marca esa, que en Ajustes y en Cambiar contraseña solo se marca Ajustes, que el Buzón vuelve a Recibidas, y que después de entrar cuatro veces en las mismas pantallas se sale con volver atrás una vez.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Calcular lo marcado a partir de la pila de pantallas | Recordar la última sección visitada | La pila dice de verdad dónde se está; lo recordado se quedaba desfasado al abrir Ajustes |
+| Volver a una pantalla ya abierta en vez de apilarla | Dejar que se apilen, como un navegador web | Con perfiles y chats que se enlazan entre sí, la pila crecía sin fin y volver atrás parecía un bucle |
+| Pulsar la sección actual la reinicia | Que no haga nada | Es lo que hacen las apps con menú de pestañas, y da una forma rápida de volver al estado de siempre |
+
+### La app se podía cerrar al abrir un perfil
+
+- Al ampliar la prueba de navegación salió un fallo que no tenía que ver con el menú: abrir un perfil público con la API respondiendo un error lanzaba una excepción que nadie capturaba. En Android eso cierra la app.
+- **Causa:** el perfil público, la biblioteca de un usuario, los amigos y los comentarios piden varias cosas a la vez con `async` dentro de `cargarEstado`. Si una falla, en Kotlin el error no solo sale por el `await` (que sí estaba dentro del `try`): también se propaga a la corrutina padre, la del ViewModel, que no lo captura.
+- **Solución:** `cargarEstado` ejecuta la carga dentro de `coroutineScope { }`. Así el error de cualquier `async` sale por un solo sitio, el `try`, y se convierte en un `EstadoCarga.Error` con "Reintentar". Un cambio en un sitio arregla las cuatro pantallas.
+- **Pruebas:** `CargarEstadoTest`, que falla con la versión anterior (el error se escapa) y pasa con la nueva.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| `coroutineScope` dentro de `cargarEstado` | Un `try` en cada una de las cuatro pantallas | Es la forma que recomienda Kotlin para lanzar varias tareas a la vez, y queda en un solo sitio para las pantallas que vengan |
+
+---
+
+## Enviar con Enter en el ordenador
+
+**Rama:** `feature/enviar-con-enter`.
+
+- En el ordenador, Enter envía el mensaje del chat o el comentario, y Mayús+Enter baja de línea, como en los chats de escritorio. En el móvil no cambia nada: Enter baja de línea y se envía con el botón.
+- Está en `CampoEscribir`, el campo que comparten el chat y los comentarios, con `onPreviewKeyEvent` (se mira la tecla antes de que llegue a la caja de texto). Si el campo está vacío o se está enviando, Enter no hace nada: ni envía ni baja de línea.
+- **Pruebas:** 3 de interfaz de escritorio (`CampoEscribirTest`): Enter envía, Mayús+Enter baja de línea y Enter con el campo vacío no hace nada.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Solo en el ordenador (`CON_RATON`) | También en el móvil | En el teclado del móvil Enter es la forma de bajar de línea, y el botón de enviar está al lado del pulgar |
+| Mayús+Enter para bajar de línea | Ctrl+Enter para enviar | Es lo habitual en los chats de escritorio (WhatsApp, Discord, Teams) |
