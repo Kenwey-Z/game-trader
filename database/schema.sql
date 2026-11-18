@@ -222,6 +222,20 @@ CREATE TABLE deseo (
     FOREIGN KEY (producto_id) REFERENCES producto(id)
 );
 
+-- Favoritos: los anuncios que guarda cada usuario, en el servidor para verlos igual en el móvil y en el ordenador.
+-- precio_guardado es el precio cuando se guardó, para enseñar "Bajó de 30 € a 25 €". Un anuncio está como mucho una vez
+-- en los favoritos de cada usuario, y si se borra el anuncio (o el usuario), se borra el favorito
+CREATE TABLE favorito (
+    id               BIGINT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id       BIGINT NOT NULL,
+    anuncio_id       BIGINT NOT NULL,
+    precio_guardado  DECIMAL(8,2) NOT NULL,
+    fecha            DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (usuario_id, anuncio_id),
+    FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE CASCADE,
+    FOREIGN KEY (anuncio_id) REFERENCES anuncio(id) ON DELETE CASCADE
+);
+
 -- "Me gusta" de las reseñas: cada usuario da como mucho uno a cada reseña. Si se borra la reseña, se borran
 CREATE TABLE me_gusta_resena (
     id           BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -252,7 +266,7 @@ CREATE TABLE aviso (
     id           BIGINT AUTO_INCREMENT PRIMARY KEY,
     usuario_id   BIGINT NOT NULL,
     tipo         ENUM('RESERVA_CANCELADA', 'DESEO_EN_VENTA', 'REPORTE_RESUELTO', 'REPORTE_DESCARTADO',
-                      'ANUNCIO_RETIRADO', 'ANUNCIO_BORRADO', 'SIN_PUBLICAR') NOT NULL,
+                      'ANUNCIO_RETIRADO', 'ANUNCIO_BORRADO', 'SIN_PUBLICAR', 'PRECIO_FAVORITO') NOT NULL,
     titulo       VARCHAR(150) NOT NULL,
     detalle      VARCHAR(1000),
     anuncio_id   BIGINT,

@@ -99,7 +99,10 @@ class AnuncioService(
         anuncio.producto = catalogo.obtenerOCrearProducto(peticion.titulo!!, peticion.tipo!!, peticion.plataformaId!!)
         anuncio.modelo = catalogo.modeloDe(peticion.modeloId, peticion.tipo!!, peticion.plataformaId!!)
         anuncio.descripcion = peticion.descripcion?.trim()?.ifBlank { null }
+        // Si cambia el precio, se avisa a quien lo tiene en favoritos. compareTo y no equals: 40.0 y 40.00 son el mismo
+        val precioAnterior = anuncio.precio
         anuncio.precio = peticion.precio!!
+        if (precioAnterior.compareTo(anuncio.precio) != 0) avisoService.avisarCambioPrecio(anuncio, precioAnterior)
         anuncio.conservacion = peticion.conservacion!!
         anuncio.incluyeCaja = peticion.incluyeCaja
         anuncio.incluyeManual = peticion.incluyeManual

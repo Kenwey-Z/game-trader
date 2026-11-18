@@ -606,3 +606,12 @@ data class ReporteResponse(
     // Lo que le contesta el soporte al cerrarlo
     val respuesta: String? = null,
 )
+
+// ---------- Favoritos ----------
+
+// Un anuncio de mis favoritos: el anuncio como está ahora, el precio que tenía cuando lo guardé y cuándo lo guardé
+data class FavoritoResponse(
+    val anuncio: AnuncioResponse,
+    val precioGuardado: BigDecimal,
+    val fecha: LocalDateTime,
+)

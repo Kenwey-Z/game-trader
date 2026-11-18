@@ -7,15 +7,21 @@ import com.alejandro.gametrader.api.model.TipoAviso
 import com.alejandro.gametrader.api.model.Usuario
 import com.alejandro.gametrader.api.repository.AvisoRepository
 import com.alejandro.gametrader.api.repository.DeseoRepository
+import com.alejandro.gametrader.api.repository.FavoritoRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.math.BigDecimal
 
-// Avisos para los usuarios: los crean otros servicios (al cancelar una reserva o al publicar un anuncio) y el
-// usuario los ve en "Avisos". Al abrir la lista quedan como leídos
+// Separa el precio de antes y el de ahora en el detalle del aviso de un favorito que cambia de precio
+const val SEPARADOR_PRECIOS = ";"
+
+// Avisos para los usuarios: los crean otros servicios (al cancelar una reserva, al publicar un anuncio o al cambiar
+// su precio) y el usuario los ve en "Avisos". Al abrir la lista quedan como leídos
 @Service
 class AvisoService(
     private val avisoRepository: AvisoRepository,
     private val deseoRepository: DeseoRepository,
+    private val favoritoRepository: FavoritoRepository,
 ) {
 
     @Transactional(readOnly = true)
@@ -37,6 +43,16 @@ class AvisoService(
         deseoRepository.findDeQuienDesea(anuncio.producto.id!!)
             .filter { it.usuario.id != anuncio.vendedor.id }
             .forEach { avisar(it.usuario, TipoAviso.DESEO_EN_VENTA, anuncio.producto.titulo, anuncio.precio.toPlainString(), anuncio) }
+    }
+
+    // Avisa a quien tiene el anuncio en favoritos de que su precio ha cambiado (menos al propio vendedor). En el
+    // detalle van el precio de antes y el de ahora, separados por ";" ("50.00;45.00"): la app escribe el texto en el
+    // idioma de cada uno. Se llama al editar el anuncio, en su misma transacción
+    fun avisarCambioPrecio(anuncio: Anuncio, precioAnterior: BigDecimal) {
+        val detalle = "${precioAnterior.toPlainString()}$SEPARADOR_PRECIOS${anuncio.precio.toPlainString()}"
+        favoritoRepository.findDeQuienGuardo(anuncio.id!!)
+            .filter { it.usuario.id != anuncio.vendedor.id }
+            .forEach { avisar(it.usuario, TipoAviso.PRECIO_FAVORITO, anuncio.producto.titulo, detalle, anuncio) }
     }
 
     private fun Aviso.aRespuesta() = AvisoResponse(id!!, tipo, titulo, detalle, anuncio?.id, leido, fecha)

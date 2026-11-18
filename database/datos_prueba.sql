@@ -170,6 +170,12 @@ INSERT INTO deseo (usuario_id, producto_id, fecha) VALUES
 (4, 1, '2026-11-05 20:45:00'),
 (4, 16, '2026-11-07 13:15:00');
 
+-- Favoritos. Marcos guardó el Mario de Laura cuando costaba 50 €: en la demo se ve "Bajó de 50,00 € a 45,00 €"
+INSERT INTO favorito (usuario_id, anuncio_id, precio_guardado, fecha) VALUES
+(3, 1, 50.00, '2026-10-21 09:30:00'),
+(2, 3, 70.00, '2026-10-26 17:00:00'),
+(4, 2, 60.00, '2026-10-23 21:10:00');
+
 -- "Me gusta" de las reseñas (las reseñas tienen los id 1 a 8, en el orden en que se insertan arriba)
 INSERT INTO me_gusta_resena (usuario_id, resena_id, fecha) VALUES
 (3, 1, '2026-10-29 09:00:00'),
