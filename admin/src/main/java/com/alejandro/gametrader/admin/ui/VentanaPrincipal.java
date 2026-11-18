@@ -67,6 +67,7 @@ public class VentanaPrincipal extends JFrame {
         anadirSeccion("servidor", "menu.servidor", new PanelServidor(conexion.configuracion()));
         anadirSeccion("tickets", "menu.tickets", new PanelTickets(conexion, admin));
         anadirSeccion("desbloqueos", "menu.desbloqueos", new PanelDesbloqueos(conexion, admin));
+        anadirSeccion("portadas", "menu.portadas", new PanelPortadas(conexion, admin));
         anadirSeccion("registro", "menu.registro", new PanelRegistro(conexion, admin));
         anadirSeccion("administracion", "menu.administracion", administracion);
 
