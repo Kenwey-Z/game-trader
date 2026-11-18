@@ -1177,3 +1177,18 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | --- | --- | --- |
 | Pulsar una sección lleva siempre a su pantalla principal | Volver a la pantalla secundaria en la que se dejó | Es lo que espera quien pulsa un botón de un menú fijo; la pantalla principal conserva su estado, así que no se pierde nada |
 | Marcar la última sección abierta | No marcar ninguna en las pantallas secundarias | Con el menú siempre visible, que no haya ninguna marcada parece que está desactivado |
+
+---
+
+## Enviar con Enter en el ordenador
+
+**Rama:** `feature/enviar-con-enter`.
+
+- En el ordenador, Enter envía el mensaje del chat o el comentario, y Mayús+Enter baja de línea, como en los chats de escritorio. En el móvil no cambia nada: Enter baja de línea y se envía con el botón.
+- Está en `CampoEscribir`, el campo que comparten el chat y los comentarios, con `onPreviewKeyEvent` (se mira la tecla antes de que llegue a la caja de texto). Si el campo está vacío o se está enviando, Enter no hace nada: ni envía ni baja de línea.
+- **Pruebas:** 3 de interfaz de escritorio (`CampoEscribirTest`): Enter envía, Mayús+Enter baja de línea y Enter con el campo vacío no hace nada.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Solo en el ordenador (`CON_RATON`) | También en el móvil | En el teclado del móvil Enter es la forma de bajar de línea, y el botón de enviar está al lado del pulgar |
+| Mayús+Enter para bajar de línea | Ctrl+Enter para enviar | Es lo habitual en los chats de escritorio (WhatsApp, Discord, Teams) |
