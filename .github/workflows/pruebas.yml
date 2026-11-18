@@ -33,9 +33,16 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # Las máquinas de GitHub para repositorios privados tienen 7 GB de memoria y 2 núcleos. La configuración del PC
+      # (4 GB para Gradle y 3 GB más para el compilador de Kotlin en otro proceso) no cabe junto a Kotlin/Native y las
+      # pruebas: la máquina se apagaba a mitad. Aquí el compilador de Kotlin va dentro del proceso de Gradle y se hacen
+      # como mucho 2 tareas a la vez
       - name: Compila y pasa las pruebas
         working-directory: ${{ matrix.parte }}
-        run: ./gradlew build --no-configuration-cache
+        run: >-
+          ./gradlew build --no-configuration-cache --max-workers=2
+          -Pkotlin.compiler.execution.strategy=in-process
+          -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
 
       # Si algo falla, se guarda el informe de las pruebas para verlo desde GitHub
       - name: Guarda el informe de las pruebas
