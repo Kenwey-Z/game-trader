@@ -19,7 +19,7 @@ android {
         // La acción de GitHub da a cada APK un versionCode mayor que el anterior (.github/workflows/apk.yml).
         // Al compilar en el PC es 2
         versionCode = providers.gradleProperty("codigoVersion").orNull?.toInt() ?: 2
-        versionName = "1.3.0"
+        versionName = "1.3.1"
     }
 
     // La firma de la versión release se lee de app/keystore.properties, que Git ignora: ni el keystore

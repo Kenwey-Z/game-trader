@@ -2,7 +2,26 @@
 
 Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Git.
 
-## [Sin publicar]
+## [1.3.1] - 2026-11-18
+
+### Favoritos en tu cuenta
+
+- **Los mismos favoritos en el móvil y en el ordenador:** se guardan en el servidor, no en cada dispositivo. Los que ya tenías en el móvil se suben solos a tu cuenta la primera vez que abres esta versión.
+- **Aviso de cambio de precio:** si el vendedor cambia el precio de un anuncio que tienes en favoritos, te llega un aviso ("Ha bajado de precio: …, de 50,00 € a 45,00 €"), también como notificación en Android. La tarjeta del favorito dice cuánto ha bajado o subido desde que lo guardaste.
+
+### Moverse por la app
+
+- En el ordenador, el **menú lateral** responde también en las pantallas secundarias (un anuncio, Ajustes…) y marca solo la sección en la que estás. Dentro de Ajustes, y en lo que se abre desde Ajustes, se marca solo Ajustes.
+- **Pulsar la sección en la que ya estás la abre desde el principio:** por ejemplo, el Buzón vuelve a Recibidas.
+- **Sin bucles al volver atrás:** entrar varias veces en las mismas pantallas (Ajustes, un perfil y su chat…) ya no las apila.
+- Cambiar el idioma ya no devuelve a Inicio en el ordenador ni en iOS.
+- En el ordenador ya no sale el círculo de "deslizar para recargar" arriba: las pantallas se ponen al día solas.
+- **Enviar con Enter** en el chat y en los comentarios del ordenador; Mayús+Enter baja de línea.
+- Corregido un cierre de la app al fallar la carga de un perfil, una biblioteca, los amigos o los comentarios: ahora sale el error con "Reintentar".
+
+### Instalador de Windows
+
+- Propone instalar en **Archivos de programa** (`C:\Program Files\GameTrader`), para todo el equipo. Windows pide permiso de administrador. Si tenías una versión anterior, desinstálala una vez antes de instalar esta.
 
 ### Interfaz más fluida
 

@@ -95,7 +95,7 @@ En el ordenador que hace de servidor no hace falta Gradle ni el código: basta c
    ./gradlew bootJar
    ```
 
-   Sale en `api/build/libs/gametrader-api-1.3.0.jar`. Es el único `.jar` que se genera y ya lleva dentro todas las dependencias.
+   Sale en `api/build/libs/gametrader-api-1.3.1.jar`. Es el único `.jar` que se genera y ya lleva dentro todas las dependencias.
 
 2. **Copiarlo al servidor**, a una carpeta cualquiera (por ejemplo `C:\gametrader`).
 
@@ -105,7 +105,7 @@ En el ordenador que hace de servidor no hace falta Gradle ni el código: basta c
    $env:DB_PASSWORD = "contraseña-de-mysql"
    $env:JWT_SECRET  = "clave-aleatoria-de-al-menos-32-caracteres"
    $env:FOTOS_DIR   = "C:\gametrader\fotos"
-   java -jar gametrader-api-1.3.0.jar
+   java -jar gametrader-api-1.3.1.jar
    ```
 
    Si prefieres un archivo, crea `config\application.yml` al lado del `.jar`, igual que en el paso 2 de la puesta en marcha: Spring lo lee solo.
@@ -113,7 +113,7 @@ En el ordenador que hace de servidor no hace falta Gradle ni el código: basta c
 4. **Comprobar el log.** Al terminar de arrancar, la API escribe su versión, el puerto, la carpeta de fotos y la base de datos a la que se ha conectado (sin la contraseña):
 
    ```text
-   Game Trader API 1.3.0 escuchando en el puerto 8080
+   Game Trader API 1.3.1 escuchando en el puerto 8080
    Carpeta de fotos: C:\gametrader\fotos
    Base de datos: jdbc:mysql://localhost:3307/game_trader (usuario root)
    ```
