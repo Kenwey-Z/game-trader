@@ -24,6 +24,8 @@ data class Resena(
     // Si le he dado "me gusta" yo
     val meGustaAMi: Boolean = false,
     val numeroComentarios: Long = 0,
+    // Juego del catálogo enlazado, para enseñar su carátula
+    val juego: JuegoCatalogo? = null,
 )
 
 // Un comentario a una reseña

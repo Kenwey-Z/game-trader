@@ -72,7 +72,7 @@ fun FeedResenas(alAbrirPerfil: (Long) -> Unit, alAbrirComentarios: (Long) -> Uni
     // Mis reseñas, para escribir una nueva desde aquí con el mismo formulario que en "Mis reseñas". Cuando se
     // guarda, el feed se recarga para que salga arriba
     val miId = (contenedor.sesion.estado.collectAsStateWithLifecycle().value as? EstadoSesion.Iniciada)?.usuario?.id ?: return
-    val misResenas = viewModel(key = "resenas-$miId") { ResenasViewModel(miId, contenedor.resenas, contenedor.anuncios, contenedor.sesion) }
+    val misResenas = viewModel(key = "resenas-$miId") { ResenasViewModel(miId, contenedor.resenas, contenedor.anuncios, contenedor.sesion, contenedor.catalogo) }
     val estadoMias by misResenas.estado.collectAsStateWithLifecycle()
     LaunchedEffect(estadoMias.resenas) { if (estadoMias.resenas is EstadoCarga.Contenido) viewModel.cargar() }
     val margenSuperior = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()

@@ -539,4 +539,16 @@
     <string name="acerca_nointro">Xogos en cartucho: No-Intro.</string>
     <string name="acerca_redump">Xogos en disco: Redump.</string>
     <string name="acerca_nota_caratulas">As portadas son dos seus editores. Amósanse só para identificar cada xogo, con fins académicos, nun proxecto sen ánimo de lucro.</string>
+    <!-- Portadas que soben os usuarios -->
+    <string name="catalogo_sin_caratula">Este xogo aínda non ten portada. Se queres, sobe unha: revisaraa un administrador.</string>
+    <string name="portada_subir">Subir portada</string>
+    <string name="portada_hacer_foto">Facer foto</string>
+    <string name="portada_enviando">Enviando a portada…</string>
+    <string name="portada_enviada">Grazas! Un administrador revisará a túa portada.</string>
+    <string name="error_portada_pendiente">Xa mandaches unha portada para este xogo e está pendente de revisar.</string>
+    <string name="error_portada_limite">Mandaches moitas portadas hoxe. Volve intentalo mañá.</string>
+    <string name="error_portada_ya_tiene">Este xogo xa ten portada.</string>
+    <string name="aviso_caratula_aprobada">A túa portada de %1$s xa está no catálogo. Grazas!</string>
+    <string name="aviso_caratula_rechazada">A túa portada de %1$s non se aprobou</string>
+    <string name="aviso_caratula_ya_tiene">Outro usuario mandou antes unha portada para este xogo.</string>
 </resources>

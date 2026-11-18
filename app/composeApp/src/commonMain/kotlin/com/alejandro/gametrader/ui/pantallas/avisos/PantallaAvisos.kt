@@ -15,6 +15,7 @@ import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Gavel
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material3.HorizontalDivider
@@ -38,6 +39,9 @@ import com.alejandro.gametrader.modelo.TipoAviso
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.aviso_anuncio_borrado
 import com.alejandro.gametrader.recursos.aviso_anuncio_retirado
+import com.alejandro.gametrader.recursos.aviso_caratula_aprobada
+import com.alejandro.gametrader.recursos.aviso_caratula_rechazada
+import com.alejandro.gametrader.recursos.aviso_caratula_ya_tiene
 import com.alejandro.gametrader.recursos.aviso_deseo_en_venta
 import com.alejandro.gametrader.recursos.aviso_favorito_bajo
 import com.alejandro.gametrader.recursos.aviso_favorito_subio
@@ -122,6 +126,8 @@ private fun FilaAviso(aviso: Aviso, alPulsar: (() -> Unit)?) {
             val bajo = precios != null && precios.second < precios.first
             stringResource(if (bajo) Res.string.aviso_favorito_bajo else Res.string.aviso_favorito_subio, aviso.titulo)
         }
+        TipoAviso.CARATULA_APROBADA -> stringResource(Res.string.aviso_caratula_aprobada, aviso.titulo)
+        TipoAviso.CARATULA_RECHAZADA -> stringResource(Res.string.aviso_caratula_rechazada, aviso.titulo)
     }
     // Lo que acompaña al aviso: la respuesta del soporte, o el motivo de la sanción
     val explicacion = aviso.detalle?.let {
@@ -131,6 +137,9 @@ private fun FilaAviso(aviso: Aviso, alPulsar: (() -> Unit)?) {
             TipoAviso.PRECIO_FAVORITO -> preciosDeFavorito(aviso)?.let { (antes, ahora) ->
                 stringResource(Res.string.aviso_favorito_texto, formatearImporte(antes), formatearImporte(ahora))
             }
+            // El rechazo automático (otra portada aprobada antes) llega como una marca, y se enseña en el idioma de la app
+            TipoAviso.CARATULA_RECHAZADA ->
+                if (it == MOTIVO_YA_TIENE_CARATULA) stringResource(Res.string.aviso_caratula_ya_tiene) else stringResource(Res.string.sancion_motivo, it)
             else -> null
         }
     }
@@ -147,6 +156,7 @@ private fun FilaAviso(aviso: Aviso, alPulsar: (() -> Unit)?) {
                 TipoAviso.REPORTE_RESUELTO, TipoAviso.REPORTE_DESCARTADO -> Icons.Outlined.Flag
                 TipoAviso.ANUNCIO_RETIRADO, TipoAviso.ANUNCIO_BORRADO, TipoAviso.SIN_PUBLICAR -> Icons.Outlined.Gavel
                 TipoAviso.PRECIO_FAVORITO -> Icons.Outlined.FavoriteBorder
+                TipoAviso.CARATULA_APROBADA, TipoAviso.CARATULA_RECHAZADA -> Icons.Outlined.Image
             },
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
@@ -161,6 +171,9 @@ private fun FilaAviso(aviso: Aviso, alPulsar: (() -> Unit)?) {
         }
     }
 }
+
+// Motivo con el que la app de gestión rechaza sola una portada cuando el juego ya tiene otra (PortadaDAO.MOTIVO_YA_TIENE)
+const val MOTIVO_YA_TIENE_CARATULA = "ya_tiene_caratula"
 
 // En el aviso de un favorito que cambia de precio, el detalle trae el precio de antes y el de ahora: "50.00;45.00".
 // Null si no se puede leer

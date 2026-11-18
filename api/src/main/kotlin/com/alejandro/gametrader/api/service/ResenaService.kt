@@ -4,6 +4,7 @@ import com.alejandro.gametrader.api.dto.aResumen
 import com.alejandro.gametrader.api.dto.MeGustaResponse
 import com.alejandro.gametrader.api.dto.ResenaRequest
 import com.alejandro.gametrader.api.dto.ResenaResponse
+import com.alejandro.gametrader.api.dto.toResponse
 import com.alejandro.gametrader.api.exception.ApiException
 import com.alejandro.gametrader.api.model.MeGustaResena
 import com.alejandro.gametrader.api.model.Resena
@@ -64,14 +65,16 @@ class ResenaService(
     @Transactional
     fun resenar(usuarioId: Long, peticion: ResenaRequest): ResenaResponse {
         val usuario = usuarioRepository.findById(usuarioId).orElseThrow { ApiException.noEncontrado("El usuario no existe") }
-        val producto = catalogo.obtenerOCrearProducto(peticion.titulo!!, peticion.tipo!!, peticion.plataformaId!!)
+        val juego = catalogo.juegoDe(peticion.juegoId)
+        val producto = catalogo.productoDe(peticion.titulo!!, peticion.tipo!!, peticion.plataformaId!!, juego)
         val texto = peticion.texto?.trim()?.ifBlank { null }
         val ahora = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS)
         val resena = resenaRepository.findByUsuarioIdAndProductoId(usuarioId, producto.id!!)?.apply {
             puntuacion = peticion.puntuacion!!
             this.texto = texto
             fecha = ahora
-        } ?: resenaRepository.save(Resena(usuario, producto, peticion.puntuacion!!, texto, ahora))
+            this.juego = juego
+        } ?: resenaRepository.save(Resena(usuario, producto, peticion.puntuacion!!, texto, ahora, juego))
         return aRespuestas(listOf(resena), usuarioId).single()
     }
 
@@ -123,6 +126,7 @@ class ResenaService(
                 meGustas = meGustas[resena.id] ?: 0,
                 meGustaAMi = resena.id in mias,
                 numeroComentarios = comentarios[resena.id] ?: 0,
+                juego = resena.juego?.toResponse(),
             )
         }
     }

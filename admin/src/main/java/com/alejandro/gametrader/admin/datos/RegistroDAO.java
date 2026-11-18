@@ -22,7 +22,7 @@ public class RegistroDAO {
 
     public static final List<String> ACCIONES = List.of(
             "BLOQUEAR_USUARIO", "DESBLOQUEAR_USUARIO", "LIMITAR_PUBLICAR", "PERMITIR_PUBLICAR", "RETIRAR_ANUNCIO",
-            "BORRAR_ANUNCIO", "CERRAR_TICKET");
+            "BORRAR_ANUNCIO", "CERRAR_TICKET", "APROBAR_CARATULA", "RECHAZAR_CARATULA", "SUSTITUIR_CARATULA");
     private static final DateTimeFormatter FORMATO_HASTA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final int MAXIMO_MOTIVO = 500;
     private static final int MAXIMO_DESCRIPCION = 300;
@@ -109,6 +109,11 @@ public class RegistroDAO {
     /** Apunta que se ha cerrado un ticket. El motivo es la nota interna que se ha guardado con él. */
     static void apuntarTicket(Connection c, long adminId, long reporteId, String asunto, String nota) throws SQLException {
         insertar(c, adminId, "CERRAR_TICKET", null, null, "#" + reporteId + " · " + asunto, nota);
+    }
+
+    /** Apunta una decisión sobre una portada propuesta: aprobarla, rechazarla o sustituirla por otra del administrador. */
+    static void apuntarCaratula(Connection c, long adminId, String accion, long usuarioId, String juego, String motivo) throws SQLException {
+        insertar(c, adminId, accion, usuarioId, null, juego, motivo);
     }
 
     /** Cómo se nombra un anuncio en el registro: su título y su número, para poder buscarlo aunque se borre. */

@@ -34,6 +34,20 @@ import com.alejandro.gametrader.recursos.region_ntsc_u
 import com.alejandro.gametrader.recursos.region_otra
 import com.alejandro.gametrader.recursos.region_pal
 import com.alejandro.gametrader.recursos.region_pal_esp
+import androidx.compose.material.icons.outlined.AddPhotoAlternate
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.alejandro.gametrader.recursos.catalogo_sin_caratula
+import com.alejandro.gametrader.recursos.portada_enviada
+import com.alejandro.gametrader.recursos.portada_enviando
+import com.alejandro.gametrader.recursos.portada_hacer_foto
+import com.alejandro.gametrader.recursos.portada_subir
+import com.alejandro.gametrader.ui.plataforma.rememberLanzadorCamara
+import io.github.vinceglb.filekit.PlatformFile
+import io.github.vinceglb.filekit.dialogs.FileKitType
+import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -108,26 +122,61 @@ fun ResultadosCatalogo(
 }
 
 // El juego del catálogo elegido en un formulario, con su carátula. La X lo quita y el título se queda para escribirlo a
-// mano
+// mano. Si el juego no tiene carátula, se ofrece subir una (de la galería o, en el móvil, con la cámara): queda
+// pendiente hasta que un administrador la revisa, y si no se sube, el juego se queda sin ella
 @Composable
-fun JuegoCatalogoElegido(juego: JuegoCatalogo, urlCaratula: String?, alQuitar: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        CaratulaJuego(urlCaratula, juego.titulo, Modifier.size(width = 42.dp, height = 56.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                stringResource(Res.string.catalogo_elegido, juego.titulo),
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(datosJuego(juego), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+fun JuegoCatalogoElegido(juego: JuegoCatalogo, buscador: BuscadorCatalogo, alQuitar: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            CaratulaJuego(buscador.urlCaratula(juego), juego.titulo, Modifier.size(width = 42.dp, height = 56.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(Res.string.catalogo_elegido, juego.titulo),
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(datosJuego(juego), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            IconButton(onClick = alQuitar) {
+                Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.catalogo_quitar))
+            }
         }
-        IconButton(onClick = alQuitar) {
-            Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.catalogo_quitar))
+        if (juego.caratulaUrl == null) SubirPortada(juego, buscador)
+    }
+}
+
+// Aviso de que el juego no tiene carátula, con los botones para subir una y cómo va el envío
+@Composable
+private fun SubirPortada(juego: JuegoCatalogo, buscador: BuscadorCatalogo) {
+    val envio = buscador.envioPortada.collectAsStateWithLifecycle().value?.takeIf { it.juegoId == juego.id }
+    val ambito = rememberCoroutineScope()
+    val alElegir: (PlatformFile?) -> Unit = { archivo ->
+        if (archivo != null) ambito.launch { buscador.proponerCaratula(juego, prepararFoto(archivo)) }
+    }
+    val galeria = rememberFilePickerLauncher(type = FileKitType.Image, onResult = alElegir)
+    val camara = rememberLanzadorCamara(alElegir)
+
+    when (envio?.estado) {
+        EstadoEnvioPortada.ENVIADA -> Aviso(stringResource(Res.string.portada_enviada))
+        EstadoEnvioPortada.ENVIANDO -> Text(stringResource(Res.string.portada_enviando), style = MaterialTheme.typography.bodySmall)
+        else -> {
+            Text(
+                stringResource(Res.string.catalogo_sin_caratula),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { galeria.launch() }) {
+                    Icon(Icons.Outlined.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text(stringResource(Res.string.portada_subir), modifier = Modifier.padding(start = 6.dp))
+                }
+                // En el ordenador no hay cámara: solo la galería
+                camara?.let { hacerFoto ->
+                    OutlinedButton(onClick = hacerFoto) { Text(stringResource(Res.string.portada_hacer_foto)) }
+                }
+            }
+            envio?.error?.let { Aviso(it.texto(), esError = true) }
         }
     }
 }

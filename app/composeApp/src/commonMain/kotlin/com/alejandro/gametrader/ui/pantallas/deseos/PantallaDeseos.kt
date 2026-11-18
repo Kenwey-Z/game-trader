@@ -223,7 +223,7 @@ private fun DialogoDeseo(formulario: FormularioDeseo, plataformas: List<Platafor
                 CampoTexto(formulario.titulo, viewModel::cambiarTitulo, stringResource(Res.string.campo_titulo), formulario.errorTitulo, maximo = Limites.TITULO)
                 val resultadosCatalogo by viewModel.buscador.resultados.collectAsStateWithLifecycle()
                 formulario.juego?.let { juego ->
-                    JuegoCatalogoElegido(juego, viewModel.buscador.urlCaratula(juego), viewModel::quitarJuego)
+                    JuegoCatalogoElegido(juego, viewModel.buscador, viewModel::quitarJuego)
                 } ?: ResultadosCatalogo(resultadosCatalogo, viewModel.buscador::urlCaratula, viewModel::elegirJuego)
                 GrupoChips(stringResource(Res.string.filtro_tipo)) {
                     TipoProducto.entries.forEach { tipo ->

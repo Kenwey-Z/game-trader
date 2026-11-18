@@ -144,7 +144,7 @@ fun PantallaElemento(elementoId: Long?, alVolver: () -> Unit) {
                 // El juego del catálogo elegido, o los juegos del catálogo que coinciden con lo escrito
                 val resultadosCatalogo by viewModel.buscador.resultados.collectAsStateWithLifecycle()
                 estado.juego?.let { juego ->
-                    JuegoCatalogoElegido(juego, viewModel.buscador.urlCaratula(juego), viewModel::quitarJuego)
+                    JuegoCatalogoElegido(juego, viewModel.buscador, viewModel::quitarJuego)
                 } ?: ResultadosCatalogo(resultadosCatalogo, viewModel.buscador::urlCaratula, viewModel::elegirJuego)
                 GrupoChips(stringResource(Res.string.filtro_tipo), estado.errorTipo) {
                     TipoProducto.entries.forEach { tipo ->

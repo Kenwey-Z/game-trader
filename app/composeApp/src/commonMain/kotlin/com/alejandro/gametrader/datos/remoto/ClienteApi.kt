@@ -163,6 +163,16 @@ class ClienteApi(
 
     // Sube un archivo como multipart/form-data en el campo "archivo". Los bytes se envían tal cual
     suspend inline fun <reified T> subirArchivo(ruta: String, bytes: ByteArray, nombre: String, tipo: String): T =
+        enviarArchivo(ruta, bytes, nombre, tipo).leer()
+
+    // Igual, para las subidas que no devuelven nada (por ejemplo, una portada que queda pendiente de revisar)
+    suspend fun subirArchivoSinRespuesta(ruta: String, bytes: ByteArray, nombre: String, tipo: String) {
+        enviarArchivo(ruta, bytes, nombre, tipo)
+    }
+
+    // Envía el archivo como multipart/form-data en el campo "archivo" y devuelve la respuesta sin leerla
+    @PublishedApi
+    internal suspend fun enviarArchivo(ruta: String, bytes: ByteArray, nombre: String, tipo: String): HttpResponse =
         ejecutar {
             post(urlCompleta(ruta)) {
                 autorizar()
@@ -181,7 +191,7 @@ class ClienteApi(
                     ),
                 )
             }
-        }.leer()
+        }
 
     // Envía unos datos en JSON (en la parte [parteDatos]) y varias fotos JPEG (en las partes "fotos") en una sola
     // petición multipart, para que se guarden juntos

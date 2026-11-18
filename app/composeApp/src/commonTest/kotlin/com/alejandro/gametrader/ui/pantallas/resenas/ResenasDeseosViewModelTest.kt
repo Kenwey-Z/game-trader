@@ -82,7 +82,7 @@ class ResenasDeseosViewModelTest {
     @Test
     fun `una resena sin juego ni estrellas no se envia`() = runTest(UnconfinedTestDispatcher()) {
         val entorno = entornoConSesion { json("[]") }
-        val viewModel = ResenasViewModel(2, ResenaRepository(entorno.api), AnuncioRepository(entorno.api), entorno.sesion)
+        val viewModel = ResenasViewModel(2, ResenaRepository(entorno.api), AnuncioRepository(entorno.api), entorno.sesion, CatalogoRepository(entorno.api))
         viewModel.cargar()
         esperarA { viewModel.estado.value.resenas is EstadoCarga.Contenido }
 
@@ -102,7 +102,7 @@ class ResenasDeseosViewModelTest {
             if (peticion.method == HttpMethod.Put) json(resenaJson(1, 9, "Mejor de lo que recordaba"))
             else json("[${resenaJson(1, 6, "Bien")}]")
         }
-        val viewModel = ResenasViewModel(2, ResenaRepository(entorno.api), AnuncioRepository(entorno.api), entorno.sesion)
+        val viewModel = ResenasViewModel(2, ResenaRepository(entorno.api), AnuncioRepository(entorno.api), entorno.sesion, CatalogoRepository(entorno.api))
         viewModel.cargar()
         esperarA { viewModel.estado.value.resenas is EstadoCarga.Contenido }
         assertTrue(viewModel.sonMias)
@@ -123,7 +123,7 @@ class ResenasDeseosViewModelTest {
             if (peticion.method == HttpMethod.Delete) json("", HttpStatusCode.NoContent)
             else json("[${resenaJson(1, 6, "Bien")}]")
         }
-        val viewModel = ResenasViewModel(2, ResenaRepository(entorno.api), AnuncioRepository(entorno.api), entorno.sesion)
+        val viewModel = ResenasViewModel(2, ResenaRepository(entorno.api), AnuncioRepository(entorno.api), entorno.sesion, CatalogoRepository(entorno.api))
         viewModel.cargar()
         esperarA { viewModel.estado.value.resenas is EstadoCarga.Contenido }
 

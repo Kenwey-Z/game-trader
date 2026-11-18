@@ -11,4 +11,8 @@ class CatalogoRepository(private val api: ClienteApi) {
         api.get("/api/catalogo/juegos", mapOf("texto" to texto, "plataformaId" to plataformaId))
 
     fun urlCaratula(juego: JuegoCatalogo): String? = juego.caratulaUrl?.let(api::urlCompleta)
+
+    // Manda una portada (JPG) para un juego que no tiene. Queda pendiente hasta que un administrador la revisa
+    suspend fun proponerCaratula(juegoId: Long, jpg: ByteArray) =
+        api.subirArchivoSinRespuesta("/api/catalogo/juegos/$juegoId/caratula", jpg, "portada.jpg", "image/jpeg")
 }
