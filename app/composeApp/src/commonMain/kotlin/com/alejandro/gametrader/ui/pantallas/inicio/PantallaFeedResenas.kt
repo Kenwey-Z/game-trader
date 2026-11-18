@@ -22,7 +22,7 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import com.alejandro.gametrader.ui.componentes.DeslizarParaRecargar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -77,7 +77,7 @@ fun FeedResenas(alAbrirPerfil: (Long) -> Unit, alAbrirComentarios: (Long) -> Uni
     LaunchedEffect(estadoMias.resenas) { if (estadoMias.resenas is EstadoCarga.Contenido) viewModel.cargar() }
     val margenSuperior = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
-    PullToRefreshBox(isRefreshing = estado.refrescando, onRefresh = viewModel::refrescar, modifier = Modifier.fillMaxSize()) {
+    DeslizarParaRecargar(recargando = estado.refrescando, alRecargar = viewModel::refrescar, modifier = Modifier.fillMaxSize()) {
         LazyVerticalGrid(
             columns = GridCells.Adaptive(ANCHO_MINIMO_RESENA),
             modifier = Modifier.fillMaxSize(),

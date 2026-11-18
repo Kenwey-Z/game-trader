@@ -38,7 +38,7 @@ import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import com.alejandro.gametrader.ui.componentes.DeslizarParaRecargar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -139,9 +139,9 @@ fun CatalogoAnuncios(alAbrirAnuncio: (Long) -> Unit, pestanas: @Composable () ->
 
     val margenSuperior = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
-    PullToRefreshBox(
-        isRefreshing = estado.refrescando,
-        onRefresh = viewModel::refrescar,
+    DeslizarParaRecargar(
+        recargando = estado.refrescando,
+        alRecargar = viewModel::refrescar,
         modifier = Modifier.fillMaxSize(),
     ) {
         LazyVerticalGrid(
