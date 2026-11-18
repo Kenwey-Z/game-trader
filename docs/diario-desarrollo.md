@@ -1161,3 +1161,19 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | Decisión | Alternativa descartada | Por qué |
 | --- | --- | --- |
 | Sacar la navegación fuera de lo que se redibuja | Guardar la ruta abierta y volver a ella tras el cambio | Es un cambio de dos líneas y conserva también la pila de pantallas, no solo la última |
+
+---
+
+## Arreglo · El menú lateral del ordenador en las pantallas secundarias
+
+**Rama:** `fix/menu-lateral`.
+
+- **El fallo:** en el ordenador, al abrir un anuncio, Ajustes o cualquier otra pantalla secundaria, los botones del menú lateral parecían desactivados. Ninguna sección salía marcada, y pulsar la sección en la que se estaba no hacía nada.
+- **La causa:** el menú se pensó para el móvil, donde el menú flotante se esconde en las pantallas secundarias, así que nunca se pulsaba desde ellas. `irASeccion` restaura la pila guardada de la sección (`restoreState`), y esa pila tenía encima la pantalla secundaria: se volvía a la misma pantalla. Y la sección marcada solo se calculaba en las pantallas principales.
+- **Solución:** `irASeccion` (ahora en `NavegacionSecciones.kt`) restaura la sección y después vuelve a su pantalla principal con `popBackStack`, que la conserva tal como estaba (filtros y scroll). El menú lateral marca la última sección abierta, salvo en Ajustes, que tiene su propio botón. "Mi perfil" pasa a usar la misma función, porque ya hacía lo mismo.
+- **Pruebas:** 2 de interfaz de escritorio (`MenuSeccionesTest`), que fallan sin el arreglo y pasan con él.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Pulsar una sección lleva siempre a su pantalla principal | Volver a la pantalla secundaria en la que se dejó | Es lo que espera quien pulsa un botón de un menú fijo; la pantalla principal conserva su estado, así que no se pierde nada |
+| Marcar la última sección abierta | No marcar ninguna en las pantallas secundarias | Con el menú siempre visible, que no haya ninguna marcada parece que está desactivado |

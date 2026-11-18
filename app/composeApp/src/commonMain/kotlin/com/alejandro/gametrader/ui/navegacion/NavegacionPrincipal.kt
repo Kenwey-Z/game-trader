@@ -25,7 +25,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -39,7 +41,6 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -111,6 +112,13 @@ fun NavegacionPrincipal(navegador: NavHostController = rememberNavController()) 
     }
     LaunchedEffect(destino) { encogimiento.restablecer() }
 
+    // El menú lateral sigue visible en las pantallas secundarias, y en ellas marca la sección desde la que se abrieron
+    // (un anuncio abierto desde Inicio deja Inicio marcado). Ajustes tiene su propio botón y no marca ninguna
+    var ultimaSeccion by remember { mutableStateOf(Seccion.INICIO) }
+    LaunchedEffect(seccionActual) { seccionActual?.let { ultimaSeccion = it } }
+    val enAjustes = destino?.hierarchy?.any { it.hasRoute(RutaAjustes::class) } == true
+    val seccionMenuLateral = if (enAjustes) null else seccionActual ?: ultimaSeccion
+
     // Al abrir la app con una sesión guardada, se comprueba con la API que sigue valiendo. Si el token
     // ha caducado o la cuenta está bloqueada, el cliente de la API cierra la sesión y se vuelve al login
     val contenedor = LocalContenedor.current
@@ -146,13 +154,13 @@ fun NavegacionPrincipal(navegador: NavHostController = rememberNavController()) 
         CompositionLocalProvider(LocalMenuLateral provides lateral) {
             if (lateral) {
                 MenuLateral(
-                    seccionActual = seccionActual,
+                    seccionActual = seccionMenuLateral,
                     usuario = usuario,
                     contadores = contadores,
-                    enAjustes = destino?.hierarchy?.any { it.hasRoute(RutaAjustes::class) } == true,
+                    enAjustes = enAjustes,
                     alPulsar = { seccion -> navegador.irASeccion(seccion) },
                     alAbrirAjustes = { navegador.navigate(RutaAjustes) { launchSingleTop = true } },
-                    alAbrirMiPerfil = { navegador.irAMiPerfil() },
+                    alAbrirMiPerfil = { navegador.irASeccion(Seccion.PERFIL) },
                 )
             }
             Box(
@@ -398,24 +406,6 @@ fun NavegacionPrincipal(navegador: NavHostController = rememberNavController()) 
 
     if (estadoActualizacion.dialogoVisible) {
         DialogoActualizacion(estadoActualizacion, actualizacion::actualizar, actualizacion::cerrar)
-    }
-}
-
-// Abre mi perfil desde el principio. Pulsar la sección Perfil devuelve la pantalla en la que se dejó (por ejemplo,
-// Ajustes); pulsar en mi nombre del menú lateral tiene que llevar siempre al perfil
-private fun NavHostController.irAMiPerfil() {
-    navigate(RutaPerfil) {
-        popUpTo(graph.findStartDestination().id) { saveState = true }
-        launchSingleTop = true
-    }
-}
-
-// Cambia de sección conservando el estado de cada una (scroll, filtros...) y sin apilar pantallas repetidas
-private fun NavHostController.irASeccion(seccion: Seccion) {
-    navigate(seccion.ruta) {
-        popUpTo(graph.findStartDestination().id) { saveState = true }
-        launchSingleTop = true
-        restoreState = true
     }
 }
 
