@@ -1,5 +1,7 @@
 package com.alejandro.gametrader.ui.pantallas.resenas
 
+import com.alejandro.gametrader.ui.componentes.ResultadosCatalogo
+import com.alejandro.gametrader.ui.componentes.JuegoCatalogoElegido
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -97,7 +99,7 @@ val ANCHO_MINIMO_RESENA = 320.dp
 fun PantallaResenas(usuarioId: Long, nombre: String, alVolver: () -> Unit, alAbrirComentarios: (Long) -> Unit) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel(key = "resenas-$usuarioId") {
-        ResenasViewModel(usuarioId, contenedor.resenas, contenedor.anuncios, contenedor.sesion)
+        ResenasViewModel(usuarioId, contenedor.resenas, contenedor.anuncios, contenedor.sesion, contenedor.catalogo)
     }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val sonMias = viewModel.sonMias
@@ -214,6 +216,11 @@ internal fun DialogoResena(formulario: FormularioResena, plataformas: List<Plata
                 if (nueva) {
                     Text(stringResource(Res.string.resena_explicacion), style = MaterialTheme.typography.bodyMedium)
                     CampoTexto(formulario.titulo, viewModel::cambiarTitulo, stringResource(Res.string.campo_titulo), formulario.errorTitulo, maximo = Limites.TITULO)
+                    // El juego del catálogo elegido (con su carátula, o la opción de subir una), o los que coinciden con lo escrito
+                    val resultadosCatalogo by viewModel.buscador.resultados.collectAsStateWithLifecycle()
+                    formulario.juego?.let { juego ->
+                        JuegoCatalogoElegido(juego, viewModel.buscador, viewModel::quitarJuego)
+                    } ?: ResultadosCatalogo(resultadosCatalogo, viewModel.buscador::urlCaratula, viewModel::elegirJuego)
                     Desplegable(
                         etiqueta = stringResource(Res.string.filtro_plataforma),
                         opciones = opcionesPlataformas(plataformas),

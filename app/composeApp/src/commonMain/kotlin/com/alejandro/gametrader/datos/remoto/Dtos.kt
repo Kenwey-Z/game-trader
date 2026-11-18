@@ -123,6 +123,8 @@ data class ResenaPeticion(
     val plataformaId: Long,
     val puntuacion: Int,
     val texto: String?,
+    // Juego del catálogo elegido en el buscador, o null si el título se escribió a mano
+    val juegoId: Long? = null,
 )
 
 @Serializable

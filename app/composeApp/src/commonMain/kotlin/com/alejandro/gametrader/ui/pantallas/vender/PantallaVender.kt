@@ -211,7 +211,7 @@ private fun Formulario(
         // El juego del catálogo elegido, o los juegos del catálogo que coinciden con lo escrito
         val resultadosCatalogo by viewModel.buscador.resultados.collectAsStateWithLifecycle()
         estado.juego?.let { juego ->
-            JuegoCatalogoElegido(juego, viewModel.buscador.urlCaratula(juego), viewModel::quitarJuego)
+            JuegoCatalogoElegido(juego, viewModel.buscador, viewModel::quitarJuego)
         } ?: ResultadosCatalogo(resultadosCatalogo, viewModel.buscador::urlCaratula, viewModel::elegirJuego)
         if (estado.sugerencias.isNotEmpty()) {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {

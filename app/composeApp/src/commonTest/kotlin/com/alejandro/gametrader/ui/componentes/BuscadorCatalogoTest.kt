@@ -4,7 +4,13 @@ import com.alejandro.gametrader.EntornoPrueba
 import com.alejandro.gametrader.datos.CatalogoRepository
 import com.alejandro.gametrader.esperarA
 import com.alejandro.gametrader.json
+import com.alejandro.gametrader.modelo.JuegoCatalogo
 import com.alejandro.gametrader.modelo.RegionJuego
+import com.alejandro.gametrader.recursos.Res
+import com.alejandro.gametrader.recursos.error_portada_pendiente
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -51,5 +57,44 @@ class BuscadorCatalogoTest {
 
         buscador.limpiar()
         assertTrue(buscador.resultados.value.isEmpty())
+    }
+
+    private val sinCaratula = JuegoCatalogo(id = 50, titulo = "Kirby's Adventure", plataformaId = 1, plataforma = "NES", region = RegionJuego.PAL)
+
+    @Test
+    fun la_portada_se_manda_y_queda_como_enviada() = runTest(UnconfinedTestDispatcher()) {
+        val entorno = EntornoPrueba(backgroundScope) { respond("", HttpStatusCode.Accepted) }
+        val buscador = BuscadorCatalogo(CatalogoRepository(entorno.api), backgroundScope)
+
+        buscador.proponerCaratula(sinCaratula, byteArrayOf(1, 2, 3))
+        esperarA { buscador.envioPortada.value?.estado == EstadoEnvioPortada.ENVIADA }
+
+        val peticion = entorno.peticiones.single()
+        assertEquals(HttpMethod.Post, peticion.method)
+        assertEquals("/api/catalogo/juegos/50/caratula", peticion.url.encodedPath)
+    }
+
+    @Test
+    fun si_ya_habia_una_pendiente_se_dice_asi() = runTest(UnconfinedTestDispatcher()) {
+        val entorno = EntornoPrueba(backgroundScope) {
+            json("""{"estado":409,"mensaje":"Ya","errores":{"portada":"pendiente"}}""", HttpStatusCode.Conflict)
+        }
+        val buscador = BuscadorCatalogo(CatalogoRepository(entorno.api), backgroundScope)
+
+        buscador.proponerCaratula(sinCaratula, byteArrayOf(1, 2, 3))
+        esperarA { buscador.envioPortada.value?.estado == EstadoEnvioPortada.ERROR }
+
+        assertEquals(Mensaje.DeRecursos(Res.string.error_portada_pendiente), buscador.envioPortada.value?.error)
+    }
+
+    @Test
+    fun una_foto_que_no_se_ha_podido_leer_no_se_manda() = runTest(UnconfinedTestDispatcher()) {
+        val entorno = EntornoPrueba(backgroundScope) { respond("", HttpStatusCode.Accepted) }
+        val buscador = BuscadorCatalogo(CatalogoRepository(entorno.api), backgroundScope)
+
+        buscador.proponerCaratula(sinCaratula, null)
+
+        assertEquals(EstadoEnvioPortada.ERROR, buscador.envioPortada.value?.estado)
+        assertTrue(entorno.peticiones.isEmpty())
     }
 }

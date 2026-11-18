@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.componentes
 
+import com.alejandro.gametrader.LocalContenedor
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -70,6 +71,14 @@ fun TarjetaResena(
     ) {
         Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // Si la reseña es de un juego del catálogo con carátula, se ve a la izquierda
+                resena.juego?.takeIf { it.caratulaUrl != null }?.let { juego ->
+                    CaratulaJuego(
+                        LocalContenedor.current.catalogo.urlCaratula(juego),
+                        juego.titulo,
+                        Modifier.padding(top = 4.dp, end = 12.dp).size(width = 48.dp, height = 64.dp),
+                    )
+                }
                 Column(Modifier.weight(1f).padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     if (alPulsarAutor != null) {
                         Text(

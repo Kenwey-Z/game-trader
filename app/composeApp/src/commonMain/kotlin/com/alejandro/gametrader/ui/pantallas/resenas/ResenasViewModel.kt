@@ -3,18 +3,21 @@ package com.alejandro.gametrader.ui.pantallas.resenas
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.alejandro.gametrader.datos.AnuncioRepository
+import com.alejandro.gametrader.datos.CatalogoRepository
 import com.alejandro.gametrader.datos.EstadoSesion
 import com.alejandro.gametrader.datos.ResenaRepository
 import com.alejandro.gametrader.datos.SesionRepository
 import com.alejandro.gametrader.datos.remoto.ResenaPeticion
 import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.modelo.ErrorCampo
+import com.alejandro.gametrader.modelo.JuegoCatalogo
 import com.alejandro.gametrader.modelo.PUNTUACION_MAXIMA_RESENA
 import com.alejandro.gametrader.modelo.Plataforma
 import com.alejandro.gametrader.modelo.Resena
 import com.alejandro.gametrader.modelo.TipoProducto
 import com.alejandro.gametrader.modelo.Validacion
 import com.alejandro.gametrader.modelo.conMeGustaCambiado
+import com.alejandro.gametrader.ui.componentes.BuscadorCatalogo
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.Mensaje
 import com.alejandro.gametrader.ui.componentes.aMensaje
@@ -37,6 +40,8 @@ data class FormularioResena(
     // De 1 a 10 medias estrellas; 0 es que todavía no se ha elegido
     val puntuacion: Int = 0,
     val texto: String = "",
+    // Juego del catálogo elegido en el buscador: la reseña enseña su carátula. Null si el título se escribe a mano
+    val juego: JuegoCatalogo? = null,
     val errorTitulo: ErrorCampo? = null,
     val errorPlataforma: ErrorCampo? = null,
     val sinPuntuacion: Boolean = false,
@@ -59,10 +64,14 @@ class ResenasViewModel(
     private val resenas: ResenaRepository,
     private val anuncios: AnuncioRepository,
     private val sesion: SesionRepository,
+    catalogo: CatalogoRepository,
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(ResenasUiState())
     val estado: StateFlow<ResenasUiState> = _estado.asStateFlow()
+
+    // Buscador del catálogo de juegos, que se lanza al escribir el título
+    val buscador = BuscadorCatalogo(catalogo, viewModelScope)
 
     val sonMias: Boolean get() = (sesion.estado.value as? EstadoSesion.Iniciada)?.usuario?.id == usuarioId
 
@@ -96,14 +105,42 @@ class ResenasViewModel(
                 plataforma = resena.plataforma,
                 puntuacion = resena.puntuacion,
                 texto = resena.texto.orEmpty(),
+                juego = resena.juego,
             ),
         )
     }
 
-    fun cerrarFormulario() = _estado.update { if (it.formulario?.enviando == true) it else it.copy(formulario = null) }
+    fun cerrarFormulario() {
+        buscador.limpiar()
+        _estado.update { if (it.formulario?.enviando == true) it else it.copy(formulario = null) }
+    }
 
-    fun cambiarTitulo(texto: String) = formulario { it.copy(titulo = texto, errorTitulo = null) }
-    fun cambiarPlataforma(id: Long) = formulario { it.copy(plataformaId = id, errorPlataforma = null) }
+    // Si había un juego del catálogo y se cambia el título a mano, deja de estar enlazado. Mientras no haya juego
+    // elegido, lo escrito se busca en el catálogo
+    fun cambiarTitulo(texto: String) {
+        formulario { it.copy(titulo = texto, juego = it.juego?.takeIf { juego -> juego.titulo == texto }, errorTitulo = null) }
+        buscarEnCatalogo()
+    }
+
+    fun cambiarPlataforma(id: Long) {
+        formulario { it.copy(plataformaId = id, errorPlataforma = null, juego = it.juego?.takeIf { juego -> juego.plataformaId == id }) }
+        buscarEnCatalogo()
+    }
+
+    // Al elegir un juego del catálogo se rellenan el título y la plataforma con los suyos; si tiene carátula, la reseña
+    // la enseñará
+    fun elegirJuego(juego: JuegoCatalogo) {
+        buscador.limpiar()
+        formulario { it.copy(titulo = juego.titulo, plataformaId = juego.plataformaId, plataforma = juego.plataforma, juego = juego, errorTitulo = null, errorPlataforma = null) }
+    }
+
+    fun quitarJuego() = formulario { it.copy(juego = null) }
+
+    // Solo al escribir una reseña nueva: al cambiar una, el juego no se toca
+    private fun buscarEnCatalogo() {
+        val actual = _estado.value.formulario ?: return
+        if (actual.id == null && actual.juego == null) buscador.buscar(actual.titulo, actual.plataformaId) else buscador.limpiar()
+    }
     fun cambiarPuntuacion(valor: Int) = formulario {
         it.copy(puntuacion = valor.coerceIn(1, PUNTUACION_MAXIMA_RESENA), sinPuntuacion = false)
     }
@@ -128,6 +165,7 @@ class ResenasViewModel(
             plataformaId = actual.plataformaId!!,
             puntuacion = actual.puntuacion,
             texto = actual.texto.trim().ifBlank { null },
+            juegoId = actual.juego?.id,
         )
         viewModelScope.launch {
             formulario { it.copy(enviando = true, error = null) }
