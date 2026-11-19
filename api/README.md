@@ -173,7 +173,7 @@ El JSON va en `camelCase` y las fechas en ISO 8601. Las rutas marcadas como púb
 | --- | --- | --- | --- |
 | GET | `/api/plataformas` | Pública | Lista de plataformas por orden alfabético, con "Otra" la última. Cada una trae sus `modelos` (Fat, Slim...) |
 | GET | `/api/productos?plataformaId=&texto=` | Pública | Productos existentes, para sugerir títulos |
-| GET | `/api/anuncios` | Pública | Catálogo: anuncios disponibles y reservados |
+| GET | `/api/anuncios` | Pública | Catálogo: anuncios disponibles y reservados. Filtros opcionales: `texto`, `plataformaId`, `modeloId`, `tipo`, `conservacion`, `precioMin`, `precioMax`, `vendedorId`, y de la ficha retro `region` (`PAL_ESP`, `PAL`, `NTSC_U`, `NTSC_J`, `OTRA`) y `completitud` (`SUELTO`, `CON_CAJA`, `COMPLETO`, `PRECINTADO`). Cada anuncio trae su `region`, `incluyeInsertos` y `completitud` |
 | GET | `/api/anuncios/{id}` | Pública | Detalle de un anuncio |
 | POST | `/api/anuncios` | Token | Publica un anuncio |
 | PUT | `/api/anuncios/{id}` | Vendedor | Edita un anuncio (no si está vendido) |
