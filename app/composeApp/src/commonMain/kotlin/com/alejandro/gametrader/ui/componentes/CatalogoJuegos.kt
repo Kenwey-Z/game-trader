@@ -48,6 +48,8 @@ import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import kotlinx.coroutines.launch
+import com.alejandro.gametrader.recursos.campo_region
+import com.alejandro.gametrader.recursos.region_del_juego
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -177,6 +179,24 @@ private fun SubirPortada(juego: JuegoCatalogo, buscador: BuscadorCatalogo) {
                 }
             }
             envio?.error?.let { Aviso(it.texto(), esError = true) }
+        }
+    }
+}
+
+// Región de la copia en los formularios. Si se eligió un juego del catálogo, es la suya y no se puede cambiar; si no,
+// se elige (es opcional: pulsar otra vez la elegida la quita)
+@Composable
+fun CampoRegion(region: RegionJuego?, juego: JuegoCatalogo?, alCambiar: (RegionJuego?) -> Unit) {
+    if (juego != null) {
+        GrupoChips(stringResource(Res.string.campo_region)) {
+            Chip(stringResource(juego.region.texto()), seleccionado = true) {}
+        }
+        Text(stringResource(Res.string.region_del_juego), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        return
+    }
+    GrupoChips(stringResource(Res.string.campo_region)) {
+        RegionJuego.entries.forEach { opcion ->
+            Chip(stringResource(opcion.texto()), seleccionado = region == opcion) { alCambiar(opcion.takeIf { it != region }) }
         }
     }
 }

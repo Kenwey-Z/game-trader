@@ -1,5 +1,7 @@
 package com.alejandro.gametrader.ui.pantallas.vender
 
+import com.alejandro.gametrader.ui.componentes.CampoRegion
+import com.alejandro.gametrader.recursos.incluye_insertos
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -271,6 +273,8 @@ private fun Formulario(
         }
         FilaInterruptor(stringResource(Res.string.campo_incluye_caja), estado.incluyeCaja, viewModel::cambiarCaja)
         FilaInterruptor(stringResource(Res.string.campo_incluye_manual), estado.incluyeManual, viewModel::cambiarManual)
+        FilaInterruptor(stringResource(Res.string.incluye_insertos), estado.incluyeInsertos, viewModel::cambiarInsertos)
+        CampoRegion(estado.region, estado.juego, viewModel::cambiarRegion)
         CampoTexto(
             valor = estado.descripcion,
             alCambiar = viewModel::cambiarDescripcion,

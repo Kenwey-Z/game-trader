@@ -27,6 +27,8 @@ data class ElementoBiblioteca(
     val destacado: Boolean = false,
     // Juego del catálogo enlazado: si el objeto no tiene foto, se enseña su carátula
     val juego: JuegoCatalogo? = null,
+    val region: RegionJuego? = null,
+    val incluyeInsertos: Boolean = false,
 )
 
 // Perfil público de un usuario, con el resumen de su biblioteca, sus reseñas y su lista de deseos

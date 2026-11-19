@@ -11,6 +11,7 @@ import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.modelo.EstadoConservacion
 import com.alejandro.gametrader.modelo.Plataforma
+import com.alejandro.gametrader.modelo.RegionJuego
 import com.alejandro.gametrader.modelo.TipoProducto
 import com.alejandro.gametrader.modelo.Validacion
 import com.alejandro.gametrader.recursos.Res
@@ -34,6 +35,9 @@ data class ElementoUiState(
     val conservacion: EstadoConservacion? = null,
     val incluyeCaja: Boolean = false,
     val incluyeManual: Boolean = false,
+    // Ficha retro: región (si se elige un juego del catálogo, la suya) e insertos
+    val region: RegionJuego? = null,
+    val incluyeInsertos: Boolean = false,
     val comentario: String = "",
     // Foto ya subida (url relativa) o nueva (bytes preparados). Solo puede haber una
     val urlFoto: String? = null,
@@ -103,6 +107,7 @@ class ElementoViewModel(
                 tipo = TipoProducto.JUEGO,
                 plataformaId = juego.plataformaId,
                 juego = juego,
+                region = juego.region,
                 errorTitulo = null,
                 errorTipo = null,
                 errorPlataforma = null,
@@ -123,6 +128,8 @@ class ElementoViewModel(
     fun cambiarConservacion(valor: EstadoConservacion) = _estado.update { it.copy(conservacion = valor, errorConservacion = null) }
     fun cambiarCaja(valor: Boolean) = _estado.update { it.copy(incluyeCaja = valor) }
     fun cambiarManual(valor: Boolean) = _estado.update { it.copy(incluyeManual = valor) }
+    fun cambiarInsertos(valor: Boolean) = _estado.update { it.copy(incluyeInsertos = valor) }
+    fun cambiarRegion(region: RegionJuego?) = _estado.update { it.copy(region = region) }
     fun cambiarComentario(texto: String) = _estado.update { it.copy(comentario = texto, errorComentario = null) }
 
     // La foto nueva sustituye a la que hubiera. Si no se ha podido leer, se avisa
@@ -154,6 +161,8 @@ class ElementoViewModel(
             incluyeManual = actual.incluyeManual,
             comentario = actual.comentario.trim().ifBlank { null },
             juegoId = actual.juego?.id,
+            region = actual.juego?.region ?: actual.region,
+            incluyeInsertos = actual.incluyeInsertos,
         )
         viewModelScope.launch {
             _estado.update { it.copy(enviando = true, error = null) }
@@ -193,6 +202,8 @@ class ElementoViewModel(
                         comentario = elemento.comentario.orEmpty(),
                         urlFoto = elemento.fotoUrl,
                         juego = elemento.juego,
+                        region = elemento.region,
+                        incluyeInsertos = elemento.incluyeInsertos,
                         carga = EstadoCarga.Contenido(Unit),
                     )
                 }

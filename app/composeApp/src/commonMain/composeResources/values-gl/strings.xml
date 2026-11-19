@@ -551,4 +551,16 @@
     <string name="aviso_caratula_aprobada">A túa portada de %1$s xa está no catálogo. Grazas!</string>
     <string name="aviso_caratula_rechazada">A túa portada de %1$s non se aprobou</string>
     <string name="aviso_caratula_ya_tiene">Outro usuario mandou antes unha portada para este xogo.</string>
+    <!-- Ficha retro -->
+    <string name="completitud_suelto">Solto</string>
+    <string name="completitud_con_caja">Con caixa</string>
+    <string name="completitud_completo">Completo (CIB)</string>
+    <string name="completitud_precintado">Precintado</string>
+    <string name="campo_region">Rexión</string>
+    <string name="region_sin_indicar">Sen indicar</string>
+    <string name="region_del_juego">A rexión é a do xogo do catálogo</string>
+    <string name="incluye_insertos">Inclúe insertos (folletos, pósteres, tarxetas…)</string>
+    <string name="con_insertos">Con insertos</string>
+    <string name="filtro_region">Rexión</string>
+    <string name="filtro_completitud">Completitude</string>
 </resources>

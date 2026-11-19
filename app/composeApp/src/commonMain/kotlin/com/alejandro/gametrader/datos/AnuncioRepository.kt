@@ -27,6 +27,8 @@ class AnuncioRepository(private val api: ClienteApi) {
             "conservacion" to filtros.conservacion?.name,
             "precioMin" to filtros.precioMin,
             "precioMax" to filtros.precioMax,
+            "region" to filtros.region?.name,
+            "completitud" to filtros.completitud?.name,
         ),
     )
 

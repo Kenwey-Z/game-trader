@@ -14,6 +14,7 @@ import com.alejandro.gametrader.modelo.EstadoConservacion
 import com.alejandro.gametrader.modelo.JuegoCatalogo
 import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.modelo.Plataforma
+import com.alejandro.gametrader.modelo.RegionJuego
 import com.alejandro.gametrader.modelo.Producto
 import com.alejandro.gametrader.modelo.Sancion
 import com.alejandro.gametrader.modelo.TipoProducto
@@ -59,6 +60,9 @@ data class VenderUiState(
     val conservacion: EstadoConservacion? = null,
     val incluyeCaja: Boolean = false,
     val incluyeManual: Boolean = false,
+    // Ficha retro: región (si se elige un juego del catálogo, la suya) e insertos
+    val region: RegionJuego? = null,
+    val incluyeInsertos: Boolean = false,
     val descripcion: String = "",
     val fotos: List<FotoFormulario> = emptyList(),
     val plataformas: List<Plataforma> = emptyList(),
@@ -134,6 +138,7 @@ class VenderViewModel(
                 plataformaId = juego.plataformaId,
                 modeloId = null,
                 juego = juego,
+                region = juego.region,
                 sugerencias = emptyList(),
                 errorTitulo = null,
                 errorTipo = null,
@@ -186,6 +191,8 @@ class VenderViewModel(
     fun cambiarConservacion(valor: EstadoConservacion) = _estado.update { it.copy(conservacion = valor, errorConservacion = null) }
     fun cambiarCaja(valor: Boolean) = _estado.update { it.copy(incluyeCaja = valor) }
     fun cambiarManual(valor: Boolean) = _estado.update { it.copy(incluyeManual = valor) }
+    fun cambiarInsertos(valor: Boolean) = _estado.update { it.copy(incluyeInsertos = valor) }
+    fun cambiarRegion(region: RegionJuego?) = _estado.update { it.copy(region = region) }
     fun cambiarDescripcion(texto: String) = _estado.update { it.copy(descripcion = texto, errorDescripcion = null) }
 
     // Añade las fotos elegidas hasta llegar a 5. Si se eligen más, se avisa y se ignoran las que sobran
@@ -241,6 +248,8 @@ class VenderViewModel(
             incluyeCaja = actual.incluyeCaja,
             incluyeManual = actual.incluyeManual,
             juegoId = actual.juego?.id,
+            region = actual.juego?.region ?: actual.region,
+            incluyeInsertos = actual.incluyeInsertos,
         )
         viewModelScope.launch {
             _estado.update { it.copy(enviando = true, error = null) }
@@ -368,6 +377,8 @@ class VenderViewModel(
                     incluyeCaja = elemento.incluyeCaja,
                     incluyeManual = elemento.incluyeManual,
                     juego = elemento.juego,
+                    region = elemento.region,
+                    incluyeInsertos = elemento.incluyeInsertos,
                 )
             }
         }
@@ -401,6 +412,8 @@ class VenderViewModel(
                 incluyeManual = anuncio.incluyeManual,
                 descripcion = anuncio.descripcion.orEmpty(),
                 juego = anuncio.juego,
+                region = anuncio.region,
+                incluyeInsertos = anuncio.incluyeInsertos,
                 fotos = anuncio.fotos.sortedBy { foto -> foto.posicion }.map { foto -> FotoFormulario.Existente(foto.id, foto.url) },
                 carga = EstadoCarga.Contenido(Unit),
                 error = if (anuncio.estado == EstadoAnuncio.VENDIDO) Mensaje.DeRecursos(Res.string.error_vendido_no_editable) else null,

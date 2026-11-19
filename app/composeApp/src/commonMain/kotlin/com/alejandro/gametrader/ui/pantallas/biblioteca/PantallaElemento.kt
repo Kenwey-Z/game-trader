@@ -1,5 +1,7 @@
 package com.alejandro.gametrader.ui.pantallas.biblioteca
 
+import com.alejandro.gametrader.ui.componentes.CampoRegion
+import com.alejandro.gametrader.recursos.incluye_insertos
 import com.alejandro.gametrader.ui.plataforma.rememberLanzadorCamara
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -166,6 +168,8 @@ fun PantallaElemento(elementoId: Long?, alVolver: () -> Unit) {
                 }
                 FilaInterruptor(stringResource(Res.string.campo_incluye_caja), estado.incluyeCaja, viewModel::cambiarCaja)
                 FilaInterruptor(stringResource(Res.string.campo_incluye_manual), estado.incluyeManual, viewModel::cambiarManual)
+                FilaInterruptor(stringResource(Res.string.incluye_insertos), estado.incluyeInsertos, viewModel::cambiarInsertos)
+                CampoRegion(estado.region, estado.juego, viewModel::cambiarRegion)
                 CampoTexto(
                     valor = estado.comentario,
                     alCambiar = viewModel::cambiarComentario,
