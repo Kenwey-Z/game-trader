@@ -86,6 +86,7 @@ public class PanelPortadas extends JPanel {
         botonSustituir.addActionListener(e -> sustituir());
         mostrar(null);
         cargar();
+        RecargaAutomatica.activar(this, tabla, this::cargar);
     }
 
     private static JLabel vistaCaratula() {

@@ -80,6 +80,7 @@ public class PanelUsuarios extends JPanel {
             }
         });
         cargar();
+        RecargaAutomatica.activar(this, tabla, this::cargar);
     }
 
     private void cargar() {

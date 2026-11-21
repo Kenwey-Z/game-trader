@@ -98,6 +98,7 @@ public class PanelRegistro extends JPanel {
             if ((e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0 && isShowing()) cargar();
         });
         cargar();
+        RecargaAutomatica.activar(this, tabla, this::cargar);
     }
 
     private void cargar() {
