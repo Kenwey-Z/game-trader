@@ -414,4 +414,6 @@ Al publicar la app en internet con ngrok y pasarla a amigos, salieron necesidade
 
 **Qué pasa con el resto del documento:** los principios de diseño (apartados 1 a 5) siguen igual. Las fases 9, 10, 13 y 14 que no entran en los bloques, y la hoja de ruta 2.0 salvo el catálogo, pasan a líneas futuras.
 
+**Cambio de plan del 21 de noviembre:** después del bloque 3 entra un **rediseño acotado de la interfaz con estilo neumórfico** (el tema y los componentes comunes, con animaciones y textos con buen contraste, en el móvil y el ordenador, en modo claro y oscuro) y después el bloque 4. Para que quepa antes del 23, los bloques **5 (easter egg), 6 (tiendas) y 7 (guía anti-réplicas) pasan a líneas futuras**. También entra que las tablas de la app de gestión se recarguen solas.
+
 **Cambios hechos el 18 de noviembre, antes de los bloques:** los favoritos se guardan en el servidor (antes en cada dispositivo), para ver los mismos en el móvil y en el ordenador; y el instalador de Windows propone Archivos de programa. El detalle está en el diario.

@@ -112,6 +112,7 @@ Una base de datos nueva se crea siempre con `schema.sql`. Pero si un servidor ya
 | `migraciones/1.4.0.sql` | 1.3.1 → 1.4.0 | Tablas `juego_catalogo` y `caratula_juego`, y el enlace opcional `juego_id` en `anuncio`, `elemento_biblioteca` y `deseo`. El catálogo se queda vacío: se rellena con el importador |
 | `migraciones/1.4.1.sql` | 1.4.0 → 1.4.1 | Tabla `caratula_propuesta` (portadas que mandan los usuarios), `juego_id` en `resena`, los avisos `CARATULA_APROBADA` y `CARATULA_RECHAZADA` y las acciones de portada del registro de moderación |
 | `migraciones/1.4.2.sql` | 1.4.1 → 1.4.2 | Ficha retro: `region` e `incluye_insertos` en `anuncio` y `elemento_biblioteca`. Los que ya enlazaban un juego del catálogo toman su región |
+| `migraciones/1.4.3.sql` | 1.4.2 → 1.4.3 | Condiciones de la lista de deseos: `region`, `completitud_minima` y `precio_maximo` en `deseo`, y el aviso `DESEO_EN_BIBLIOTECA` |
 
 Antes, una copia con `exportar-datos.ps1`. Luego, en la carpeta `database`, cada script que falte, en orden:
 
