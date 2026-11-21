@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.componentes
 
+import com.alejandro.gametrader.modelo.RegionJuego
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -72,6 +73,8 @@ fun TarjetaAnuncio(
     precioAnterior: Double? = null,
     // Para que la foto vuele al detalle del anuncio al abrirlo
     anuncioId: Long? = null,
+    // Ficha retro: la región, si se conoce
+    region: RegionJuego? = null,
 ) {
     if (anuncioId != null) FotosVistas.guardar(anuncioId, urlFoto)
     val interaccion = remember { MutableInteractionSource() }
@@ -147,7 +150,7 @@ fun TarjetaAnuncio(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = stringResource(textoCajaManual(incluyeCaja, incluyeManual)),
+                text = textoFichaRetro(conservacion, incluyeCaja, incluyeManual, region),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

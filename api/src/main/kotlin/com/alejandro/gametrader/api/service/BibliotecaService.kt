@@ -46,9 +46,11 @@ class BibliotecaService(
             usuario = buscarUsuario(usuarioId),
             producto = catalogo.productoDe(peticion.titulo!!, peticion.tipo!!, peticion.plataformaId!!, juego),
             juego = juego,
+            region = juego?.region ?: peticion.region,
             conservacion = peticion.conservacion!!,
             incluyeCaja = peticion.incluyeCaja,
             incluyeManual = peticion.incluyeManual,
+            incluyeInsertos = peticion.incluyeInsertos,
             comentario = peticion.comentario?.trim()?.ifBlank { null },
         )
         return elementoRepository.save(elemento).toResponse()
@@ -60,9 +62,11 @@ class BibliotecaService(
         val juego = catalogo.juegoDe(peticion.juegoId)
         elemento.producto = catalogo.productoDe(peticion.titulo!!, peticion.tipo!!, peticion.plataformaId!!, juego)
         elemento.juego = juego
+        elemento.region = juego?.region ?: peticion.region
         elemento.conservacion = peticion.conservacion!!
         elemento.incluyeCaja = peticion.incluyeCaja
         elemento.incluyeManual = peticion.incluyeManual
+        elemento.incluyeInsertos = peticion.incluyeInsertos
         elemento.comentario = peticion.comentario?.trim()?.ifBlank { null }
         return elemento.toResponse()
     }

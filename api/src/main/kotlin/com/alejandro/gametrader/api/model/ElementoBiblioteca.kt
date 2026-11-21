@@ -30,6 +30,10 @@ class ElementoBiblioteca(
     @JoinColumn(name = "juego_id")
     var juego: JuegoCatalogo? = null,
 
+    // Región de la copia: la del juego del catálogo, o la que indique el vendedor (opcional)
+    @Enumerated(EnumType.STRING)
+    var region: RegionJuego? = null,
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     var conservacion: EstadoConservacion,
@@ -39,6 +43,10 @@ class ElementoBiblioteca(
 
     @Column(name = "incluye_manual", nullable = false)
     var incluyeManual: Boolean = false,
+
+    // Folletos, pósteres, tarjetas...
+    @Column(name = "incluye_insertos", nullable = false)
+    var incluyeInsertos: Boolean = false,
 
     @Column(length = 500)
     var comentario: String? = null,

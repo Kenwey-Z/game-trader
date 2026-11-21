@@ -78,3 +78,15 @@ class CaratulaPropuesta(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
 )
+
+// Lo completa que está una copia, para la etiqueta de la ficha retro. Se calcula, no se guarda: precintado es la
+// conservación "sin abrir", completo (CIB) es con caja y manual, "con caja" es con caja pero sin manual, y suelto es
+// sin caja. Los mismos valores que la app
+enum class Completitud { SUELTO, CON_CAJA, COMPLETO, PRECINTADO }
+
+fun completitud(conservacion: EstadoConservacion, incluyeCaja: Boolean, incluyeManual: Boolean): Completitud = when {
+    conservacion == EstadoConservacion.SIN_ABRIR -> Completitud.PRECINTADO
+    incluyeCaja && incluyeManual -> Completitud.COMPLETO
+    incluyeCaja -> Completitud.CON_CAJA
+    else -> Completitud.SUELTO
+}

@@ -71,6 +71,9 @@ data class Anuncio(
     val fotos: List<FotoAnuncio> = emptyList(),
     // Juego del catálogo enlazado, o null si se publicó con el título escrito a mano
     val juego: JuegoCatalogo? = null,
+    // Ficha retro: región de la copia (la del juego del catálogo, o la que indicó el vendedor) e insertos
+    val region: RegionJuego? = null,
+    val incluyeInsertos: Boolean = false,
 ) {
     // La primera foto es la portada del anuncio
     val fotoPrincipal: FotoAnuncio? get() = fotos.minByOrNull { it.posicion }
@@ -86,9 +89,12 @@ data class FiltrosCatalogo(
     val conservacion: EstadoConservacion? = null,
     val precioMin: Double? = null,
     val precioMax: Double? = null,
+    // Ficha retro
+    val region: RegionJuego? = null,
+    val completitud: Completitud? = null,
 ) {
     // Número de filtros aplicados, sin contar el texto, para mostrarlo junto al botón de filtros
-    val cantidad: Int get() = listOfNotNull(plataformaId, modeloId, tipo, conservacion, precioMin, precioMax).size
+    val cantidad: Int get() = listOfNotNull(plataformaId, modeloId, tipo, conservacion, precioMin, precioMax, region, completitud).size
 
     val vacios: Boolean get() = cantidad == 0 && texto.isBlank()
 }

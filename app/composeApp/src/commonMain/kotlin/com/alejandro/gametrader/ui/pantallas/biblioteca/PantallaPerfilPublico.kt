@@ -165,6 +165,7 @@ fun PantallaPerfilPublico(
                                             plataforma = anuncio.plataforma,
                                             precio = anuncio.precio,
                                             conservacion = anuncio.conservacion,
+                                            region = anuncio.region,
                                             incluyeCaja = anuncio.incluyeCaja,
                                             incluyeManual = anuncio.incluyeManual,
                                             urlFoto = anuncio.fotoPrincipal?.let { viewModel.urlFoto(it.url) },

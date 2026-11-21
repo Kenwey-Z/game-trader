@@ -1,5 +1,14 @@
 package com.alejandro.gametrader.ui.componentes
 
+import org.jetbrains.compose.resources.stringResource
+import androidx.compose.runtime.Composable
+import com.alejandro.gametrader.recursos.completitud_precintado
+import com.alejandro.gametrader.recursos.completitud_completo
+import com.alejandro.gametrader.recursos.completitud_con_caja
+import com.alejandro.gametrader.recursos.completitud_suelto
+import com.alejandro.gametrader.modelo.completitudDe
+import com.alejandro.gametrader.modelo.RegionJuego
+import com.alejandro.gametrader.modelo.Completitud
 import com.alejandro.gametrader.modelo.CategoriaReporte
 import com.alejandro.gametrader.modelo.EstadoAnuncio
 import com.alejandro.gametrader.modelo.EstadoConservacion
@@ -137,4 +146,18 @@ fun TipoReporte.tituloFormulario(): StringResource = when (this) {
     TipoReporte.ANUNCIO -> Res.string.reportar_anuncio
     TipoReporte.USUARIO -> Res.string.reportar_usuario
     TipoReporte.APP -> Res.string.reportar_app
+}
+
+fun Completitud.texto(): StringResource = when (this) {
+    Completitud.SUELTO -> Res.string.completitud_suelto
+    Completitud.CON_CAJA -> Res.string.completitud_con_caja
+    Completitud.COMPLETO -> Res.string.completitud_completo
+    Completitud.PRECINTADO -> Res.string.completitud_precintado
+}
+
+// La línea de la ficha retro en las tarjetas: "Completo (CIB) · PAL España". Sin región, solo la completitud
+@Composable
+fun textoFichaRetro(conservacion: EstadoConservacion, incluyeCaja: Boolean, incluyeManual: Boolean, region: RegionJuego?): String {
+    val completitud = stringResource(completitudDe(conservacion, incluyeCaja, incluyeManual).texto())
+    return region?.let { completitud + " · " + stringResource(it.texto()) } ?: completitud
 }

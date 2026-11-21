@@ -87,6 +87,7 @@ fun PantallaFavoritos(alAbrirAnuncio: (Long) -> Unit) {
                 plataforma = anuncio.plataforma,
                 precio = anuncio.precio,
                 conservacion = anuncio.conservacion,
+                region = anuncio.region,
                 incluyeCaja = anuncio.incluyeCaja,
                 incluyeManual = anuncio.incluyeManual,
                 urlFoto = viewModel.urlFoto(favorito),

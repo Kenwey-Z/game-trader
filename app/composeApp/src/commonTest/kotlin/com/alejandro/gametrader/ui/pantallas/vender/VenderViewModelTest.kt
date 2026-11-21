@@ -246,4 +246,21 @@ class VenderViewModelTest {
         viewModel.cambiarTipo(TipoProducto.ACCESORIO)
         assertNull(viewModel.estado.value.juego)
     }
+
+    @Test
+    fun `al elegir un juego del catalogo la region es la suya y se envia con los insertos`() = runTest(UnconfinedTestDispatcher()) {
+        val (entorno, viewModel) = crear()
+        viewModel.cambiarRegion(RegionJuego.NTSC_J)
+        viewModel.elegirJuego(zelda)
+        viewModel.cambiarInsertos(true)
+        viewModel.cambiarPrecio("30")
+        viewModel.cambiarConservacion(EstadoConservacion.BUENO)
+        assertEquals(RegionJuego.PAL, viewModel.estado.value.region)
+
+        viewModel.guardar()
+        esperarA { viewModel.estado.value.guardadoId != null }
+        val cuerpo = (entorno.peticiones.first { it.method == HttpMethod.Post && it.url.encodedPath == "/api/anuncios" }.body as TextContent).text
+        assertTrue(cuerpo.contains("\"region\":\"PAL\""))
+        assertTrue(cuerpo.contains("\"incluyeInsertos\":true"))
+    }
 }

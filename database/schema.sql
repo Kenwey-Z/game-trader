@@ -121,11 +121,15 @@ CREATE TABLE anuncio (
     modelo_id          BIGINT,
     -- Juego del catálogo al que corresponde, si se eligió al publicar (si no, solo cuenta el título escrito)
     juego_id           BIGINT,
+    -- Región de la copia: la del juego del catálogo si se eligió uno; si no, la que indique el vendedor (opcional)
+    region             ENUM('PAL_ESP', 'PAL', 'NTSC_U', 'NTSC_J', 'OTRA'),
     descripcion        TEXT,
     precio             DECIMAL(8,2) NOT NULL CHECK (precio > 0),
     conservacion       ENUM('SIN_ABRIR', 'COMO_NUEVO', 'MUY_BUENO', 'BUENO', 'ACEPTABLE', 'PARA_PIEZAS') NOT NULL,
     incluye_caja       BOOLEAN NOT NULL DEFAULT FALSE,
     incluye_manual     BOOLEAN NOT NULL DEFAULT FALSE,
+    -- Folletos, pósteres, tarjetas... Con la caja y el manual dicen lo completa que está la copia
+    incluye_insertos   BOOLEAN NOT NULL DEFAULT FALSE,
     estado             ENUM('DISPONIBLE', 'RESERVADO', 'VENDIDO', 'RETIRADO') NOT NULL DEFAULT 'DISPONIBLE',
     fecha_publicacion  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     fecha_venta        DATETIME,
@@ -153,9 +157,11 @@ CREATE TABLE elemento_biblioteca (
     usuario_id      BIGINT NOT NULL,
     producto_id     BIGINT NOT NULL,
     juego_id        BIGINT,
+    region          ENUM('PAL_ESP', 'PAL', 'NTSC_U', 'NTSC_J', 'OTRA'),
     conservacion    ENUM('SIN_ABRIR', 'COMO_NUEVO', 'MUY_BUENO', 'BUENO', 'ACEPTABLE', 'PARA_PIEZAS') NOT NULL,
     incluye_caja    BOOLEAN NOT NULL DEFAULT FALSE,
     incluye_manual  BOOLEAN NOT NULL DEFAULT FALSE,
+    incluye_insertos BOOLEAN NOT NULL DEFAULT FALSE,
     comentario      VARCHAR(500),
     foto            VARCHAR(255),
     -- Juegos favoritos: como mucho 4 objetos destacados por usuario, que salen arriba en su biblioteca

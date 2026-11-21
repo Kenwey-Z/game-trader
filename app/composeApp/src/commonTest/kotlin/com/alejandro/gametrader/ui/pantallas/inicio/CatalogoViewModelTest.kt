@@ -1,5 +1,7 @@
 package com.alejandro.gametrader.ui.pantallas.inicio
 
+import com.alejandro.gametrader.modelo.RegionJuego
+import com.alejandro.gametrader.modelo.Completitud
 import com.alejandro.gametrader.EntornoPrueba
 import com.alejandro.gametrader.datos.AnuncioRepository
 import com.alejandro.gametrader.datos.FavoritoRepository
@@ -75,7 +77,10 @@ class CatalogoViewModelTest {
         esperarA { viewModel.estado.value.anuncios is EstadoCarga.Contenido }
 
         viewModel.aplicarFiltros(
-            FiltrosCatalogo(plataformaId = 2, tipo = TipoProducto.JUEGO, conservacion = EstadoConservacion.BUENO, precioMax = 50.0),
+            FiltrosCatalogo(
+                plataformaId = 2, tipo = TipoProducto.JUEGO, conservacion = EstadoConservacion.BUENO, precioMax = 50.0,
+                region = RegionJuego.PAL_ESP, completitud = Completitud.COMPLETO,
+            ),
         )
         esperarA { entorno.peticiones.any { it.url.parameters["plataformaId"] == "2" } }
 
@@ -83,6 +88,8 @@ class CatalogoViewModelTest {
         assertEquals("JUEGO", parametros["tipo"])
         assertEquals("BUENO", parametros["conservacion"])
         assertEquals("50.0", parametros["precioMax"])
+        assertEquals("PAL_ESP", parametros["region"])
+        assertEquals("COMPLETO", parametros["completitud"])
         esperarA { entorno.preferencias.actuales.filtros.plataformaId == 2L }
     }
 

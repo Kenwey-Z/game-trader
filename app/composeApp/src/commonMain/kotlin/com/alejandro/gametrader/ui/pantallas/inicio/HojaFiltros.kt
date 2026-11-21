@@ -1,5 +1,9 @@
 package com.alejandro.gametrader.ui.pantallas.inicio
 
+import com.alejandro.gametrader.recursos.filtro_region
+import com.alejandro.gametrader.recursos.filtro_completitud
+import com.alejandro.gametrader.modelo.RegionJuego
+import com.alejandro.gametrader.modelo.Completitud
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -107,6 +111,20 @@ fun HojaFiltros(
                     EstadoConservacion.entries.map { OpcionDesplegable<EstadoConservacion?>(it, stringResource(it.texto())) },
                 seleccionado = borrador.conservacion,
                 alElegir = { borrador = borrador.copy(conservacion = it) },
+            )
+            Desplegable(
+                etiqueta = stringResource(Res.string.filtro_completitud),
+                opciones = listOf(OpcionDesplegable<Completitud?>(null, todas)) +
+                    Completitud.entries.map { OpcionDesplegable<Completitud?>(it, stringResource(it.texto())) },
+                seleccionado = borrador.completitud,
+                alElegir = { borrador = borrador.copy(completitud = it) },
+            )
+            Desplegable(
+                etiqueta = stringResource(Res.string.filtro_region),
+                opciones = listOf(OpcionDesplegable<RegionJuego?>(null, todas)) +
+                    RegionJuego.entries.map { OpcionDesplegable<RegionJuego?>(it, stringResource(it.texto())) },
+                seleccionado = borrador.region,
+                alElegir = { borrador = borrador.copy(region = it) },
             )
 
             Text(stringResource(Res.string.filtro_precio), style = MaterialTheme.typography.titleSmall)

@@ -3,6 +3,7 @@ package com.alejandro.gametrader.datos.remoto
 import com.alejandro.gametrader.modelo.CategoriaReporte
 import com.alejandro.gametrader.modelo.EstadoAnuncio
 import com.alejandro.gametrader.modelo.EstadoConservacion
+import com.alejandro.gametrader.modelo.RegionJuego
 import com.alejandro.gametrader.modelo.TipoProducto
 import com.alejandro.gametrader.modelo.TipoReporte
 import com.alejandro.gametrader.modelo.Usuario
@@ -82,6 +83,8 @@ data class AnuncioPeticion(
     val incluyeManual: Boolean,
     // Juego del catálogo elegido en el buscador, o null si el título se escribió a mano
     val juegoId: Long? = null,
+    val region: RegionJuego? = null,
+    val incluyeInsertos: Boolean = false,
 )
 
 @Serializable
@@ -101,6 +104,8 @@ data class ElementoBibliotecaPeticion(
     val incluyeManual: Boolean,
     val comentario: String?,
     val juegoId: Long? = null,
+    val region: RegionJuego? = null,
+    val incluyeInsertos: Boolean = false,
 )
 
 @Serializable

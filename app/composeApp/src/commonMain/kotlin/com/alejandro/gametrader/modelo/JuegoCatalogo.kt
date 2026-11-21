@@ -17,3 +17,15 @@ data class JuegoCatalogo(
     val codigoSerie: String? = null,
     val caratulaUrl: String? = null,
 )
+
+// Lo completa que está una copia, para la etiqueta de la ficha retro. Se calcula con la misma regla que la API:
+// precintado es la conservación "sin abrir", completo (CIB) es con caja y manual, "con caja" es con caja pero sin manual,
+// y suelto es sin caja
+enum class Completitud { SUELTO, CON_CAJA, COMPLETO, PRECINTADO }
+
+fun completitudDe(conservacion: EstadoConservacion, incluyeCaja: Boolean, incluyeManual: Boolean): Completitud = when {
+    conservacion == EstadoConservacion.SIN_ABRIR -> Completitud.PRECINTADO
+    incluyeCaja && incluyeManual -> Completitud.COMPLETO
+    incluyeCaja -> Completitud.CON_CAJA
+    else -> Completitud.SUELTO
+}

@@ -4,7 +4,9 @@ import com.alejandro.gametrader.api.dto.AnuncioRequest
 import com.alejandro.gametrader.api.exception.ApiException
 import com.alejandro.gametrader.api.model.EstadoAnuncio
 import com.alejandro.gametrader.api.model.EstadoConservacion
+import com.alejandro.gametrader.api.model.JuegoCatalogo
 import com.alejandro.gametrader.api.model.Producto
+import com.alejandro.gametrader.api.model.RegionJuego
 import com.alejandro.gametrader.api.model.TipoProducto
 import com.alejandro.gametrader.api.repository.AnuncioRepository
 import com.alejandro.gametrader.api.repository.ModeloRepository
@@ -35,7 +37,8 @@ class AnuncioServiceTest {
     private val usuarioRepository = mock(UsuarioRepository::class.java)
     private val almacen = mock(AlmacenFotos::class.java)
     private val avisoService = mock(AvisoService::class.java)
-    private val servicio = AnuncioService(anuncioRepository, CatalogoService(plataformaRepository, productoRepository, mock(ModeloRepository::class.java), mock(JuegoCatalogoRepository::class.java)), usuarioRepository, almacen, avisoService)
+    private val juegoRepository = mock(JuegoCatalogoRepository::class.java)
+    private val servicio = AnuncioService(anuncioRepository, CatalogoService(plataformaRepository, productoRepository, mock(ModeloRepository::class.java), juegoRepository), usuarioRepository, almacen, avisoService)
 
     private val peticion = AnuncioRequest(
         titulo = "Super Mario Bros. 3",
@@ -162,5 +165,21 @@ class AnuncioServiceTest {
         servicio.actualizar(LAURA.id!!, 10, peticion.copy(precio = BigDecimal("40.0")))
 
         verify(avisoService, never()).avisarCambioPrecio(cualquiera(), cualquiera())
+    }
+
+    @Test
+    fun `si se elige un juego del catalogo la region es la suya y no la escrita`() {
+        val anuncio = anuncioDeLaura()
+        existe(anuncio)
+        productoExistente()
+        val juego = JuegoCatalogo(
+            plataforma = NES, titulo = "Super Mario Bros. 3", region = RegionJuego.PAL_ESP,
+            nombreOriginal = "Super Mario Bros. 3 (Spain)", id = 7,
+        )
+        `when`(juegoRepository.findById(7)).thenReturn(Optional.of(juego))
+
+        val respuesta = servicio.actualizar(LAURA.id!!, 10, peticion.copy(juegoId = 7, region = RegionJuego.NTSC_J))
+
+        assertEquals(RegionJuego.PAL_ESP, respuesta.region)
     }
 }

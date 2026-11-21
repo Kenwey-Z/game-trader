@@ -5,7 +5,9 @@ import com.alejandro.gametrader.api.dto.AnuncioResponse
 import com.alejandro.gametrader.api.dto.toResponse
 import com.alejandro.gametrader.api.exception.ApiException
 import com.alejandro.gametrader.api.model.Anuncio
+import com.alejandro.gametrader.api.model.Completitud
 import com.alejandro.gametrader.api.model.EstadoAnuncio
+import com.alejandro.gametrader.api.model.RegionJuego
 import com.alejandro.gametrader.api.model.EstadoConservacion
 import com.alejandro.gametrader.api.model.Rol
 import com.alejandro.gametrader.api.model.TipoProducto
@@ -40,6 +42,8 @@ class AnuncioService(
         precioMin: BigDecimal?,
         precioMax: BigDecimal?,
         texto: String?,
+        region: RegionJuego? = null,
+        completitud: Completitud? = null,
     ): List<AnuncioResponse> =
         anuncioRepository.buscar(
             estados = listOf(EstadoAnuncio.DISPONIBLE, EstadoAnuncio.RESERVADO),
@@ -51,6 +55,8 @@ class AnuncioService(
             precioMin = precioMin,
             precioMax = precioMax,
             texto = texto.limpio(),
+            region = region,
+            completitud = completitud?.name,
         ).map { it.toResponse() }
 
     @Transactional(readOnly = true)
@@ -79,12 +85,14 @@ class AnuncioService(
                 vendedor = vendedor,
                 producto = catalogo.productoDe(peticion.titulo!!, peticion.tipo!!, peticion.plataformaId!!, juego),
                 juego = juego,
+                region = juego?.region ?: peticion.region,
                 modelo = catalogo.modeloDe(peticion.modeloId, peticion.tipo!!, peticion.plataformaId!!),
                 descripcion = peticion.descripcion?.trim()?.ifBlank { null },
                 precio = peticion.precio!!,
                 conservacion = peticion.conservacion!!,
                 incluyeCaja = peticion.incluyeCaja,
                 incluyeManual = peticion.incluyeManual,
+                incluyeInsertos = peticion.incluyeInsertos,
             )
         )
         // A quien lo tiene en su lista de deseos le llega un aviso
@@ -101,6 +109,7 @@ class AnuncioService(
         val juego = catalogo.juegoDe(peticion.juegoId)
         anuncio.producto = catalogo.productoDe(peticion.titulo!!, peticion.tipo!!, peticion.plataformaId!!, juego)
         anuncio.juego = juego
+        anuncio.region = juego?.region ?: peticion.region
         anuncio.modelo = catalogo.modeloDe(peticion.modeloId, peticion.tipo!!, peticion.plataformaId!!)
         anuncio.descripcion = peticion.descripcion?.trim()?.ifBlank { null }
         // Si cambia el precio, se avisa a quien lo tiene en favoritos. compareTo y no equals: 40.0 y 40.00 son el mismo
@@ -110,6 +119,7 @@ class AnuncioService(
         anuncio.conservacion = peticion.conservacion!!
         anuncio.incluyeCaja = peticion.incluyeCaja
         anuncio.incluyeManual = peticion.incluyeManual
+        anuncio.incluyeInsertos = peticion.incluyeInsertos
         return anuncio.toResponse()
     }
 

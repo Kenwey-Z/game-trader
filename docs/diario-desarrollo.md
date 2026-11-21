@@ -1399,3 +1399,23 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | Mirar también los nombres de los archivos | Una lista de juegos prohibidos a mano | Es la información que ya traen las listas, y sirve para todos los casos parecidos |
 | No borrar nada si la lista viene muy corta | Borrar siempre lo que sobra | Una descarga cortada no puede vaciar el catálogo |
 | Agrupar por "una palabra empieza por lo escrito" | Puntuar cada resultado | Es una regla que se explica en una frase y se hace en la propia consulta |
+
+---
+
+## Bloque 2 · Ficha retro: región y completitud
+
+**Rama:** `feature/ficha-retro`. **Fecha:** 19/11/2026.
+
+- **Región** de cada copia en anuncios y objetos de biblioteca. Si se elige un juego del catálogo, es la suya y no se puede cambiar (la API también lo obliga); si el título se escribe a mano, se elige con unos chips y es opcional.
+- **Completitud:** a la caja y el manual se añaden los **insertos** (folletos, pósteres, tarjetas). La etiqueta se calcula, no se guarda: **Precintado** si la conservación es "sin abrir", **Completo (CIB)** con caja y manual, **Con caja** con caja pero sin manual, y **Suelto** sin caja. La misma regla está en la API (para filtrar y en las respuestas) y en la app (para las tarjetas), con sus pruebas en los dos lados.
+- **Dónde se ve:** en las tarjetas de anuncio y de biblioteca, una línea "Completo (CIB) · PAL España"; en el detalle del anuncio, la completitud (con "Con insertos" si los lleva) y la región.
+- **Filtros nuevos** en Inicio: región y completitud, y en la API (`region` y `completitud` en `/api/anuncios`).
+- **Base de datos:** `region` e `incluye_insertos` en `anuncio` y `elemento_biblioteca`. `migraciones/1.4.2.sql`, que además da su región a los que ya enlazaban un juego del catálogo. La demo toma la región del juego al enlazarse.
+- **Pruebas:** en la API, 4 (la regla de completitud, la respuesta y que manda la región del juego del catálogo); en la app, 5 (la regla, los filtros, el envío de la región y los insertos).
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| "Precintado" es la conservación "sin abrir" | Una columna `precintado` | Ya existía ese valor: dos datos que dicen lo mismo acabarían contradiciéndose |
+| La completitud se calcula | Guardarla en una columna | Sale de tres datos que ya están; guardada, habría que mantenerla al día en cada cambio |
+| La región del juego del catálogo manda | Dejar que el vendedor la cambie | El juego del catálogo es una edición concreta de una región; si es otra, es otro juego del catálogo |
+| "Con caja" para caja sin manual | Sin etiqueta | Se pidió así: cada copia tiene siempre una etiqueta |

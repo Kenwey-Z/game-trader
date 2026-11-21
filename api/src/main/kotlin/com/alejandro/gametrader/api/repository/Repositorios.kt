@@ -23,6 +23,7 @@ import com.alejandro.gametrader.api.model.Oferta
 import com.alejandro.gametrader.api.model.PeticionDesbloqueo
 import com.alejandro.gametrader.api.model.Plataforma
 import com.alejandro.gametrader.api.model.Producto
+import com.alejandro.gametrader.api.model.RegionJuego
 import com.alejandro.gametrader.api.model.Reporte
 import com.alejandro.gametrader.api.model.Resena
 import com.alejandro.gametrader.api.model.TipoProducto
@@ -89,6 +90,13 @@ interface AnuncioRepository : JpaRepository<Anuncio, Long> {
           AND (:precioMax IS NULL OR a.precio <= :precioMax)
           AND (:texto IS NULL OR LOWER(p.titulo) LIKE LOWER(CONCAT('%', :texto, '%')))
           AND (:vendedorId IS NULL OR v.id = :vendedorId)
+          AND (:region IS NULL OR a.region = :region)
+          AND (:completitud IS NULL
+               OR (:completitud = 'PRECINTADO' AND a.conservacion = com.alejandro.gametrader.api.model.EstadoConservacion.SIN_ABRIR)
+               OR (:completitud <> 'PRECINTADO' AND a.conservacion <> com.alejandro.gametrader.api.model.EstadoConservacion.SIN_ABRIR
+                   AND ((:completitud = 'COMPLETO' AND a.incluyeCaja = TRUE AND a.incluyeManual = TRUE)
+                     OR (:completitud = 'CON_CAJA' AND a.incluyeCaja = TRUE AND a.incluyeManual = FALSE)
+                     OR (:completitud = 'SUELTO' AND a.incluyeCaja = FALSE))))
         ORDER BY a.fechaPublicacion DESC
         """
     )
@@ -102,6 +110,9 @@ interface AnuncioRepository : JpaRepository<Anuncio, Long> {
         @Param("precioMin") precioMin: BigDecimal?,
         @Param("precioMax") precioMax: BigDecimal?,
         @Param("texto") texto: String?,
+        @Param("region") region: RegionJuego? = null,
+        // El nombre de un valor de Completitud; las reglas son las mismas que las de la función completitud()
+        @Param("completitud") completitud: String? = null,
     ): List<Anuncio>
 
     @Query(

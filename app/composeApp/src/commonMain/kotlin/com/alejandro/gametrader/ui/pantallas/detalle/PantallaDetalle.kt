@@ -1,5 +1,10 @@
 package com.alejandro.gametrader.ui.pantallas.detalle
 
+import com.alejandro.gametrader.recursos.con_insertos
+import com.alejandro.gametrader.recursos.region_sin_indicar
+import com.alejandro.gametrader.recursos.campo_region
+import com.alejandro.gametrader.recursos.filtro_completitud
+import com.alejandro.gametrader.modelo.completitudDe
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -321,6 +326,13 @@ private fun DatosAnuncio(anuncio: Anuncio, alAbrirVendedor: ((Long) -> Unit)?) {
             stringResource(anuncio.conservacion.texto()) + " · " +
                 stringResource(textoCajaManual(anuncio.incluyeCaja, anuncio.incluyeManual)),
         )
+        // Ficha retro: lo completo que está (y si lleva insertos) y su región
+        DatoFila(
+            stringResource(Res.string.filtro_completitud),
+            stringResource(completitudDe(anuncio.conservacion, anuncio.incluyeCaja, anuncio.incluyeManual).texto()) +
+                (if (anuncio.incluyeInsertos) " · " + stringResource(Res.string.con_insertos) else ""),
+        )
+        DatoFila(stringResource(Res.string.campo_region), stringResource(anuncio.region?.texto() ?: Res.string.region_sin_indicar))
 
         HorizontalDivider()
         Text(stringResource(Res.string.detalle_descripcion), style = MaterialTheme.typography.titleMedium)

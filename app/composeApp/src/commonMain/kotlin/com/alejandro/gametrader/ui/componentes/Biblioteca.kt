@@ -143,7 +143,7 @@ fun TarjetaElemento(
             Text(elemento.plataforma, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
                 stringResource(elemento.conservacion.texto()) + " · " +
-                    stringResource(textoCajaManual(elemento.incluyeCaja, elemento.incluyeManual)),
+                    textoFichaRetro(elemento.conservacion, elemento.incluyeCaja, elemento.incluyeManual, elemento.region),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
