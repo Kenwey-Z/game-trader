@@ -31,6 +31,7 @@ class BibliotecaService(
     private val almacen: AlmacenFotos,
     private val resenaRepository: ResenaRepository,
     private val deseoRepository: DeseoRepository,
+    private val avisoService: AvisoService,
 ) {
 
     @Transactional(readOnly = true)
@@ -53,7 +54,10 @@ class BibliotecaService(
             incluyeInsertos = peticion.incluyeInsertos,
             comentario = peticion.comentario?.trim()?.ifBlank { null },
         )
-        return elementoRepository.save(elemento).toResponse()
+        val guardado = elementoRepository.save(elemento)
+        // A quien lo tiene en su lista de deseos le llega un aviso, si el dueño acepta ofertas
+        avisoService.avisarDeseosEnBiblioteca(guardado)
+        return guardado.toResponse()
     }
 
     @Transactional

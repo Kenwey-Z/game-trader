@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.EventBusy
+import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Gavel
@@ -43,6 +44,7 @@ import com.alejandro.gametrader.recursos.aviso_caratula_aprobada
 import com.alejandro.gametrader.recursos.aviso_caratula_rechazada
 import com.alejandro.gametrader.recursos.aviso_caratula_ya_tiene
 import com.alejandro.gametrader.recursos.aviso_deseo_en_venta
+import com.alejandro.gametrader.recursos.aviso_deseo_en_biblioteca
 import com.alejandro.gametrader.recursos.aviso_favorito_bajo
 import com.alejandro.gametrader.recursos.aviso_favorito_subio
 import com.alejandro.gametrader.recursos.aviso_favorito_texto
@@ -69,9 +71,15 @@ import org.jetbrains.compose.resources.stringResource
 
 // Lista de avisos: reservas que me han cancelado, anuncios nuevos de mi lista de deseos, reportes míos ya cerrados
 // (con la respuesta del soporte) y lo que ha hecho el administrador con mis anuncios o mi cuenta (con el motivo), el
-// más reciente arriba. Al tocar uno se abre el anuncio del que habla, o "Mis reportes"
+// más reciente arriba. Al tocar uno se abre el anuncio del que habla, "Mis reportes" o la biblioteca de quien tiene algo
+// de mi lista de deseos
 @Composable
-fun PantallaAvisos(alVolver: () -> Unit, alAbrirAnuncio: (Long) -> Unit, alAbrirReportes: () -> Unit) {
+fun PantallaAvisos(
+    alVolver: () -> Unit,
+    alAbrirAnuncio: (Long) -> Unit,
+    alAbrirReportes: () -> Unit,
+    alAbrirBiblioteca: (usuarioId: Long, nombre: String) -> Unit,
+) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel { AvisosViewModel(contenedor.avisos, contenedor.notificaciones) }
     val estado by viewModel.estado.collectAsStateWithLifecycle()
@@ -95,6 +103,8 @@ fun PantallaAvisos(alVolver: () -> Unit, alAbrirAnuncio: (Long) -> Unit, alAbrir
                         val alPulsar = when {
                             aviso.tipo.esDeReporte() -> alAbrirReportes
                             aviso.anuncioId != null -> { { alAbrirAnuncio(aviso.anuncioId) } }
+                            aviso.tipo == TipoAviso.DESEO_EN_BIBLIOTECA ->
+                                duenoDeBiblioteca(aviso)?.let { (id, nombre) -> { alAbrirBiblioteca(id, nombre) } }
                             else -> null
                         }
                         FilaAviso(aviso, alPulsar)
@@ -128,6 +138,8 @@ private fun FilaAviso(aviso: Aviso, alPulsar: (() -> Unit)?) {
         }
         TipoAviso.CARATULA_APROBADA -> stringResource(Res.string.aviso_caratula_aprobada, aviso.titulo)
         TipoAviso.CARATULA_RECHAZADA -> stringResource(Res.string.aviso_caratula_rechazada, aviso.titulo)
+        TipoAviso.DESEO_EN_BIBLIOTECA ->
+            stringResource(Res.string.aviso_deseo_en_biblioteca, duenoDeBiblioteca(aviso)?.second.orEmpty(), aviso.titulo)
     }
     // Lo que acompaña al aviso: la respuesta del soporte, o el motivo de la sanción
     val explicacion = aviso.detalle?.let {
@@ -157,6 +169,7 @@ private fun FilaAviso(aviso: Aviso, alPulsar: (() -> Unit)?) {
                 TipoAviso.ANUNCIO_RETIRADO, TipoAviso.ANUNCIO_BORRADO, TipoAviso.SIN_PUBLICAR -> Icons.Outlined.Gavel
                 TipoAviso.PRECIO_FAVORITO -> Icons.Outlined.FavoriteBorder
                 TipoAviso.CARATULA_APROBADA, TipoAviso.CARATULA_RECHAZADA -> Icons.Outlined.Image
+                TipoAviso.DESEO_EN_BIBLIOTECA -> Icons.Outlined.CollectionsBookmark
             },
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
@@ -182,6 +195,14 @@ fun preciosDeFavorito(aviso: Aviso): Pair<Double, Double>? {
     val antes = partes.getOrNull(0)?.toDoubleOrNull() ?: return null
     val ahora = partes.getOrNull(1)?.toDoubleOrNull() ?: return null
     return antes to ahora
+}
+
+// En el aviso de un deseo que alguien tiene en su biblioteca, el detalle trae el id y el nombre del dueño: "3;Marcos".
+// Null si no se puede leer
+fun duenoDeBiblioteca(aviso: Aviso): Pair<Long, String>? {
+    val partes = aviso.detalle?.split(";", limit = 2) ?: return null
+    val id = partes.getOrNull(0)?.toLongOrNull() ?: return null
+    return id to partes.getOrNull(1).orEmpty()
 }
 
 // Avisos de un reporte mío que el administrador ha cerrado

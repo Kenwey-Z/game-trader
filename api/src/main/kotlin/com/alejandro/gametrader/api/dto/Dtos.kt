@@ -488,9 +488,18 @@ data class DeseoRequest(
 
     // Juego del catálogo, si se eligió en el buscador
     val juegoId: Long? = null,
+
+    // Condiciones opcionales: solo avisa de las copias que las cumplen
+    val region: RegionJuego? = null,
+    val completitudMinima: Completitud? = null,
+
+    @field:DecimalMin(value = "0.01", message = "El precio máximo debe ser mayor que 0")
+    @field:Digits(integer = 6, fraction = 2, message = "El precio máximo no es válido")
+    val precioMaximo: BigDecimal? = null,
 )
 
-// anunciosDisponibles: cuántos anuncios de ese juego hay a la venta ahora mismo (de otros usuarios)
+// anunciosDisponibles: cuántos anuncios de ese juego hay a la venta ahora mismo (de otros usuarios) que cumplen las
+// condiciones del deseo
 data class DeseoResponse(
     val id: Long,
     val titulo: String,
@@ -501,6 +510,9 @@ data class DeseoResponse(
     val fecha: LocalDateTime,
     // Juego del catálogo enlazado, para enseñar su carátula
     val juego: JuegoCatalogoResponse? = null,
+    val region: RegionJuego? = null,
+    val completitudMinima: Completitud? = null,
+    val precioMaximo: BigDecimal? = null,
 )
 
 // ---------- Actualizaciones de la app ----------

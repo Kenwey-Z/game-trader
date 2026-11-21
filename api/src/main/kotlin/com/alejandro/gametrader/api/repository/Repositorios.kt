@@ -70,8 +70,9 @@ interface ProductoRepository : JpaRepository<Producto, Long> {
 
 interface AnuncioRepository : JpaRepository<Anuncio, Long> {
 
-    // Anuncios disponibles de un producto que no son del usuario: los que podría comprar de su lista de deseos
-    fun countByProductoIdAndEstadoAndVendedorIdNot(productoId: Long, estado: EstadoAnuncio, vendedorId: Long): Long
+    // Anuncios disponibles de un producto que no son del usuario: los que podría comprar de su lista de deseos (el
+    // servicio se queda con los que cumplen las condiciones del deseo)
+    fun findByProductoIdAndEstadoAndVendedorIdNot(productoId: Long, estado: EstadoAnuncio, vendedorId: Long): List<Anuncio>
 
     // Catálogo con filtros opcionales: si un filtro llega a null, no se aplica
     @Query(

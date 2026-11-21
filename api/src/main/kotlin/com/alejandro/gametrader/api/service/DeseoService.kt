@@ -6,14 +6,16 @@ import com.alejandro.gametrader.api.dto.toResponse
 import com.alejandro.gametrader.api.exception.ApiException
 import com.alejandro.gametrader.api.model.Deseo
 import com.alejandro.gametrader.api.model.EstadoAnuncio
+import com.alejandro.gametrader.api.model.completitud
 import com.alejandro.gametrader.api.repository.AnuncioRepository
 import com.alejandro.gametrader.api.repository.DeseoRepository
 import com.alejandro.gametrader.api.repository.UsuarioRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
-// Lista de deseos: los juegos que busca un usuario. Cada deseo dice cuántos anuncios de ese juego
-// hay a la venta ahora mismo, para que el usuario vea enseguida si lo puede comprar
+// Lista de deseos: los juegos que busca un usuario, con condiciones opcionales (región, completitud mínima y precio
+// máximo). Cada deseo dice cuántos anuncios que las cumplen hay a la venta ahora mismo, para que el usuario vea
+// enseguida si lo puede comprar
 @Service
 class DeseoService(
     private val deseoRepository: DeseoRepository,
@@ -36,7 +38,15 @@ class DeseoService(
         if (deseoRepository.existsByUsuarioIdAndProductoId(usuarioId, producto.id!!)) {
             throw ApiException.conflicto("Ese juego ya está en tu lista de deseos")
         }
-        return deseoRepository.save(Deseo(usuario, producto, juego)).aRespuesta(usuarioId)
+        val deseo = Deseo(
+            usuario = usuario,
+            producto = producto,
+            juego = juego,
+            region = peticion.region,
+            completitudMinima = peticion.completitudMinima,
+            precioMaximo = peticion.precioMaximo,
+        )
+        return deseoRepository.save(deseo).aRespuesta(usuarioId)
     }
 
     // Solo el dueño de la lista puede quitar un deseo
@@ -53,12 +63,13 @@ class DeseoService(
         tipo = producto.tipo,
         plataformaId = producto.plataforma.id!!,
         plataforma = producto.plataforma.nombre,
-        anunciosDisponibles = anuncioRepository.countByProductoIdAndEstadoAndVendedorIdNot(
-            producto.id!!,
-            EstadoAnuncio.DISPONIBLE,
-            usuarioId,
-        ),
+        anunciosDisponibles = anuncioRepository.findByProductoIdAndEstadoAndVendedorIdNot(producto.id!!, EstadoAnuncio.DISPONIBLE, usuarioId)
+            .count { loCumple(it.region, completitud(it.conservacion, it.incluyeCaja, it.incluyeManual), it.precio) }
+            .toLong(),
         fecha = fecha,
         juego = juego?.toResponse(),
+        region = region,
+        completitudMinima = completitudMinima,
+        precioMaximo = precioMaximo,
     )
 }

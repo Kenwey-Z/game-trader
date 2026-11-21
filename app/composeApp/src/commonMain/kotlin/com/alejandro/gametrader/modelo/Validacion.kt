@@ -111,6 +111,9 @@ object Validacion {
         return normalizado.toDoubleOrNull()
     }
 
+    // Un importe que se puede dejar vacío (el precio máximo de un deseo): vacío no es error
+    fun importeOpcional(texto: String): ErrorCampo? = if (texto.isBlank()) null else importe(texto)
+
     fun importe(texto: String): ErrorCampo? {
         if (texto.isBlank()) return ErrorCampo.OBLIGATORIO
         val importe = leerImporte(texto) ?: return ErrorCampo.IMPORTE_NO_VALIDO

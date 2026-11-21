@@ -54,7 +54,7 @@ class BibliotecaServiceTest {
         val catalogo = CatalogoService(mock(PlataformaRepository::class.java), mock(ProductoRepository::class.java), mock(ModeloRepository::class.java), mock(JuegoCatalogoRepository::class.java))
         biblioteca = BibliotecaService(
             elementoRepository, usuarioRepository, valoracionRepository, catalogo, AlmacenFotos(carpeta.toString()),
-            mock(ResenaRepository::class.java), mock(DeseoRepository::class.java),
+            mock(ResenaRepository::class.java), mock(DeseoRepository::class.java), mock(AvisoService::class.java),
         )
         `when`(usuarioRepository.findById(LAURA.id!!)).thenReturn(Optional.of(LAURA))
         `when`(usuarioRepository.findById(MARCOS.id!!)).thenReturn(Optional.of(MARCOS))

@@ -68,6 +68,14 @@ class ValidacionTest {
     }
 
     @Test
+    fun `el precio maximo de un deseo se puede dejar vacio pero no mal escrito`() {
+        assertNull(Validacion.importeOpcional(""))
+        assertNull(Validacion.importeOpcional("30"))
+        assertEquals(ErrorCampo.IMPORTE_NO_POSITIVO, Validacion.importeOpcional("0"))
+        assertEquals(ErrorCampo.IMPORTE_NO_VALIDO, Validacion.importeOpcional("treinta"))
+    }
+
+    @Test
     fun `el importe se lee con coma o con punto`() {
         assertEquals(45.5, Validacion.leerImporte("45,5"))
         assertEquals(45.5, Validacion.leerImporte("45.5"))

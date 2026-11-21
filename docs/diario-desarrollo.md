@@ -1419,3 +1419,23 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | La completitud se calcula | Guardarla en una columna | Sale de tres datos que ya están; guardada, habría que mantenerla al día en cada cambio |
 | La región del juego del catálogo manda | Dejar que el vendedor la cambie | El juego del catálogo es una edición concreta de una región; si es otra, es otro juego del catálogo |
 | "Con caja" para caja sin manual | Sin etiqueta | Se pidió así: cada copia tiene siempre una etiqueta |
+
+---
+
+## Bloque 3 · Lista de deseos con el catálogo
+
+**Rama:** `feature/deseos-catalogo`. **Fecha:** 21/11/2026.
+
+- **Condiciones opcionales en cada deseo:** región, completitud mínima ("como mínimo Con caja") y precio máximo. En el formulario son chips (pulsar otra vez el elegido lo quita) y un campo de precio; al elegir un juego del catálogo se propone su región, que se puede quitar si cualquiera vale. La tarjeta del deseo las enseña en una línea: "PAL · Al menos Completo (CIB) · Hasta 60 €".
+- **La regla:** una copia cumple el deseo si su región es la pedida (quien pide PAL acepta también la PAL española), su completitud llega al mínimo (Suelto < Con caja < Completo < Precintado) y su precio no pasa del máximo. Está en la API (`Deseo.loCumple`) y en la app (`CondicionesDeseo`), con pruebas en los dos lados, para que la tarjeta cuente los mismos anuncios que luego enseña la lista.
+- **Avisos:** el de "está a la venta" solo llega si el anuncio cumple las condiciones. Y uno nuevo, **"Alguien lo tiene"**: cuando alguien añade a su biblioteca algo que deseas y acepta ofertas, te llega un aviso que abre su biblioteca. El detalle del aviso lleva el id y el nombre del dueño (`3;Marcos`), igual que el de los favoritos lleva los dos precios.
+- **Base de datos:** `region`, `completitud_minima` y `precio_maximo` en `deseo`, y el tipo de aviso `DESEO_EN_BIBLIOTECA`. `migraciones/1.4.3.sql`.
+- **Pruebas:** en la API, 7 (la regla con sus casos límite y los avisos de venta y de biblioteca, también cuando el dueño no acepta ofertas); en la app, 5 (el envío de las condiciones, el precio mal escrito, el filtro de la lista y la región PAL).
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Condiciones opcionales en el mismo deseo | Un deseo por cada combinación de región y estado | Lo normal es querer un juego "en PAL y completo"; un deseo con condiciones lo dice tal cual |
+| La completitud es un mínimo | Una completitud exacta | Quien busca "Con caja" también quiere uno Completo o Precintado |
+| Comparar en código y no en la consulta | Una consulta JPQL con las condiciones | Hay pocos anuncios por juego, y la misma función sirve para anuncios, objetos de biblioteca y pruebas sin base de datos |
+| El aviso de biblioteca solo si el dueño acepta ofertas | Avisar siempre | Si no acepta ofertas, el aviso llevaría a algo que no se puede comprar |
+| Para cambiar las condiciones, se quita el deseo y se añade otra vez | Un formulario de edición | Ahorra una pantalla y un endpoint con la fecha encima; queda como línea futura |

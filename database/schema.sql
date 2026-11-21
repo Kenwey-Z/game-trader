@@ -270,13 +270,17 @@ CREATE TABLE resena (
     FOREIGN KEY (juego_id) REFERENCES juego_catalogo(id) ON DELETE SET NULL
 );
 
--- Lista de deseos: los juegos que un usuario busca. Cada juego, una sola vez
+-- Lista de deseos: los juegos que un usuario busca. Cada juego, una sola vez. Las condiciones (región, completitud
+-- mínima y precio máximo) son opcionales: solo se avisa de los anuncios y objetos que las cumplen
 CREATE TABLE deseo (
-    id           BIGINT AUTO_INCREMENT PRIMARY KEY,
-    usuario_id   BIGINT NOT NULL,
-    producto_id  BIGINT NOT NULL,
-    juego_id     BIGINT,
-    fecha        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id                 BIGINT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id         BIGINT NOT NULL,
+    producto_id        BIGINT NOT NULL,
+    juego_id           BIGINT,
+    region             ENUM('PAL_ESP', 'PAL', 'NTSC_U', 'NTSC_J', 'OTRA'),
+    completitud_minima ENUM('SUELTO', 'CON_CAJA', 'COMPLETO', 'PRECINTADO'),
+    precio_maximo      DECIMAL(10, 2),
+    fecha              DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (usuario_id, producto_id),
     FOREIGN KEY (usuario_id) REFERENCES usuario(id),
     FOREIGN KEY (producto_id) REFERENCES producto(id),
@@ -328,7 +332,7 @@ CREATE TABLE aviso (
     usuario_id   BIGINT NOT NULL,
     tipo         ENUM('RESERVA_CANCELADA', 'DESEO_EN_VENTA', 'REPORTE_RESUELTO', 'REPORTE_DESCARTADO',
                       'ANUNCIO_RETIRADO', 'ANUNCIO_BORRADO', 'SIN_PUBLICAR', 'PRECIO_FAVORITO',
-                      'CARATULA_APROBADA', 'CARATULA_RECHAZADA') NOT NULL,
+                      'CARATULA_APROBADA', 'CARATULA_RECHAZADA', 'DESEO_EN_BIBLIOTECA') NOT NULL,
     titulo       VARCHAR(150) NOT NULL,
     detalle      VARCHAR(1000),
     anuncio_id   BIGINT,
