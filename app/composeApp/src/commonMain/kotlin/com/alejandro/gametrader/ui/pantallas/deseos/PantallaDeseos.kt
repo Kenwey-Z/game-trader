@@ -50,8 +50,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.modelo.Limites
 import com.alejandro.gametrader.LocalContenedor
+import androidx.compose.ui.text.input.KeyboardType
+import com.alejandro.gametrader.modelo.Completitud
 import com.alejandro.gametrader.modelo.Deseo
 import com.alejandro.gametrader.modelo.Plataforma
+import com.alejandro.gametrader.modelo.RegionJuego
+import com.alejandro.gametrader.recursos.campo_completitud_minima
+import com.alejandro.gametrader.recursos.campo_precio_maximo
+import com.alejandro.gametrader.recursos.campo_region
+import com.alejandro.gametrader.recursos.deseo_al_menos
+import com.alejandro.gametrader.recursos.deseo_condiciones
+import com.alejandro.gametrader.recursos.deseo_hasta
+import com.alejandro.gametrader.ui.componentes.formatearImporte
 import com.alejandro.gametrader.modelo.TipoProducto
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.accion_quitar
@@ -100,7 +110,7 @@ fun PantallaDeseos(
     usuarioId: Long,
     nombre: String,
     alVolver: () -> Unit,
-    alVerAnuncios: (titulo: String, plataformaId: Long) -> Unit,
+    alVerAnuncios: (Deseo) -> Unit,
 ) {
     val contenedor = LocalContenedor.current
     val viewModel = viewModel(key = "deseos-$usuarioId") {
@@ -149,7 +159,7 @@ fun PantallaDeseos(
                                 deseo = deseo,
                                 urlCaratula = deseo.juego?.let(viewModel.buscador::urlCaratula),
                                 puedeQuitar = esMiLista,
-                                alVerAnuncios = { alVerAnuncios(deseo.titulo, deseo.plataformaId) },
+                                alVerAnuncios = { alVerAnuncios(deseo) },
                                 alQuitar = { viewModel.quitar(deseo) },
                             )
                         }
@@ -183,6 +193,9 @@ private fun TarjetaDeseo(deseo: Deseo, urlCaratula: String?, puedeQuitar: Boolea
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    condicionesDeseo(deseo)?.let { condiciones ->
+                        Text(condiciones, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                    }
                 }
                 if (puedeQuitar) {
                     IconButton(onClick = { confirmar = true }) {
@@ -212,7 +225,16 @@ private fun TarjetaDeseo(deseo: Deseo, urlCaratula: String?, puedeQuitar: Boolea
     }
 }
 
-// Formulario para añadir un juego a mi lista: título, tipo y plataforma
+// Las condiciones de un deseo en una línea: "PAL · Al menos Completo · Hasta 30 €". Null si no tiene ninguna
+@Composable
+private fun condicionesDeseo(deseo: Deseo): String? = listOfNotNull(
+    deseo.region?.let { stringResource(it.texto()) },
+    deseo.completitudMinima?.let { stringResource(Res.string.deseo_al_menos, stringResource(it.texto())) },
+    deseo.precioMaximo?.let { stringResource(Res.string.deseo_hasta, formatearImporte(it)) },
+).takeIf { it.isNotEmpty() }?.joinToString(" · ")
+
+// Formulario para añadir un juego a mi lista: título, tipo y plataforma, y las condiciones opcionales (región,
+// completitud mínima y precio máximo)
 @Composable
 private fun DialogoDeseo(formulario: FormularioDeseo, plataformas: List<Plataforma>, viewModel: DeseosViewModel) {
     AlertDialog(
@@ -237,6 +259,33 @@ private fun DialogoDeseo(formulario: FormularioDeseo, plataformas: List<Platafor
                     alElegir = { id -> id?.let(viewModel::cambiarPlataforma) },
                     error = formulario.errorPlataforma,
                     textoSinElegir = stringResource(Res.string.elegir_opcion),
+                )
+                Text(
+                    stringResource(Res.string.deseo_condiciones),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                GrupoChips(stringResource(Res.string.campo_region)) {
+                    RegionJuego.entries.forEach { region ->
+                        Chip(stringResource(region.texto()), formulario.region == region) {
+                            viewModel.cambiarRegion(region.takeIf { it != formulario.region })
+                        }
+                    }
+                }
+                GrupoChips(stringResource(Res.string.campo_completitud_minima)) {
+                    Completitud.entries.forEach { completitud ->
+                        Chip(stringResource(completitud.texto()), formulario.completitudMinima == completitud) {
+                            viewModel.cambiarCompletitud(completitud.takeIf { it != formulario.completitudMinima })
+                        }
+                    }
+                }
+                CampoTexto(
+                    formulario.precioMaximo,
+                    viewModel::cambiarPrecioMaximo,
+                    stringResource(Res.string.campo_precio_maximo),
+                    formulario.errorPrecio,
+                    tipoTeclado = KeyboardType.Decimal,
+                    sufijo = "€",
                 )
                 formulario.error?.let { Aviso(it.texto(), esError = true) }
             }

@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.alejandro.gametrader.LocalContenedor
+import com.alejandro.gametrader.modelo.CondicionesDeseo
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.anuncios_juego_vacio
 import com.alejandro.gametrader.ui.componentes.BarraSecundaria
@@ -32,10 +33,16 @@ import org.jetbrains.compose.resources.stringResource
 
 // Anuncios a la venta de un juego de la lista de deseos, en la misma cuadrícula que el catálogo
 @Composable
-fun PantallaAnunciosJuego(titulo: String, plataformaId: Long, alVolver: () -> Unit, alAbrirAnuncio: (Long) -> Unit) {
+fun PantallaAnunciosJuego(
+    titulo: String,
+    plataformaId: Long,
+    condiciones: CondicionesDeseo,
+    alVolver: () -> Unit,
+    alAbrirAnuncio: (Long) -> Unit,
+) {
     val contenedor = LocalContenedor.current
-    val viewModel = viewModel(key = "anuncios-$titulo-$plataformaId") {
-        AnunciosJuegoViewModel(titulo, plataformaId, contenedor.anuncios, contenedor.sesion)
+    val viewModel = viewModel(key = "anuncios-$titulo-$plataformaId-$condiciones") {
+        AnunciosJuegoViewModel(titulo, plataformaId, contenedor.anuncios, contenedor.sesion, condiciones)
     }
     val resultado by viewModel.resultado.collectAsStateWithLifecycle()
 

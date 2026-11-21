@@ -49,7 +49,30 @@ data class Deseo(
     val fecha: LocalDateTime,
     // Juego del catálogo enlazado, para enseñar su carátula
     val juego: JuegoCatalogo? = null,
+    // Condiciones opcionales: solo cuentan (y avisan) las copias que las cumplen
+    val region: RegionJuego? = null,
+    val completitudMinima: Completitud? = null,
+    val precioMaximo: Double? = null,
 )
+
+// Condiciones opcionales de un deseo, para quedarse con los anuncios que las cumplen. Es la misma regla que la de la
+// API (Deseo.loCumple), para que la lista enseñe los mismos anuncios que cuenta la tarjeta: quien pide PAL acepta la
+// PAL española, la completitud es un mínimo y el precio máximo incluye el propio límite
+data class CondicionesDeseo(
+    val region: RegionJuego? = null,
+    val completitudMinima: Completitud? = null,
+    val precioMaximo: Double? = null,
+) {
+    fun lasCumple(anuncio: Anuncio): Boolean {
+        val regionValida = region == null || anuncio.region == region || (region == RegionJuego.PAL && anuncio.region == RegionJuego.PAL_ESP)
+        val completitud = completitudDe(anuncio.conservacion, anuncio.incluyeCaja, anuncio.incluyeManual)
+        val completitudValida = completitudMinima == null || completitud >= completitudMinima
+        val precioValido = precioMaximo == null || anuncio.precio <= precioMaximo
+        return regionValida && completitudValida && precioValido
+    }
+}
+
+val Deseo.condiciones: CondicionesDeseo get() = CondicionesDeseo(region, completitudMinima, precioMaximo)
 
 // La reseña como quedará al pulsar "me gusta", para enseñarlo al momento sin esperar a la API
 fun Resena.conMeGustaCambiado(): Resena =

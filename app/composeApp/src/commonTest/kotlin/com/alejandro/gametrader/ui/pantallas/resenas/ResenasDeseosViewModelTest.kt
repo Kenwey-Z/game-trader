@@ -9,7 +9,15 @@ import com.alejandro.gametrader.datos.EstadoSesion
 import com.alejandro.gametrader.datos.ResenaRepository
 import com.alejandro.gametrader.esperarA
 import com.alejandro.gametrader.json
+import com.alejandro.gametrader.modelo.Anuncio
+import com.alejandro.gametrader.modelo.Completitud
+import com.alejandro.gametrader.modelo.CondicionesDeseo
 import com.alejandro.gametrader.modelo.ErrorCampo
+import com.alejandro.gametrader.modelo.RegionJuego
+import com.alejandro.gametrader.modelo.condiciones
+import io.ktor.http.content.TextContent
+import kotlinx.serialization.json.Json
+import kotlin.test.assertFalse
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.error_deseo_repetido
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
@@ -37,7 +45,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 // Pruebas de las reseñas (validar, reseñar dos veces el mismo juego y borrar), del feed (Todos y Amigos)
-// y de la lista de deseos (juego repetido y anuncios del juego exacto que no son míos)
+// y de la lista de deseos (juego repetido, sus condiciones y anuncios del juego exacto que no son míos y las cumplen)
 @OptIn(ExperimentalCoroutinesApi::class)
 class ResenasDeseosViewModelTest {
 
@@ -167,6 +175,78 @@ class ResenasDeseosViewModelTest {
         esperarA { viewModel.estado.value.formulario?.error != null }
 
         assertEquals(Mensaje.DeRecursos(Res.string.error_deseo_repetido), viewModel.estado.value.formulario?.error)
+    }
+
+    @Test
+    fun `un precio maximo mal escrito no se envia`() = runTest(UnconfinedTestDispatcher()) {
+        val entorno = entornoConSesion { json("[]") }
+        val viewModel = DeseosViewModel(2, DeseoRepository(entorno.api), AnuncioRepository(entorno.api), entorno.sesion, CatalogoRepository(entorno.api))
+
+        viewModel.abrirFormulario()
+        viewModel.cambiarTitulo("Chrono Trigger")
+        viewModel.cambiarPlataforma(2)
+        viewModel.cambiarPrecioMaximo("12,345")
+        viewModel.anadir()
+
+        assertEquals(ErrorCampo.IMPORTE_NO_VALIDO, viewModel.estado.value.formulario?.errorPrecio)
+        assertTrue(entorno.peticiones.none { it.url.encodedPath == "/api/usuarios/me/deseos" })
+    }
+
+    @Test
+    fun `el deseo se envia con sus condiciones y pulsar otra vez una condicion la quita`() = runTest(UnconfinedTestDispatcher()) {
+        val entorno = entornoConSesion { peticion ->
+            if (peticion.method == HttpMethod.Post) {
+                json("""{"id":9,"titulo":"Chrono Trigger","tipo":"JUEGO","plataformaId":2,"plataforma":"Super Nintendo",
+                    "anunciosDisponibles":0,"fecha":"2026-11-21T10:00:00","region":"PAL","completitudMinima":"COMPLETO","precioMaximo":60.0}""")
+            } else {
+                json("[]")
+            }
+        }
+        val viewModel = DeseosViewModel(2, DeseoRepository(entorno.api), AnuncioRepository(entorno.api), entorno.sesion, CatalogoRepository(entorno.api))
+        viewModel.cargar()
+        esperarA { viewModel.estado.value.deseos is EstadoCarga.Contenido }
+
+        viewModel.abrirFormulario()
+        viewModel.cambiarTitulo("Chrono Trigger")
+        viewModel.cambiarPlataforma(2)
+        viewModel.cambiarRegion(RegionJuego.NTSC_U)
+        viewModel.cambiarRegion(null)
+        viewModel.cambiarRegion(RegionJuego.PAL)
+        viewModel.cambiarCompletitud(Completitud.COMPLETO)
+        viewModel.cambiarPrecioMaximo("60")
+        viewModel.anadir()
+        esperarA { viewModel.estado.value.formulario == null }
+
+        val cuerpo = (entorno.peticiones.single { it.url.encodedPath == "/api/usuarios/me/deseos" }.body as TextContent).text
+        assertTrue(""""region":"PAL"""" in cuerpo)
+        assertTrue(""""completitudMinima":"COMPLETO"""" in cuerpo)
+        assertTrue(""""precioMaximo":60.0""" in cuerpo)
+        val deseo = (viewModel.estado.value.deseos as EstadoCarga.Contenido).datos.single()
+        assertEquals(CondicionesDeseo(RegionJuego.PAL, Completitud.COMPLETO, 60.0), deseo.condiciones)
+    }
+
+    @Test
+    fun `los anuncios de un deseo con condiciones son solo los que las cumplen`() = runTest(UnconfinedTestDispatcher()) {
+        // El anuncio 1 es Con caja (40 €), el 2 es Completo pero cuesta 80 € y el 3 es Completo por 40 €
+        val completo = anuncioJson(3, "Super Mario 64", 3).replace("\"incluyeManual\":false", "\"incluyeManual\":true")
+        val caro = anuncioJson(2, "Super Mario 64", 3).replace("\"incluyeManual\":false", "\"incluyeManual\":true").replace("40.0", "80.0")
+        val entorno = entornoConSesion { json("[${anuncioJson(1, "Super Mario 64", 3)},$caro,$completo]") }
+        val condiciones = CondicionesDeseo(completitudMinima = Completitud.COMPLETO, precioMaximo = 50.0)
+        val viewModel = AnunciosJuegoViewModel("Super Mario 64", 2, AnuncioRepository(entorno.api), entorno.sesion, condiciones)
+        esperarA { viewModel.resultado.value is EstadoCarga.Contenido }
+
+        assertEquals(listOf(3L), (viewModel.resultado.value as EstadoCarga.Contenido).datos.map { it.id })
+    }
+
+    @Test
+    fun `quien pide PAL acepta la PAL espanola pero no al reves`() {
+        val pal = CondicionesDeseo(region = RegionJuego.PAL)
+        val palEsp = CondicionesDeseo(region = RegionJuego.PAL_ESP)
+        val anuncio = Json { ignoreUnknownKeys = true }.decodeFromString<Anuncio>(anuncioJson(1, "Super Mario 64", 3))
+
+        assertTrue(pal.lasCumple(anuncio.copy(region = RegionJuego.PAL_ESP)))
+        assertFalse(palEsp.lasCumple(anuncio.copy(region = RegionJuego.PAL)))
+        assertFalse(pal.lasCumple(anuncio))
     }
 
     @Test

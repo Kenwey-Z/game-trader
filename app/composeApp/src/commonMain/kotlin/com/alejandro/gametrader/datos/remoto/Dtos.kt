@@ -1,6 +1,7 @@
 package com.alejandro.gametrader.datos.remoto
 
 import com.alejandro.gametrader.modelo.CategoriaReporte
+import com.alejandro.gametrader.modelo.Completitud
 import com.alejandro.gametrader.modelo.EstadoAnuncio
 import com.alejandro.gametrader.modelo.EstadoConservacion
 import com.alejandro.gametrader.modelo.RegionJuego
@@ -132,8 +133,17 @@ data class ResenaPeticion(
     val juegoId: Long? = null,
 )
 
+// Deseo nuevo, con sus condiciones opcionales (null es "me da igual")
 @Serializable
-data class DeseoPeticion(val titulo: String, val tipo: TipoProducto, val plataformaId: Long, val juegoId: Long? = null)
+data class DeseoPeticion(
+    val titulo: String,
+    val tipo: TipoProducto,
+    val plataformaId: Long,
+    val juegoId: Long? = null,
+    val region: RegionJuego? = null,
+    val completitudMinima: Completitud? = null,
+    val precioMaximo: Double? = null,
+)
 
 @Serializable
 data class MeGustaDto(val meGustas: Long, val meGustaAMi: Boolean)

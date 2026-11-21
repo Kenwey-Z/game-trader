@@ -8,10 +8,12 @@ import com.alejandro.gametrader.datos.DeseoRepository
 import com.alejandro.gametrader.datos.EstadoSesion
 import com.alejandro.gametrader.datos.SesionRepository
 import com.alejandro.gametrader.datos.remoto.DeseoPeticion
+import com.alejandro.gametrader.modelo.Completitud
 import com.alejandro.gametrader.modelo.Deseo
 import com.alejandro.gametrader.modelo.ErrorCampo
 import com.alejandro.gametrader.modelo.JuegoCatalogo
 import com.alejandro.gametrader.modelo.Plataforma
+import com.alejandro.gametrader.modelo.RegionJuego
 import com.alejandro.gametrader.modelo.TipoProducto
 import com.alejandro.gametrader.modelo.Validacion
 import com.alejandro.gametrader.recursos.Res
@@ -28,15 +30,20 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-// Formulario para añadir un juego (o una consola o un accesorio) a mi lista de deseos
+// Formulario para añadir un juego (o una consola o un accesorio) a mi lista de deseos, con sus condiciones opcionales:
+// región, completitud mínima y precio máximo (escrito, vacío si da igual)
 data class FormularioDeseo(
     val titulo: String = "",
     val tipo: TipoProducto = TipoProducto.JUEGO,
     val plataformaId: Long? = null,
     // Juego del catálogo elegido en el buscador. Null si el título se escribe a mano
     val juego: JuegoCatalogo? = null,
+    val region: RegionJuego? = null,
+    val completitudMinima: Completitud? = null,
+    val precioMaximo: String = "",
     val errorTitulo: ErrorCampo? = null,
     val errorPlataforma: ErrorCampo? = null,
+    val errorPrecio: ErrorCampo? = null,
     val enviando: Boolean = false,
     val error: Mensaje? = null,
 )
@@ -109,13 +116,27 @@ class DeseosViewModel(
         buscarEnCatalogo()
     }
 
-    // Al elegir un juego del catálogo se rellenan el título, el tipo y la plataforma con los suyos
+    // Al elegir un juego del catálogo se rellenan el título, el tipo, la plataforma y la región con los suyos. La región
+    // se puede quitar después, si cualquier región vale
     fun elegirJuego(juego: JuegoCatalogo) {
         buscador.limpiar()
         formulario {
-            it.copy(titulo = juego.titulo, tipo = TipoProducto.JUEGO, plataformaId = juego.plataformaId, juego = juego, errorTitulo = null, errorPlataforma = null)
+            it.copy(
+                titulo = juego.titulo,
+                tipo = TipoProducto.JUEGO,
+                plataformaId = juego.plataformaId,
+                juego = juego,
+                region = juego.region,
+                errorTitulo = null,
+                errorPlataforma = null,
+            )
         }
     }
+
+    // Las condiciones: pulsar la región o la completitud elegidas las quita ("me da igual")
+    fun cambiarRegion(region: RegionJuego?) = formulario { it.copy(region = region) }
+    fun cambiarCompletitud(completitud: Completitud?) = formulario { it.copy(completitudMinima = completitud) }
+    fun cambiarPrecioMaximo(texto: String) = formulario { it.copy(precioMaximo = texto, errorPrecio = null) }
 
     fun quitarJuego() = formulario { it.copy(juego = null) }
 
@@ -130,15 +151,25 @@ class DeseosViewModel(
         val validado = actual.copy(
             errorTitulo = Validacion.titulo(actual.titulo),
             errorPlataforma = if (actual.plataformaId == null) ErrorCampo.OBLIGATORIO else null,
+            errorPrecio = Validacion.importeOpcional(actual.precioMaximo),
         )
-        if (validado.errorTitulo != null || validado.errorPlataforma != null) {
+        if (validado.errorTitulo != null || validado.errorPlataforma != null || validado.errorPrecio != null) {
             formulario { validado }
             return
         }
+        val peticion = DeseoPeticion(
+            titulo = actual.titulo.trim(),
+            tipo = actual.tipo,
+            plataformaId = actual.plataformaId!!,
+            juegoId = actual.juego?.id,
+            region = actual.region,
+            completitudMinima = actual.completitudMinima,
+            precioMaximo = Validacion.leerImporte(actual.precioMaximo),
+        )
         viewModelScope.launch {
             formulario { it.copy(enviando = true, error = null) }
             try {
-                val nuevo = deseos.anadir(DeseoPeticion(actual.titulo.trim(), actual.tipo, actual.plataformaId!!, actual.juego?.id))
+                val nuevo = deseos.anadir(peticion)
                 _estado.update { estado ->
                     val lista = (estado.deseos as? EstadoCarga.Contenido)?.datos.orEmpty()
                     estado.copy(deseos = EstadoCarga.Contenido(listOf(nuevo) + lista), formulario = null)

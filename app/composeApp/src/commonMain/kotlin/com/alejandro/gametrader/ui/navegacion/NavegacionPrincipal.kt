@@ -254,6 +254,7 @@ fun NavegacionPrincipal(navegador: NavHostController = rememberNavController()) 
                                     alVolver = { navegador.popBackStack() },
                                     alAbrirAnuncio = { navegador.abrir(RutaDetalle(it)) },
                                     alAbrirReportes = { navegador.abrir(RutaMisReportes) },
+                                    alAbrirBiblioteca = { id, nombre -> navegador.abrir(RutaBibliotecaUsuario(id, nombre)) },
                                 )
                             }
                             pantalla<RutaMisReportes> {
@@ -347,7 +348,7 @@ fun NavegacionPrincipal(navegador: NavHostController = rememberNavController()) 
                                     usuarioId = ruta.usuarioId,
                                     nombre = ruta.nombre,
                                     alVolver = { navegador.popBackStack() },
-                                    alVerAnuncios = { titulo, plataformaId -> navegador.abrir(RutaAnunciosJuego(titulo, plataformaId)) },
+                                    alVerAnuncios = { deseo -> navegador.abrir(RutaAnunciosJuego(deseo)) },
                                 )
                             }
                             pantalla<RutaAnunciosJuego> { entrada ->
@@ -355,6 +356,7 @@ fun NavegacionPrincipal(navegador: NavHostController = rememberNavController()) 
                                 PantallaAnunciosJuego(
                                     titulo = ruta.titulo,
                                     plataformaId = ruta.plataformaId,
+                                    condiciones = ruta.condiciones(),
                                     alVolver = { navegador.popBackStack() },
                                     alAbrirAnuncio = { navegador.abrir(RutaDetalle(it)) },
                                 )

@@ -243,6 +243,7 @@
     <string name="avisos_vacio_texto">Aquí verás si te cancelan una reserva o si sale a la venta algo de tu lista de deseos.</string>
     <string name="aviso_reserva_cancelada">Han cancelado la reserva de %1$s</string>
     <string name="aviso_deseo_en_venta">%1$s está a la venta por %2$s €</string>
+    <string name="aviso_deseo_en_biblioteca">%1$s tiene %2$s en su biblioteca y acepta ofertas</string>
     <string name="aviso_avisos">Tienes avisos nuevos</string>
     <string name="boton_contraofertar">Contraofertar</string>
     <string name="contraoferta_titulo">Hacer una contraoferta</string>
@@ -440,6 +441,11 @@
     <string name="deseo_sin_anuncios">Nadie lo vende ahora mismo</string>
     <string name="quitar_deseo_pregunta">¿Quitar de tu lista de deseos?</string>
     <string name="error_deseo_repetido">Ese juego ya está en tu lista de deseos.</string>
+    <string name="deseo_condiciones">Condiciones (opcionales): solo te avisamos de las copias que las cumplan</string>
+    <string name="campo_completitud_minima">Como mínimo</string>
+    <string name="campo_precio_maximo">Precio máximo (opcional)</string>
+    <string name="deseo_al_menos">Al menos %1$s</string>
+    <string name="deseo_hasta">Hasta %1$s €</string>
     <string name="anuncios_juego_vacio">Ya no queda ningún anuncio de este juego a la venta.</string>
 
     <!-- Me gusta y comentarios de las reseñas -->

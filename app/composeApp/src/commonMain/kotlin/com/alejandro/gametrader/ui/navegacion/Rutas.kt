@@ -12,6 +12,10 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.alejandro.gametrader.modelo.Completitud
+import com.alejandro.gametrader.modelo.CondicionesDeseo
+import com.alejandro.gametrader.modelo.Deseo
+import com.alejandro.gametrader.modelo.RegionJuego
 import com.alejandro.gametrader.recursos.Res
 import com.alejandro.gametrader.recursos.nav_buzon
 import com.alejandro.gametrader.recursos.nav_favoritos
@@ -60,7 +64,30 @@ import org.jetbrains.compose.resources.StringResource
 @Serializable data class RutaResenas(val usuarioId: Long, val nombre: String)
 @Serializable data class RutaComentarios(val resenaId: Long)
 @Serializable data class RutaDeseos(val usuarioId: Long, val nombre: String)
-@Serializable data class RutaAnunciosJuego(val titulo: String, val plataformaId: Long)
+// Anuncios de un juego de la lista de deseos que cumplen sus condiciones. Las condiciones viajan como texto (los nombres
+// de los enums y el precio) porque la navegación no admite Double
+@Serializable
+data class RutaAnunciosJuego(
+    val titulo: String,
+    val plataformaId: Long,
+    val region: String? = null,
+    val completitudMinima: String? = null,
+    val precioMaximo: String? = null,
+) {
+    constructor(deseo: Deseo) : this(
+        deseo.titulo,
+        deseo.plataformaId,
+        deseo.region?.name,
+        deseo.completitudMinima?.name,
+        deseo.precioMaximo?.toString(),
+    )
+
+    fun condiciones() = CondicionesDeseo(
+        region = region?.let { nombre -> RegionJuego.entries.firstOrNull { it.name == nombre } },
+        completitudMinima = completitudMinima?.let { nombre -> Completitud.entries.firstOrNull { it.name == nombre } },
+        precioMaximo = precioMaximo?.toDoubleOrNull(),
+    )
+}
 
 // Las 5 secciones del menú flotante. El icono relleno es el de la sección activa y el de contorno el resto
 enum class Seccion(
