@@ -130,6 +130,7 @@ public class PanelTickets extends JPanel {
         botonVerUsuario.addActionListener(e -> verUsuario());
         mostrar(null);
         cargar();
+        RecargaAutomatica.activar(this, tabla, this::cargar);
     }
 
     private JPanel crearDetalle() {

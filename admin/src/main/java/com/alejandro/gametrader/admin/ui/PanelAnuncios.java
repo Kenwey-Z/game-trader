@@ -100,6 +100,7 @@ public class PanelAnuncios extends JPanel {
             }
         });
         cargar();
+        RecargaAutomatica.activar(this, tabla, this::cargar);
     }
 
     private void cargar() {

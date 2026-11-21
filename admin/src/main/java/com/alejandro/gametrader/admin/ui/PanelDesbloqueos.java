@@ -100,6 +100,7 @@ public class PanelDesbloqueos extends JPanel {
         botonRechazar.addActionListener(e -> rechazar());
         mostrar(null);
         cargar();
+        RecargaAutomatica.activar(this, tabla, this::cargar);
     }
 
     private void cargar() {

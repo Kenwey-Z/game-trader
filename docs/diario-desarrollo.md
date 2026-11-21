@@ -1439,3 +1439,17 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | Comparar en código y no en la consulta | Una consulta JPQL con las condiciones | Hay pocos anuncios por juego, y la misma función sirve para anuncios, objetos de biblioteca y pruebas sin base de datos |
 | El aviso de biblioteca solo si el dueño acepta ofertas | Avisar siempre | Si no acepta ofertas, el aviso llevaría a algo que no se puede comprar |
 | Para cambiar las condiciones, se quita el deseo y se añade otra vez | Un formulario de edición | Ahorra una pantalla y un endpoint con la fecha encima; queda como línea futura |
+
+---
+
+## Gestor: tablas que se recargan solas
+
+**Rama:** `feature/gestor-refresco`. **Fecha:** 21/11/2026.
+
+- Las tablas de Usuarios, Anuncios, Reportes, Desbloqueos, Portadas y Registro se **recargan solas cada 30 segundos**, para ver lo nuevo sin pulsar Buscar. Borrar anuncios desde el gestor ya existía (Anuncios → elegir uno → Borrar, con motivo, aviso al vendedor y registro).
+- **Solo cuando el administrador no está trabajando:** con el panel a la vista, sin ninguna fila elegida, sin otra ventana encima y sin estar escribiendo en un campo del panel. Una clase, `RecargaAutomatica`, con un `javax.swing.Timer` que se para solo al cerrar sesión.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| No recargar con una fila elegida | Recargar siempre y volver a elegir la fila | En Reportes, recargar con uno abierto borraba la respuesta a medio escribir |
+| Un temporizador de Swing | Un hilo propio | Corre en el hilo de la interfaz, así que puede mirar la tabla y el foco sin sincronizar nada |
