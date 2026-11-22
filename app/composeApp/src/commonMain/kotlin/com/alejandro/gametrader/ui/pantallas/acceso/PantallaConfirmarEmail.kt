@@ -1,8 +1,8 @@
 package com.alejandro.gametrader.ui.pantallas.acceso
 
+import com.alejandro.gametrader.ui.componentes.BotonTextoRelieve
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.text.input.ImeAction
@@ -44,7 +44,7 @@ fun PantallaConfirmarEmail(email: String) {
         estado.error?.let { Aviso(it.texto(), esError = true) }
         estado.aviso?.let { Aviso(it.texto()) }
         BotonPrincipal(texto = stringResource(Res.string.boton_confirmar), alPulsar = viewModel::confirmar, cargando = estado.enviando)
-        TextButton(onClick = viewModel::reenviar, enabled = !estado.reenviando) {
+        BotonTextoRelieve(onClick = viewModel::reenviar, enabled = !estado.reenviando) {
             Text(stringResource(Res.string.boton_reenviar_codigo))
         }
     }

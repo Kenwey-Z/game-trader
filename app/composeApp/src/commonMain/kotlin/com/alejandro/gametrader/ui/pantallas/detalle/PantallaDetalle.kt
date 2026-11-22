@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.detalle
 
+import com.alejandro.gametrader.ui.componentes.BotonRedondoRelieve
 import com.alejandro.gametrader.ui.componentes.SeparadorRelieve
 import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import com.alejandro.gametrader.recursos.con_insertos
@@ -34,7 +35,6 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -155,7 +155,7 @@ fun PantallaDetalle(
                     )
                 }
                 if (estado is EstadoCarga.Contenido) {
-                    IconButton(onClick = viewModel::alternarFavorito) {
+                    BotonRedondoRelieve(onClick = viewModel::alternarFavorito) {
                         Icon(
                             if (esFavorito) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                             contentDescription = stringResource(

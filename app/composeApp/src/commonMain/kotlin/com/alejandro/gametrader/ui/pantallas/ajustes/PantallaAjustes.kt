@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.ajustes
 
+import com.alejandro.gametrader.ui.componentes.BotonTextoRelieve
 import com.alejandro.gametrader.ui.tema.relieveDeMenu
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -32,7 +33,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -205,13 +205,13 @@ fun PantallaAjustes(
 
             if (estado.guardado) Aviso(stringResource(Res.string.ajustes_guardados))
             BotonPrincipal(texto = stringResource(Res.string.guardar), alPulsar = viewModel::guardarConexion)
-            TextButton(onClick = viewModel::restablecerConexion, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+            BotonTextoRelieve(onClick = viewModel::restablecerConexion, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                 Text(stringResource(Res.string.boton_restablecer))
             }
                 }
             }
             }
-            alAcercaDe?.let { TextButton(onClick = it, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(Res.string.acerca_titulo)) } }
+            alAcercaDe?.let { BotonTextoRelieve(onClick = it, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(Res.string.acerca_titulo)) } }
             Spacer(Modifier.height(8.dp))
             // Número de versión, abajo y discreto. Cada toque cuenta para enseñar "Avanzado"
             Text(

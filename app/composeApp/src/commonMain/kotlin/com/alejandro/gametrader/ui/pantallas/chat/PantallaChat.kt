@@ -1,7 +1,9 @@
 package com.alejandro.gametrader.ui.pantallas.chat
 
+import com.alejandro.gametrader.ui.tema.relieve
+import com.alejandro.gametrader.ui.componentes.TarjetaRelieve
+import com.alejandro.gametrader.ui.componentes.BotonDestacadoRelieve
 import com.alejandro.gametrader.ui.componentes.BotonRelieve
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,9 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.LocalOffer
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -248,12 +247,7 @@ private fun TarjetaOfertaChat(
         oferta.meTocaResponder(miId)
     var confirmar by rememberSaveable { mutableStateOf<EstadoOferta?>(null) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (esMio) Arrangement.End else Arrangement.Start) {
-        Card(
-            modifier = Modifier.widthIn(max = 320.dp),
-            shape = MaterialTheme.shapes.large,
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        ) {
+        TarjetaRelieve(modifier = Modifier.widthIn(max = 320.dp)) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.LocalOffer, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -289,7 +283,7 @@ private fun TarjetaOfertaChat(
                         BotonRelieve(onClick = { confirmar = EstadoOferta.RECHAZADA }, enabled = !ocupado, modifier = Modifier.weight(1f)) {
                             Text(stringResource(Res.string.boton_rechazar))
                         }
-                        Button(onClick = { confirmar = EstadoOferta.ACEPTADA }, enabled = !ocupado, modifier = Modifier.weight(1f)) {
+                        BotonDestacadoRelieve(onClick = { confirmar = EstadoOferta.ACEPTADA }, enabled = !ocupado, modifier = Modifier.weight(1f)) {
                             Text(stringResource(Res.string.boton_aceptar))
                         }
                     }
@@ -374,10 +368,11 @@ private fun AvisoOferta(mensaje: MensajeChat) {
     }
 }
 
-// Un mensaje: los míos a la derecha, en el color principal; los del otro a la izquierda, en tarjeta
+// Un mensaje en relieve: los míos a la derecha, rellenos del color principal; los del otro a la izquierda, del color
+// del fondo
 @Composable
 private fun Burbuja(mensaje: MensajeChat, esMio: Boolean) {
-    val fondo = if (esMio) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer
+    val fondo = if (esMio) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.background
     val colorTexto = if (esMio) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
     // La esquina de abajo del lado de quien escribe no se redondea, como una "cola" de bocadillo
     val forma = if (esMio) {
@@ -389,6 +384,7 @@ private fun Burbuja(mensaje: MensajeChat, esMio: Boolean) {
         Column(
             Modifier
                 .widthIn(max = 320.dp)
+                .relieve(forma, distancia = 4.dp)
                 .background(fondo, forma)
                 .padding(horizontal = 14.dp, vertical = 8.dp),
         ) {

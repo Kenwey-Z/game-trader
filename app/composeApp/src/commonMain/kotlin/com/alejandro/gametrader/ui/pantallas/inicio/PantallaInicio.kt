@@ -1,5 +1,8 @@
 package com.alejandro.gametrader.ui.pantallas.inicio
 
+import com.alejandro.gametrader.ui.componentes.PestanasRelieve
+import com.alejandro.gametrader.ui.componentes.BotonRedondoRelieve
+import com.alejandro.gametrader.ui.componentes.BotonTextoRelieve
 import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import com.alejandro.gametrader.ui.componentes.TarjetaRelieve
 import androidx.compose.foundation.clickable
@@ -31,13 +34,9 @@ import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import com.alejandro.gametrader.ui.componentes.DeslizarParaRecargar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -79,7 +78,7 @@ import com.alejandro.gametrader.ui.componentes.EstadoVacio
 import com.alejandro.gametrader.ui.componentes.TarjetaAnuncio
 import com.alejandro.gametrader.ui.componentes.TarjetaCargando
 import com.alejandro.gametrader.ui.componentes.coloresBuscador
-import com.alejandro.gametrader.ui.componentes.sombraBuscador
+import com.alejandro.gametrader.ui.componentes.huecoBuscador
 import com.alejandro.gametrader.ui.navegacion.LocalMenuLateral
 import com.alejandro.gametrader.ui.navegacion.espacioInferiorMenu
 import org.jetbrains.compose.resources.stringResource
@@ -108,17 +107,9 @@ fun PantallaInicio(alAbrirAnuncio: (Long) -> Unit, alAbrirPerfil: (Long) -> Unit
 
 @Composable
 private fun SelectorPestanas(actual: PestanaInicio, alElegir: (PestanaInicio) -> Unit) {
-    PrimaryTabRow(selectedTabIndex = actual.ordinal, containerColor = MaterialTheme.colorScheme.background) {
-        Tab(
-            selected = actual == PestanaInicio.ANUNCIOS,
-            onClick = { alElegir(PestanaInicio.ANUNCIOS) },
-            text = { Text(stringResource(Res.string.pestana_anuncios)) },
-        )
-        Tab(
-            selected = actual == PestanaInicio.RESENAS,
-            onClick = { alElegir(PestanaInicio.RESENAS) },
-            text = { Text(stringResource(Res.string.pestana_resenas)) },
-        )
+    val textos = listOf(stringResource(Res.string.pestana_anuncios), stringResource(Res.string.pestana_resenas))
+    PestanasRelieve(PestanaInicio.entries.size, actual.ordinal, { alElegir(PestanaInicio.entries[it]) }) { indice ->
+        Text(textos[indice])
     }
 }
 
@@ -279,7 +270,7 @@ private fun Cabecera(
                 leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                 trailingIcon = if (texto.isNotEmpty()) {
                     {
-                        IconButton(onClick = { alCambiarTexto("") }) {
+                        BotonRedondoRelieve(onClick = { alCambiarTexto("") }) {
                             Icon(Icons.Outlined.Close, contentDescription = stringResource(Res.string.borrar_busqueda))
                         }
                     }
@@ -294,7 +285,7 @@ private fun Cabecera(
                 }),
                 shape = MaterialTheme.shapes.extraLarge,
                 colors = coloresBuscador(),
-                modifier = Modifier.weight(1f).sombraBuscador().onFocusChanged { conFoco = it.isFocused },
+                modifier = Modifier.weight(1f).huecoBuscador().onFocusChanged { conFoco = it.isFocused },
             )
             BotonRelieve(onClick = alAbrirFiltros, modifier = Modifier.padding(start = 4.dp)) {
                 Icon(Icons.Outlined.Tune, contentDescription = null)
@@ -330,7 +321,7 @@ private fun BusquedasRecientes(
     TarjetaRelieve(modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(Res.string.busquedas_recientes), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            TextButton(onClick = alBorrarTodas) { Text(stringResource(Res.string.borrar_todo)) }
+            BotonTextoRelieve(onClick = alBorrarTodas) { Text(stringResource(Res.string.borrar_todo)) }
         }
         recientes.forEach { busqueda ->
             Row(
@@ -339,7 +330,7 @@ private fun BusquedasRecientes(
             ) {
                 Icon(Icons.Outlined.History, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(busqueda, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 12.dp))
-                IconButton(onClick = { alQuitar(busqueda) }) {
+                BotonRedondoRelieve(onClick = { alQuitar(busqueda) }) {
                     Icon(Icons.Outlined.Close, contentDescription = stringResource(Res.string.quitar_busqueda, busqueda))
                 }
             }

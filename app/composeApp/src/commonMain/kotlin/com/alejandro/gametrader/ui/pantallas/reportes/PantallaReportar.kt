@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.reportes
 
+import com.alejandro.gametrader.ui.componentes.BotonRedondoRelieve
 import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import com.alejandro.gametrader.ui.plataforma.rememberLanzadorCamara
 import androidx.compose.foundation.background
@@ -25,7 +26,6 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -195,7 +195,7 @@ private fun FotosReporte(
                             modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)),
                         )
                         BotonGirarFoto({ alGirar(foto) }, Modifier.align(Alignment.BottomEnd))
-                        IconButton(onClick = { alQuitar(foto) }, modifier = Modifier.align(Alignment.TopEnd)) {
+                        BotonRedondoRelieve(onClick = { alQuitar(foto) }, modifier = Modifier.align(Alignment.TopEnd)) {
                             Icon(
                                 Icons.Outlined.Close,
                                 contentDescription = stringResource(Res.string.quitar_foto),

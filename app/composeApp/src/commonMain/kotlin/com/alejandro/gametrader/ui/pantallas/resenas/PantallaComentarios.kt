@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.resenas
 
+import com.alejandro.gametrader.ui.componentes.BotonRedondoRelieve
 import com.alejandro.gametrader.ui.componentes.SeparadorRelieve
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,7 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -132,7 +132,7 @@ private fun FilaComentario(comentario: ComentarioResena, puedeBorrar: Boolean, a
                 Text(comentario.texto, style = MaterialTheme.typography.bodyMedium)
             }
             if (puedeBorrar) {
-                IconButton(onClick = { confirmar = true }) {
+                BotonRedondoRelieve(onClick = { confirmar = true }) {
                     Icon(Icons.Outlined.Delete, contentDescription = stringResource(Res.string.borrar_comentario))
                 }
             }

@@ -6,11 +6,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -28,17 +26,17 @@ fun DialogoConfirmacion(
     alConfirmar: () -> Unit,
     alCancelar: () -> Unit,
 ) {
-    AlertDialog(
+    DialogoRelieve(
         onDismissRequest = alCancelar,
         title = { Text(titulo) },
         text = { Text(texto) },
         confirmButton = {
-            TextButton(onClick = alConfirmar) {
+            BotonTextoRelieve(onClick = alConfirmar) {
                 Text(textoConfirmar, color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = {
-            TextButton(onClick = alCancelar) { Text(stringResource(Res.string.cancelar)) }
+            BotonTextoRelieve(onClick = alCancelar) { Text(stringResource(Res.string.cancelar)) }
         },
     )
 }

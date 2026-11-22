@@ -1,8 +1,8 @@
 package com.alejandro.gametrader.ui.pantallas.acceso
 
+import com.alejandro.gametrader.ui.componentes.BotonTextoRelieve
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -99,6 +99,6 @@ fun PantallaRegistro(alIrALogin: () -> Unit, alIrAAjustes: () -> Unit, alConfirm
             alPulsar = viewModel::registrarse,
             cargando = estado.enviando,
         )
-        TextButton(onClick = alIrALogin) { Text(stringResource(Res.string.ya_tienes_cuenta)) }
+        BotonTextoRelieve(onClick = alIrALogin) { Text(stringResource(Res.string.ya_tienes_cuenta)) }
     }
 }

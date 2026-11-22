@@ -16,12 +16,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.StarHalf
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarOutline
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -167,7 +165,7 @@ fun DialogoValoracion(
     var comentario by rememberSaveable { mutableStateOf(comentarioInicial) }
     var sinPuntuacion by rememberSaveable { mutableStateOf(false) }
 
-    AlertDialog(
+    DialogoRelieve(
         onDismissRequest = { if (!enviando) alCancelar() },
         title = { Text(stringResource(Res.string.valorar_titulo)) },
         text = {
@@ -206,7 +204,7 @@ fun DialogoValoracion(
             }
         },
         confirmButton = {
-            TextButton(
+            BotonTextoRelieve(
                 onClick = {
                     if (puntuacion == 0) sinPuntuacion = true
                     else if (comentario.trim().length <= 500) alEnviar(puntuacion, comentario)
@@ -218,7 +216,7 @@ fun DialogoValoracion(
             }
         },
         dismissButton = {
-            TextButton(onClick = alCancelar, enabled = !enviando) { Text(stringResource(Res.string.cancelar)) }
+            BotonTextoRelieve(onClick = alCancelar, enabled = !enviando) { Text(stringResource(Res.string.cancelar)) }
         },
     )
 }

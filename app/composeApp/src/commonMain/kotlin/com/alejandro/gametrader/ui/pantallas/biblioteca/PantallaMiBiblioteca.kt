@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.biblioteca
 
+import com.alejandro.gametrader.ui.componentes.BotonRedondoRelieve
 import com.alejandro.gametrader.ui.componentes.BotonFlotanteRelieve
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +23,6 @@ import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -168,10 +168,10 @@ private fun MenuElemento(
     var abierto by rememberSaveable { mutableStateOf(false) }
     var confirmar by rememberSaveable { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { abierto = true }) {
+        BotonRedondoRelieve(onClick = { abierto = true }) {
             Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(Res.string.mas_opciones))
         }
-        DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
+        DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }, shape = MaterialTheme.shapes.large, containerColor = MaterialTheme.colorScheme.background) {
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.accion_editar)) },
                 leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },

@@ -1486,3 +1486,12 @@ Revisando la app se veía el relieve en las tarjetas pero no en los menús ni en
 | --- | --- | --- |
 | Quitar el cristal del menú del móvil | Mezclar cristal y relieve | Dos estilos a la vez se ven como dos apps distintas; y es una librería menos |
 | Elementos de menú planos hasta pasar el ratón | Todos en relieve | Con todo levantado no se distingue la sección elegida |
+
+### Neumorfismo en el resto de la interfaz (23/11/2026)
+
+Rama `fix/neumorfismo-completo`. El botón de enviar del chat se veía mal en claro (el gris de Material con una sombra oscura), y quedaban piezas de Material sin relieve.
+
+- **Chat:** la caja de escribir es un hueco hundido y el botón de enviar, un círculo en relieve que se rellena del color principal cuando hay algo que enviar. Los bocadillos y las ofertas, en relieve.
+- **Controles nuevos** (`componentes/ControlesRelieve.kt`), con los mismos parámetros que los de Material a los que sustituyen: `BotonTextoRelieve` (20 TextButton), `BotonRedondoRelieve` (12 IconButton), `BotonDestacadoRelieve` (4 Button), `DialogoRelieve` (9 AlertDialog), `PestanasRelieve` (las pestañas de Inicio y del Buzón y "Todos / Amigos" de las reseñas, con una píldora que se desliza) e `InterruptorRelieve`.
+- **Más piezas:** los avisos son recuadros hundidos; el buscador de Inicio y los desplegables, huecos como los campos; las opciones del perfil, como las del menú; la fila de juegos favoritos, en relieve; y los menús emergentes y la hoja de filtros, del color del fondo.
+- **Se quedan como estaban:** los botones de icono que van encima de una foto (favorito, flechas, girar, cerrar el visor) o dentro de un campo (ver la contraseña, emoticonos), porque el relieve sobre una foto no se entiende; y el aviso rojo de "sin conexión", que tiene que destacar.

@@ -1,16 +1,15 @@
 package com.alejandro.gametrader.ui.pantallas.acceso
 
+import com.alejandro.gametrader.ui.componentes.TarjetaRelieve
+import com.alejandro.gametrader.ui.componentes.DialogoRelieve
+import com.alejandro.gametrader.ui.componentes.BotonTextoRelieve
 import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -45,10 +44,7 @@ import org.jetbrains.compose.resources.stringResource
 // cuenta atrás), qué pasa con su petición de desbloqueo y, si no tiene una pendiente, el botón para pedirlo
 @Composable
 fun TarjetaCuentaBloqueada(bloqueo: CuentaBloqueada, alPedirDesbloqueo: () -> Unit) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    TarjetaRelieve(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 stringResource(Res.string.bloqueo_titulo),
@@ -97,7 +93,7 @@ fun DialogoDesbloqueo(
     alEnviar: () -> Unit,
     alCancelar: () -> Unit,
 ) {
-    AlertDialog(
+    DialogoRelieve(
         onDismissRequest = alCancelar,
         title = { Text(stringResource(Res.string.boton_pedir_desbloqueo)) },
         text = {
@@ -116,7 +112,7 @@ fun DialogoDesbloqueo(
                 errorEnvio?.let { Aviso(it.texto(), esError = true) }
             }
         },
-        confirmButton = { TextButton(onClick = alEnviar, enabled = !enviando) { Text(stringResource(Res.string.boton_enviar)) } },
-        dismissButton = { TextButton(onClick = alCancelar) { Text(stringResource(Res.string.cancelar)) } },
+        confirmButton = { BotonTextoRelieve(onClick = alEnviar, enabled = !enviando) { Text(stringResource(Res.string.boton_enviar)) } },
+        dismissButton = { BotonTextoRelieve(onClick = alCancelar) { Text(stringResource(Res.string.cancelar)) } },
     )
 }

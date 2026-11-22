@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.ajustes
 
+import com.alejandro.gametrader.ui.componentes.BotonTextoRelieve
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -13,7 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -99,10 +99,10 @@ fun PantallaCambiarEmail(alVolver: () -> Unit) {
                     estado.error?.let { Aviso(it.texto(), esError = true) }
                     estado.aviso?.let { Aviso(it.texto()) }
                     BotonPrincipal(texto = stringResource(Res.string.boton_confirmar), alPulsar = viewModel::confirmar, cargando = estado.enviando)
-                    TextButton(onClick = viewModel::reenviar, enabled = !estado.enviando) {
+                    BotonTextoRelieve(onClick = viewModel::reenviar, enabled = !estado.enviando) {
                         Text(stringResource(Res.string.boton_reenviar_codigo))
                     }
-                    TextButton(onClick = viewModel::volverAPedir, enabled = !estado.enviando) {
+                    BotonTextoRelieve(onClick = viewModel::volverAPedir, enabled = !estado.enviando) {
                         Text(stringResource(Res.string.cambiar_email_otro))
                     }
                 }

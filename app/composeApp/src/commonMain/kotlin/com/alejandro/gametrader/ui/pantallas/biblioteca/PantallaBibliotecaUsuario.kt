@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.biblioteca
 
+import com.alejandro.gametrader.ui.componentes.BotonTextoRelieve
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,7 +16,6 @@ import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -117,7 +117,7 @@ private fun AccionOferta(enviada: Boolean, alOfertar: () -> Unit) {
     if (enviada) {
         Text(stringResource(Res.string.oferta_enviada), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     } else {
-        TextButton(onClick = alOfertar, modifier = Modifier.fillMaxWidth()) {
+        BotonTextoRelieve(onClick = alOfertar, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(Res.string.boton_hacer_oferta))
         }
     }

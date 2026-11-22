@@ -2,10 +2,8 @@ package com.alejandro.gametrader.ui.componentes
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,7 +24,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun DialogoCancelarReserva(alConfirmar: (motivo: String) -> Unit, alCancelar: () -> Unit) {
     var motivo by rememberSaveable { mutableStateOf("") }
-    AlertDialog(
+    DialogoRelieve(
         onDismissRequest = alCancelar,
         title = { Text(stringResource(Res.string.cancelar_reserva_pregunta)) },
         text = {
@@ -45,10 +43,10 @@ fun DialogoCancelarReserva(alConfirmar: (motivo: String) -> Unit, alCancelar: ()
             }
         },
         confirmButton = {
-            TextButton(onClick = { alConfirmar(motivo) }) {
+            BotonTextoRelieve(onClick = { alConfirmar(motivo) }) {
                 Text(stringResource(Res.string.boton_cancelar_reserva), color = MaterialTheme.colorScheme.error)
             }
         },
-        dismissButton = { TextButton(onClick = alCancelar) { Text(stringResource(Res.string.volver)) } },
+        dismissButton = { BotonTextoRelieve(onClick = alCancelar) { Text(stringResource(Res.string.volver)) } },
     )
 }

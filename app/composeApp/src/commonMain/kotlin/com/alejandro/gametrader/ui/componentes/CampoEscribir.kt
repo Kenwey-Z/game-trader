@@ -1,5 +1,17 @@
 package com.alejandro.gametrader.ui.componentes
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import com.alejandro.gametrader.ui.tema.LocalRelieve
+import com.alejandro.gametrader.ui.tema.animarHundimiento
+import com.alejandro.gametrader.ui.tema.relieve
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,12 +25,9 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.outlined.EmojiEmotions
 import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,7 +37,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -48,8 +56,8 @@ import com.alejandro.gametrader.ui.plataforma.CON_RATON
 import org.jetbrains.compose.resources.stringResource
 
 // Barra de abajo para escribir y enviar, la del chat y la de los comentarios. Si el envío falla, el texto
-// se queda y debajo sale el error. No tiene fondo propio: la caja de texto es un bocadillo con su sombra, y el botón
-// de enviar, un círculo con una sombra más marcada, para que se vean como dos piezas y no como una franja.
+// se queda y debajo sale el error. No tiene fondo propio: la caja de texto es un hueco hundido en el fondo, y el botón
+// de enviar, un círculo en relieve que se rellena del color principal cuando hay algo que enviar.
 // Dentro del bocadillo, un botón abre el selector de emoticonos, que los pone donde está el cursor.
 // En el ordenador, Enter envía y Mayús+Enter baja de línea, como en los chats de escritorio
 @Composable
@@ -65,7 +73,6 @@ fun CampoEscribir(
     maximo: Int,
 ) {
     val forma = MaterialTheme.shapes.extraLarge
-    val colores = MaterialTheme.colorScheme
     var verEmoticonos by rememberSaveable { mutableStateOf(false) }
     // El texto con la posición del cursor, para poner los emoticonos donde está. Si el texto cambia desde fuera
     // (por ejemplo, se vacía al enviar), se toma el nuevo con el cursor al final
@@ -93,7 +100,7 @@ fun CampoEscribir(
             })
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
+            TextField(
                 value = valor,
                 onValueChange = { nuevo ->
                     val recortado = nuevo.text.recortar(maximo)
@@ -112,18 +119,18 @@ fun CampoEscribir(
                         )
                     }
                 },
-                // Relleno en vez de borde: el borde solo aparece al escribir (o si hay un error)
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = colores.surfaceContainerHigh,
-                    unfocusedContainerColor = colores.surfaceContainerHigh,
-                    errorContainerColor = colores.surfaceContainerHigh,
-                    unfocusedBorderColor = Color.Transparent,
-                    focusedBorderColor = colores.outline,
+                // Sin borde ni relleno: el hueco hundido ya dice dónde se escribe
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent,
+                    errorContainerColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    errorIndicatorColor = Color.Transparent,
                 ),
-                // La sombra sigue la forma del bocadillo
                 modifier = Modifier
                     .weight(1f)
-                    .shadow(3.dp, forma)
+                    .relieve(forma, distancia = 4.dp, hundimiento = { 1f })
                     .onPreviewKeyEvent { evento ->
                         val enviarConEnter = CON_RATON && esEnter(evento) && !evento.isShiftPressed
                         // Con Enter no se baja de línea aunque no se pueda enviar (texto vacío o enviándose)
@@ -131,18 +138,7 @@ fun CampoEscribir(
                         enviarConEnter
                     },
             )
-            FilledIconButton(
-                onClick = enviar,
-                enabled = puedeEnviar,
-                shape = CircleShape,
-                modifier = Modifier.size(52.dp).shadow(if (texto.isNotBlank()) 8.dp else 2.dp, CircleShape),
-            ) {
-                if (enviando) {
-                    CircularProgressIndicator(Modifier.padding(10.dp), strokeWidth = 2.dp)
-                } else {
-                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = descripcionEnviar)
-                }
-            }
+            BotonEnviar(puedeEnviar, enviando, descripcionEnviar, enviar)
         }
         // El error a la izquierda y, en cuanto se empieza a escribir, el contador a la derecha
         if (error != null || texto.isNotEmpty()) {
@@ -155,6 +151,32 @@ fun CampoEscribir(
                 )
                 ContadorCaracteres(texto.length, maximo)
             }
+        }
+    }
+}
+
+// Botón de enviar: un círculo en relieve. Con algo que enviar se rellena (con una transición) del color principal y el
+// icono pasa al color de encima, para que se vea que ya se puede pulsar; al pulsarlo se hunde
+@Composable
+private fun BotonEnviar(activo: Boolean, enviando: Boolean, descripcion: String, alPulsar: () -> Unit) {
+    val colores = MaterialTheme.colorScheme
+    val interaccion = remember { MutableInteractionSource() }
+    val hundimiento by animarHundimiento(interaccion)
+    val relleno by animateColorAsState(if (activo) colores.primary else LocalRelieve.current.fondo)
+    val colorIcono by animateColorAsState(if (activo) colores.onPrimary else colores.onSurfaceVariant)
+    Box(
+        Modifier
+            .size(52.dp)
+            .relieve(CircleShape, distancia = 5.dp) { hundimiento }
+            .clip(CircleShape)
+            .background(relleno)
+            .clickable(interactionSource = interaccion, indication = null, enabled = activo, role = Role.Button, onClick = alPulsar),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (enviando) {
+            CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = colores.onSurface)
+        } else {
+            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = descripcion, tint = colorIcono)
         }
     }
 }

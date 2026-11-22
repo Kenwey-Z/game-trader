@@ -2,10 +2,8 @@ package com.alejandro.gametrader.ui.componentes
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,7 +43,7 @@ fun DialogoOferta(
         if (errorImporte == null) alEnviar(Validacion.leerImporte(importe)!!)
     }
 
-    AlertDialog(
+    DialogoRelieve(
         onDismissRequest = { if (!enviando) alCancelar() },
         title = { Text(titulo) },
         text = {
@@ -67,13 +65,13 @@ fun DialogoOferta(
             }
         },
         confirmButton = {
-            TextButton(onClick = enviar, enabled = !enviando) {
+            BotonTextoRelieve(onClick = enviar, enabled = !enviando) {
                 if (enviando) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                 else Text(textoEnviar)
             }
         },
         dismissButton = {
-            TextButton(onClick = alCancelar, enabled = !enviando) { Text(stringResource(Res.string.cancelar)) }
+            BotonTextoRelieve(onClick = alCancelar, enabled = !enviando) { Text(stringResource(Res.string.cancelar)) }
         },
     )
 }
