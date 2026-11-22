@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.biblioteca
 
+import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import com.alejandro.gametrader.recursos.reportar_usuario
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,7 +21,6 @@ import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.RateReview
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -123,7 +123,7 @@ fun PantallaPerfilPublico(
                             if (!viewModel.esMiPerfil) {
                                 Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     BotonesAmistad(usuarioId, perfil.nombre, alAbrirChat)
-                                    OutlinedButton(onClick = viewModel::abrirValoracion, modifier = Modifier.fillMaxWidth()) {
+                                    BotonRelieve(onClick = viewModel::abrirValoracion, modifier = Modifier.fillMaxWidth()) {
                                         Text(stringResource(Res.string.boton_valorar))
                                     }
                                     if (!perfil.aceptaOfertasBiblioteca) Aviso(stringResource(Res.string.no_acepta_ofertas))

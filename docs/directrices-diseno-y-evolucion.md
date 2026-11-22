@@ -416,4 +416,6 @@ Al publicar la app en internet con ngrok y pasarla a amigos, salieron necesidade
 
 **Cambio de plan del 21 de noviembre:** después del bloque 3 entra un **rediseño acotado de la interfaz con estilo neumórfico** (el tema y los componentes comunes, con animaciones y textos con buen contraste, en el móvil y el ordenador, en modo claro y oscuro) y después el bloque 4. Para que quepa antes del 23, los bloques **5 (easter egg), 6 (tiendas) y 7 (guía anti-réplicas) pasan a líneas futuras**. También entra que las tablas de la app de gestión se recarguen solas.
 
+**Cierre en la congelación (23 de noviembre):** entran los bloques 0 a 3, la recarga automática del gestor y el neumorfismo acotado. **Pasan a líneas futuras:** el bloque 4 (precio orientativo y valor de la colección), que no llegó a empezarse; los bloques 5, 6 y 7; editar las condiciones de un deseo; y, del neumorfismo, el indicador deslizante del menú, los campos de texto hundidos y la opción de reducir animaciones.
+
 **Cambios hechos el 18 de noviembre, antes de los bloques:** los favoritos se guardan en el servidor (antes en cada dispositivo), para ver los mismos en el móvil y en el ordenador; y el instalador de Windows propone Archivos de programa. El detalle está en el diario.

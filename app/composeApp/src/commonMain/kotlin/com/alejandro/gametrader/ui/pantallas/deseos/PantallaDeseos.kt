@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.deseos
 
+import com.alejandro.gametrader.ui.componentes.TarjetaRelieve
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,8 +22,6 @@ import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
@@ -89,7 +88,6 @@ import com.alejandro.gametrader.ui.componentes.CampoTexto
 import com.alejandro.gametrader.ui.componentes.Chip
 import com.alejandro.gametrader.ui.componentes.Desplegable
 import com.alejandro.gametrader.ui.componentes.DialogoConfirmacion
-import com.alejandro.gametrader.ui.componentes.ELEVACION_TARJETA
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
@@ -177,12 +175,7 @@ fun PantallaDeseos(
 @Composable
 private fun TarjetaDeseo(deseo: Deseo, urlCaratula: String?, puedeQuitar: Boolean, alVerAnuncios: () -> Unit, alQuitar: () -> Unit) {
     var confirmar by rememberSaveable { mutableStateOf(false) }
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        shape = MaterialTheme.shapes.large,
-        elevation = CardDefaults.cardElevation(ELEVACION_TARJETA),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    TarjetaRelieve(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 deseo.juego?.let { CaratulaJuego(urlCaratula, it.titulo, Modifier.padding(end = 12.dp).size(width = 42.dp, height = 56.dp)) }

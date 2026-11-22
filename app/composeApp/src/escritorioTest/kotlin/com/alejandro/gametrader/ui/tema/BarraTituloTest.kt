@@ -10,6 +10,6 @@ class BarraTituloTest {
     @Test
     fun `el color se pasa a Windows con el rojo y el azul cambiados`() {
         assertEquals(0x00332211, colorWindows(Color(0xFF112233)))
-        assertEquals(0x00110F0F, colorWindows(FondoOscuro))
+        assertEquals(0x002B2623, colorWindows(FondoOscuro))
     }
 }

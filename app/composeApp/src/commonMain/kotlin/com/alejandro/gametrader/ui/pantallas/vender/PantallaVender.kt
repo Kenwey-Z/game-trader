@@ -1,5 +1,7 @@
 package com.alejandro.gametrader.ui.pantallas.vender
 
+import com.alejandro.gametrader.ui.componentes.BotonRelieve
+import com.alejandro.gametrader.ui.componentes.TarjetaRelieve
 import com.alejandro.gametrader.ui.componentes.CampoRegion
 import com.alejandro.gametrader.recursos.incluye_insertos
 import androidx.compose.foundation.background
@@ -35,7 +37,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -216,7 +217,7 @@ private fun Formulario(
             JuegoCatalogoElegido(juego, viewModel.buscador, viewModel::quitarJuego)
         } ?: ResultadosCatalogo(resultadosCatalogo, viewModel.buscador::urlCaratula, viewModel::elegirJuego)
         if (estado.sugerencias.isNotEmpty()) {
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+            TarjetaRelieve {
                 Text(
                     stringResource(Res.string.sugerencias_productos),
                     style = MaterialTheme.typography.labelMedium,
@@ -345,11 +346,11 @@ private fun SeccionFotos(
         }
         val hayHueco = estado.fotos.size < MAXIMO_FOTOS
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = alAbrirGaleria, enabled = hayHueco, modifier = Modifier.weight(1f)) {
+            BotonRelieve(onClick = alAbrirGaleria, enabled = hayHueco, modifier = Modifier.weight(1f)) {
                 Icon(Icons.Outlined.PhotoLibrary, contentDescription = null)
                 Text(stringResource(Res.string.boton_galeria), modifier = Modifier.padding(start = 8.dp))
             }
-            if (alAbrirCamara != null) OutlinedButton(onClick = alAbrirCamara, enabled = hayHueco, modifier = Modifier.weight(1f)) {
+            if (alAbrirCamara != null) BotonRelieve(onClick = alAbrirCamara, enabled = hayHueco, modifier = Modifier.weight(1f)) {
                 Icon(Icons.Outlined.PhotoCamera, contentDescription = null)
                 Text(stringResource(Res.string.boton_camara), modifier = Modifier.padding(start = 8.dp))
             }

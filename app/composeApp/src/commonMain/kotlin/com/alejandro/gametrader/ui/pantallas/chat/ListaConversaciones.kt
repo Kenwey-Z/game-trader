@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.chat
 
+import com.alejandro.gametrader.ui.componentes.TarjetaRelieve
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,8 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material3.Badge
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,7 +45,6 @@ import com.alejandro.gametrader.recursos.chat_sin_conversaciones
 import com.alejandro.gametrader.recursos.chat_sin_conversaciones_texto
 import com.alejandro.gametrader.recursos.precio
 import com.alejandro.gametrader.ui.componentes.Avatar
-import com.alejandro.gametrader.ui.componentes.ELEVACION_TARJETA
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
@@ -102,13 +100,7 @@ fun ListaConversaciones(alAbrirChat: (usuarioId: Long, nombre: String) -> Unit) 
 @Composable
 private fun FilaConversacion(conversacion: Conversacion, alPulsar: () -> Unit) {
     val hayNoLeidos = conversacion.noLeidos > 0
-    Card(
-        onClick = alPulsar,
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        elevation = CardDefaults.cardElevation(ELEVACION_TARJETA),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    TarjetaRelieve(modifier = Modifier.fillMaxWidth(), alPulsar = alPulsar) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Avatar(conversacion.otroUsuario.nombre, conversacion.otroUsuario.fotoUrl)
             Column(Modifier.weight(1f)) {

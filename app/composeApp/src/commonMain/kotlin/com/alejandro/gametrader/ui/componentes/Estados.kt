@@ -22,7 +22,6 @@ import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -66,7 +65,7 @@ fun EstadoError(
         texto = mensaje.texto(),
         modifier = modifier,
     ) {
-        OutlinedButton(onClick = alReintentar) { Text(stringResource(Res.string.reintentar)) }
+        BotonRelieve(onClick = alReintentar) { Text(stringResource(Res.string.reintentar)) }
     }
 }
 

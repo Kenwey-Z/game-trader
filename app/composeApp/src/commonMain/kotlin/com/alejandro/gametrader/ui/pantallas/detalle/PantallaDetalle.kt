@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.detalle
 
+import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import com.alejandro.gametrader.recursos.con_insertos
 import com.alejandro.gametrader.recursos.region_sin_indicar
 import com.alejandro.gametrader.recursos.campo_region
@@ -35,7 +36,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -409,7 +409,7 @@ private fun SeccionOferta(anuncio: Anuncio, oferta: OfertaDetalleUiState, alAbri
 // "Enviar mensaje" al vendedor, para preguntarle por el anuncio antes de hacer una oferta
 @Composable
 private fun BotonMensaje(alPulsar: () -> Unit) {
-    OutlinedButton(onClick = alPulsar, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
+    BotonRelieve(onClick = alPulsar, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
         Icon(Icons.AutoMirrored.Outlined.Chat, contentDescription = null, modifier = Modifier.size(18.dp))
         Text(stringResource(Res.string.chat_enviar_mensaje), modifier = Modifier.padding(start = 8.dp))
     }

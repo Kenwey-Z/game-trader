@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.biblioteca
 
+import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import com.alejandro.gametrader.ui.componentes.CampoRegion
 import com.alejandro.gametrader.recursos.incluye_insertos
 import com.alejandro.gametrader.ui.plataforma.rememberLanzadorCamara
@@ -19,7 +20,6 @@ import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
@@ -132,11 +132,11 @@ fun PantallaElemento(elementoId: Long?, alVolver: () -> Unit) {
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { galeria.launch() }, modifier = Modifier.weight(1f)) {
+                    BotonRelieve(onClick = { galeria.launch() }, modifier = Modifier.weight(1f)) {
                         Icon(Icons.Outlined.PhotoLibrary, contentDescription = null)
                         Text(stringResource(Res.string.boton_galeria), modifier = Modifier.padding(start = 8.dp))
                     }
-                    if (camara != null) OutlinedButton(onClick = camara, modifier = Modifier.weight(1f)) {
+                    if (camara != null) BotonRelieve(onClick = camara, modifier = Modifier.weight(1f)) {
                         Icon(Icons.Outlined.PhotoCamera, contentDescription = null)
                         Text(stringResource(Res.string.boton_camara), modifier = Modifier.padding(start = 8.dp))
                     }

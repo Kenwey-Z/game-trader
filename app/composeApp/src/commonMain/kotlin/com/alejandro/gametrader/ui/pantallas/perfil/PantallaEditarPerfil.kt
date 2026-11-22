@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.perfil
 
+import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import com.alejandro.gametrader.ui.plataforma.rememberLanzadorCamara
 import io.github.vinceglb.filekit.PlatformFile
 import androidx.compose.runtime.remember
@@ -23,7 +24,6 @@ import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -119,11 +119,11 @@ fun PantallaEditarPerfil(alVolver: () -> Unit) {
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             ) {
-                OutlinedButton(onClick = { galeria.launch() }, enabled = !estado.cambiandoFoto) {
+                BotonRelieve(onClick = { galeria.launch() }, enabled = !estado.cambiandoFoto) {
                     Icon(Icons.Outlined.PhotoLibrary, contentDescription = null)
                     Text(stringResource(Res.string.boton_galeria), modifier = Modifier.padding(start = 8.dp))
                 }
-                if (camara != null) OutlinedButton(onClick = camara, enabled = !estado.cambiandoFoto) {
+                if (camara != null) BotonRelieve(onClick = camara, enabled = !estado.cambiandoFoto) {
                     Icon(Icons.Outlined.PhotoCamera, contentDescription = null)
                     Text(stringResource(Res.string.boton_camara), modifier = Modifier.padding(start = 8.dp))
                 }
