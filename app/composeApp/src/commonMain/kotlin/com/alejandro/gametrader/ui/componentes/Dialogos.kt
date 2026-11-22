@@ -1,12 +1,13 @@
 package com.alejandro.gametrader.ui.componentes
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -56,9 +57,7 @@ fun BarraSecundaria(
     TopAppBar(
         title = { if (cabecera != null) cabecera() else Text(titulo) },
         navigationIcon = {
-            IconButton(onClick = alVolver) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.volver))
-            }
+            BotonIconoRelieve(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.volver), alVolver, Modifier.padding(start = 8.dp))
         },
         actions = acciones,
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),

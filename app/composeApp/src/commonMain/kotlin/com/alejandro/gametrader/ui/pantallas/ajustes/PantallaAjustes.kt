@@ -1,5 +1,9 @@
 package com.alejandro.gametrader.ui.pantallas.ajustes
 
+import com.alejandro.gametrader.ui.tema.relieveDeMenu
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import com.alejandro.gametrader.ui.componentes.SeparadorRelieve
 import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
@@ -23,7 +27,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -135,7 +138,7 @@ fun PantallaAjustes(
 
             // La cuenta solo se ve con la sesión iniciada
             alCambiarContrasena?.let { abrir ->
-                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                SeparadorRelieve(Modifier.padding(vertical = 8.dp))
                 TituloSeccion(Res.string.ajustes_cuenta)
                 BotonRelieve(onClick = abrir) { Text(stringResource(Res.string.cambiar_contrasena)) }
                 alCambiarEmail?.let { BotonRelieve(onClick = it) { Text(stringResource(Res.string.cambiar_email)) } }
@@ -143,7 +146,7 @@ fun PantallaAjustes(
 
             // El interruptor de la biblioteca solo se ve con la sesión iniciada
             estado.aceptaOfertasBiblioteca?.let { acepta ->
-                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                SeparadorRelieve(Modifier.padding(vertical = 8.dp))
                 TituloSeccion(Res.string.ajustes_biblioteca)
                 FilaInterruptor(stringResource(Res.string.ajustes_aceptar_ofertas), acepta, viewModel::cambiarAceptaOfertas)
                 Text(
@@ -156,7 +159,7 @@ fun PantallaAjustes(
 
             // Solo con la sesión iniciada, en Android y en el ordenador: en iOS la app se actualiza desde la App Store
             alBuscarActualizaciones?.let { buscar ->
-                HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                SeparadorRelieve(Modifier.padding(vertical = 8.dp))
                 TituloSeccion(Res.string.ajustes_actualizaciones)
                 BotonRelieve(onClick = buscar) { Text(stringResource(Res.string.buscar_actualizaciones)) }
             }
@@ -167,7 +170,7 @@ fun PantallaAjustes(
             var toquesVersion by rememberSaveable { mutableIntStateOf(0) }
             val avanzadoVisible = toquesVersion >= TOQUES_PARA_AVANZADO || estado.urlServidor != URL_SERVIDOR_POR_DEFECTO
             if (avanzadoVisible) {
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            SeparadorRelieve(Modifier.padding(vertical = 8.dp))
             var avanzadoAbierto by rememberSaveable { mutableStateOf(false) }
             FilaDesplegable(Res.string.ajustes_avanzado, avanzadoAbierto) { avanzadoAbierto = !avanzadoAbierto }
             AnimatedVisibility(avanzadoAbierto) {
@@ -251,14 +254,18 @@ fun TituloSeccion(texto: StringResource) {
     )
 }
 
-// Opción de una lista de radio: toda la fila se puede pulsar, no solo el círculo
+// Opción de una lista de radio: toda la fila se puede pulsar, no solo el círculo. Va en relieve, como las secciones del
+// menú: a ras del fondo, levantada al pasar el ratón y hundida la elegida
 @Composable
 fun OpcionRadio(texto: StringResource, seleccionada: Boolean, alElegir: () -> Unit) {
+    val interaccion = remember { MutableInteractionSource() }
     Row(
         Modifier
+            .padding(vertical = 4.dp)
             .fillMaxWidth()
-            .selectable(selected = seleccionada, onClick = alElegir, role = Role.RadioButton)
-            .padding(vertical = 4.dp),
+            .relieveDeMenu(MaterialTheme.shapes.medium, interaccion, seleccionada)
+            .clip(MaterialTheme.shapes.medium)
+            .selectable(selected = seleccionada, interactionSource = interaccion, indication = null, onClick = alElegir, role = Role.RadioButton),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(selected = seleccionada, onClick = null, modifier = Modifier.padding(12.dp))

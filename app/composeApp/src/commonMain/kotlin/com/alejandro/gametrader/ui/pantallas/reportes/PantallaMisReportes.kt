@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.reportes
 
+import com.alejandro.gametrader.ui.componentes.SeparadorRelieve
 import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,7 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -73,7 +73,7 @@ fun PantallaMisReportes(alVolver: () -> Unit, alReportarApp: () -> Unit) {
                     }
                     items(carga.datos, key = { it.id }) { reporte ->
                         FilaReporte(reporte)
-                        HorizontalDivider()
+                        SeparadorRelieve()
                     }
                 }
             }

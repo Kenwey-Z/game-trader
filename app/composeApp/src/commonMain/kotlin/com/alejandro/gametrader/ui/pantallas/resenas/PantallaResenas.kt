@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.resenas
 
+import com.alejandro.gametrader.ui.componentes.BotonFlotanteRelieve
 import com.alejandro.gametrader.ui.componentes.ResultadosCatalogo
 import com.alejandro.gametrader.ui.componentes.JuegoCatalogoElegido
 import androidx.compose.foundation.layout.Arrangement
@@ -24,7 +25,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -112,7 +112,7 @@ fun PantallaResenas(usuarioId: Long, nombre: String, alVolver: () -> Unit, alAbr
         floatingActionButton = {
             if (sonMias) {
                 val textoResenar = stringResource(Res.string.boton_resenar)
-                ExtendedFloatingActionButton(
+                BotonFlotanteRelieve(
                     onClick = viewModel::nuevaResena,
                     icon = { Icon(Icons.Outlined.RateReview, contentDescription = null) },
                     text = { Text(textoResenar) },

@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.biblioteca
 
+import com.alejandro.gametrader.ui.componentes.SeparadorRelieve
 import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import com.alejandro.gametrader.recursos.reportar_usuario
 import androidx.compose.foundation.layout.Arrangement
@@ -19,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.RateReview
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -149,7 +149,7 @@ fun PantallaPerfilPublico(
                                     stringResource(Res.string.lista_deseos),
                                     detalle = perfil.numeroDeseos.toString(),
                                 ) { alAbrirDeseos(usuarioId, perfil.nombre) }
-                                HorizontalDivider()
+                                SeparadorRelieve()
                             }
                         }
 

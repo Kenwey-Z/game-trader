@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.biblioteca
 
+import com.alejandro.gametrader.ui.componentes.BotonFlotanteRelieve
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,7 +21,6 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -90,7 +90,7 @@ fun PantallaMiBiblioteca(
         floatingActionButton = {
             // La descripción se pone a mano: el texto de este botón no siempre llega a los lectores de pantalla
             val textoAnadir = stringResource(Res.string.boton_anadir_objeto)
-            ExtendedFloatingActionButton(
+            BotonFlotanteRelieve(
                 onClick = alAnadir,
                 icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
                 text = { Text(textoAnadir) },

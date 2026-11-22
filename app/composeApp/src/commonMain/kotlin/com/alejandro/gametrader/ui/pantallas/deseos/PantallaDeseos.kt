@@ -1,5 +1,7 @@
 package com.alejandro.gametrader.ui.pantallas.deseos
 
+import com.alejandro.gametrader.ui.componentes.BotonFlotanteRelieve
+import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import com.alejandro.gametrader.ui.componentes.TarjetaRelieve
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,8 +25,6 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -124,7 +124,7 @@ fun PantallaDeseos(
         floatingActionButton = {
             if (esMiLista) {
                 val textoAnadir = stringResource(Res.string.boton_anadir_deseo)
-                ExtendedFloatingActionButton(
+                BotonFlotanteRelieve(
                     onClick = viewModel::abrirFormulario,
                     icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
                     text = { Text(textoAnadir) },
@@ -198,7 +198,7 @@ private fun TarjetaDeseo(deseo: Deseo, urlCaratula: String?, puedeQuitar: Boolea
             }
             if (deseo.anunciosDisponibles > 0) {
                 val cantidad = deseo.anunciosDisponibles.toInt()
-                FilledTonalButton(onClick = alVerAnuncios) {
+                BotonRelieve(onClick = alVerAnuncios) {
                     Icon(Icons.Outlined.Sell, contentDescription = null, modifier = Modifier.size(18.dp))
                     Text(pluralStringResource(Res.plurals.deseo_a_la_venta, cantidad, cantidad), modifier = Modifier.padding(start = 8.dp))
                 }

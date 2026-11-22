@@ -9,8 +9,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -41,17 +39,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.semantics.Role
@@ -60,29 +54,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.HazeColorEffect
-import dev.chrisbanes.haze.blur.hazeBlur
 import com.alejandro.gametrader.ui.componentes.Contador
+import com.alejandro.gametrader.ui.tema.relieve
 import org.jetbrains.compose.resources.stringResource
-
-// ---------- Parámetros del efecto cristal: se pueden ajustar aquí sin tocar la lógica ----------
-
-private val RADIO_DESENFOQUE = 22.dp
-private const val OPACIDAD_TINTE_CLARO = 0.65f
-private const val OPACIDAD_TINTE_OSCURO = 0.55f
-
-// En Android 7 a 11 no hay desenfoque: el tinte se vuelve casi opaco para que los iconos se lean
-private const val OPACIDAD_TINTE_SIN_DESENFOQUE = 0.90f
-private const val OPACIDAD_BORDE_CLARO = 0.30f
-private const val OPACIDAD_BORDE_OSCURO = 0.15f
-private const val OPACIDAD_PILDORA_CLARO = 0.08f
-private const val OPACIDAD_PILDORA_OSCURO = 0.14f
-private const val OPACIDAD_SOMBRA = 0.18f
-private val GROSOR_BORDE = 1.dp
-private val ELEVACION_SOMBRA = 10.dp
 
 // ---------- Medidas ----------
 
@@ -91,7 +65,7 @@ private val ALTURA_MENU_ENCOGIDO = 52.dp
 private val MARGEN_LATERAL_MENU = 16.dp
 private val MARGEN_INFERIOR_MENU = 12.dp
 private val ANCHO_MAXIMO_MENU = 420.dp
-private val MARGEN_PILDORA = 6.dp
+private val MARGEN_PILDORA = 7.dp
 private const val ESCALA_AL_PULSAR = 0.88f
 
 // La cápsula tiene una altura fija: la etiqueta crece con la letra del sistema solo hasta este límite.
@@ -101,35 +75,17 @@ private const val ESCALA_MAXIMA_ETIQUETA = 1.3f
 // Desplazamiento mínimo del dedo (en píxeles) para encoger o recuperar el menú al hacer scroll
 private const val UMBRAL_SCROLL = 6f
 
-// Menú de navegación principal: una cápsula flotante de cristal translúcido con las 5 secciones.
-// El contenido de la pantalla pasa por detrás y se ve desenfocado a través de él
+// Menú de navegación principal del móvil: una cápsula flotante en relieve con las 5 secciones. La sección activa queda
+// en un hueco hundido que se desliza con un muelle al cambiar de sección
 @Composable
 fun MenuFlotante(
     seccionActual: Seccion?,
-    estadoHaze: HazeState,
     encogido: Boolean,
     // Número de cosas pendientes en cada sección (por ejemplo, mensajes sin leer en el Buzón)
     contadores: Map<Seccion, Long>,
     alPulsar: (Seccion) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val modoOscuro = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val colorBase = if (modoOscuro) Color(0xFF0F0F0F) else Color.White
-    val colorBorde = Color.White.copy(alpha = if (modoOscuro) OPACIDAD_BORDE_OSCURO else OPACIDAD_BORDE_CLARO)
-    val colorPildora = (if (modoOscuro) Color.White else Color.Black)
-        .copy(alpha = if (modoOscuro) OPACIDAD_PILDORA_OSCURO else OPACIDAD_PILDORA_CLARO)
-
-    // El estilo se recuerda para no recalcular el efecto en cada recomposición
-    val estiloCristal = remember(modoOscuro) {
-        val tinte = colorBase.copy(alpha = if (modoOscuro) OPACIDAD_TINTE_OSCURO else OPACIDAD_TINTE_CLARO)
-        val tinteSinDesenfoque = colorBase.copy(alpha = OPACIDAD_TINTE_SIN_DESENFOQUE)
-        HazeBlurStyle {
-            blurRadius(RADIO_DESENFOQUE)
-            colorEffects(listOf(HazeColorEffect.tint(tinte)))
-            fallbackColorEffect(HazeColorEffect.tint(tinteSinDesenfoque))
-        }
-    }
-
     val altura by animateDpAsState(
         targetValue = if (encogido) ALTURA_MENU_ENCOGIDO else ALTURA_MENU,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
@@ -142,15 +98,7 @@ fun MenuFlotante(
             .widthIn(max = ANCHO_MAXIMO_MENU)
             .fillMaxWidth()
             .height(altura)
-            .shadow(
-                elevation = ELEVACION_SOMBRA,
-                shape = CircleShape,
-                ambientColor = Color.Black.copy(alpha = OPACIDAD_SOMBRA),
-                spotColor = Color.Black.copy(alpha = OPACIDAD_SOMBRA),
-            )
-            .clip(CircleShape)
-            .hazeBlur(input = HazeInput.Sources(estadoHaze), style = estiloCristal)
-            .border(GROSOR_BORDE, colorBorde, CircleShape),
+            .relieve(CircleShape),
     ) {
         BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = MARGEN_PILDORA)) {
             val anchoBoton = maxWidth / Seccion.entries.size
@@ -159,7 +107,7 @@ fun MenuFlotante(
                 animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow),
             )
 
-            // Píldora interior bajo el icono activo: se desliza con un muelle al cambiar de sección
+            // Hueco hundido bajo el icono activo: se desliza con un muelle al cambiar de sección
             if (seccionActual != null) {
                 Box(
                     Modifier
@@ -167,8 +115,7 @@ fun MenuFlotante(
                         .width(anchoBoton)
                         .fillMaxHeight()
                         .padding(vertical = MARGEN_PILDORA, horizontal = 2.dp)
-                        .clip(CircleShape)
-                        .background(colorPildora),
+                        .relieve(CircleShape, distancia = 4.dp, hundimiento = { 1f }),
                 )
             }
 

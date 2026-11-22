@@ -1472,3 +1472,17 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | Neumorfismo en el tema y las piezas comunes | Rehacer pantalla a pantalla | Cambia toda la app tocando pocas piezas, y daba tiempo a dejarlo estable antes del 23 |
 | Texto casi negro y botón principal oscuro | Textos grises suaves, típicos del neumorfismo | El neumorfismo puro tiene poco contraste; así se lee bien y lo comprueba una prueba |
 | `dropShadow` e `innerShadow` de Compose | Pintar las sombras a mano en cada plataforma | Vienen con Compose, funcionan igual en Android, iOS y escritorio y no hace falta `expect`/`actual` |
+
+### Neumorfismo en toda la interfaz (23/11/2026)
+
+Revisando la app se veía el relieve en las tarjetas pero no en los menús ni en el resto. Rama `fix/neumorfismo-todo`.
+
+- **Menú lateral del ordenador:** un panel en relieve que flota separado del borde. Cada sección está a ras, se levanta al pasar el ratón y se queda hundida mientras está elegida (`Modifier.relieveDeMenu`).
+- **Menú flotante del móvil:** la cápsula de cristal (librería Haze) pasa a una cápsula en relieve, y la sección activa a un hueco hundido que se desliza con un muelle. Haze se quita del proyecto.
+- **Campos de texto:** un hueco hundido con la etiqueta dentro, y el error o la ayuda debajo.
+- **Resto:** el botón de volver de las barras de arriba, las opciones de Ajustes, los separadores (un surco hundido), los botones tonales y los botones flotantes ("Añadir juego").
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Quitar el cristal del menú del móvil | Mezclar cristal y relieve | Dos estilos a la vez se ven como dos apps distintas; y es una librería menos |
+| Elementos de menú planos hasta pasar el ratón | Todos en relieve | Con todo levantado no se distingue la sección elegida |

@@ -14,7 +14,6 @@ import androidx.compose.material.icons.outlined.HowToReg
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -103,7 +102,7 @@ private fun BotonRelleno(icono: ImageVector, texto: StringResource, habilitado: 
 
 @Composable
 private fun BotonSuave(icono: ImageVector, texto: StringResource, habilitado: Boolean, alPulsar: () -> Unit) {
-    FilledTonalButton(onClick = alPulsar, enabled = habilitado) {
+    BotonRelieve(onClick = alPulsar, enabled = habilitado) {
         Icon(icono, contentDescription = null, modifier = Modifier.size(18.dp))
         Text(stringResource(texto), modifier = Modifier.padding(start = 8.dp))
     }
