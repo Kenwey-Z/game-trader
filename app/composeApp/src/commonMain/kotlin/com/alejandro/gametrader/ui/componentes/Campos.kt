@@ -1,6 +1,12 @@
 package com.alejandro.gametrader.ui.componentes
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.remember
+import com.alejandro.gametrader.ui.tema.DISTANCIA_RELIEVE
+import com.alejandro.gametrader.ui.tema.animarHundimiento
+import com.alejandro.gametrader.ui.tema.relieve
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -115,7 +121,8 @@ fun CampoContrasena(
     )
 }
 
-// Botón principal de un formulario. Mientras se envía, muestra una rueda de carga y no se puede pulsar
+// Botón principal de un formulario: del color principal (para que destaque y se lea bien) y en relieve, se hunde al
+// pulsarlo. Mientras se envía, muestra una rueda de carga y no se puede pulsar
 @Composable
 fun BotonPrincipal(
     texto: String,
@@ -124,10 +131,17 @@ fun BotonPrincipal(
     cargando: Boolean = false,
     habilitado: Boolean = true,
 ) {
+    val interaccion = remember { MutableInteractionSource() }
+    val hundimiento by animarHundimiento(interaccion)
+    val activo = habilitado && !cargando
     Button(
         onClick = alPulsar,
-        enabled = habilitado && !cargando,
-        modifier = modifier.fillMaxWidth().height(52.dp),
+        enabled = activo,
+        interactionSource = interaccion,
+        modifier = modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .relieve(CircleShape, distancia = if (activo) DISTANCIA_RELIEVE else 0.dp) { hundimiento },
     ) {
         Box(contentAlignment = Alignment.Center) {
             if (cargando) {

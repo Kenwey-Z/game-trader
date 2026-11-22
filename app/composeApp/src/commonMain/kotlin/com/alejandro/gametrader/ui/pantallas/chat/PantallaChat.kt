@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.chat
 
+import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -30,7 +31,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -286,7 +286,7 @@ private fun TarjetaOfertaChat(
                 if (meToca && oferta != null) {
                     val ocupado = respondiendo == oferta.id
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-                        OutlinedButton(onClick = { confirmar = EstadoOferta.RECHAZADA }, enabled = !ocupado, modifier = Modifier.weight(1f)) {
+                        BotonRelieve(onClick = { confirmar = EstadoOferta.RECHAZADA }, enabled = !ocupado, modifier = Modifier.weight(1f)) {
                             Text(stringResource(Res.string.boton_rechazar))
                         }
                         Button(onClick = { confirmar = EstadoOferta.ACEPTADA }, enabled = !ocupado, modifier = Modifier.weight(1f)) {
@@ -294,7 +294,7 @@ private fun TarjetaOfertaChat(
                         }
                     }
                     if (!esContraoferta) {
-                        OutlinedButton(onClick = { alContraofertar(oferta) }, enabled = !ocupado, modifier = Modifier.fillMaxWidth()) {
+                        BotonRelieve(onClick = { alContraofertar(oferta) }, enabled = !ocupado, modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(Res.string.boton_contraofertar))
                         }
                     }

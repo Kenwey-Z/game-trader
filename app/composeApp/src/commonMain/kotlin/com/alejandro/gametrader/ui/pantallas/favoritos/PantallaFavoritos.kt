@@ -8,7 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import com.alejandro.gametrader.ui.componentes.entradaEscalonada
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.MaterialTheme
@@ -80,7 +81,7 @@ fun PantallaFavoritos(alAbrirAnuncio: (Long) -> Unit) {
                 )
             }
         }
-        items(favoritos, key = { it.anuncio.id }) { favorito ->
+        itemsIndexed(favoritos, key = { _, favorito -> favorito.anuncio.id }) { indice, favorito ->
             val anuncio = favorito.anuncio
             TarjetaAnuncio(
                 titulo = anuncio.titulo,
@@ -99,7 +100,7 @@ fun PantallaFavoritos(alAbrirAnuncio: (Long) -> Unit) {
                 precioAnterior = favorito.precioGuardado,
                 anuncioId = anuncio.id,
                 // Al quitar un favorito, los demás se recolocan con una animación
-                modifier = Modifier.animateItem(),
+                modifier = Modifier.animateItem().entradaEscalonada(indice),
             )
         }
     }

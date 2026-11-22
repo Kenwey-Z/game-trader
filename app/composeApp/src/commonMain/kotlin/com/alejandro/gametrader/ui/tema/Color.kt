@@ -2,24 +2,28 @@ package com.alejandro.gametrader.ui.tema
 
 import androidx.compose.ui.graphics.Color
 
-// Paleta sobria en blanco, negro y grises, sin color de acento. Las tarjetas son blancas (o gris oscuro
-// en modo oscuro) sobre un fondo algo más gris, y se separan de él con una sombra suave
+// Paleta neumórfica: todo (fondo, tarjetas, botones) es del mismo tono, y las cosas se distinguen por su relieve, con
+// una luz arriba a la izquierda y una sombra abajo a la derecha. El texto sigue siendo casi negro (o blanco) para que
+// se lea bien: el contraste de los textos con el fondo pasa de 4,5:1, el mínimo de accesibilidad (TemaTest)
 
-// Modo claro
-val FondoClaro = Color(0xFFF4F4F6)
+// Modo claro: un gris azulado muy claro
+val FondoClaro = Color(0xFFE4E8EE)
 val TarjetaClara = Color(0xFFFFFFFF)
-val GrisSuaveClaro = Color(0xFFEAEAEE)
-val GrisMarcadoClaro = Color(0xFFE0E0E5)
+val GrisSuaveClaro = Color(0xFFD9DEE6)
+val GrisMarcadoClaro = Color(0xFFCDD3DC)
 val Negro = Color(0xFF16161A)
-val GrisTextoClaro = Color(0xFF6B6B72)
+val GrisTextoClaro = Color(0xFF55565E)
+val LuzClara = Color(0xFFFFFFFF)
+val SombraClara = Color(0xFFA3B1C6)
 
-// Modo oscuro
-val FondoOscuro = Color(0xFF0F0F11)
-val TarjetaOscura = Color(0xFF1C1C20)
-val GrisSuaveOscuro = Color(0xFF2A2A2F)
-val GrisMarcadoOscuro = Color(0xFF34343A)
+// Modo oscuro: gris pizarra
+val FondoOscuro = Color(0xFF23262B)
+val GrisSuaveOscuro = Color(0xFF2C3036)
+val GrisMarcadoOscuro = Color(0xFF363B42)
 val BlancoTexto = Color(0xFFFFFFFF)
-val GrisTextoOscuro = Color(0xFFA4A4AC)
+val GrisTextoOscuro = Color(0xFFA9ABB3)
+val LuzOscura = Color(0xFF353A41)
+val SombraOscura = Color(0xFF0E1012)
 
 // Errores: un rojo apagado, el único color fuera de la escala de grises, para que se distingan
 val RojoErrorClaro = Color(0xFFB3261E)

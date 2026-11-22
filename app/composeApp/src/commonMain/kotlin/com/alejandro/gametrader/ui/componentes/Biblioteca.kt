@@ -17,8 +17,6 @@ import androidx.compose.material.icons.automirrored.filled.StarHalf
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -153,9 +151,7 @@ fun TarjetaElemento(
             acciones()
         }
     }
-    val colores = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-    if (alPulsar != null) Card(onClick = alPulsar, modifier = modifier, colors = colores, shape = MaterialTheme.shapes.large, elevation = CardDefaults.cardElevation(ELEVACION_TARJETA), content = contenido)
-    else Card(modifier = modifier, colors = colores, shape = MaterialTheme.shapes.large, elevation = CardDefaults.cardElevation(ELEVACION_TARJETA), content = contenido)
+    TarjetaRelieve(modifier = modifier, alPulsar = alPulsar, contenido = contenido)
 }
 
 // Diálogo para valorar una biblioteca: de 1 a 5 estrellas y un comentario opcional

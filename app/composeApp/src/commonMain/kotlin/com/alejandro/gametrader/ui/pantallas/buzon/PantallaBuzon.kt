@@ -1,5 +1,7 @@
 package com.alejandro.gametrader.ui.pantallas.buzon
 
+import com.alejandro.gametrader.ui.componentes.BotonRelieve
+import com.alejandro.gametrader.ui.componentes.TarjetaRelieve
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,11 +19,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -74,7 +73,6 @@ import com.alejandro.gametrader.ui.componentes.Aviso
 import com.alejandro.gametrader.ui.componentes.DialogoCancelarReserva
 import com.alejandro.gametrader.ui.componentes.DialogoConfirmacion
 import com.alejandro.gametrader.ui.componentes.DialogoOferta
-import com.alejandro.gametrader.ui.componentes.ELEVACION_TARJETA
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
@@ -240,7 +238,7 @@ private fun TarjetaOferta(
             val meToca = if (recibida) oferta.estado == EstadoOferta.PENDIENTE else oferta.estado == EstadoOferta.CONTRAOFERTA
             if (meToca) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-                    OutlinedButton(onClick = { confirmar = EstadoOferta.RECHAZADA }, enabled = !respondiendo, modifier = Modifier.weight(1f)) {
+                    BotonRelieve(onClick = { confirmar = EstadoOferta.RECHAZADA }, enabled = !respondiendo, modifier = Modifier.weight(1f)) {
                         Text(stringResource(Res.string.boton_rechazar))
                     }
                     Button(onClick = { confirmar = EstadoOferta.ACEPTADA }, enabled = !respondiendo, modifier = Modifier.weight(1f)) {
@@ -248,14 +246,14 @@ private fun TarjetaOferta(
                     }
                 }
                 if (recibida) {
-                    OutlinedButton(onClick = alContraofertar, enabled = !respondiendo, modifier = Modifier.fillMaxWidth()) {
+                    BotonRelieve(onClick = alContraofertar, enabled = !respondiendo, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(Res.string.boton_contraofertar))
                     }
                 }
             }
             // Una reserva la pueden cancelar los dos, mientras el anuncio no se haya vendido
             if (oferta.estado == EstadoOferta.ACEPTADA && oferta.estadoAnuncio != EstadoAnuncio.VENDIDO) {
-                OutlinedButton(onClick = { confirmar = EstadoOferta.CANCELADA }, enabled = !respondiendo, modifier = Modifier.fillMaxWidth()) {
+                BotonRelieve(onClick = { confirmar = EstadoOferta.CANCELADA }, enabled = !respondiendo, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(Res.string.boton_cancelar_reserva))
                 }
             }
@@ -266,12 +264,7 @@ private fun TarjetaOferta(
         }
     }
 
-    val colores = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-    if (alAbrir != null) {
-        Card(onClick = alAbrir, modifier = modifier.fillMaxWidth(), colors = colores, shape = MaterialTheme.shapes.large, elevation = CardDefaults.cardElevation(ELEVACION_TARJETA)) { contenido() }
-    } else {
-        Card(modifier = modifier.fillMaxWidth(), colors = colores, shape = MaterialTheme.shapes.large, elevation = CardDefaults.cardElevation(ELEVACION_TARJETA)) { contenido() }
-    }
+    TarjetaRelieve(modifier = modifier.fillMaxWidth(), alPulsar = alAbrir) { contenido() }
 
     when (confirmar) {
         EstadoOferta.ACEPTADA -> DialogoConfirmacion(

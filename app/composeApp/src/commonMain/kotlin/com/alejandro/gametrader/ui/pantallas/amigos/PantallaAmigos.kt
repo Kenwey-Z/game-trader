@@ -1,5 +1,7 @@
 package com.alejandro.gametrader.ui.pantallas.amigos
 
+import com.alejandro.gametrader.ui.componentes.BotonRelieve
+import com.alejandro.gametrader.ui.componentes.TarjetaRelieve
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,12 +18,9 @@ import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.PersonRemove
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,7 +50,6 @@ import com.alejandro.gametrader.recursos.chat_enviar_mensaje
 import com.alejandro.gametrader.ui.componentes.Aviso
 import com.alejandro.gametrader.ui.componentes.BarraSecundaria
 import com.alejandro.gametrader.ui.componentes.DialogoConfirmacion
-import com.alejandro.gametrader.ui.componentes.ELEVACION_TARJETA
 import com.alejandro.gametrader.ui.componentes.EstadoCarga
 import com.alejandro.gametrader.ui.componentes.EstadoCargando
 import com.alejandro.gametrader.ui.componentes.EstadoError
@@ -100,7 +98,7 @@ fun PantallaAmigos(
                             items(carga.datos.solicitudes, key = { "s${it.id}" }) { solicitud ->
                                 TarjetaUsuario(solicitud.usuario, alPulsar = { alAbrirPerfil(solicitud.usuario.id) }, accionesDebajo = {
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        OutlinedButton(
+                                        BotonRelieve(
                                             onClick = { viewModel.rechazar(solicitud) },
                                             enabled = estado.respondiendo == null,
                                             modifier = Modifier.weight(1f),
@@ -166,13 +164,7 @@ private fun TarjetaUsuario(
     accionesDerecha: @Composable () -> Unit = {},
     accionesDebajo: (@Composable () -> Unit)? = null,
 ) {
-    Card(
-        onClick = alPulsar,
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        elevation = CardDefaults.cardElevation(ELEVACION_TARJETA),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    TarjetaRelieve(modifier = Modifier.fillMaxWidth(), alPulsar = alPulsar) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Avatar(usuario.nombre, usuario.fotoUrl)

@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.reportes
 
+import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,7 +15,6 @@ import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -62,12 +62,12 @@ fun PantallaMisReportes(alVolver: () -> Unit, alReportarApp: () -> Unit) {
                     titulo = stringResource(Res.string.mis_reportes_vacio),
                     texto = stringResource(Res.string.mis_reportes_vacio_texto),
                     modifier = Modifier.padding(margenes),
-                    accion = { OutlinedButton(onClick = alReportarApp) { Text(stringResource(Res.string.reportar_app)) } },
+                    accion = { BotonRelieve(onClick = alReportarApp) { Text(stringResource(Res.string.reportar_app)) } },
                 )
             } else {
                 LazyColumn(Modifier.fillMaxSize().padding(margenes), contentPadding = PaddingValues(vertical = 8.dp)) {
                     item {
-                        OutlinedButton(onClick = alReportarApp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
+                        BotonRelieve(onClick = alReportarApp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
                             Text(stringResource(Res.string.reportar_app))
                         }
                     }

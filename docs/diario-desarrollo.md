@@ -1453,3 +1453,22 @@ No hace falta repetir "todas las funcionalidades del apartado 1" ni "los requisi
 | --- | --- | --- |
 | No recargar con una fila elegida | Recargar siempre y volver a elegir la fila | En Reportes, recargar con uno abierto borraba la respuesta a medio escribir |
 | Un temporizador de Swing | Un hilo propio | Corre en el hilo de la interfaz, así que puede mirar la tabla y el foco sin sincronizar nada |
+
+---
+
+## Neumorfismo acotado
+
+**Rama:** `feature/neumorfismo`. **Fecha:** 23/11/2026.
+
+- **Tema:** el fondo, las tarjetas y los menús son del mismo tono (gris azulado claro, o gris pizarra en oscuro), y las cosas se distinguen por su relieve: una luz arriba a la izquierda y una sombra abajo a la derecha. El texto sigue casi negro (o blanco), y el gris de los textos secundarios se ha oscurecido para que pase el contraste mínimo de accesibilidad.
+- **`Modifier.relieve`** (`ui/tema/Relieve.kt`): dos sombras exteriores y dos interiores con las sombras de Compose (`dropShadow` e `innerShadow`), todo en `commonMain`. Con el hundimiento a 1 las sombras pasan dentro y la pieza parece hundida. Se anima con un muelle y solo vuelve a pintar, sin recomponer.
+- **Piezas comunes** (`componentes/PiezasRelieve.kt`): `TarjetaRelieve` (sustituye a la Card en anuncios, biblioteca, deseos, reseñas, amigos, conversaciones, buzón y buscador), `BotonRelieve` (sustituye a los 30 OutlinedButton, con los mismos parámetros), los chips (hundidos mientras están elegidos) y el botón principal (en relieve, se hunde al pulsarlo).
+- **Animaciones:** se hunde lo que se pulsa, los chips al elegirlos y, en Inicio y Favoritos, las tarjetas entran escalonadas, subiendo con un fundido.
+- **Pruebas:** `TemaTest` comprueba el contraste de los textos en los dos modos y que la luz y la sombra se distinguen del fondo. Revisado en capturas en claro y oscuro.
+- **Fuera por la congelación** (a líneas futuras): el indicador deslizante del menú, los campos de texto hundidos y la opción de reducir animaciones.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Neumorfismo en el tema y las piezas comunes | Rehacer pantalla a pantalla | Cambia toda la app tocando pocas piezas, y daba tiempo a dejarlo estable antes del 23 |
+| Texto casi negro y botón principal oscuro | Textos grises suaves, típicos del neumorfismo | El neumorfismo puro tiene poco contraste; así se lee bien y lo comprueba una prueba |
+| `dropShadow` e `innerShadow` de Compose | Pintar las sombras a mano en cada plataforma | Vienen con Compose, funcionan igual en Android, iOS y escritorio y no hace falta `expect`/`actual` |

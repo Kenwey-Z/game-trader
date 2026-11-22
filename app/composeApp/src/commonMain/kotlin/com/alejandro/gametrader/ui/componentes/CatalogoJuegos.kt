@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,7 +33,6 @@ import com.alejandro.gametrader.recursos.region_otra
 import com.alejandro.gametrader.recursos.region_pal
 import com.alejandro.gametrader.recursos.region_pal_esp
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.alejandro.gametrader.recursos.catalogo_sin_caratula
@@ -87,11 +84,7 @@ fun ResultadosCatalogo(
     modifier: Modifier = Modifier,
 ) {
     if (juegos.isEmpty()) return
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        elevation = CardDefaults.cardElevation(ELEVACION_TARJETA),
-    ) {
+    TarjetaRelieve(modifier = modifier.fillMaxWidth()) {
         Text(
             stringResource(Res.string.catalogo_resultados),
             style = MaterialTheme.typography.labelMedium,
@@ -169,13 +162,13 @@ private fun SubirPortada(juego: JuegoCatalogo, buscador: BuscadorCatalogo) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { galeria.launch() }) {
+                BotonRelieve(onClick = { galeria.launch() }) {
                     Icon(Icons.Outlined.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(18.dp))
                     Text(stringResource(Res.string.portada_subir), modifier = Modifier.padding(start = 6.dp))
                 }
                 // En el ordenador no hay cámara: solo la galería
                 camara?.let { hacerFoto ->
-                    OutlinedButton(onClick = hacerFoto) { Text(stringResource(Res.string.portada_hacer_foto)) }
+                    BotonRelieve(onClick = hacerFoto) { Text(stringResource(Res.string.portada_hacer_foto)) }
                 }
             }
             envio?.error?.let { Aviso(it.texto(), esError = true) }

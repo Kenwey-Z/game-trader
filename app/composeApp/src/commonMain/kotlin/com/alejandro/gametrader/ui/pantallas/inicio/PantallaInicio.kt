@@ -1,5 +1,7 @@
 package com.alejandro.gametrader.ui.pantallas.inicio
 
+import com.alejandro.gametrader.ui.componentes.BotonRelieve
+import com.alejandro.gametrader.ui.componentes.TarjetaRelieve
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,6 +18,8 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import com.alejandro.gametrader.ui.componentes.entradaEscalonada
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -25,14 +29,11 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
@@ -188,14 +189,14 @@ fun CatalogoAnuncios(alAbrirAnuncio: (Long) -> Unit, pestanas: @Composable () ->
                             ),
                             modifier = Modifier.padding(top = 32.dp),
                             accion = if (hayFiltros) {
-                                { OutlinedButton(onClick = viewModel::limpiarFiltros) { Text(stringResource(Res.string.limpiar_filtros)) } }
+                                { BotonRelieve(onClick = viewModel::limpiarFiltros) { Text(stringResource(Res.string.limpiar_filtros)) } }
                             } else {
                                 null
                             },
                         )
                     }
                 } else {
-                    items(anuncios.datos, key = { it.id }) { anuncio ->
+                    itemsIndexed(anuncios.datos, key = { _, anuncio -> anuncio.id }) { indice, anuncio ->
                         TarjetaAnuncio(
                             titulo = anuncio.titulo,
                             plataforma = anuncio.plataforma,
@@ -213,8 +214,8 @@ fun CatalogoAnuncios(alAbrirAnuncio: (Long) -> Unit, pestanas: @Composable () ->
                                 alAbrirAnuncio(anuncio.id)
                             },
                             anuncioId = anuncio.id,
-                            // Al cambiar los resultados, las tarjetas se mueven y aparecen con una animación
-                            modifier = Modifier.animateItem(),
+                            // Al cambiar los resultados, las tarjetas se mueven con una animación, y al cargar entran escalonadas
+                            modifier = Modifier.animateItem().entradaEscalonada(indice),
                         )
                     }
                 }
@@ -327,11 +328,7 @@ private fun BusquedasRecientes(
     alQuitar: (String) -> Unit,
     alBorrarTodas: () -> Unit,
 ) {
-    Card(
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    TarjetaRelieve(modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(Res.string.busquedas_recientes), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             TextButton(onClick = alBorrarTodas) { Text(stringResource(Res.string.borrar_todo)) }

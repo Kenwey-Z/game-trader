@@ -15,7 +15,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -74,7 +73,7 @@ fun DialogoFotoNueva(bytes: ByteArray, alUsar: (ByteArray) -> Unit, alCancelar: 
                         modifier = Modifier.size(220.dp).clip(RoundedCornerShape(12.dp)),
                     )
                 }
-                OutlinedButton(
+                BotonRelieve(
                     enabled = !girando,
                     onClick = {
                         girando = true

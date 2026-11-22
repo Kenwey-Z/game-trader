@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.inicio
 
+import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import com.alejandro.gametrader.recursos.filtro_region
 import com.alejandro.gametrader.recursos.filtro_completitud
 import com.alejandro.gametrader.modelo.RegionJuego
@@ -15,7 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -162,7 +162,7 @@ fun HojaFiltros(
                     )
                 },
             )
-            OutlinedButton(onClick = alLimpiar, modifier = Modifier.fillMaxWidth()) {
+            BotonRelieve(onClick = alLimpiar, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(Res.string.limpiar_filtros))
             }
         }

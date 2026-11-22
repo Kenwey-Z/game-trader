@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.amigos
 
+import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -15,7 +16,6 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -69,7 +69,7 @@ fun BotonesAmistad(usuarioId: Long, nombre: String, alAbrirChat: (usuarioId: Lon
                 RelacionAmistad.AMIGOS ->
                     BotonSuave(Icons.Outlined.HowToReg, Res.string.amigos_son_amigos, !estado.cambiando) { confirmando = true }
             }
-            OutlinedButton(onClick = { alAbrirChat(usuarioId, nombre) }) {
+            BotonRelieve(onClick = { alAbrirChat(usuarioId, nombre) }) {
                 Icon(Icons.AutoMirrored.Outlined.Chat, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text(stringResource(Res.string.chat_enviar_mensaje), modifier = Modifier.padding(start = 8.dp))
             }

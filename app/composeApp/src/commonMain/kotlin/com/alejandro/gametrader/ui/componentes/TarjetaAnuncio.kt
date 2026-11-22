@@ -23,8 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.SportsEsports
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,9 +50,9 @@ import com.alejandro.gametrader.recursos.sin_foto
 import org.jetbrains.compose.resources.stringResource
 
 // Tarjeta compacta de un anuncio, pensada para ir en cuadrícula (dos por fila en el móvil): la foto
-// cuadrada es la protagonista y debajo van el precio, destacado, el título y los datos. Lleva las
-// esquinas muy redondeadas y una sombra suave para separarse del fondo. Responde al tacto: se hunde un poco al
-// pulsarla y, en el ordenador, se levanta y acerca la foto al pasar el ratón. Su foto "vuela" al detalle al abrirlo
+// cuadrada es la protagonista y debajo van el precio, destacado, el título y los datos. Sale del fondo en relieve y
+// responde al tacto: se hunde al pulsarla y, en el ordenador, se levanta y acerca la foto al pasar el ratón. Su foto
+// "vuela" al detalle al abrirlo
 @Composable
 fun TarjetaAnuncio(
     titulo: String,
@@ -80,18 +78,7 @@ fun TarjetaAnuncio(
     val interaccion = remember { MutableInteractionSource() }
     val encima by interaccion.collectIsHoveredAsState()
     val zoomFoto by animateFloatAsState(if (encima) ZOOM_FOTO_ENCIMA else 1f, tween(DURACION_TRANSICION))
-    Card(
-        onClick = alPulsar,
-        modifier = modifier.fillMaxWidth().respuestaAlPulsar(interaccion),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = ELEVACION_TARJETA,
-            pressedElevation = 1.dp,
-            hoveredElevation = ELEVACION_TARJETA_ENCIMA,
-        ),
-        interactionSource = interaccion,
-    ) {
+    TarjetaRelieve(modifier = modifier.fillMaxWidth(), alPulsar = alPulsar, interaccion = interaccion) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f).padding(6.dp).fotoCompartida(anuncioId).clip(MaterialTheme.shapes.medium)) {
             FotoRemota(
                 url = urlFoto,
@@ -226,12 +213,7 @@ fun FotoSinImagen(modifier: Modifier = Modifier) {
 // Tarjeta vacía que late mientras carga el catálogo, con la misma forma que una tarjeta real
 @Composable
 fun TarjetaCargando(modifier: Modifier = Modifier) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        elevation = CardDefaults.cardElevation(defaultElevation = ELEVACION_TARJETA),
-    ) {
+    TarjetaRelieve(modifier = modifier.fillMaxWidth()) {
         BloqueCargando(Modifier.fillMaxWidth().aspectRatio(1f).padding(6.dp))
         Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp)) {
             BloqueCargando(Modifier.fillMaxWidth(0.4f), altura = 20.dp)
@@ -243,9 +225,6 @@ fun TarjetaCargando(modifier: Modifier = Modifier) {
     }
 }
 
-// Sombra de las tarjetas: suave, solo para que se separen del fondo
+// Sombra de las tarjetas de Material que quedan (los avisos de error): suave, solo para que se separen del fondo
 val ELEVACION_TARJETA = 3.dp
-
-// Al pasar el ratón, la tarjeta se levanta un poco más y la foto se acerca
-private val ELEVACION_TARJETA_ENCIMA = 8.dp
 private const val ZOOM_FOTO_ENCIMA = 1.06f

@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.ajustes
 
+import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +26,6 @@ import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -137,8 +137,8 @@ fun PantallaAjustes(
             alCambiarContrasena?.let { abrir ->
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 TituloSeccion(Res.string.ajustes_cuenta)
-                OutlinedButton(onClick = abrir) { Text(stringResource(Res.string.cambiar_contrasena)) }
-                alCambiarEmail?.let { OutlinedButton(onClick = it) { Text(stringResource(Res.string.cambiar_email)) } }
+                BotonRelieve(onClick = abrir) { Text(stringResource(Res.string.cambiar_contrasena)) }
+                alCambiarEmail?.let { BotonRelieve(onClick = it) { Text(stringResource(Res.string.cambiar_email)) } }
             }
 
             // El interruptor de la biblioteca solo se ve con la sesión iniciada
@@ -158,7 +158,7 @@ fun PantallaAjustes(
             alBuscarActualizaciones?.let { buscar ->
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 TituloSeccion(Res.string.ajustes_actualizaciones)
-                OutlinedButton(onClick = buscar) { Text(stringResource(Res.string.buscar_actualizaciones)) }
+                BotonRelieve(onClick = buscar) { Text(stringResource(Res.string.buscar_actualizaciones)) }
             }
 
             // La conexión con el servidor está escondida: los usuarios no la necesitan, porque la app ya trae la
