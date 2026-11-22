@@ -1,5 +1,13 @@
 package com.alejandro.gametrader.ui.navegacion
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.semantics.Role
+import com.alejandro.gametrader.ui.tema.relieve
+import com.alejandro.gametrader.ui.tema.relieveDeMenu
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,12 +23,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationDrawerItem
-import androidx.compose.material3.NavigationDrawerItemDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
@@ -64,11 +68,17 @@ fun MenuLateral(
     alAbrirAjustes: () -> Unit,
     alAbrirMiPerfil: () -> Unit,
 ) {
-    Surface(
-        modifier = Modifier.width(ANCHO_MENU_LATERAL).fillMaxHeight(),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-    ) {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 20.dp)) {
+    // Un panel en relieve que flota separado del borde de la ventana
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+        Column(
+            Modifier
+                .width(ANCHO_MENU_LATERAL)
+                .fillMaxHeight()
+                .padding(start = 14.dp, top = 14.dp, bottom = 14.dp, end = 6.dp)
+                .relieve(RoundedCornerShape(28.dp))
+                .padding(horizontal = 14.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -107,15 +117,17 @@ fun MenuLateral(
                 alPulsar = alAbrirAjustes,
                 modifier = Modifier.testTag(ETIQUETA_MENU_AJUSTES),
             )
-            HorizontalDivider(Modifier.padding(vertical = 12.dp))
             usuario?.let { yo ->
+                val interaccion = remember { MutableInteractionSource() }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier
+                        .padding(top = 8.dp)
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable(onClick = alAbrirMiPerfil)
+                        .relieveDeMenu(FORMA_ELEMENTO, interaccion, elegido = false)
+                        .clip(FORMA_ELEMENTO)
+                        .clickable(interactionSource = interaccion, indication = null, onClick = alAbrirMiPerfil)
                         .pointerHoverIcon(PointerIcon.Hand)
                         .padding(8.dp),
                 ) {
@@ -138,6 +150,10 @@ fun MenuLateral(
     }
 }
 
+// Forma de cada elemento del menú
+private val FORMA_ELEMENTO = RoundedCornerShape(16.dp)
+
+// Una sección del menú: a ras del panel, se levanta al pasar el ratón y queda hundida mientras está elegida
 @Composable
 private fun ElementoMenu(
     texto: String,
@@ -147,16 +163,25 @@ private fun ElementoMenu(
     alPulsar: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    NavigationDrawerItem(
-        label = { Text(texto, fontWeight = if (elegido) FontWeight.Bold else FontWeight.Normal) },
-        icon = icono,
-        badge = { Contador(contador) },
-        selected = elegido,
-        onClick = alPulsar,
-        colors = NavigationDrawerItemDefaults.colors(
-            selectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-        ),
-        modifier = modifier.fillMaxWidth().height(52.dp).padding(vertical = 2.dp).pointerHoverIcon(PointerIcon.Hand),
-    )
+    val interaccion = remember { MutableInteractionSource() }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .relieveDeMenu(FORMA_ELEMENTO, interaccion, elegido)
+            .clip(FORMA_ELEMENTO)
+            .selectable(elegido, interactionSource = interaccion, indication = null, role = Role.Tab, onClick = alPulsar)
+            .pointerHoverIcon(PointerIcon.Hand)
+            .padding(horizontal = 16.dp),
+    ) {
+        CompositionLocalProvider(
+            LocalContentColor provides if (elegido) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+        ) {
+            icono()
+            Text(texto, fontWeight = if (elegido) FontWeight.Bold else FontWeight.Normal, modifier = Modifier.weight(1f))
+        }
+        Contador(contador)
+    }
 }

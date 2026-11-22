@@ -8,7 +8,6 @@ import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -65,7 +64,7 @@ fun MenuAccionesAnuncio(
                     },
                 )
             }
-            HorizontalDivider()
+            SeparadorRelieve()
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.accion_borrar)) },
                 leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },

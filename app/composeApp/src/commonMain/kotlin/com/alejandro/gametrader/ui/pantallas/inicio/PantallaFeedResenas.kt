@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.inicio
 
+import com.alejandro.gametrader.ui.componentes.BotonFlotanteRelieve
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,7 +16,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.RateReview
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -131,7 +131,7 @@ fun FeedResenas(alAbrirPerfil: (Long) -> Unit, alAbrirComentarios: (Long) -> Uni
 
         // Encima del menú flotante, abajo a la derecha
         val textoResenar = stringResource(Res.string.boton_resenar)
-        ExtendedFloatingActionButton(
+        BotonFlotanteRelieve(
             onClick = misResenas::nuevaResena,
             icon = { Icon(Icons.Outlined.RateReview, contentDescription = null) },
             text = { Text(textoResenar) },

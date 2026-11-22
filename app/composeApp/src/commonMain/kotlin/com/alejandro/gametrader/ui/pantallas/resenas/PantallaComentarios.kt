@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.resenas
 
+import com.alejandro.gametrader.ui.componentes.SeparadorRelieve
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -137,7 +137,7 @@ private fun FilaComentario(comentario: ComentarioResena, puedeBorrar: Boolean, a
                 }
             }
         }
-        HorizontalDivider(Modifier.padding(top = 12.dp))
+        SeparadorRelieve(Modifier.padding(top = 12.dp))
     }
     if (confirmar) {
         DialogoConfirmacion(

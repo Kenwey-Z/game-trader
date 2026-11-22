@@ -51,8 +51,6 @@ kotlin {
             implementation(libs.navegacion.compose)
             implementation(libs.lifecycle.viewmodel.compose)
             implementation(libs.lifecycle.runtime.compose)
-            implementation(libs.haze)
-            implementation(libs.haze.blur)
             implementation(libs.kotlinx.serializacion.json)
             implementation(libs.kotlinx.corrutinas)
             implementation(libs.kotlinx.fechas)

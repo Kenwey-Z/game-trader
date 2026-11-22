@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.detalle
 
+import com.alejandro.gametrader.ui.componentes.SeparadorRelieve
 import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import com.alejandro.gametrader.recursos.con_insertos
 import com.alejandro.gametrader.recursos.region_sin_indicar
@@ -32,7 +33,6 @@ import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -334,7 +334,7 @@ private fun DatosAnuncio(anuncio: Anuncio, alAbrirVendedor: ((Long) -> Unit)?) {
         )
         DatoFila(stringResource(Res.string.campo_region), stringResource(anuncio.region?.texto() ?: Res.string.region_sin_indicar))
 
-        HorizontalDivider()
+        SeparadorRelieve()
         Text(stringResource(Res.string.detalle_descripcion), style = MaterialTheme.typography.titleMedium)
         Text(
             anuncio.descripcion ?: stringResource(Res.string.detalle_sin_descripcion),
@@ -347,7 +347,7 @@ private fun DatosAnuncio(anuncio: Anuncio, alAbrirVendedor: ((Long) -> Unit)?) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        HorizontalDivider()
+        SeparadorRelieve()
         Text(stringResource(Res.string.detalle_vendedor), style = MaterialTheme.typography.titleMedium)
         FilaVendedor(anuncio, alAbrirVendedor)
         Spacer(Modifier.height(8.dp))

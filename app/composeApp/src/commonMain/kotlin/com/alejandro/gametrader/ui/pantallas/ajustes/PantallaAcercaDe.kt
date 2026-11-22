@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.ajustes
 
+import com.alejandro.gametrader.ui.componentes.SeparadorRelieve
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -70,7 +70,7 @@ fun PantallaAcercaDe(alVolver: () -> Unit) {
             Text(stringResource(Res.string.acerca_descripcion), style = MaterialTheme.typography.bodyLarge)
             Text(stringResource(Res.string.acerca_proyecto), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            SeparadorRelieve(Modifier.padding(vertical = 8.dp))
             Text(stringResource(Res.string.acerca_creditos), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(stringResource(Res.string.acerca_libretro), style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(Res.string.acerca_nointro), style = MaterialTheme.typography.bodyMedium)

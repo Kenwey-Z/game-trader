@@ -30,7 +30,6 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -297,7 +296,7 @@ private fun Cabecera(
                 colors = coloresBuscador(),
                 modifier = Modifier.weight(1f).sombraBuscador().onFocusChanged { conFoco = it.isFocused },
             )
-            FilledTonalButton(onClick = alAbrirFiltros, modifier = Modifier.padding(start = 4.dp)) {
+            BotonRelieve(onClick = alAbrirFiltros, modifier = Modifier.padding(start = 4.dp)) {
                 Icon(Icons.Outlined.Tune, contentDescription = null)
                 Text(
                     if (cantidadFiltros > 0) stringResource(Res.string.filtros_con_cantidad, cantidadFiltros)

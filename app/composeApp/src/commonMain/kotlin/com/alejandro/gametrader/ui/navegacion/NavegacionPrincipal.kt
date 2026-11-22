@@ -85,8 +85,6 @@ import com.alejandro.gametrader.ui.pantallas.resenas.PantallaComentarios
 import com.alejandro.gametrader.ui.pantallas.resenas.PantallaResenas
 import com.alejandro.gametrader.ui.pantallas.vender.PantallaVender
 import com.alejandro.gametrader.ui.plataforma.CON_RATON
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.delay
 
 private const val OPACIDAD_FRANJA_ESTADO = 0.92f
@@ -100,7 +98,6 @@ private const val INTERVALO_NOTIFICACIONES_MS = 15_000L
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun NavegacionPrincipal(navegador: NavHostController = rememberNavController()) {
-    val estadoHaze = rememberHazeState()
     val encogimiento = remember { EncogimientoMenu() }
     val entradaActual by navegador.currentBackStackEntryAsState()
     val destino = entradaActual?.destination
@@ -184,8 +181,7 @@ fun NavegacionPrincipal(navegador: NavHostController = rememberNavController()) 
                     Modifier
                         .align(Alignment.TopCenter)
                         .then(if (lateral) Modifier.widthIn(max = ANCHO_MAXIMO_CON_MENU_LATERAL) else Modifier)
-                        .fillMaxSize()
-                        .hazeSource(estadoHaze),
+                        .fillMaxSize(),
                 ) {
                     CompositionLocalProvider(LocalTransicionCompartida provides this) {
                         NavHost(
@@ -405,7 +401,6 @@ fun NavegacionPrincipal(navegador: NavHostController = rememberNavController()) 
                 ) {
                     MenuFlotante(
                         seccionActual = seccionActual,
-                        estadoHaze = estadoHaze,
                         encogido = encogimiento.encogido,
                         contadores = contadores,
                         alPulsar = { seccion -> navegador.irASeccion(seccion) },

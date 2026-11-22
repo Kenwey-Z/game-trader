@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -39,11 +40,17 @@ val DISTANCIA_RELIEVE = 6.dp
 /**
  * Relieve neumórfico: la pieza es del color del fondo y parece salir de él gracias a dos sombras, una clara arriba a la
  * izquierda y una oscura abajo a la derecha. Con [hundimiento] en 1, las sombras pasan a estar dentro y la pieza parece
- * hundida (un botón pulsado, un campo de texto, un chip elegido). Es una función para que la animación solo vuelva a
- * pintar, sin recomponer la pantalla en cada fotograma.
+ * hundida (un botón pulsado, un campo de texto, un chip elegido). Con [levantado] en 0 la pieza queda plana, a ras del
+ * fondo (un elemento de menú sin elegir, que se levanta al pasar el ratón). Son funciones para que la animación solo
+ * vuelva a pintar, sin recomponer la pantalla en cada fotograma.
  */
 @Composable
-fun Modifier.relieve(forma: Shape, distancia: Dp = DISTANCIA_RELIEVE, hundimiento: () -> Float = { 0f }): Modifier {
+fun Modifier.relieve(
+    forma: Shape,
+    distancia: Dp = DISTANCIA_RELIEVE,
+    levantado: () -> Float = { 1f },
+    hundimiento: () -> Float = { 0f },
+): Modifier {
     val colores = LocalRelieve.current
     val d = with(LocalDensity.current) { distancia.toPx() }
     return this
@@ -51,13 +58,13 @@ fun Modifier.relieve(forma: Shape, distancia: Dp = DISTANCIA_RELIEVE, hundimient
             radius = d * 2
             offset = Offset(-d, -d)
             color = colores.luz
-            alpha = 1f - hundimiento()
+            alpha = levantado() * (1f - hundimiento())
         }
         .dropShadow(forma) {
             radius = d * 2
             offset = Offset(d, d)
             color = colores.sombra
-            alpha = 1f - hundimiento()
+            alpha = levantado() * (1f - hundimiento())
         }
         .background(colores.fondo, forma)
         .innerShadow(forma) {
@@ -72,6 +79,18 @@ fun Modifier.relieve(forma: Shape, distancia: Dp = DISTANCIA_RELIEVE, hundimient
             color = colores.luz
             alpha = hundimiento()
         }
+}
+
+/**
+ * Elemento de un menú en relieve: a ras del fondo sin elegir, levantado al pasar el ratón por encima (en el ordenador) y
+ * hundido mientras está elegido o se pulsa. Lo usan el menú lateral del ordenador y las opciones de Ajustes y Perfil.
+ */
+@Composable
+fun Modifier.relieveDeMenu(forma: Shape, interaccion: InteractionSource, elegido: Boolean): Modifier {
+    val encima by interaccion.collectIsHoveredAsState()
+    val levantado by animateFloatAsState(if (encima && !elegido) 1f else 0f, spring(stiffness = Spring.StiffnessMediumLow))
+    val hundimiento by animarHundimiento(interaccion, activa = elegido)
+    return relieve(forma, distancia = 4.dp, levantado = { maxOf(levantado, hundimiento) }, hundimiento = { hundimiento })
 }
 
 /**

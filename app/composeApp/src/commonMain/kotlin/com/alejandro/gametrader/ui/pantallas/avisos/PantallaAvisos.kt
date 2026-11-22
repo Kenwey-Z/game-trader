@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.avisos
 
+import com.alejandro.gametrader.ui.componentes.SeparadorRelieve
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,7 +20,6 @@ import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Sell
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -108,7 +108,7 @@ fun PantallaAvisos(
                             else -> null
                         }
                         FilaAviso(aviso, alPulsar)
-                        HorizontalDivider()
+                        SeparadorRelieve()
                     }
                 }
             }

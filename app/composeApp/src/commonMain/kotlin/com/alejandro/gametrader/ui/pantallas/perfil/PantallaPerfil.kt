@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.perfil
 
+import com.alejandro.gametrader.ui.componentes.SeparadorRelieve
 import com.alejandro.gametrader.recursos.mis_reportes
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.foundation.background
@@ -31,7 +32,6 @@ import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.RateReview
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -151,7 +151,7 @@ fun PantallaPerfil(
                 }
             }
             Spacer(Modifier.padding(12.dp))
-            HorizontalDivider()
+            SeparadorRelieve()
         }
         item {
             OpcionPerfil(
@@ -189,7 +189,7 @@ fun PantallaPerfil(
         }
 
         item {
-            HorizontalDivider()
+            SeparadorRelieve()
             Text(
                 stringResource(Res.string.mis_anuncios),
                 style = MaterialTheme.typography.titleLarge,
@@ -225,7 +225,7 @@ fun PantallaPerfil(
 
         // Lo que opinan los demás de mi biblioteca, con sus comentarios (lo mismo que ven en mi perfil público)
         item {
-            HorizontalDivider(Modifier.padding(top = 16.dp))
+            SeparadorRelieve(Modifier.padding(top = 16.dp))
             Text(
                 stringResource(Res.string.valoraciones),
                 style = MaterialTheme.typography.titleLarge,

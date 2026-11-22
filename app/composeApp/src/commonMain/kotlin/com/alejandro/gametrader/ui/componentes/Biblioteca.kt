@@ -18,7 +18,6 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -242,6 +241,6 @@ fun FilaValoracion(valoracion: Valoracion, alAbrirPerfil: (Long) -> Unit) {
             )
         }
         valoracion.comentario?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-        HorizontalDivider(Modifier.padding(top = 8.dp))
+        SeparadorRelieve(Modifier.padding(top = 8.dp))
     }
 }

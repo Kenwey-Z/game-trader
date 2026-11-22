@@ -6,6 +6,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -91,6 +97,67 @@ fun BotonRelieve(
             verticalAlignment = Alignment.CenterVertically,
             content = content,
         )
+    }
+}
+
+/**
+ * Botón flotante en relieve ("Añadir juego", "Escribir reseña"...): más grande y más levantado que el resto, para que se
+ * vea por encima de la lista. Tiene los mismos parámetros que el ExtendedFloatingActionButton de Material.
+ */
+@Composable
+fun BotonFlotanteRelieve(
+    onClick: () -> Unit,
+    icon: @Composable () -> Unit,
+    text: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val interaccion = remember { MutableInteractionSource() }
+    val hundimiento by animarHundimiento(interaccion)
+    CompositionLocalProvider(
+        LocalContentColor provides MaterialTheme.colorScheme.onSurface,
+        LocalTextStyle provides MaterialTheme.typography.labelLarge,
+    ) {
+        Row(
+            modifier = modifier
+                .height(56.dp)
+                .relieve(MaterialTheme.shapes.large, distancia = 8.dp) { hundimiento }
+                .clip(MaterialTheme.shapes.large)
+                .clickable(interactionSource = interaccion, indication = null, role = Role.Button, onClick = onClick)
+                .padding(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            icon()
+            text()
+        }
+    }
+}
+
+/**
+ * Separador entre secciones: un surco fino hundido en el fondo, en vez de una línea. Sustituye al HorizontalDivider.
+ */
+@Composable
+fun SeparadorRelieve(modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth().padding(vertical = 4.dp).height(5.dp).relieve(CircleShape, distancia = 2.dp, hundimiento = { 1f }))
+}
+
+/**
+ * Botón redondo de un icono en relieve (volver atrás en las barras de arriba): se hunde al pulsarlo.
+ */
+@Composable
+fun BotonIconoRelieve(icono: ImageVector, descripcion: String?, alPulsar: () -> Unit, modifier: Modifier = Modifier) {
+    val interaccion = remember { MutableInteractionSource() }
+    val hundimiento by animarHundimiento(interaccion)
+    Box(
+        modifier
+            .padding(4.dp)
+            .size(40.dp)
+            .relieve(CircleShape, distancia = 3.dp) { hundimiento }
+            .clip(CircleShape)
+            .clickable(interactionSource = interaccion, indication = null, role = Role.Button, onClick = alPulsar),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icono, contentDescription = descripcion, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
     }
 }
 

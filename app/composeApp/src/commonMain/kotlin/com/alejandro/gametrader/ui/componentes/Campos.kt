@@ -21,7 +21,12 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -62,26 +67,58 @@ fun CampoTexto(
     ayuda: String? = null,
     prefijo: String? = null,
 ) {
-    OutlinedTextField(
-        value = valor,
-        onValueChange = { nuevo -> alCambiar(if (maximo != null) nuevo.recortar(maximo) else nuevo) },
-        label = { Text(etiqueta) },
-        isError = error != null,
-        supportingText = if (error == null && maximo == null && ayuda == null) null else {
-            {
-                Row {
-                    Text(error?.let { stringResource(it.texto()) } ?: ayuda.orEmpty(), modifier = Modifier.weight(1f))
-                    if (maximo != null) ContadorCaracteres(valor.length, maximo)
-                }
+    Column(modifier.fillMaxWidth()) {
+        TextField(
+            value = valor,
+            onValueChange = { nuevo -> alCambiar(if (maximo != null) nuevo.recortar(maximo) else nuevo) },
+            label = { Text(etiqueta) },
+            isError = error != null,
+            keyboardOptions = KeyboardOptions(keyboardType = tipoTeclado, imeAction = accionTeclado),
+            singleLine = unaLinea,
+            minLines = lineasMinimas,
+            enabled = habilitado,
+            suffix = sufijo?.let { { Text(it) } },
+            prefix = prefijo?.let { { Text(it) } },
+            shape = FORMA_CAMPO,
+            colors = coloresCampo(),
+            modifier = Modifier.fillMaxWidth().campoHundido(),
+        )
+        if (error != null || maximo != null || ayuda != null) {
+            Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp)) {
+                TextoBajoCampo(error?.let { stringResource(it.texto()) } ?: ayuda.orEmpty(), error != null, Modifier.weight(1f))
+                if (maximo != null) ContadorCaracteres(valor.length, maximo)
             }
-        },
-        keyboardOptions = KeyboardOptions(keyboardType = tipoTeclado, imeAction = accionTeclado),
-        singleLine = unaLinea,
-        minLines = lineasMinimas,
-        enabled = habilitado,
-        suffix = sufijo?.let { { Text(it) } },
-        prefix = prefijo?.let { { Text(it) } },
-        modifier = modifier.fillMaxWidth(),
+        }
+    }
+}
+
+// Forma de los campos de texto
+private val FORMA_CAMPO = RoundedCornerShape(16.dp)
+
+// Los campos de texto son un hueco hundido en el fondo, sin borde ni color propio: así se ve dónde se escribe
+@Composable
+private fun Modifier.campoHundido(): Modifier = relieve(FORMA_CAMPO, distancia = 4.dp, hundimiento = { 1f })
+
+@Composable
+private fun coloresCampo() = TextFieldDefaults.colors(
+    focusedContainerColor = Color.Transparent,
+    unfocusedContainerColor = Color.Transparent,
+    disabledContainerColor = Color.Transparent,
+    errorContainerColor = Color.Transparent,
+    focusedIndicatorColor = Color.Transparent,
+    unfocusedIndicatorColor = Color.Transparent,
+    disabledIndicatorColor = Color.Transparent,
+    errorIndicatorColor = Color.Transparent,
+)
+
+// El error (en rojo) o la ayuda de un campo, debajo del hueco
+@Composable
+private fun TextoBajoCampo(texto: String, esError: Boolean, modifier: Modifier = Modifier) {
+    Text(
+        texto,
+        style = MaterialTheme.typography.bodySmall,
+        color = if (esError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier,
     )
 }
 
@@ -97,28 +134,32 @@ fun CampoContrasena(
     alConfirmar: (() -> Unit)? = null,
 ) {
     var visible by rememberSaveable { mutableStateOf(false) }
-    OutlinedTextField(
-        value = valor,
-        onValueChange = alCambiar,
-        label = { Text(etiqueta) },
-        isError = error != null,
-        supportingText = error?.let { { Text(stringResource(it.texto())) } },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = accionTeclado),
-        keyboardActions = KeyboardActions(onDone = { alConfirmar?.invoke() }),
-        singleLine = true,
-        visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
-        trailingIcon = {
-            IconButton(onClick = { visible = !visible }) {
-                Icon(
-                    imageVector = if (visible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                    contentDescription = stringResource(
-                        if (visible) Res.string.ocultar_contrasena else Res.string.mostrar_contrasena,
-                    ),
-                )
-            }
-        },
-        modifier = modifier.fillMaxWidth(),
-    )
+    Column(modifier.fillMaxWidth()) {
+        TextField(
+            value = valor,
+            onValueChange = alCambiar,
+            label = { Text(etiqueta) },
+            isError = error != null,
+            shape = FORMA_CAMPO,
+            colors = coloresCampo(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = accionTeclado),
+            keyboardActions = KeyboardActions(onDone = { alConfirmar?.invoke() }),
+            singleLine = true,
+            visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+            trailingIcon = {
+                IconButton(onClick = { visible = !visible }) {
+                    Icon(
+                        imageVector = if (visible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                        contentDescription = stringResource(
+                            if (visible) Res.string.ocultar_contrasena else Res.string.mostrar_contrasena,
+                        ),
+                    )
+                }
+            },
+            modifier = Modifier.fillMaxWidth().campoHundido(),
+        )
+        error?.let { TextoBajoCampo(stringResource(it.texto()), esError = true, Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp)) }
+    }
 }
 
 // Botón principal de un formulario: del color principal (para que destaque y se lea bien) y en relieve, se hunde al
