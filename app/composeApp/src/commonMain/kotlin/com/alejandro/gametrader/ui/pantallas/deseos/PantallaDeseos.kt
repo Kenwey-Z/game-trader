@@ -1,5 +1,8 @@
 package com.alejandro.gametrader.ui.pantallas.deseos
 
+import com.alejandro.gametrader.ui.componentes.BotonRedondoRelieve
+import com.alejandro.gametrader.ui.componentes.DialogoRelieve
+import com.alejandro.gametrader.ui.componentes.BotonTextoRelieve
 import com.alejandro.gametrader.ui.componentes.BotonFlotanteRelieve
 import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import com.alejandro.gametrader.ui.componentes.TarjetaRelieve
@@ -23,14 +26,11 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Sell
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -191,7 +191,7 @@ private fun TarjetaDeseo(deseo: Deseo, urlCaratula: String?, puedeQuitar: Boolea
                     }
                 }
                 if (puedeQuitar) {
-                    IconButton(onClick = { confirmar = true }) {
+                    BotonRedondoRelieve(onClick = { confirmar = true }) {
                         Icon(Icons.Outlined.Delete, contentDescription = stringResource(Res.string.accion_quitar))
                     }
                 }
@@ -230,7 +230,7 @@ private fun condicionesDeseo(deseo: Deseo): String? = listOfNotNull(
 // completitud mínima y precio máximo)
 @Composable
 private fun DialogoDeseo(formulario: FormularioDeseo, plataformas: List<Plataforma>, viewModel: DeseosViewModel) {
-    AlertDialog(
+    DialogoRelieve(
         onDismissRequest = viewModel::cerrarFormulario,
         title = { Text(stringResource(Res.string.anadir_deseo_titulo)) },
         text = {
@@ -284,13 +284,13 @@ private fun DialogoDeseo(formulario: FormularioDeseo, plataformas: List<Platafor
             }
         },
         confirmButton = {
-            TextButton(onClick = viewModel::anadir, enabled = !formulario.enviando) {
+            BotonTextoRelieve(onClick = viewModel::anadir, enabled = !formulario.enviando) {
                 if (formulario.enviando) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                 else Text(stringResource(Res.string.guardar))
             }
         },
         dismissButton = {
-            TextButton(onClick = viewModel::cerrarFormulario, enabled = !formulario.enviando) { Text(stringResource(Res.string.cancelar)) }
+            BotonTextoRelieve(onClick = viewModel::cerrarFormulario, enabled = !formulario.enviando) { Text(stringResource(Res.string.cancelar)) }
         },
     )
 }

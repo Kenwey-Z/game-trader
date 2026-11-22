@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.inicio
 
+import com.alejandro.gametrader.ui.componentes.PestanasRelieve
 import com.alejandro.gametrader.ui.componentes.BotonFlotanteRelieve
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,9 +19,6 @@ import androidx.compose.material.icons.outlined.RateReview
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import com.alejandro.gametrader.ui.componentes.DeslizarParaRecargar
 import androidx.compose.runtime.Composable
@@ -92,15 +90,10 @@ fun FeedResenas(alAbrirPerfil: (Long) -> Unit, alAbrirComentarios: (Long) -> Uni
                         Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
                     }
                     pestanas()
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                        listOf(false to Res.string.feed_todos, true to Res.string.feed_amigos).forEachIndexed { indice, (soloAmigos, texto) ->
-                            SegmentedButton(
-                                selected = estado.soloAmigos == soloAmigos,
-                                onClick = { viewModel.elegirSoloAmigos(soloAmigos) },
-                                shape = SegmentedButtonDefaults.itemShape(indice, 2),
-                                label = { Text(stringResource(texto)) },
-                            )
-                        }
+                    // Todos o solo los de mis amigos
+                    val textos = listOf(stringResource(Res.string.feed_todos), stringResource(Res.string.feed_amigos))
+                    PestanasRelieve(2, if (estado.soloAmigos) 1 else 0, { viewModel.elegirSoloAmigos(it == 1) }) { indice ->
+                        Text(textos[indice])
                     }
                 }
             }

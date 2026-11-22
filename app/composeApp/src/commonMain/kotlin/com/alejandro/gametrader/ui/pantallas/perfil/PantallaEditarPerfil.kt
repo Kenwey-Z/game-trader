@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.perfil
 
+import com.alejandro.gametrader.ui.componentes.BotonTextoRelieve
 import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import com.alejandro.gametrader.ui.plataforma.rememberLanzadorCamara
 import io.github.vinceglb.filekit.PlatformFile
@@ -26,7 +27,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -128,7 +128,7 @@ fun PantallaEditarPerfil(alVolver: () -> Unit) {
                     Text(stringResource(Res.string.boton_camara), modifier = Modifier.padding(start = 8.dp))
                 }
                 if (estado.fotoUrl != null) {
-                    TextButton(onClick = viewModel::quitarFoto, enabled = !estado.cambiandoFoto) {
+                    BotonTextoRelieve(onClick = viewModel::quitarFoto, enabled = !estado.cambiandoFoto) {
                         Text(stringResource(Res.string.quitar_foto))
                     }
                 }

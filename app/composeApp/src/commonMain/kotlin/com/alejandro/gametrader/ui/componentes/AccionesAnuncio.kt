@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.componentes
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
@@ -9,7 +10,6 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,10 +40,10 @@ fun MenuAccionesAnuncio(
     var confirmarBorrado by rememberSaveable { mutableStateOf(false) }
 
     Box {
-        IconButton(onClick = { abierto = true }) {
+        BotonRedondoRelieve(onClick = { abierto = true }) {
             Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(Res.string.mas_opciones))
         }
-        DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
+        DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }, shape = MaterialTheme.shapes.large, containerColor = MaterialTheme.colorScheme.background) {
             if (anuncio.estado != EstadoAnuncio.VENDIDO) {
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.accion_editar)) },
@@ -96,10 +96,10 @@ fun MenuAccionesAnuncio(
 fun MenuReportar(texto: String, alReportar: () -> Unit) {
     var abierto by rememberSaveable { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { abierto = true }) {
+        BotonRedondoRelieve(onClick = { abierto = true }) {
             Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(Res.string.mas_opciones))
         }
-        DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
+        DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }, shape = MaterialTheme.shapes.large, containerColor = MaterialTheme.colorScheme.background) {
             DropdownMenuItem(
                 text = { Text(texto) },
                 leadingIcon = { Icon(Icons.Outlined.Flag, contentDescription = null) },

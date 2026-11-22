@@ -93,14 +93,14 @@ fun CampoTexto(
 }
 
 // Forma de los campos de texto
-private val FORMA_CAMPO = RoundedCornerShape(16.dp)
+internal val FORMA_CAMPO = RoundedCornerShape(16.dp)
 
 // Los campos de texto son un hueco hundido en el fondo, sin borde ni color propio: así se ve dónde se escribe
 @Composable
-private fun Modifier.campoHundido(): Modifier = relieve(FORMA_CAMPO, distancia = 4.dp, hundimiento = { 1f })
+internal fun Modifier.campoHundido(): Modifier = relieve(FORMA_CAMPO, distancia = 4.dp, hundimiento = { 1f })
 
 @Composable
-private fun coloresCampo() = TextFieldDefaults.colors(
+internal fun coloresCampo() = TextFieldDefaults.colors(
     focusedContainerColor = Color.Transparent,
     unfocusedContainerColor = Color.Transparent,
     disabledContainerColor = Color.Transparent,
@@ -113,7 +113,7 @@ private fun coloresCampo() = TextFieldDefaults.colors(
 
 // El error (en rojo) o la ayuda de un campo, debajo del hueco
 @Composable
-private fun TextoBajoCampo(texto: String, esError: Boolean, modifier: Modifier = Modifier) {
+internal fun TextoBajoCampo(texto: String, esError: Boolean, modifier: Modifier = Modifier) {
     Text(
         texto,
         style = MaterialTheme.typography.bodySmall,

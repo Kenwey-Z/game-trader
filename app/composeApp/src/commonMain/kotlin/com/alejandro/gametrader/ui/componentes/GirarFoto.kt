@@ -11,12 +11,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.RotateRight
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,7 +58,7 @@ fun DialogoFotoNueva(bytes: ByteArray, alUsar: (ByteArray) -> Unit, alCancelar: 
     var foto by remember(bytes) { mutableStateOf(bytes) }
     var girando by remember { mutableStateOf(false) }
     val ambito = rememberCoroutineScope()
-    AlertDialog(
+    DialogoRelieve(
         onDismissRequest = alCancelar,
         title = { Text(stringResource(Res.string.foto_nueva_titulo)) },
         text = {
@@ -88,7 +86,7 @@ fun DialogoFotoNueva(bytes: ByteArray, alUsar: (ByteArray) -> Unit, alCancelar: 
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { alUsar(foto) }, enabled = !girando) { Text(stringResource(Res.string.usar_foto)) } },
-        dismissButton = { TextButton(onClick = alCancelar) { Text(stringResource(Res.string.cancelar)) } },
+        confirmButton = { BotonTextoRelieve(onClick = { alUsar(foto) }, enabled = !girando) { Text(stringResource(Res.string.usar_foto)) } },
+        dismissButton = { BotonTextoRelieve(onClick = alCancelar) { Text(stringResource(Res.string.cancelar)) } },
     )
 }

@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.componentes
 
+import com.alejandro.gametrader.ui.tema.relieve
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -44,12 +44,7 @@ fun FilaFavoritos(
     mostrarHuecos: Boolean = false,
     alPulsar: ((ElementoBiblioteca) -> Unit)? = null,
 ) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-    ) {
+    TarjetaRelieve(modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Filled.Star, contentDescription = null, modifier = Modifier.size(22.dp))
@@ -60,12 +55,13 @@ fun FilaFavoritos(
                     val elemento = favoritos.getOrNull(i)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (elemento != null) {
-                            // Con sombra y color de tarjeta, para que la carátula se distinga del recuadro aunque no tenga foto
-                            Surface(
-                                shape = MaterialTheme.shapes.medium,
-                                color = MaterialTheme.colorScheme.surfaceContainer,
-                                shadowElevation = ELEVACION_TARJETA,
-                                modifier = Modifier.fillMaxWidth().aspectRatio(PROPORCION_CARATULA),
+                            // En relieve, para que la carátula se distinga del recuadro aunque no tenga foto
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .aspectRatio(PROPORCION_CARATULA)
+                                    .relieve(MaterialTheme.shapes.medium, distancia = 4.dp)
+                                    .clip(MaterialTheme.shapes.medium),
                             ) {
                                 FotoRemota(
                                     urlFoto(elemento),

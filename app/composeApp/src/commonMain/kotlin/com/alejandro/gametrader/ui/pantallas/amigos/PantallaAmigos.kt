@@ -1,5 +1,7 @@
 package com.alejandro.gametrader.ui.pantallas.amigos
 
+import com.alejandro.gametrader.ui.componentes.BotonRedondoRelieve
+import com.alejandro.gametrader.ui.componentes.BotonDestacadoRelieve
 import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import com.alejandro.gametrader.ui.componentes.TarjetaRelieve
 import androidx.compose.foundation.layout.Arrangement
@@ -17,9 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.PersonRemove
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -103,7 +103,7 @@ fun PantallaAmigos(
                                             enabled = estado.respondiendo == null,
                                             modifier = Modifier.weight(1f),
                                         ) { Text(stringResource(Res.string.boton_rechazar)) }
-                                        Button(
+                                        BotonDestacadoRelieve(
                                             onClick = { viewModel.aceptar(solicitud) },
                                             enabled = estado.respondiendo == null,
                                             modifier = Modifier.weight(1f),
@@ -119,10 +119,10 @@ fun PantallaAmigos(
                                     amigo,
                                     alPulsar = { alAbrirPerfil(amigo.id) },
                                     accionesDerecha = {
-                                        IconButton(onClick = { alAbrirChat(amigo.id, amigo.nombre) }) {
+                                        BotonRedondoRelieve(onClick = { alAbrirChat(amigo.id, amigo.nombre) }) {
                                             Icon(Icons.AutoMirrored.Outlined.Chat, contentDescription = stringResource(Res.string.chat_enviar_mensaje))
                                         }
-                                        IconButton(onClick = { amigoAEliminar = amigo.id }, enabled = estado.respondiendo == null) {
+                                        BotonRedondoRelieve(onClick = { amigoAEliminar = amigo.id }, enabled = estado.respondiendo == null) {
                                             Icon(Icons.Outlined.PersonRemove, contentDescription = stringResource(Res.string.amigos_eliminar))
                                         }
                                     },

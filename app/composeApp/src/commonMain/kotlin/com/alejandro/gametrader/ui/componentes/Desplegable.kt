@@ -1,5 +1,8 @@
 package com.alejandro.gametrader.ui.componentes
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -7,7 +10,7 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,46 +51,50 @@ fun <T> Desplegable(
         filtro = ""
     }
 
-    ExposedDropdownMenuBox(expanded = abierto, onExpandedChange = { if (it) abierto = true else cerrar() }, modifier = modifier) {
-        OutlinedTextField(
-            // Cerrado se ve lo elegido; abierto, lo que se escribe para filtrar (con lo elegido de pista)
-            value = if (abierto) filtro else textoElegido,
-            onValueChange = {
-                filtro = it
-                abierto = true
-            },
-            placeholder = { Text(textoElegido) },
-            singleLine = true,
-            label = { Text(etiqueta) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = abierto) },
-            isError = error != null,
-            supportingText = error?.let { { Text(stringResource(it.texto())) } },
-            shape = MaterialTheme.shapes.large,
-            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
-        )
-        ExposedDropdownMenu(
-            expanded = abierto,
-            onDismissRequest = cerrar,
-            shape = MaterialTheme.shapes.large,
-        ) {
-            val visibles = filtrarOpciones(opciones, filtro)
-            if (visibles.isEmpty()) {
-                DropdownMenuItem(text = { Text(stringResource(Res.string.sin_resultados)) }, onClick = {}, enabled = false)
-            }
-            visibles.forEach { opcion ->
-                DropdownMenuItem(
-                    text = { Text(opcion.texto) },
-                    trailingIcon = opcion.detalle?.let {
-                        { Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    },
-                    onClick = {
-                        alElegir(opcion.valor)
-                        cerrar()
-                    },
-                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
-                )
+    Column(modifier) {
+        ExposedDropdownMenuBox(expanded = abierto, onExpandedChange = { if (it) abierto = true else cerrar() }) {
+            TextField(
+                // Cerrado se ve lo elegido; abierto, lo que se escribe para filtrar (con lo elegido de pista)
+                value = if (abierto) filtro else textoElegido,
+                onValueChange = {
+                    filtro = it
+                    abierto = true
+                },
+                placeholder = { Text(textoElegido) },
+                singleLine = true,
+                label = { Text(etiqueta) },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = abierto) },
+                isError = error != null,
+                shape = FORMA_CAMPO,
+                colors = coloresCampo(),
+                modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable).campoHundido(),
+            )
+            ExposedDropdownMenu(
+                expanded = abierto,
+                onDismissRequest = cerrar,
+                shape = MaterialTheme.shapes.large,
+                containerColor = MaterialTheme.colorScheme.background,
+            ) {
+                val visibles = filtrarOpciones(opciones, filtro)
+                if (visibles.isEmpty()) {
+                    DropdownMenuItem(text = { Text(stringResource(Res.string.sin_resultados)) }, onClick = {}, enabled = false)
+                }
+                visibles.forEach { opcion ->
+                    DropdownMenuItem(
+                        text = { Text(opcion.texto) },
+                        trailingIcon = opcion.detalle?.let {
+                            { Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        },
+                        onClick = {
+                            alElegir(opcion.valor)
+                            cerrar()
+                        },
+                        contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+                    )
+                }
             }
         }
+        error?.let { TextoBajoCampo(stringResource(it.texto()), esError = true, Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp)) }
     }
 }
 

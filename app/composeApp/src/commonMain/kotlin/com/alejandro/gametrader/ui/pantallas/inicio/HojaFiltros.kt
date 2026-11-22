@@ -69,7 +69,12 @@ fun HojaFiltros(
     val errorMin = precioMin.takeIf { it.isNotBlank() }?.let(Validacion::importe)
     val errorMax = precioMax.takeIf { it.isNotBlank() }?.let(Validacion::importe)
 
-    ModalBottomSheet(onDismissRequest = alCerrar, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(
+        onDismissRequest = alCerrar,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.background,
+        tonalElevation = 0.dp,
+    ) {
         Column(
             Modifier
                 .fillMaxWidth()

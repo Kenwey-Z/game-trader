@@ -1,5 +1,8 @@
 package com.alejandro.gametrader.ui.pantallas.resenas
 
+import com.alejandro.gametrader.ui.componentes.BotonRedondoRelieve
+import com.alejandro.gametrader.ui.componentes.DialogoRelieve
+import com.alejandro.gametrader.ui.componentes.BotonTextoRelieve
 import com.alejandro.gametrader.ui.componentes.BotonFlotanteRelieve
 import com.alejandro.gametrader.ui.componentes.ResultadosCatalogo
 import com.alejandro.gametrader.ui.componentes.JuegoCatalogoElegido
@@ -21,16 +24,13 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.RateReview
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -176,10 +176,10 @@ private fun MenuResena(alCambiar: () -> Unit, alBorrar: () -> Unit) {
     var abierto by rememberSaveable { mutableStateOf(false) }
     var confirmar by rememberSaveable { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { abierto = true }) {
+        BotonRedondoRelieve(onClick = { abierto = true }) {
             Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(Res.string.mas_opciones))
         }
-        DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
+        DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }, shape = MaterialTheme.shapes.large, containerColor = MaterialTheme.colorScheme.background) {
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.accion_editar)) },
                 leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
@@ -208,7 +208,7 @@ private fun MenuResena(alCambiar: () -> Unit, alBorrar: () -> Unit) {
 @Composable
 internal fun DialogoResena(formulario: FormularioResena, plataformas: List<Plataforma>, viewModel: ResenasViewModel) {
     val nueva = formulario.id == null
-    AlertDialog(
+    DialogoRelieve(
         onDismissRequest = viewModel::cerrarFormulario,
         title = { Text(stringResource(if (nueva) Res.string.resena_nueva else Res.string.resena_cambiar)) },
         text = {
@@ -255,13 +255,13 @@ internal fun DialogoResena(formulario: FormularioResena, plataformas: List<Plata
             }
         },
         confirmButton = {
-            TextButton(onClick = viewModel::guardar, enabled = !formulario.enviando) {
+            BotonTextoRelieve(onClick = viewModel::guardar, enabled = !formulario.enviando) {
                 if (formulario.enviando) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                 else Text(stringResource(Res.string.guardar))
             }
         },
         dismissButton = {
-            TextButton(onClick = viewModel::cerrarFormulario, enabled = !formulario.enviando) { Text(stringResource(Res.string.cancelar)) }
+            BotonTextoRelieve(onClick = viewModel::cerrarFormulario, enabled = !formulario.enviando) { Text(stringResource(Res.string.cancelar)) }
         },
     )
 }

@@ -1,5 +1,9 @@
 package com.alejandro.gametrader.ui.pantallas.perfil
 
+import com.alejandro.gametrader.ui.tema.relieveDeMenu
+import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import com.alejandro.gametrader.ui.componentes.SeparadorRelieve
 import com.alejandro.gametrader.recursos.mis_reportes
 import androidx.compose.material.icons.outlined.Flag
@@ -262,9 +266,11 @@ fun PantallaPerfil(
 
 
 // Fila de una opción del perfil, con su icono y una flecha. El detalle (por ejemplo, cuántas reseñas hay)
-// se ve a la derecha, antes de la flecha, igual que el punto con lo pendiente (por ejemplo, solicitudes de amistad)
+// se ve a la derecha, antes de la flecha, igual que el punto con lo pendiente (por ejemplo, solicitudes de amistad).
+// En relieve, como las secciones del menú: a ras del fondo, se levanta al pasar el ratón y se hunde al pulsarla
 @Composable
 fun OpcionPerfil(icono: ImageVector, texto: String, detalle: String? = null, contador: Long = 0, alPulsar: () -> Unit) {
+    val interaccion = remember { MutableInteractionSource() }
     ListItem(
         headlineContent = { Text(texto) },
         leadingContent = { Icon(icono, contentDescription = null) },
@@ -275,8 +281,12 @@ fun OpcionPerfil(icono: ImageVector, texto: String, detalle: String? = null, con
                 Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null)
             }
         },
-        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.background),
-        modifier = Modifier.clickable(onClick = alPulsar),
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier
+            .padding(vertical = 4.dp)
+            .relieveDeMenu(MaterialTheme.shapes.medium, interaccion, elegido = false)
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(interactionSource = interaccion, indication = null, onClick = alPulsar),
     )
 }
 

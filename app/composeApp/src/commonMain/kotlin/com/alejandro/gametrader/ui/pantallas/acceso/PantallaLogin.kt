@@ -1,5 +1,7 @@
 package com.alejandro.gametrader.ui.pantallas.acceso
 
+import com.alejandro.gametrader.ui.componentes.BotonRedondoRelieve
+import com.alejandro.gametrader.ui.componentes.BotonTextoRelieve
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,10 +22,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
 
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -133,7 +133,7 @@ fun PantallaLogin(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(stringResource(Res.string.sin_cuenta), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            TextButton(onClick = alIrARegistro) { Text(stringResource(Res.string.boton_crear_cuenta)) }
+            BotonTextoRelieve(onClick = alIrARegistro) { Text(stringResource(Res.string.boton_crear_cuenta)) }
         }
     }
 }
@@ -152,7 +152,7 @@ fun MarcoAcceso(
             .imePadding(),
     ) {
         if (alIrAAjustes != null) {
-            IconButton(onClick = alIrAAjustes, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)) {
+            BotonRedondoRelieve(onClick = alIrAAjustes, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)) {
                 Icon(Icons.Outlined.Settings, contentDescription = stringResource(Res.string.ajustes_titulo))
             }
         }

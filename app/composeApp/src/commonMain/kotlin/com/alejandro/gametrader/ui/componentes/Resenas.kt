@@ -19,7 +19,6 @@ import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -119,7 +118,7 @@ fun PieResena(resena: Resena, alPulsarMeGusta: (() -> Unit)?, alAbrirComentarios
         if (alPulsarMeGusta != null) {
             val descripcion = pluralStringResource(Res.plurals.me_gustas, resena.meGustas.toInt(), resena.meGustas.toInt()) +
                 ". " + stringResource(if (resena.meGustaAMi) Res.string.quitar_me_gusta else Res.string.dar_me_gusta)
-            TextButton(onClick = alPulsarMeGusta, modifier = Modifier.semantics { contentDescription = descripcion }) {
+            BotonTextoRelieve(onClick = alPulsarMeGusta, modifier = Modifier.semantics { contentDescription = descripcion }) {
                 Icon(
                     if (resena.meGustaAMi) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                     contentDescription = null,
@@ -130,7 +129,7 @@ fun PieResena(resena: Resena, alPulsarMeGusta: (() -> Unit)?, alAbrirComentarios
         }
         if (alAbrirComentarios != null) {
             val descripcion = pluralStringResource(Res.plurals.numero_comentarios, resena.numeroComentarios.toInt(), resena.numeroComentarios.toInt())
-            TextButton(onClick = alAbrirComentarios, modifier = Modifier.semantics { contentDescription = descripcion }) {
+            BotonTextoRelieve(onClick = alAbrirComentarios, modifier = Modifier.semantics { contentDescription = descripcion }) {
                 Icon(Icons.Outlined.ChatBubbleOutline, contentDescription = null, modifier = Modifier.size(20.dp))
                 Text(resena.numeroComentarios.toString(), modifier = Modifier.padding(start = 6.dp))
             }

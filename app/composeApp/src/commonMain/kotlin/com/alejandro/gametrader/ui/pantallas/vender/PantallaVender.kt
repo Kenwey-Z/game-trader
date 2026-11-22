@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.vender
 
+import com.alejandro.gametrader.ui.componentes.BotonRedondoRelieve
 import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import com.alejandro.gametrader.ui.componentes.TarjetaRelieve
 import com.alejandro.gametrader.ui.componentes.CampoRegion
@@ -30,10 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -329,7 +327,7 @@ private fun SeccionFotos(
                         )
                         // Solo las nuevas: las ya subidas no se pueden cambiar
                         if (foto is FotoFormulario.Nueva) BotonGirarFoto({ ambito.launch { girarFotoDerecha(foto.bytes)?.let { viewModel.cambiarFotoNueva(foto, it) } } }, Modifier.align(Alignment.BottomEnd))
-                        IconButton(onClick = { viewModel.quitarFoto(foto) }, modifier = Modifier.align(Alignment.TopEnd)) {
+                        BotonRedondoRelieve(onClick = { viewModel.quitarFoto(foto) }, modifier = Modifier.align(Alignment.TopEnd)) {
                             Icon(
                                 Icons.Outlined.Close,
                                 contentDescription = stringResource(Res.string.quitar_foto),
@@ -368,7 +366,7 @@ private fun FotoFormulario.claveLista(): String = when (this) {
 @Composable
 private fun TarjetaSinPublicar(sancion: Sancion, alTerminar: () -> Unit) {
     val color = MaterialTheme.colorScheme.onErrorContainer
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer), modifier = Modifier.fillMaxWidth()) {
+    TarjetaRelieve(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(Res.string.sin_publicar_titulo), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = color)
             sancion.motivo?.let { Text(stringResource(Res.string.sancion_motivo, it), color = color) }

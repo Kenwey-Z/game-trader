@@ -1,5 +1,8 @@
 package com.alejandro.gametrader.ui.pantallas.buzon
 
+import com.alejandro.gametrader.ui.componentes.PestanasRelieve
+import com.alejandro.gametrader.ui.componentes.BotonDestacadoRelieve
+import com.alejandro.gametrader.ui.componentes.BotonTextoRelieve
 import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import com.alejandro.gametrader.ui.componentes.TarjetaRelieve
 import androidx.compose.foundation.layout.Arrangement
@@ -18,13 +21,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.outlined.Inbox
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -115,22 +114,18 @@ fun PantallaBuzon(alAbrirAnuncio: (Long) -> Unit, alAbrirChat: (usuarioId: Long,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
-            PrimaryTabRow(selectedTabIndex = estado.pestana.ordinal, containerColor = MaterialTheme.colorScheme.background) {
-                Tab(
-                    selected = estado.pestana == PestanaBuzon.MENSAJES,
-                    onClick = { viewModel.elegirPestana(PestanaBuzon.MENSAJES) },
-                    text = { TextoConContador(stringResource(Res.string.buzon_mensajes), avisos.mensajesNoLeidos) },
-                )
-                Tab(
-                    selected = estado.pestana == PestanaBuzon.RECIBIDAS,
-                    onClick = { viewModel.elegirPestana(PestanaBuzon.RECIBIDAS) },
-                    text = { TextoConContador(stringResource(Res.string.buzon_recibidas), avisos.ofertasPorResponder) },
-                )
-                Tab(
-                    selected = estado.pestana == PestanaBuzon.ENVIADAS,
-                    onClick = { viewModel.elegirPestana(PestanaBuzon.ENVIADAS) },
-                    text = { TextoConContador(stringResource(Res.string.buzon_enviadas), avisos.contraofertas) },
-                )
+            val pestanas = listOf(
+                stringResource(Res.string.buzon_mensajes) to avisos.mensajesNoLeidos,
+                stringResource(Res.string.buzon_recibidas) to avisos.ofertasPorResponder,
+                stringResource(Res.string.buzon_enviadas) to avisos.contraofertas,
+            )
+            PestanasRelieve(
+                PestanaBuzon.entries.size,
+                estado.pestana.ordinal,
+                { viewModel.elegirPestana(PestanaBuzon.entries[it]) },
+                Modifier.padding(horizontal = 16.dp),
+            ) { indice ->
+                TextoConContador(pestanas[indice].first, pestanas[indice].second)
             }
             estado.errorAccion?.let { Box(Modifier.padding(16.dp)) { Aviso(it.texto(), esError = true) } }
 
@@ -241,7 +236,7 @@ private fun TarjetaOferta(
                     BotonRelieve(onClick = { confirmar = EstadoOferta.RECHAZADA }, enabled = !respondiendo, modifier = Modifier.weight(1f)) {
                         Text(stringResource(Res.string.boton_rechazar))
                     }
-                    Button(onClick = { confirmar = EstadoOferta.ACEPTADA }, enabled = !respondiendo, modifier = Modifier.weight(1f)) {
+                    BotonDestacadoRelieve(onClick = { confirmar = EstadoOferta.ACEPTADA }, enabled = !respondiendo, modifier = Modifier.weight(1f)) {
                         Text(stringResource(Res.string.boton_aceptar))
                     }
                 }
@@ -257,7 +252,7 @@ private fun TarjetaOferta(
                     Text(stringResource(Res.string.boton_cancelar_reserva))
                 }
             }
-            TextButton(onClick = alAbrirChat, modifier = Modifier.align(Alignment.End)) {
+            BotonTextoRelieve(onClick = alAbrirChat, modifier = Modifier.align(Alignment.End)) {
                 Icon(Icons.AutoMirrored.Outlined.Chat, contentDescription = null)
                 Text(stringResource(Res.string.buzon_ir_al_chat), modifier = Modifier.padding(start = 6.dp))
             }

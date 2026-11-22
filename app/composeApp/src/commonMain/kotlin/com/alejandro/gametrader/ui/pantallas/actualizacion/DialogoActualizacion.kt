@@ -1,16 +1,16 @@
 package com.alejandro.gametrader.ui.pantallas.actualizacion
 
+import com.alejandro.gametrader.ui.componentes.DialogoRelieve
+import com.alejandro.gametrader.ui.componentes.BotonTextoRelieve
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.SystemUpdate
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -33,7 +33,7 @@ import kotlin.math.roundToInt
 @Composable
 fun DialogoActualizacion(estado: ActualizacionUiState, alActualizar: () -> Unit, alCerrar: () -> Unit) {
     val nueva = estado.disponible
-    AlertDialog(
+    DialogoRelieve(
         onDismissRequest = alCerrar,
         icon = { Icon(Icons.Outlined.SystemUpdate, contentDescription = null) },
         title = { Text(stringResource(Res.string.actualizacion_titulo)) },
@@ -55,14 +55,14 @@ fun DialogoActualizacion(estado: ActualizacionUiState, alActualizar: () -> Unit,
         },
         confirmButton = {
             if (nueva != null) {
-                TextButton(onClick = alActualizar, enabled = !estado.descargando) { Text(stringResource(Res.string.actualizar)) }
+                BotonTextoRelieve(onClick = alActualizar, enabled = !estado.descargando) { Text(stringResource(Res.string.actualizar)) }
             } else {
-                TextButton(onClick = alCerrar) { Text(stringResource(Res.string.cerrar)) }
+                BotonTextoRelieve(onClick = alCerrar) { Text(stringResource(Res.string.cerrar)) }
             }
         },
         dismissButton = {
             if (nueva != null) {
-                TextButton(onClick = alCerrar, enabled = !estado.descargando) { Text(stringResource(Res.string.mas_tarde)) }
+                BotonTextoRelieve(onClick = alCerrar, enabled = !estado.descargando) { Text(stringResource(Res.string.mas_tarde)) }
             }
         },
     )

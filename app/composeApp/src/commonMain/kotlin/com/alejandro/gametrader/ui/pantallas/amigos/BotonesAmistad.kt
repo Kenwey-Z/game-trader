@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.amigos
 
+import com.alejandro.gametrader.ui.componentes.BotonDestacadoRelieve
 import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,7 +14,6 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.HowToReg
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -94,7 +94,7 @@ fun BotonesAmistad(usuarioId: Long, nombre: String, alAbrirChat: (usuarioId: Lon
 
 @Composable
 private fun BotonRelleno(icono: ImageVector, texto: StringResource, habilitado: Boolean, alPulsar: () -> Unit) {
-    Button(onClick = alPulsar, enabled = habilitado) {
+    BotonDestacadoRelieve(onClick = alPulsar, enabled = habilitado) {
         Icon(icono, contentDescription = null, modifier = Modifier.size(18.dp))
         Text(stringResource(texto), modifier = Modifier.padding(start = 8.dp))
     }
