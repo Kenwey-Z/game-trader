@@ -161,7 +161,7 @@ EN QUÉ ORDEN SE MONTA
      mysql -u root -p -P 3307 --default-character-set=utf8mb4 game_trader -e "source catalogo-sin-caratulas.sql"
    Las carátulas se descargan con el importador del código (admin: gradlew importarCatalogo).
 3. API: copiar 2-api\arrancar-api.ejemplo.bat como arrancar-api.bat, rellenar la contraseña de MySQL y
-   JWT_SECRET, y lanzarlo. Necesita Java 21 o más nuevo. Escucha en el puerto 8080.
+   JWT_SECRET, y lanzarlo. Necesita Java 17 o más nuevo. Escucha en el puerto 8080.
 4. App de gestión: copiar config.ejemplo.properties como config.properties junto al .exe, rellenarlo y abrir
    "Game Trader Gestion.exe". Desde ella también se puede arrancar y parar la API.
 5. App: instalar el .apk en Android o el .exe en Windows. En Ajustes (tocando 7 veces la versión) se puede
@@ -186,7 +186,12 @@ foreach ($archivo in $propiedades.Keys) {
     }
 }
 if ($contrasenaBd) { $secretos += $contrasenaBd }
-$secretos = $secretos | Where-Object { $_.Length -ge 4 } | Select-Object -Unique
+# Una contraseña muy corta aparece por casualidad dentro de cualquier dato de prueba ("clave1234", "123456"), así que
+# no se puede buscar: se avisa para cambiarla antes de publicar nada
+if ($secretos | Where-Object { $_.Length -lt 8 }) {
+    Write-Host "Aviso: alguna contraseña de este equipo tiene menos de 8 caracteres y no se puede comprobar. Conviene cambiarla." -ForegroundColor Yellow
+}
+$secretos = $secretos | Where-Object { $_.Length -ge 8 } | Select-Object -Unique
 $conSecreto = Get-ChildItem $entrega -Recurse -File |
     Where-Object { $_.Extension -in @(".txt", ".md", ".sql", ".properties", ".bat", ".ps1", ".yml", ".json", ".xml", ".cfg") } |
     Where-Object { $texto = Get-Content $_.FullName -Raw; $secretos | Where-Object { $texto -and $texto.Contains($_) } }

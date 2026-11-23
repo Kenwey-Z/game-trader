@@ -129,7 +129,7 @@ La API sigue una arquitectura en capas. Cada petición entra por un controlador,
 | Controladores | `controller` | Reciben las peticiones HTTP, validan los datos de entrada y devuelven JSON |
 | Servicios | `service` | Lógica de negocio: permisos, reglas de las ofertas, gestión de las fotos. Cada método es una transacción |
 | Repositorios | `repository` | Acceso a datos con Spring Data JPA y consultas JPQL |
-| Entidades | `model` | Clases mapeadas a las 6 tablas de `schema.sql` |
+| Entidades | `model` | Clases mapeadas a las tablas de `schema.sql` (25 en la 1.4) |
 | DTO | `dto` | Lo que entra y sale de la API. Nunca se devuelven las entidades: así no se envía, por ejemplo, el hash de la contraseña |
 | Seguridad | `security`, `config` | JWT, filtro de autenticación y reglas de acceso |
 | Errores | `exception` | Convierte cualquier error en una respuesta JSON con el mismo formato |
