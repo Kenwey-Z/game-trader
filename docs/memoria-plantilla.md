@@ -409,7 +409,23 @@ Con los datos de prueba se entra, por ejemplo, con `laura@test.com`, y en la app
 
 ### 8.2. Funcionamiento
 
-[PENDIENTE: capturas nuevas con la interfaz en relieve, en móvil y escritorio, en claro y oscuro]
+Las capturas están hechas con la app de verdad y datos de demostración (usuarios inventados), para no enseñar datos de usuarios reales.
+
+![Figura 1. Inicio en el móvil, en modo claro y en modo oscuro](capturas/inicio-claro-movil.jpg|capturas/inicio-oscuro-movil.jpg)
+
+![Figura 2. Detalle de un anuncio en el ordenador, con la ficha retro](capturas/detalle-claro-escritorio.jpg)
+
+![Figura 3. Una oferta en el Buzón y dentro del chat](capturas/buzon-claro-movil.jpg|capturas/chat-claro-movil.jpg)
+
+![Figura 4. La biblioteca con los juegos favoritos y la lista de deseos con sus condiciones](capturas/biblioteca-claro-movil.jpg|capturas/deseos-claro-movil.jpg)
+
+![Figura 5. Los avisos y las reseñas, en modo oscuro](capturas/avisos-oscuro-movil.jpg|capturas/resenas-oscuro-movil.jpg)
+
+![Figura 6. La versión de escritorio en modo oscuro, con el menú lateral](capturas/inicio-oscuro-escritorio.jpg)
+
+![Figura 7. La app de gestión: la sección Servidor](capturas/admin-servidor.png)
+
+Un recorrido por lo principal:
 
 1. **Inicio:** el catálogo de anuncios con su buscador y sus filtros (plataforma, modelo, región, completitud, precio), y el feed de reseñas.
 2. **Detalle de un anuncio:** fotos, precio, ficha retro (completitud, insertos, región) y el vendedor.
