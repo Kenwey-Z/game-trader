@@ -119,7 +119,7 @@ compose.resources {
 // Versión de la app de escritorio: "1.3.<código>". El código es el mismo versionCode que el del APK (la acción de
 // GitHub lo pasa con -PcodigoVersion), y con él la app sabe si hay una versión más nueva. Windows Installer solo
 // sustituye una instalación por otra si el número sube, así que no puede ir siempre el mismo. Sin código, 0
-val versionEscritorio = "1.3." + (providers.gradleProperty("codigoVersion").orNull ?: "0")
+val versionEscritorio = "1.4." + (providers.gradleProperty("codigoVersion").orNull ?: "0")
 
 // JDK con el que se empaqueta la versión de escritorio: su jlink crea el Java que va dentro y su jpackage, la app y el
 // instalador (tienen que ser del mismo JDK). Tiene que traer la carpeta jmods, que jlink necesita: el JDK 25 de Oracle

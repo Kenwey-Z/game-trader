@@ -1509,3 +1509,9 @@ Rama `fix/campo-juego-catalogo`. Al reseñar y al añadir a la biblioteca, el ju
 | --- | --- | --- |
 | La carátula se sigue poniendo sola | Preguntar "¿Poner la carátula?" | Guardar la respuesta pedía una columna nueva el día de la congelación; se prefirió no tocar la base de datos |
 | Un campo propio para el juego | Buscar mientras se escribe el título | Queda claro qué es elegir un juego del catálogo y qué es escribir un título a mano |
+
+---
+
+## Cierre de la versión 1.4.0 (23/11/2026)
+
+Congelación de funcionalidades. Versión 1.4.0 en la app (Android, iOS y escritorio, que pasa a 1.4.<compilación>), la API y la app de gestión, con su entrada en el `CHANGELOG.md` y la etiqueta `v1.4.0`. Entran los bloques 0 a 3, el neumorfismo, el campo propio del juego del catálogo y la recarga automática del gestor; lo demás queda en líneas futuras (apartado 17 de las directrices).

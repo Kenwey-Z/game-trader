@@ -2,6 +2,45 @@
 
 Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Git.
 
+## [1.4.0] - 2026-11-23
+
+"El Discogs de los videojuegos retro": un catálogo común de juegos físicos, la colección de cada uno sobre ese catálogo y un mercado que habla de región y completitud.
+
+### Catálogo de juegos
+
+- **Unos 25.000 juegos físicos** de 10 plataformas, sacados de las listas de No-Intro (cartuchos) y Redump (discos), con su región, su código de serie y su carátula. Se importan desde la app de gestión y se guardan en la base de datos; la app pide cada carátula solo cuando la necesita.
+- Anuncios, biblioteca, reseñas y lista de deseos pueden **enlazar un juego del catálogo**: se rellenan solos el título, la plataforma y la región, y sale su carátula.
+- **Al reseñar y al añadir a la biblioteca, el juego se elige en su propio campo**, con un buscador que enseña la carátula de cada resultado y avisa si no está en el catálogo (entonces se escribe el título a mano).
+- **Portadas de los usuarios:** si un juego no tiene carátula, cualquiera puede subir una (de la galería o con la cámara). La revisa un administrador en la app de gestión (aprobar, rechazar o sustituir) y al usuario le llega un aviso con el resultado.
+
+### Ficha retro
+
+- **Región** (PAL España, PAL, NTSC-U, NTSC-J u otra) e **insertos** (folletos, pósteres...) en anuncios y objetos de biblioteca.
+- **Etiqueta de completitud** en cada copia: Suelto, Con caja, Completo (CIB) o Precintado. Se ve en las tarjetas y en el detalle.
+- **Filtros nuevos** en Inicio: región y completitud.
+
+### Lista de deseos con condiciones
+
+- Cada deseo puede pedir una **región**, una **completitud mínima** y un **precio máximo**. Solo cuentan y avisan los anuncios que las cumplen (quien pide PAL acepta también la PAL española).
+- **Aviso nuevo, "Alguien lo tiene":** cuando alguien añade a su biblioteca algo de tu lista de deseos y acepta ofertas. Al tocarlo se abre su biblioteca.
+
+### Interfaz neumórfica
+
+- **Todo en relieve:** el fondo, las tarjetas y los menús son del mismo tono y se distinguen por su luz y su sombra. Botones, chips, pestañas e interruptor salen del fondo; los campos de texto, el buscador y los avisos son huecos hundidos. El menú lateral del ordenador y el menú del móvil, también.
+- **Animaciones:** lo que se pulsa se hunde con un muelle, la sección activa del menú y las pestañas se deslizan, y las tarjetas de Inicio y Favoritos entran escalonadas.
+- Los textos mantienen el **contraste mínimo de accesibilidad** (4,5:1) en claro y en oscuro, comprobado con pruebas.
+
+### App de gestión
+
+- Sección **Portadas** para revisar las que suben los usuarios.
+- **Importar el catálogo** desde las listas de libretro (`gradlew importarCatalogo`).
+- Las tablas **se recargan solas** cada 30 segundos mientras no se está trabajando en ellas.
+- Corregido un cierre de la app al cambiar de pantalla (apagar o conectar un monitor).
+
+### Base de datos
+
+- Migraciones `1.4.0` (catálogo), `1.4.1` (portadas y reseñas enlazadas), `1.4.2` (ficha retro) y `1.4.3` (condiciones de los deseos). Las copias de seguridad se guardan en `D:\GameTrader\Copias` si existe el disco D.
+
 ## [1.3.1] - 2026-11-18
 
 ### Favoritos en tu cuenta

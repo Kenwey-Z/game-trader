@@ -45,7 +45,7 @@ Para llevarla a otro ordenador sin crear el `.exe`: `./gradlew installDist` crea
 | `idioma` | `es` (castellano) o `gl` (gallego) | el del sistema |
 | `api.url` | Dirección de la API, para el piloto de la sección Servidor | `http://localhost:8080` |
 | `servidor.modo` | Cómo se arranca la API: `jar` (java -jar) o `docker` (docker compose) | `jar` |
-| `servidor.jar` | El `.jar` de la API (se crea con `./gradlew bootJar` en `api/`) | `../api/build/libs/gametrader-api-1.3.1.jar` |
+| `servidor.jar` | El `.jar` de la API (se crea con `./gradlew bootJar` en `api/`) | `../api/build/libs/gametrader-api-1.4.0.jar` |
 | `servidor.carpeta` | Carpeta desde la que se arranca la API, donde están `config/` y `.env`. El log queda en `logs/api.log` y el número de proceso en `logs/api.pid` | `../api` |
 | `servidor.docker` | Carpeta con el `docker-compose.yml` | `..` (la raíz del repositorio) |
 | `ngrok.url` | Dirección pública de ngrok, la misma que usa la app. Si está, *Arrancar servidor* abre también `ngrok http <puerto de api.url> --url <dirección>`, con su log en `logs/ngrok.log` | vacía: el panel no se encarga de ngrok |
