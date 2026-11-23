@@ -11,3 +11,12 @@ Master System | no-intro/Sega - Master System - Mark III | Sega_-_Master_System_
 Mega Drive | no-intro/Sega - Mega Drive - Genesis | Sega_-_Mega_Drive_-_Genesis
 PlayStation | redump/Sony - PlayStation | Sony_-_PlayStation
 Dreamcast | redump/Sega - Dreamcast | Sega_-_Dreamcast
+PlayStation 2 | redump/Sony - PlayStation 2 | Sony_-_PlayStation_2
+PlayStation 3 | redump/Sony - PlayStation 3 | Sony_-_PlayStation_3
+PSP | redump/Sony - PlayStation Portable | Sony_-_PlayStation_Portable
+GameCube | redump/Nintendo - GameCube | Nintendo_-_GameCube
+Wii | redump/Nintendo - Wii | Nintendo_-_Wii
+Nintendo DS | no-intro/Nintendo - Nintendo DS | Nintendo_-_Nintendo_DS
+Nintendo 3DS | no-intro/Nintendo - Nintendo 3DS | Nintendo_-_Nintendo_3DS
+Xbox | redump/Microsoft - Xbox | Microsoft_-_Xbox
+Xbox 360 | redump/Microsoft - Xbox 360 | Microsoft_-_Xbox_360
