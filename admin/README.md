@@ -63,7 +63,7 @@ El catálogo de juegos físicos (tabla `juego_catalogo`) y sus carátulas (`cara
 .gradlew importarCatalogo --args="--bd otra_base_datos"    # en otra base de datos del mismo servidor
 ```
 
-Usa la conexión de `config.properties`. Las 10 plataformas son unos 25.000 juegos y unos 20.000 carátulas: la primera vez descarga unos 7 GB de GitHub, tarda de una a dos horas y deja unos 600 MB en la base de datos. Se puede repetir sin duplicar nada: los juegos que ya están se actualizan y las carátulas que ya están no se descargan otra vez, así que si se corta basta con lanzarlo de nuevo. Para añadir una plataforma, una línea más en `plataformas.txt`.
+Usa la conexión de `config.properties`. Las 19 plataformas son unos 57.000 juegos (las 10 primeras, unos 25.000) y unos 20.000 carátulas: la primera vez descarga unos 7 GB de GitHub, tarda de una a dos horas y deja unos 600 MB en la base de datos. Se puede repetir sin duplicar nada: los juegos que ya están se actualizan y las carátulas que ya están no se descargan otra vez, así que si se corta basta con lanzarlo de nuevo. Para añadir una plataforma, una línea más en `plataformas.txt`.
 
 ### Revisar las portadas que mandan los usuarios
 
