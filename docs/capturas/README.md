@@ -1,32 +1,19 @@
-# Capturas de la versión 1.1
+# Capturas de la versión 1.4
 
-Pantallas principales de la app, para la memoria y para demostrar el diseño adaptable. Cada archivo se llama `<pantalla>-<idioma>-<tema>-<dispositivo>.png`.
-
-| Combinación | Idioma | Tema | Dispositivo |
-| --- | --- | --- | --- |
-| `*-es-claro-movil.png` | Castellano | Claro | Móvil (1080 × 2400, 411 dp de ancho) |
-| `*-gl-oscuro-movil.png` | Gallego | Oscuro | Móvil |
-| `*-es-claro-tablet.png` | Castellano | Claro | Tablet (1600 × 2560, 800 dp de ancho) |
+Pantallas principales de la app con la interfaz en relieve, para la memoria y los manuales. Cada archivo se llama `<pantalla>-<tema>-<dispositivo>.jpg`: tema `claro` u `oscuro`, y dispositivo `movil` (412 dp de ancho) o `escritorio` (ventana de 1280 × 800).
 
 | Pantalla | Qué se ve |
 | --- | --- |
-| `inicio` | Catálogo en cuadrícula: dos columnas en el móvil y más en la tablet |
-| `filtros` | Hoja de filtros con desplegables: plataforma, modelo, tipo, conservación y precio |
-| `filtros-plataformas` | El desplegable de plataformas, con el fabricante de cada una |
-| `detalle` | Detalle de un anuncio. En la tablet, a dos columnas |
-| `favoritos` | Anuncios guardados en el móvil |
-| `vender` | Formulario de publicar un anuncio |
-| `buzon` | Ofertas recibidas, con su origen (anuncio o biblioteca) y su estado |
-| `perfil` | Perfil propio con "Mis anuncios" |
-| `mi-biblioteca` | Biblioteca personal |
-| `ajustes` | Tema, idioma, interruptor de la biblioteca y la sección "Avanzado" con la conexión |
-| `mensajes` | Pestaña "Mensajes" del Buzón: las conversaciones, con los mensajes sin leer |
-| `chat` | Una conversación del chat |
-| `amigos` | Mis amigos y las solicitudes de amistad |
-| `perfil-publico-amistad` | Perfil público de una amiga, con los botones de amistad y "Enviar mensaje", y los botones de su biblioteca, sus reseñas y su lista de deseos |
-| `feed-resenas` | Pestaña "Reseñas" de Inicio: las últimas reseñas, de todos o de mis amigos |
-| `comentarios` | Comentarios de una reseña, con la reseña arriba y el campo para escribir abajo (solo en el móvil) |
-| `biblioteca-favoritos` | Biblioteca de otro usuario en su propia pantalla, con sus juegos favoritos destacados |
-| `deseos` | Mi lista de deseos, con los anuncios a la venta de cada juego |
+| `inicio` | Catálogo de anuncios con sus carátulas, el precio, la plataforma, la conservación y la ficha retro (completitud y región) |
+| `detalle` | Detalle de un anuncio: fotos, ficha retro, descripción, vendedor y los botones de oferta y mensaje |
+| `buzon` | Pestaña "Recibidas" del Buzón, con una oferta pendiente y sus botones |
+| `chat` | Una conversación con la oferta dentro del chat |
+| `perfil` | Perfil propio con sus opciones |
+| `biblioteca` | Mi biblioteca, con los juegos favoritos destacados y la colección con sus carátulas |
+| `deseos` | Mi lista de deseos, con las condiciones de cada deseo y los anuncios que las cumplen |
+| `avisos` | Avisos: un deseo a la venta, alguien que lo tiene en su biblioteca, una portada aprobada y una bajada de precio |
+| `resenas` | Mis reseñas, con la carátula de cada juego |
 
-Están hechas en el emulador con la versión release, con la sesión de Laura y los datos de `database/datos_prueba.sql`. Mientras `database/fotos-demo/` no tenga fotos, los anuncios se ven con el marcador neutro: cuando las tenga, se restaura la demo (`database/restaurar-demo.ps1`) y se repiten.
+Las de la app de gestión (`admin-*.png`) son de la versión 1.2; su aspecto no ha cambiado.
+
+**Cómo están hechas:** con la app de verdad (la navegación y las pantallas de la versión de escritorio) y una API simulada que responde con datos de demostración inventados (Laura, Marcos, Ana y Diego), para no enseñar datos de usuarios reales. Las fotos de los anuncios son las carátulas del catálogo.
