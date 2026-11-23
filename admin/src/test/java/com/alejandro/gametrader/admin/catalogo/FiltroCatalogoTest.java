@@ -117,6 +117,22 @@ class FiltroCatalogoTest {
     }
 
     @Test
+    void elContenidoDescargableNoEntra() {
+        List<FiltroCatalogo.JuegoImportado> juegos = FiltroCatalogo.filtrar(List.of(
+                new LectorDat.EntradaDat("Brain Age - Taisen Training (Japan) (Multiplayer) (DS Broadcast)", null),
+                new LectorDat.EntradaDat("One Piece - Unlimited World Red - Robin School Pack (Europe) (DLC)", null),
+                new LectorDat.EntradaDat("Avatar - The Last Airbender (Europe)", null)));
+        assertEquals(List.of("Avatar - The Last Airbender"), juegos.stream().map(FiltroCatalogo.JuegoImportado::titulo).toList());
+    }
+
+    @Test
+    void unTituloMasLargoQueLaColumnaNoEntra() {
+        String largo = "Juego " + "muy ".repeat(40) + "largo";
+        assertTrue(largo.length() > FiltroCatalogo.LARGO_MAXIMO_TITULO);
+        assertTrue(FiltroCatalogo.filtrar(List.of(new LectorDat.EntradaDat(largo + " (Japan)", null))).isEmpty());
+    }
+
+    @Test
     void cadaPaisVaASuRegion() {
         assertEquals(RegionJuego.PAL_ESP, FiltroCatalogo.region("Spain"));
         assertEquals(RegionJuego.PAL, FiltroCatalogo.region("Germany"));

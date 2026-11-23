@@ -32,13 +32,17 @@ public final class FiltroCatalogo {
 
     // Palabras que, en cualquier parte de una etiqueta entre paréntesis, delatan algo que no es un lanzamiento comercial
     // en caja: prototipos y demos, copias sin licencia o de aficionados, y reediciones digitales, en recopilatorios o en
-    // consolas mini ("(Early Days Collection)", "(NES Conversion)", "(Sega Channel)"...)
+    // consolas mini ("(Early Days Collection)", "(NES Conversion)", "(Sega Channel)"...), o contenido descargable
+    // ("(DS Broadcast)", "(DLC)", "(Theme)"...)
     private static final Pattern NO_COMERCIAL = Pattern.compile(
             "\\([^)]*\\b(Proto|Beta|Demo|Sample|Unl|Pirate|Hack|Aftermarket|Program|Kiosk|Debug|Promo|Test|Pre-Production"
                     + "|Homebrew|Competition|Virtual Console|Switch|Arcade|Mini|Evercade|Retro-Bit|Steam|Wii|GameCube"
                     + "|Collection|Limited Run|e-Reader|Rental|Alt|Otameshi|Taikenban|Tentou|Conversion|Digital"
                     + "|Sega Channel|LodgeNet|Byte-Off|Extract|Atari Flashback|Mega Drive \\d|Animal Crossing|GBA Jam"
-                    + "|NESDev|Kaiser)\\b[^)]*\\)");
+                    + "|NESDev|Kaiser|DS Broadcast|DLC|Theme|Avatar|Trial)\\b[^)]*\\)");
+
+    // El largo de la columna titulo de juego_catalogo (y de producto)
+    static final int LARGO_MAXIMO_TITULO = 150;
 
     // La etiqueta de regiones: palabras con mayúscula separadas por ", " ("USA, Europe"). Las de idiomas ("En,Fr")
     // van sin espacio y las de revisión o disco llevan números, así que no encajan
@@ -58,7 +62,8 @@ public final class FiltroCatalogo {
             // Se miran también los nombres de sus archivos: a veces solo ellos llevan "(Aftermarket) (Unl)"
             if (nombre.startsWith("[BIOS]") || NO_COMERCIAL.matcher(nombre + " " + entrada.archivos()).find()) continue;
             String titulo = titulo(nombre);
-            if (titulo.isEmpty()) continue;
+            // Un título más largo que la columna de la base de datos no es un juego en caja (son contenidos descargables)
+            if (titulo.isEmpty() || titulo.length() > LARGO_MAXIMO_TITULO) continue;
             for (RegionJuego region : regiones(nombre)) {
                 String clave = titulo + "|" + region;
                 JuegoImportado existente = porClave.get(clave);

@@ -1542,3 +1542,16 @@ Congelación de funcionalidades. Versión 1.4.0 en la app (Android, iOS y escrit
 - **Capturas y Word (23/11/2026):** capturas nuevas de la 1.4 (9 pantallas, móvil y escritorio, claro y oscuro) hechas con la app de verdad y una API simulada con usuarios inventados, para no enseñar datos reales. `docs/generar-memoria.ps1` monta `docs/memoria.docx` sobre la plantilla del centro (portada, control de versiones, títulos de la plantilla, tablas, listas y figuras) a partir de `memoria-plantilla.md`, sin necesitar Word ni otros programas. El índice se actualiza al abrir el documento.
 
 - **Carátulas más grandes (23/11/2026):** en las reseñas, los deseos y el juego elegido pasan de 42 × 56 dp a 96 × 128 dp, y en los resultados del buscador a 72 × 96 dp, con su relieve. Al tocar una carátula se abre a pantalla completa (salvo en los resultados, donde tocar elige el juego). Capturas y memoria actualizadas.
+
+### El catálogo, hasta la generación de PS3 y Xbox 360 (23/11/2026)
+
+Rama `feature/catalogo-mas-plataformas`. Se pidió llevar el catálogo hasta las consolas actuales. Mirando las fuentes: libretro-database tiene listas de juegos físicos hasta la generación de PS3 y Xbox 360, pero ninguna de Switch, PS4, PS5, Xbox One ni Series (de PS4 hay carátulas, pero no lista de juegos).
+
+- **9 plataformas más**, solo con configuración (`catalogo/plataformas.txt`): PlayStation 2, PlayStation 3, PSP, GameCube, Wii, Xbox y Xbox 360 (Redump) y Nintendo DS y 3DS (No-Intro). Unos 32.000 juegos más, en una importación de prueba sin carátulas.
+- **PS Vita, fuera:** su lista de No-Intro es casi toda contenido digital (12.653 DLC, temas, avatares y juegos de la tienda) y no hay forma de separar lo que salió en tarjeta.
+- **Filtro:** fuera también el contenido descargable ("DS Broadcast", "DLC", "Theme", "Avatar", "Trial") y los títulos más largos que la columna (150 caracteres), que hacían fallar la importación de DS. Con sus pruebas.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| Hasta PS3 y Xbox 360 | Las consolas actuales con IGDB u otro servicio | Exigen cuenta, clave y aceptar sus condiciones; queda como línea futura |
+| Quitar PS Vita | Meterla filtrando lo que se pueda | Llenaría el catálogo de cosas que no se pueden vender en físico |
