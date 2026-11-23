@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.deseos
 
+import com.alejandro.gametrader.ui.componentes.TAMANO_CARATULA
 import com.alejandro.gametrader.ui.componentes.BotonRedondoRelieve
 import com.alejandro.gametrader.ui.componentes.DialogoRelieve
 import com.alejandro.gametrader.ui.componentes.BotonTextoRelieve
@@ -178,7 +179,7 @@ private fun TarjetaDeseo(deseo: Deseo, urlCaratula: String?, puedeQuitar: Boolea
     TarjetaRelieve(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                deseo.juego?.let { CaratulaJuego(urlCaratula, it.titulo, Modifier.padding(end = 12.dp).size(width = 42.dp, height = 56.dp)) }
+                deseo.juego?.let { CaratulaJuego(urlCaratula, it.titulo, Modifier.padding(end = 14.dp).size(TAMANO_CARATULA)) }
                 Column(Modifier.weight(1f)) {
                     Text(deseo.titulo, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(
