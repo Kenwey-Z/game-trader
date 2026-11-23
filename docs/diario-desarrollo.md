@@ -1532,3 +1532,9 @@ Congelación de funcionalidades. Versión 1.4.0 en la app (Android, iOS y escrit
 | La lógica en PowerShell y el `.bat` solo para el doble clic | Todo en un `.bat` | PowerShell se lee mucho mejor y maneja rutas con espacios, zips y errores sin trucos |
 | El código desde `git archive` | Copiar la carpeta del proyecto | Solo entra lo que está en git: nada ignorado (configuraciones, keystores, compilados) |
 | Comprobar las contraseñas reales del equipo | Buscar palabras como "password" | Las palabras dan falsos positivos en todos los ejemplos; la contraseña real es lo que no puede salir |
+
+---
+
+## Entrega · Memoria según la plantilla del centro (23/11/2026)
+
+**Rama:** `docs/memoria`. `docs/memoria-plantilla.md` sigue los apartados de `docs/plantilla/Plantilla_Proyecto_DDAM_2025.docx` (Objetivo, Descripción, Alcance, Planificación, Medios, Presupuesto, un apartado propio de Diseño técnico y Ejecución), con los criterios de evaluación de cada uno. Parte de la memoria de la 1.3, puesta al día con la 1.4: fechas sacadas de las etiquetas de git, 25 tablas, 54 plataformas y 407 pruebas automáticas (180 de la API, 182 de la app y 45 de la app de gestión). Las horas, los equipos y las capturas nuevas quedan marcados como pendientes.
