@@ -10,7 +10,7 @@ El servidor son cuatro cosas, y hay que llevarse las cuatro:
 | --- | --- | --- |
 | **La base de datos** | MySQL con la base de datos `game_trader`: todos los datos de la app | Dentro de MySQL |
 | **Las fotos** | Las fotos de los anuncios y de las bibliotecas. En la base de datos solo está su nombre | La carpeta de fotos de la API (`api/uploads` en desarrollo) |
-| **La API** | Un único archivo `.jar` que lleva dentro todo lo necesario | `api/build/libs/gametrader-api-1.3.1.jar` |
+| **La API** | Un único archivo `.jar` que lleva dentro todo lo necesario | `api/build/libs/gametrader-api-1.4.0.jar` |
 | **La configuración** | La contraseña de MySQL, la clave de los tokens (`JWT_SECRET`) y, si se usa, el token de GitHub | `api/config/application.yml` o variables de entorno |
 | **El correo** | El servidor SMTP, la cuenta de correo y su contraseña de aplicación | `api/.env` |
 
@@ -27,7 +27,7 @@ Para la base de datos y las fotos hay dos scripts en la carpeta `database`, que 
    .\gradlew.bat bootJar
    ```
 
-   Sale en `api\build\libs\gametrader-api-1.3.1.jar`.
+   Sale en `api\build\libs\gametrader-api-1.4.0.jar`.
 
 2. **Exportar los datos**, desde la carpeta del proyecto:
 
@@ -63,7 +63,7 @@ Crear una carpeta, por ejemplo `C:\gametrader`, con esto dentro:
 
 ```text
 C:\gametrader\
-├── gametrader-api-1.3.1.jar
+├── gametrader-api-1.4.0.jar
 ├── .env
 ├── config\
 │   └── application.yml
@@ -98,7 +98,7 @@ El script avisa de que va a sustituir la base de datos de este ordenador y pide 
 
 ```powershell
 cd C:\gametrader
-java -jar gametrader-api-1.3.1.jar
+java -jar gametrader-api-1.4.0.jar
 ```
 
 En el log tiene que salir:
@@ -113,7 +113,7 @@ Para no escribirlo cada vez, se puede crear `C:\gametrader\iniciar-api.bat` con 
 
 ```bat
 cd /d C:\gametrader
-java -jar gametrader-api-1.3.1.jar
+java -jar gametrader-api-1.4.0.jar
 ```
 
 ### 3.5. Abrir el puerto en el firewall
@@ -138,7 +138,7 @@ Si el ordenador antiguo tenía una versión anterior de Game Trader, después de
 
 ## 4. La app de gestión
 
-Si la app de gestión de escritorio se usa en el ordenador nuevo, hay que crear su `admin\config.properties` con la contraseña de MySQL de este ordenador y, si está en el mismo PC que la API, `fotos.directorio=C:/gametrader/fotos`. Para arrancar y parar la API desde su sección Servidor, además: `servidor.jar=C:/gametrader/gametrader-api-1.3.1.jar` y `servidor.carpeta=C:/gametrader`. Está explicado en `admin/README.md`.
+Si la app de gestión de escritorio se usa en el ordenador nuevo, hay que crear su `admin\config.properties` con la contraseña de MySQL de este ordenador y, si está en el mismo PC que la API, `fotos.directorio=C:/gametrader/fotos`. Para arrancar y parar la API desde su sección Servidor, además: `servidor.jar=C:/gametrader/gametrader-api-1.4.0.jar` y `servidor.carpeta=C:/gametrader`. Está explicado en `admin/README.md`.
 
 ## 5. Problemas frecuentes
 
