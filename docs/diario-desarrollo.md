@@ -1515,3 +1515,20 @@ Rama `fix/campo-juego-catalogo`. Al reseñar y al añadir a la biblioteca, el ju
 ## Cierre de la versión 1.4.0 (23/11/2026)
 
 Congelación de funcionalidades. Versión 1.4.0 en la app (Android, iOS y escritorio, que pasa a 1.4.<compilación>), la API y la app de gestión, con su entrada en el `CHANGELOG.md` y la etiqueta `v1.4.0`. Entran los bloques 0 a 3, el neumorfismo, el campo propio del juego del catálogo y la recarga automática del gestor; lo demás queda en líneas futuras (apartado 17 de las directrices).
+
+---
+
+## Entrega · generar-entrega.bat (23/11/2026)
+
+**Rama:** `feature/generar-entrega`.
+
+- **`generar-entrega.bat`** (doble clic) lanza `generar-entrega.ps1`, que comprueba que no hay cambios sin guardar en git y que pasan las pruebas de las tres partes, compila la API, la app de gestión, el APK firmado y el instalador de Windows, y monta `entrega\GameTrader-<versión>\` con seis carpetas (base de datos, API, gestión, app, código y documentación) y un `LEEME.txt` con el orden de montaje. Al final lo comprime en un `.zip` (unos 230 MB).
+- **El catálogo** va como volcado sin carátulas (unos 5 MB), si se da la contraseña de MySQL al generarla; las carátulas (unos 800 MB) se vuelven a descargar con el importador.
+- **Sin secretos:** busca en la entrega los archivos de configuración reales y los keystores, y que no aparezca en ningún texto ni en el código de git ninguna contraseña de este equipo (sin enseñarla nunca). Si encuentra algo, borra la entrega. Las contraseñas de menos de 8 caracteres no se pueden buscar (aparecen por casualidad dentro de los datos de prueba), así que solo avisa.
+- **Revisión de la documentación:** los README decían 6 o 16 tablas (son 25), la versión 1.3.0 y el menú de cristal; ya dicen lo de la 1.4. Dos documentos de Word no tenían autor.
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| La lógica en PowerShell y el `.bat` solo para el doble clic | Todo en un `.bat` | PowerShell se lee mucho mejor y maneja rutas con espacios, zips y errores sin trucos |
+| El código desde `git archive` | Copiar la carpeta del proyecto | Solo entra lo que está en git: nada ignorado (configuraciones, keystores, compilados) |
+| Comprobar las contraseñas reales del equipo | Buscar palabras como "password" | Las palabras dan falsos positivos en todos los ejemplos; la contraseña real es lo que no puede salir |
