@@ -53,7 +53,7 @@ Para poder decir si el proyecto ha salido bien o no, cada objetivo concreto tien
 | O2 | API REST segura: JWT, permisos en el servidor y validación de todos los datos | 180 pruebas automáticas de la API, incluidas las de JWT, permisos y reglas de las ofertas | Sí |
 | O3 | Una sola app para Android, iOS y Windows con Kotlin Multiplatform y Compose Multiplatform | El mismo código común compila para las tres; el APK y el instalador de Windows se publican solos en cada cambio | Sí (iOS se compila en un Mac) |
 | O4 | El ciclo completo de una compraventa: publicar, buscar, ofertar, contraofertar, aceptar y reservar | Prueba manual de una compraventa entre dos usuarios, de principio a fin | Sí |
-| O5 | Un catálogo común de juegos físicos con su región y su carátula, enlazable desde anuncios, biblioteca, reseñas y deseos | Unos 25.000 juegos de 10 plataformas importados; buscar "zelda" devuelve las ediciones de cada región con su carátula | Sí |
+| O5 | Un catálogo común de juegos físicos con su región y su carátula, enlazable desde anuncios, biblioteca, reseñas y deseos | Unos 57.000 juegos de 19 plataformas (de NES a PS3 y Xbox 360) importados; buscar "zelda" devuelve las ediciones de cada región con su carátula | Sí |
 | O6 | La parte social: bibliotecas, valoraciones, reseñas, lista de deseos, amigos y chat | Pruebas automáticas de cada ViewModel y prueba manual con varios usuarios | Sí |
 | O7 | App de gestión para el administrador: moderación, informes en PDF y control del servidor | 45 pruebas automáticas y prueba contra la base de datos real | Sí |
 | O8 | Requisitos de la plantilla: autenticación, preferencias en SQLite, multimedia, diseño adaptable, dos idiomas, validación y personalización | Cada requisito se ve en la app (apartado 9) | Sí |
@@ -109,7 +109,7 @@ De ahí salen las necesidades que cubre Game Trader:
 
 La app se organiza en cinco secciones: **Inicio** (el catálogo de anuncios y el feed de reseñas), **Favoritos**, **Vender**, **Buzón** (conversaciones y ofertas) y **Perfil** (biblioteca, reseñas, deseos, amigos y ajustes).
 
-**Catálogo de juegos.** La app de gestión importa las listas de No-Intro (cartuchos) y Redump (discos) que publica el proyecto libretro, filtra lo que no es un lanzamiento comercial en caja (prototipos, demos, copias sin licencia, reediciones digitales) y guarda unos 25.000 juegos de 10 plataformas, cada uno con su región, su código de serie y su carátula. Al vender, reseñar, añadir a la biblioteca o desear un juego, se elige del catálogo y se rellenan solos el título, la plataforma y la región. Si un juego no tiene carátula, cualquier usuario puede subir una, que revisa el administrador.
+**Catálogo de juegos.** La app de gestión importa las listas de No-Intro (cartuchos) y Redump (discos) que publica el proyecto libretro, filtra lo que no es un lanzamiento comercial en caja (prototipos, demos, copias sin licencia, reediciones digitales) y guarda unos 57.000 juegos de 19 plataformas, de la NES a la PS3 y la Xbox 360, cada uno con su región, su código de serie y su carátula. Al vender, reseñar, añadir a la biblioteca o desear un juego, se elige del catálogo y se rellenan solos el título, la plataforma y la región. Si un juego no tiene carátula, cualquier usuario puede subir una, que revisa el administrador.
 
 **Ficha retro.** Cada anuncio y cada objeto de biblioteca dice su región y si incluye caja, manual e insertos. Con eso la app calcula una etiqueta de completitud que se ve en todas las tarjetas, y en Inicio se puede filtrar por región y completitud.
 
@@ -446,7 +446,7 @@ Lo que más me ha costado y más he aprendido:
 
 - **Kotlin Multiplatform:** separar lo común de lo específico con `expect`/`actual`, y compilar el código de iOS desde Windows para encontrar errores sin tener el Mac a mano (Kotlin/Native no admite comas en los nombres de las pruebas).
 - **Usuarios de verdad:** al pasar la app a unos amigos salieron cosas que no se ven probando solo, como que los correos tardaban 18 segundos o que un registro cortado no se podía repetir. Aprendí a buscar la causa con datos antes de cambiar nada.
-- **Datos de terceros:** importar 25.000 juegos me obligó a filtrar bien (la primera versión dejaba pasar conversiones de aficionados) y a que una descarga cortada no pudiera vaciar el catálogo.
+- **Datos de terceros:** importar 57.000 juegos me obligó a filtrar bien (la primera versión dejaba pasar conversiones de aficionados) y a que una descarga cortada no pudiera vaciar el catálogo.
 
 **Líneas futuras:**
 

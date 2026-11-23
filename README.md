@@ -1,6 +1,6 @@
 # Game Trader
 
-App de compraventa de consolas, videojuegos y accesorios retro entre particulares, para Android, iOS y Windows. Es "el Discogs de los videojuegos retro": un **catálogo** común de juegos físicos (unos 25.000, con su región y su carátula), la **biblioteca personal** de cada usuario sobre ese catálogo, que otros pueden ver, valorar y sobre la que pueden hacer ofertas, y un **mercado** en el que cada copia dice su región y si está suelta, con caja, completa o precintada.
+App de compraventa de consolas, videojuegos y accesorios retro entre particulares, para Android, iOS y Windows. Es "el Discogs de los videojuegos retro": un **catálogo** común de juegos físicos (unos 57.000 de 19 plataformas, con su región y su carátula), la **biblioteca personal** de cada usuario sobre ese catálogo, que otros pueden ver, valorar y sobre la que pueden hacer ofertas, y un **mercado** en el que cada copia dice su región y si está suelta, con caja, completa o precintada.
 
 Proyecto de fin de ciclo de Desarrollo de Aplicaciones Multiplataforma (DAM) de Alejandro López Domínguez. Versión **1.4.0**: la app, la API y la app de gestión van con el mismo número. La 1.4 añade el catálogo de juegos, las portadas que suben los usuarios, la ficha retro (región y completitud), la lista de deseos con condiciones y la interfaz en relieve (ver `CHANGELOG.md`).
 

@@ -8,7 +8,7 @@ Cambios de cada versión de Game Trader. Las fechas son las de la etiqueta en Gi
 
 ### Catálogo de juegos
 
-- **Unos 25.000 juegos físicos** de 10 plataformas, sacados de las listas de No-Intro (cartuchos) y Redump (discos), con su región, su código de serie y su carátula. Se importan desde la app de gestión y se guardan en la base de datos; la app pide cada carátula solo cuando la necesita.
+- **Unos 57.000 juegos físicos** de 19 plataformas (de NES a PS3 y Xbox 360), sacados de las listas de No-Intro (cartuchos) y Redump (discos), con su región, su código de serie y su carátula. Se importan desde la app de gestión y se guardan en la base de datos; la app pide cada carátula solo cuando la necesita.
 - Anuncios, biblioteca, reseñas y lista de deseos pueden **enlazar un juego del catálogo**: se rellenan solos el título, la plataforma y la región, y sale su carátula.
 - **Al reseñar y al añadir a la biblioteca, el juego se elige en su propio campo**, con un buscador que enseña la carátula de cada resultado y avisa si no está en el catálogo (entonces se escribe el título a mano).
 - **Portadas de los usuarios:** si un juego no tiene carátula, cualquiera puede subir una (de la galería o con la cámara). La revisa un administrador en la app de gestión (aprobar, rechazar o sustituir) y al usuario le llega un aviso con el resultado.
