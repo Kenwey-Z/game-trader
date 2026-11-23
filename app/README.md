@@ -20,10 +20,10 @@ Dentro de `commonMain`, el paquete `com.alejandro.gametrader` se organiza así:
 | Paquete | Qué contiene |
 | --- | --- |
 | `modelo` | Las clases del dominio (`Anuncio`, `Usuario`, `Oferta`...) y sus enums, con los mismos valores que la API |
-| `datos` | Acceso a la API (`remoto`), base de datos local Room (`local`) y los repositorios que juntan las dos cosas |
-| `ui.tema` | Colores, tipografía y tema claro y oscuro |
+| `datos` | Acceso a la API (`remoto`), las preferencias guardadas en el dispositivo con Room (`local`) y los repositorios que usan las pantallas |
+| `ui.tema` | Colores, tipografía, tema claro y oscuro y el relieve (`Modifier.relieve`) del estilo neumórfico |
 | `ui.componentes` | Piezas reutilizables: `TarjetaAnuncio`, campos de formulario, diálogos, estados de carga, vacío y error |
-| `ui.navegacion` | Rutas, secciones y el menú flotante de cristal (`MenuFlotante`) |
+| `ui.navegacion` | Rutas, secciones, el menú flotante del móvil (`MenuFlotante`) y el menú lateral del ordenador (`MenuLateral`) |
 | `ui.pantallas` | Una carpeta por pantalla, cada una con su ViewModel |
 
 **¿Por qué `androidApp` es un módulo aparte?** Desde la versión 9 del plugin de Android (AGP 9), un módulo Kotlin Multiplatform no puede ser a la vez la aplicación Android. El código compartido vive en `composeApp`, que es una librería, y `androidApp` es la aplicación que la usa: solo contiene la `Activity`, el icono y la configuración de la firma. Es la estructura que genera hoy el asistente de JetBrains.

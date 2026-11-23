@@ -9,3 +9,6 @@ Thumbs.db
 
 # Copias de seguridad de la base de datos y las fotos (exportar-datos.ps1): son datos reales, nunca van al repositorio
 database/copia-*.zip
+
+# La entrega generada (generar-entrega.bat): compilados y zip, nunca van al repositorio
+entrega/
