@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.componentes
 
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
@@ -66,9 +67,12 @@ fun CampoTexto(
     // Texto de ayuda debajo, cuando no hay error (por ejemplo, "Disponible")
     ayuda: String? = null,
     prefijo: String? = null,
+    // Icono delante del texto (por ejemplo, la lupa de un buscador)
+    icono: ImageVector? = null,
 ) {
     Column(modifier.fillMaxWidth()) {
         TextField(
+            leadingIcon = icono?.let { { Icon(it, contentDescription = null) } },
             value = valor,
             onValueChange = { nuevo -> alCambiar(if (maximo != null) nuevo.recortar(maximo) else nuevo) },
             label = { Text(etiqueta) },

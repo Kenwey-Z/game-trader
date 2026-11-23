@@ -31,17 +31,23 @@ class BuscadorCatalogo(
     private val _resultados = MutableStateFlow<List<JuegoCatalogo>>(emptyList())
     val resultados: StateFlow<List<JuegoCatalogo>> = _resultados.asStateFlow()
 
+    // En qué punto está la búsqueda, para enseñar "Buscando…" o, si ya ha terminado sin nada, que no está en el catálogo
+    private val _estado = MutableStateFlow(EstadoBusquedaCatalogo.SIN_BUSCAR)
+    val estado: StateFlow<EstadoBusquedaCatalogo> = _estado.asStateFlow()
+
     private var busqueda: Job? = null
 
-    // Se llama al escribir el título o al cambiar la plataforma. Si falla (sin conexión), simplemente no hay resultados:
-    // el título se puede seguir escribiendo a mano
+    // Se llama al escribir en el campo del juego o al cambiar la plataforma. Si falla (sin conexión), simplemente no hay
+    // resultados: el título se puede seguir escribiendo a mano
     fun buscar(texto: String, plataformaId: Long?) {
         busqueda?.cancel()
         val limpio = texto.trim()
         if (limpio.length < MINIMO_BUSQUEDA_CATALOGO) {
             _resultados.value = emptyList()
+            _estado.value = EstadoBusquedaCatalogo.SIN_BUSCAR
             return
         }
+        _estado.value = EstadoBusquedaCatalogo.BUSCANDO
         busqueda = ambito.launch {
             delay(ESPERA_BUSQUEDA_CATALOGO_MS)
             _resultados.value = try {
@@ -51,6 +57,7 @@ class BuscadorCatalogo(
             } catch (_: Exception) {
                 emptyList()
             }
+            _estado.value = EstadoBusquedaCatalogo.HECHA
         }
     }
 
@@ -58,6 +65,7 @@ class BuscadorCatalogo(
     fun limpiar() {
         busqueda?.cancel()
         _resultados.value = emptyList()
+        _estado.value = EstadoBusquedaCatalogo.SIN_BUSCAR
     }
 
     fun urlCaratula(juego: JuegoCatalogo): String? = catalogo.urlCaratula(juego)
@@ -94,6 +102,8 @@ class BuscadorCatalogo(
 }
 
 enum class EstadoEnvioPortada { ENVIANDO, ENVIADA, ERROR }
+
+enum class EstadoBusquedaCatalogo { SIN_BUSCAR, BUSCANDO, HECHA }
 
 // Cómo va el envío de una portada: de qué juego es (para enseñarlo solo con ese juego elegido), su estado y el error
 data class EnvioPortada(val juegoId: Long, val estado: EstadoEnvioPortada, val error: Mensaje? = null)

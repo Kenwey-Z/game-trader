@@ -189,6 +189,24 @@ class BibliotecaViewModelTest {
     }
 
     @Test
+    fun `el juego se busca en su propio campo y no al escribir el titulo`() = runTest(UnconfinedTestDispatcher()) {
+        val entorno = EntornoPrueba(backgroundScope) { json("[]") }
+        val viewModel = ElementoViewModel(null, BibliotecaRepository(entorno.api), AnuncioRepository(entorno.api), CatalogoRepository(entorno.api))
+        val busquedas = { entorno.peticiones.filter { it.url.encodedPath == "/api/catalogo/juegos" } }
+
+        viewModel.cambiarTitulo("Chrono Trigger")
+        assertTrue(busquedas().isEmpty())
+
+        viewModel.cambiarPlataforma(2)
+        viewModel.buscarJuego("chrono")
+        esperarA { busquedas().isNotEmpty() }
+
+        assertEquals("chrono", busquedas().last().url.parameters["texto"])
+        assertEquals("2", busquedas().last().url.parameters["plataformaId"])
+        assertEquals("Chrono Trigger", viewModel.estado.value.titulo)
+    }
+
+    @Test
     fun `al anadir un objeto se validan los campos y se envia a mi biblioteca`() = runTest(UnconfinedTestDispatcher()) {
         val entorno = EntornoPrueba(backgroundScope) { peticion ->
             if (peticion.url.encodedPath == "/api/plataformas") json("""[{"id":2,"nombre":"Super Nintendo","fabricante":"Nintendo"}]""")

@@ -40,6 +40,20 @@ class BuscadorCatalogoTest {
     }
 
     @Test
+    fun si_no_encuentra_nada_la_busqueda_queda_hecha_y_vacia() = runTest(UnconfinedTestDispatcher()) {
+        val entorno = EntornoPrueba(backgroundScope) { json("[]") }
+        val buscador = BuscadorCatalogo(CatalogoRepository(entorno.api), backgroundScope)
+
+        buscador.buscar("juego inventado", null)
+        assertEquals(EstadoBusquedaCatalogo.BUSCANDO, buscador.estado.value)
+        esperarA { buscador.estado.value == EstadoBusquedaCatalogo.HECHA }
+
+        assertTrue(buscador.resultados.value.isEmpty())
+        buscador.limpiar()
+        assertEquals(EstadoBusquedaCatalogo.SIN_BUSCAR, buscador.estado.value)
+    }
+
+    @Test
     fun con_dos_letras_trae_los_juegos_con_su_region_y_su_caratula() = runTest(UnconfinedTestDispatcher()) {
         val entorno = EntornoPrueba(backgroundScope) { json(respuesta) }
         val catalogo = CatalogoRepository(entorno.api)

@@ -547,6 +547,12 @@
     <string name="acerca_nota_caratulas">As portadas son dos seus editores. Amósanse só para identificar cada xogo, con fins académicos, nun proxecto sen ánimo de lucro.</string>
     <!-- Portadas que soben os usuarios -->
     <string name="catalogo_sin_caratula">Este xogo aínda non ten portada. Se queres, sobe unha: revisaraa un administrador.</string>
+    <string name="campo_juego_catalogo">Xogo do catálogo</string>
+    <string name="buscar_en_catalogo">Busca o xogo polo seu título</string>
+    <string name="ayuda_juego_catalogo">Escólleo para que saia coa súa portada e os seus datos. Se non está, escribe o título abaixo.</string>
+    <string name="catalogo_buscando">Buscando no catálogo…</string>
+    <string name="catalogo_no_esta">Non está no catálogo. Escribe o título a man, abaixo.</string>
+    <string name="catalogo_con_caratula">Poñerase a súa portada.</string>
     <string name="portada_subir">Subir portada</string>
     <string name="portada_hacer_foto">Facer foto</string>
     <string name="portada_enviando">Enviando a portada…</string>

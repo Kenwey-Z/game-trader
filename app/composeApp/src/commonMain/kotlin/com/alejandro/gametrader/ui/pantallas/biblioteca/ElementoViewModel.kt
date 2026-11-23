@@ -45,6 +45,8 @@ data class ElementoUiState(
     val plataformas: List<Plataforma> = emptyList(),
     // Juego del catálogo elegido en el buscador. Null si el título se escribe a mano
     val juego: JuegoCatalogo? = null,
+    // Lo escrito en el campo del juego del catálogo
+    val busquedaJuego: String = "",
     val errorTitulo: ErrorCampo? = null,
     val errorTipo: ErrorCampo? = null,
     val errorPlataforma: ErrorCampo? = null,
@@ -80,10 +82,14 @@ class ElementoViewModel(
         if (elementoId != null) cargar(elementoId)
     }
 
-    // Si había un juego del catálogo y se cambia el título a mano, deja de estar enlazado. Mientras no haya juego
-    // elegido, lo escrito se busca en el catálogo
+    // Si había un juego del catálogo y se cambia el título a mano, deja de estar enlazado
     fun cambiarTitulo(texto: String) {
         _estado.update { it.copy(titulo = texto, juego = it.juego?.takeIf { juego -> juego.titulo == texto }, errorTitulo = null) }
+    }
+
+    // Lo escrito en el campo del juego se busca en el catálogo (de la plataforma elegida, si hay una)
+    fun buscarJuego(texto: String) {
+        _estado.update { it.copy(busquedaJuego = texto) }
         buscarEnCatalogo()
     }
 
@@ -108,6 +114,7 @@ class ElementoViewModel(
                 plataformaId = juego.plataformaId,
                 juego = juego,
                 region = juego.region,
+                busquedaJuego = "",
                 errorTitulo = null,
                 errorTipo = null,
                 errorPlataforma = null,
@@ -120,7 +127,7 @@ class ElementoViewModel(
     private fun buscarEnCatalogo() {
         val actual = _estado.value
         if (actual.juego == null && (actual.tipo == null || actual.tipo == TipoProducto.JUEGO)) {
-            buscador.buscar(actual.titulo, actual.plataformaId)
+            buscador.buscar(actual.busquedaJuego, actual.plataformaId)
         } else {
             buscador.limpiar()
         }

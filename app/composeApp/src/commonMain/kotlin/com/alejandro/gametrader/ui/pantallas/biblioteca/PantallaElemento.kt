@@ -1,5 +1,6 @@
 package com.alejandro.gametrader.ui.pantallas.biblioteca
 
+import com.alejandro.gametrader.ui.componentes.CampoJuegoCatalogo
 import com.alejandro.gametrader.ui.componentes.BotonRelieve
 import com.alejandro.gametrader.ui.componentes.CampoRegion
 import com.alejandro.gametrader.recursos.incluye_insertos
@@ -54,8 +55,6 @@ import com.alejandro.gametrader.recursos.filtro_plataforma
 import com.alejandro.gametrader.recursos.filtro_tipo
 import com.alejandro.gametrader.recursos.foto_objeto
 import com.alejandro.gametrader.recursos.guardar
-import com.alejandro.gametrader.ui.componentes.JuegoCatalogoElegido
-import com.alejandro.gametrader.ui.componentes.ResultadosCatalogo
 import com.alejandro.gametrader.ui.componentes.Aviso
 import com.alejandro.gametrader.ui.componentes.BarraSecundaria
 import com.alejandro.gametrader.ui.componentes.BotonPrincipal
@@ -142,12 +141,19 @@ fun PantallaElemento(elementoId: Long?, alVolver: () -> Unit) {
                     }
                 }
 
+                // Primero el juego del catálogo (el catálogo solo tiene juegos: con consola o accesorio no se enseña); si no
+                // está, el título a mano
+                if (estado.tipo == null || estado.tipo == TipoProducto.JUEGO) {
+                    CampoJuegoCatalogo(
+                        juego = estado.juego,
+                        busqueda = estado.busquedaJuego,
+                        alBuscar = viewModel::buscarJuego,
+                        buscador = viewModel.buscador,
+                        alElegir = viewModel::elegirJuego,
+                        alQuitar = viewModel::quitarJuego,
+                    )
+                }
                 CampoTexto(estado.titulo, viewModel::cambiarTitulo, stringResource(Res.string.campo_titulo), estado.errorTitulo, maximo = Limites.TITULO)
-                // El juego del catálogo elegido, o los juegos del catálogo que coinciden con lo escrito
-                val resultadosCatalogo by viewModel.buscador.resultados.collectAsStateWithLifecycle()
-                estado.juego?.let { juego ->
-                    JuegoCatalogoElegido(juego, viewModel.buscador, viewModel::quitarJuego)
-                } ?: ResultadosCatalogo(resultadosCatalogo, viewModel.buscador::urlCaratula, viewModel::elegirJuego)
                 GrupoChips(stringResource(Res.string.filtro_tipo), estado.errorTipo) {
                     TipoProducto.entries.forEach { tipo ->
                         Chip(stringResource(tipo.texto()), estado.tipo == tipo) { viewModel.cambiarTipo(tipo) }
