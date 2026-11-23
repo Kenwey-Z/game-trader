@@ -547,6 +547,12 @@
     <string name="acerca_nota_caratulas">Las carátulas son de sus editores. Se enseñan solo para identificar cada juego, con fines académicos, en un proyecto sin ánimo de lucro.</string>
     <!-- Portadas que suben los usuarios -->
     <string name="catalogo_sin_caratula">Este juego aún no tiene carátula. Si quieres, sube una: la revisará un administrador.</string>
+    <string name="campo_juego_catalogo">Juego del catálogo</string>
+    <string name="buscar_en_catalogo">Busca el juego por su título</string>
+    <string name="ayuda_juego_catalogo">Elígelo para que salga con su carátula y sus datos. Si no está, escribe el título abajo.</string>
+    <string name="catalogo_buscando">Buscando en el catálogo…</string>
+    <string name="catalogo_no_esta">No está en el catálogo. Escribe el título a mano, abajo.</string>
+    <string name="catalogo_con_caratula">Se pondrá su carátula.</string>
     <string name="portada_subir">Subir portada</string>
     <string name="portada_hacer_foto">Hacer foto</string>
     <string name="portada_enviando">Enviando la portada…</string>

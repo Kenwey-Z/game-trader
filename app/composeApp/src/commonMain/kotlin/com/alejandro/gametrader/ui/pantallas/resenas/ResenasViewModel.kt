@@ -42,6 +42,8 @@ data class FormularioResena(
     val texto: String = "",
     // Juego del catálogo elegido en el buscador: la reseña enseña su carátula. Null si el título se escribe a mano
     val juego: JuegoCatalogo? = null,
+    // Lo escrito en el campo del juego del catálogo
+    val busquedaJuego: String = "",
     val errorTitulo: ErrorCampo? = null,
     val errorPlataforma: ErrorCampo? = null,
     val sinPuntuacion: Boolean = false,
@@ -115,10 +117,14 @@ class ResenasViewModel(
         _estado.update { if (it.formulario?.enviando == true) it else it.copy(formulario = null) }
     }
 
-    // Si había un juego del catálogo y se cambia el título a mano, deja de estar enlazado. Mientras no haya juego
-    // elegido, lo escrito se busca en el catálogo
+    // Si había un juego del catálogo y se cambia el título a mano, deja de estar enlazado
     fun cambiarTitulo(texto: String) {
         formulario { it.copy(titulo = texto, juego = it.juego?.takeIf { juego -> juego.titulo == texto }, errorTitulo = null) }
+    }
+
+    // Lo escrito en el campo del juego se busca en el catálogo (de la plataforma elegida, si hay una)
+    fun buscarJuego(texto: String) {
+        formulario { it.copy(busquedaJuego = texto) }
         buscarEnCatalogo()
     }
 
@@ -131,7 +137,17 @@ class ResenasViewModel(
     // la enseñará
     fun elegirJuego(juego: JuegoCatalogo) {
         buscador.limpiar()
-        formulario { it.copy(titulo = juego.titulo, plataformaId = juego.plataformaId, plataforma = juego.plataforma, juego = juego, errorTitulo = null, errorPlataforma = null) }
+        formulario {
+            it.copy(
+                titulo = juego.titulo,
+                plataformaId = juego.plataformaId,
+                plataforma = juego.plataforma,
+                juego = juego,
+                busquedaJuego = "",
+                errorTitulo = null,
+                errorPlataforma = null,
+            )
+        }
     }
 
     fun quitarJuego() = formulario { it.copy(juego = null) }
@@ -139,7 +155,7 @@ class ResenasViewModel(
     // Solo al escribir una reseña nueva: al cambiar una, el juego no se toca
     private fun buscarEnCatalogo() {
         val actual = _estado.value.formulario ?: return
-        if (actual.id == null && actual.juego == null) buscador.buscar(actual.titulo, actual.plataformaId) else buscador.limpiar()
+        if (actual.id == null && actual.juego == null) buscador.buscar(actual.busquedaJuego, actual.plataformaId) else buscador.limpiar()
     }
     fun cambiarPuntuacion(valor: Int) = formulario {
         it.copy(puntuacion = valor.coerceIn(1, PUNTUACION_MAXIMA_RESENA), sinPuntuacion = false)

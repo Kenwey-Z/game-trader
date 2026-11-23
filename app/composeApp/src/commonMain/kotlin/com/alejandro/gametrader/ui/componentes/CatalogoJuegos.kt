@@ -1,5 +1,13 @@
 package com.alejandro.gametrader.ui.componentes
 
+import com.alejandro.gametrader.recursos.catalogo_no_esta
+import com.alejandro.gametrader.recursos.catalogo_buscando
+import com.alejandro.gametrader.recursos.ayuda_juego_catalogo
+import com.alejandro.gametrader.recursos.buscar_en_catalogo
+import com.alejandro.gametrader.recursos.catalogo_con_caratula
+import com.alejandro.gametrader.recursos.campo_juego_catalogo
+import androidx.compose.runtime.getValue
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -137,6 +145,61 @@ fun JuegoCatalogoElegido(juego: JuegoCatalogo, buscador: BuscadorCatalogo, alQui
             }
         }
         if (juego.caratulaUrl == null) SubirPortada(juego, buscador)
+    }
+}
+
+/**
+ * Campo propio para elegir el juego del catálogo en un formulario (reseña y biblioteca), separado del título. Sin juego,
+ * es un buscador: lo escrito ([busqueda]) se busca en el catálogo de la plataforma elegida y debajo salen los juegos con
+ * su carátula; mientras busca lo dice y, si no encuentra nada, avisa de que hay que escribir el título a mano. Con juego,
+ * es una tarjeta con su carátula (que se pondrá sola) o, si no tiene, la opción de subir una.
+ */
+@Composable
+fun CampoJuegoCatalogo(
+    juego: JuegoCatalogo?,
+    busqueda: String,
+    alBuscar: (String) -> Unit,
+    buscador: BuscadorCatalogo,
+    alElegir: (JuegoCatalogo) -> Unit,
+    alQuitar: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(Res.string.campo_juego_catalogo), style = MaterialTheme.typography.titleSmall)
+        if (juego != null) {
+            TarjetaRelieve(modifier = Modifier.fillMaxWidth()) {
+                JuegoCatalogoElegido(juego, buscador, alQuitar, Modifier.padding(12.dp))
+                if (juego.caratulaUrl != null) {
+                    Text(
+                        stringResource(Res.string.catalogo_con_caratula),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+                    )
+                }
+            }
+            return@Column
+        }
+        CampoTexto(
+            valor = busqueda,
+            alCambiar = alBuscar,
+            etiqueta = stringResource(Res.string.buscar_en_catalogo),
+            error = null,
+            icono = Icons.Outlined.Search,
+            ayuda = stringResource(Res.string.ayuda_juego_catalogo),
+        )
+        val resultados by buscador.resultados.collectAsStateWithLifecycle()
+        val estado by buscador.estado.collectAsStateWithLifecycle()
+        when {
+            estado == EstadoBusquedaCatalogo.BUSCANDO -> Text(
+                stringResource(Res.string.catalogo_buscando),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+            estado == EstadoBusquedaCatalogo.HECHA && resultados.isEmpty() -> Aviso(stringResource(Res.string.catalogo_no_esta))
+            else -> ResultadosCatalogo(resultados, buscador::urlCaratula, alElegir)
+        }
     }
 }
 

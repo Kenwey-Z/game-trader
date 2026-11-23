@@ -1495,3 +1495,17 @@ Rama `fix/neumorfismo-completo`. El botón de enviar del chat se veía mal en cl
 - **Controles nuevos** (`componentes/ControlesRelieve.kt`), con los mismos parámetros que los de Material a los que sustituyen: `BotonTextoRelieve` (20 TextButton), `BotonRedondoRelieve` (12 IconButton), `BotonDestacadoRelieve` (4 Button), `DialogoRelieve` (9 AlertDialog), `PestanasRelieve` (las pestañas de Inicio y del Buzón y "Todos / Amigos" de las reseñas, con una píldora que se desliza) e `InterruptorRelieve`.
 - **Más piezas:** los avisos son recuadros hundidos; el buscador de Inicio y los desplegables, huecos como los campos; las opciones del perfil, como las del menú; la fila de juegos favoritos, en relieve; y los menús emergentes y la hoja de filtros, del color del fondo.
 - **Se quedan como estaban:** los botones de icono que van encima de una foto (favorito, flechas, girar, cerrar el visor) o dentro de un campo (ver la contraseña, emoticonos), porque el relieve sobre una foto no se entiende; y el aviso rojo de "sin conexión", que tiene que destacar.
+
+### Campo propio para el juego del catálogo (23/11/2026)
+
+Rama `fix/campo-juego-catalogo`. Al reseñar y al añadir a la biblioteca, el juego del catálogo se elige ahora en **su propio campo**, el primero del formulario, en vez de buscarse mientras se escribe el título.
+
+- **`CampoJuegoCatalogo`:** un buscador hundido con lupa que busca en la plataforma elegida. Debajo salen los juegos con su carátula, plataforma, región y código; mientras busca lo dice, y si no encuentra nada avisa de que hay que escribir el título a mano. Con un juego elegido, una tarjeta con su carátula ("Se pondrá su carátula") o, si no tiene, la opción de subir una, como se acordó.
+- **El título** ya no busca en el catálogo: se rellena al elegir el juego y, si se cambia a mano, el juego deja de estar enlazado. En la biblioteca, el campo solo sale para juegos.
+- **`BuscadorCatalogo`** dice en qué punto está la búsqueda (sin buscar, buscando o hecha).
+- **Pruebas:** 2 más (el título no busca y el campo sí, con la plataforma; la búsqueda queda hecha y vacía si no hay nada).
+
+| Decisión | Alternativa descartada | Por qué |
+| --- | --- | --- |
+| La carátula se sigue poniendo sola | Preguntar "¿Poner la carátula?" | Guardar la respuesta pedía una columna nueva el día de la congelación; se prefirió no tocar la base de datos |
+| Un campo propio para el juego | Buscar mientras se escribe el título | Queda claro qué es elegir un juego del catálogo y qué es escribir un título a mano |

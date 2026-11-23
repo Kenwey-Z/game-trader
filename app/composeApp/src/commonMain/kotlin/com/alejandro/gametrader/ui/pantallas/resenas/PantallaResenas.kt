@@ -1,11 +1,10 @@
 package com.alejandro.gametrader.ui.pantallas.resenas
 
+import com.alejandro.gametrader.ui.componentes.CampoJuegoCatalogo
 import com.alejandro.gametrader.ui.componentes.BotonRedondoRelieve
 import com.alejandro.gametrader.ui.componentes.DialogoRelieve
 import com.alejandro.gametrader.ui.componentes.BotonTextoRelieve
 import com.alejandro.gametrader.ui.componentes.BotonFlotanteRelieve
-import com.alejandro.gametrader.ui.componentes.ResultadosCatalogo
-import com.alejandro.gametrader.ui.componentes.JuegoCatalogoElegido
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -215,12 +214,16 @@ internal fun DialogoResena(formulario: FormularioResena, plataformas: List<Plata
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (nueva) {
                     Text(stringResource(Res.string.resena_explicacion), style = MaterialTheme.typography.bodyMedium)
+                    // Primero el juego del catálogo (con su carátula, o la opción de subir una); si no está, el título a mano
+                    CampoJuegoCatalogo(
+                        juego = formulario.juego,
+                        busqueda = formulario.busquedaJuego,
+                        alBuscar = viewModel::buscarJuego,
+                        buscador = viewModel.buscador,
+                        alElegir = viewModel::elegirJuego,
+                        alQuitar = viewModel::quitarJuego,
+                    )
                     CampoTexto(formulario.titulo, viewModel::cambiarTitulo, stringResource(Res.string.campo_titulo), formulario.errorTitulo, maximo = Limites.TITULO)
-                    // El juego del catálogo elegido (con su carátula, o la opción de subir una), o los que coinciden con lo escrito
-                    val resultadosCatalogo by viewModel.buscador.resultados.collectAsStateWithLifecycle()
-                    formulario.juego?.let { juego ->
-                        JuegoCatalogoElegido(juego, viewModel.buscador, viewModel::quitarJuego)
-                    } ?: ResultadosCatalogo(resultadosCatalogo, viewModel.buscador::urlCaratula, viewModel::elegirJuego)
                     Desplegable(
                         etiqueta = stringResource(Res.string.filtro_plataforma),
                         opciones = opcionesPlataformas(plataformas),
