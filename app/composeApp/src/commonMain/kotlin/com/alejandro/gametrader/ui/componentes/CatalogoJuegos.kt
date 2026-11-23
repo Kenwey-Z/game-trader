@@ -1,5 +1,10 @@
 package com.alejandro.gametrader.ui.componentes
 
+import com.alejandro.gametrader.ui.tema.relieve
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.unit.DpSize
 import com.alejandro.gametrader.recursos.catalogo_no_esta
 import com.alejandro.gametrader.recursos.catalogo_buscando
 import com.alejandro.gametrader.recursos.ayuda_juego_catalogo
@@ -66,14 +71,26 @@ fun RegionJuego.texto(): StringResource = when (this) {
     RegionJuego.OTRA -> Res.string.region_otra
 }
 
-// Carátula pequeña de un juego del catálogo, en proporción de caja (3:4). Sin carátula, el marcador neutro
+// Tamaños de las carátulas, en proporción de caja (3:4): la normal (reseñas, deseos, juego elegido) y la de los
+// resultados del buscador, algo menor para que quepan varios
+val TAMANO_CARATULA = DpSize(96.dp, 128.dp)
+val TAMANO_CARATULA_RESULTADO = DpSize(72.dp, 96.dp)
+
+// Carátula de un juego del catálogo, en relieve. Si [ampliable], al tocarla se abre a pantalla completa. Sin carátula,
+// el marcador neutro
 @Composable
-fun CaratulaJuego(url: String?, titulo: String, modifier: Modifier = Modifier) {
+fun CaratulaJuego(url: String?, titulo: String, modifier: Modifier = Modifier, ampliable: Boolean = true) {
+    var ampliada by remember { mutableStateOf(false) }
+    val forma = RoundedCornerShape(8.dp)
     FotoRemota(
         url = url,
         descripcion = stringResource(Res.string.caratula_de, titulo),
-        modifier = modifier.clip(RoundedCornerShape(6.dp)),
+        modifier = modifier
+            .relieve(forma, distancia = 3.dp)
+            .clip(forma)
+            .then(if (ampliable && url != null) Modifier.clickable { ampliada = true } else Modifier),
     )
+    if (ampliada && url != null) VisorFoto(url, alCerrar = { ampliada = false })
 }
 
 // Plataforma, región y código de serie de un juego, en una línea: "PlayStation · PAL España · SCES-00900"
@@ -107,7 +124,7 @@ fun ResultadosCatalogo(
                     .clickable { alElegir(juego) }
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
-                CaratulaJuego(urlCaratula(juego), juego.titulo, Modifier.size(width = 42.dp, height = 56.dp))
+                CaratulaJuego(urlCaratula(juego), juego.titulo, Modifier.size(TAMANO_CARATULA_RESULTADO), ampliable = false)
                 Column(Modifier.weight(1f)) {
                     Text(juego.titulo, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(
@@ -130,7 +147,7 @@ fun ResultadosCatalogo(
 fun JuegoCatalogoElegido(juego: JuegoCatalogo, buscador: BuscadorCatalogo, alQuitar: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CaratulaJuego(buscador.urlCaratula(juego), juego.titulo, Modifier.size(width = 42.dp, height = 56.dp))
+            CaratulaJuego(buscador.urlCaratula(juego), juego.titulo, Modifier.size(TAMANO_CARATULA))
             Column(Modifier.weight(1f)) {
                 Text(
                     stringResource(Res.string.catalogo_elegido, juego.titulo),

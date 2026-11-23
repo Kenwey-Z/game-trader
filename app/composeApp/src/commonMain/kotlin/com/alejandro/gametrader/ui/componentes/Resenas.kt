@@ -68,7 +68,7 @@ fun TarjetaResena(
                     CaratulaJuego(
                         LocalContenedor.current.catalogo.urlCaratula(juego),
                         juego.titulo,
-                        Modifier.padding(top = 4.dp, end = 12.dp).size(width = 48.dp, height = 64.dp),
+                        Modifier.padding(top = 4.dp, end = 14.dp).size(TAMANO_CARATULA),
                     )
                 }
                 Column(Modifier.weight(1f).padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
